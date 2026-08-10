@@ -1,2 +1,9 @@
-# sams_codegen
-A Student Admission Management System (SAMS) that digitized the Sri Lankan Grade 1 school admission process. Built using Vanilla PHP and native web technologies (HTML5, CSS3, Vanilla JS) for a UCSC group project.
+# Student Admission Management System (SAMS)
+
+A web-based system designed to digitize the Grade 01 admission process for government schools in Sri Lanka. 
+
+## Project Context
+* **Institution:** University of Colombo School of Computing (UCSC)
+* **Course:** CS 2nd Year Group Project
+* **Industry Mentor:** Codegen International (Pvt) Ltd.
+* **Constraints:** Built entirely using Vanilla PHP and native web technologies (HTML5, CSS3, Vanilla JS).
