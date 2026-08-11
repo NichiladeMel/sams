@@ -1,0 +1,486 @@
+USE sams;
+
+CREATE TABLE applicant (
+	id INT AUTO_INCREMENT PRIMARY KEY,
+    nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
+    full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
+    phone VARCHAR(10), 
+    address VARCHAR(255), -- do we break this down as line 1 line 2
+    email VARCHAR(150),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    password_hash VARCHAR(255) NOT null,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+
+CREATE TABLE religion (
+    code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O
+    label  VARCHAR(20) NOT NULL
+);
+
+INSERT INTO religion (code, label) VALUES
+('B', 'Buddhist'),
+('C', 'Christian'),
+('M', 'Muslim'),
+('H', 'Hindu'),
+('O', 'Other');
+
+CREATE TABLE child (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    first_name VARCHAR(25) NOT NULL,
+    last_name VARCHAR(30) NOT NULL,
+    gender CHAR(1), -- M-male F-female
+    religion CHAR(1),
+    birth_certificate_no VARCHAR(6) NOT NULL, -- check real number of digits
+    dob DATE NOT null,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (religion) REFERENCES religion(code)
+);
+
+CREATE TABLE applicant_child (
+    child_id INT NOT NULL,
+    applicant_id INT NOT NULL,
+    relationship CHAR(1), -- M-mother F-father G-guardian
+    is_primary_guardian   BOOLEAN NOT NULL DEFAULT FALSE,
+    PRIMARY KEY (child_id, applicant_id),
+    FOREIGN KEY (child_id) REFERENCES child(id),
+    FOREIGN KEY (applicant_id) REFERENCES applicant(id)
+);
+
+CREATE TABLE institution (
+    institution_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    email VARCHAR(150),
+    address VARCHAR(255), -- line breakdown required?
+    phone VARCHAR(10),
+    applications_editable_period INT,
+    total_seats INT,
+    armed_forces_seats INT,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+
+CREATE TABLE mis_consumer (
+    mid_id INT AUTO_INCREMENT  PRIMARY KEY,
+    institution_id INT NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    webhook_url VARCHAR(255),
+    api_key VARCHAR(255) NOT NULL,
+    log TEXT,
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+
+CREATE TABLE admin (
+    nic VARCHAR(15) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    phone CHAR(10),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    password_hash VARCHAR(255) NOT null,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+
+CREATE TABLE platform_admin (
+    nic  VARCHAR(15) PRIMARY KEY,
+    FOREIGN KEY (nic) REFERENCES admin(nic)
+);
+
+CREATE TABLE institution_admin (
+    nic VARCHAR(15) PRIMARY KEY,
+    institution_id  INT NOT NULL,
+    FOREIGN KEY (nic) REFERENCES admin(nic),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+CREATE TABLE board_member (
+    nic VARCHAR(15) PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150),
+    phone VARCHAR(10),
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    password_hash VARCHAR(255) NOT NULL,
+    institution_id INT NOT NULL,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+CREATE TABLE application_template (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(50) NOT null,
+    description TEXT,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME
+);
+
+CREATE TABLE admission_round (
+	admission_round_id INT AUTO_increment PRIMARY KEY,
+    admission_round_code CHAR(7),   -- year_num, 2026_01
+    max_school_preferences INT,
+    cutoff_dob_upper DATE,
+    cutoff_dob_lower DATE,
+    applications_open_date DATE,
+    applications_close_date DATE,
+    is_admission_round_complete BOOLEAN NOT NULL DEFAULT FALSE,
+    application_template_id INT,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (application_template_id) REFERENCES application_template(id)
+);
+
+CREATE TABLE application (
+    application_id INT AUTO_INCREMENT PRIMARY KEY,
+    child_id INT NOT NULL,
+    admission_round_id INT NOT NULL,
+    enrolled_institution_id INT DEFAULT NULL,
+    is_marked_fraud BOOLEAN NOT NULL DEFAULT FALSE,
+    marked_fraud_by VARCHAR(15) DEFAULT NULL,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    submitted_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (child_id) REFERENCES child(id),
+    FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id),
+    FOREIGN KEY (enrolled_institution_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (marked_fraud_by) REFERENCES board_member(nic)
+);
+
+CREATE TABLE institution_admission_round (
+    institution_admission_round_id INT AUTO_INCREMENT PRIMARY KEY,
+    institution_id INT NOT NULL,
+    admission_round_id INT NOT NULL,
+    status VARCHAR(30),
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
+);
+
+CREATE TABLE institution_religious_quota (
+    institution_admission_round_id INT NOT NULL,
+    religion CHAR(1) NOT NULL, -- B-buddhist C-christian M-muslim H-hindu O-other
+    percentage DECIMAL(5,2),
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    PRIMARY KEY (institution_admission_round_id, religion),
+    FOREIGN KEY (religion) REFERENCES religion(code),
+    FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
+);
+
+CREATE TABLE review_board (
+    board_id INT AUTO_INCREMENT PRIMARY KEY,
+    institution_admission_round_id INT NOT NULL,
+    board_number INT,
+    name VARCHAR(30),
+    president_id VARCHAR(15),
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id),
+    FOREIGN KEY (president_id) REFERENCES board_member(nic)
+);
+
+CREATE TABLE review_board_members (
+    board_id INT NOT NULL,
+    board_member_id VARCHAR(15) NOT NULL,
+    joined_at DATETIME,
+    removed_at DATETIME NULL,
+    PRIMARY KEY (board_id, board_member_id),
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+    FOREIGN KEY (board_member_id) REFERENCES board_member(nic)
+);
+
+CREATE TABLE evaluation_level (
+    evaluation_level_id INT AUTO_INCREMENT PRIMARY KEY,
+    admission_round_id INT NOT NULL,
+    name VARCHAR(50),
+    interview_allocation_mode CHAR(1), -- M-manual A-automated
+    description TEXT,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
+);
+
+CREATE TABLE session (
+    session_id INT AUTO_INCREMENT PRIMARY KEY,
+    opened_at DATETIME,
+    signed_off_at DATETIME NULL,
+    opened_by VARCHAR(15) NOT NULL,
+    signed_off_by VARCHAR(15) NULL,
+    board_id INT NOT NULL,
+    evaluation_level_id INT NOT NULL,
+    FOREIGN KEY (opened_by) REFERENCES board_member(nic),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(nic),
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+);
+
+CREATE TABLE session_writers (
+    session_id INT NOT NULL,
+    board_member_id VARCHAR(15) NOT NULL,
+    PRIMARY KEY (session_id, board_member_id),
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (board_member_id) REFERENCES board_member(nic)
+);
+
+CREATE TABLE review_board_assignment (
+    board_id INT NOT NULL,
+    evaluation_level_id INT NOT NULL,
+    PRIMARY KEY (board_id, evaluation_level_id),
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+);
+
+CREATE TABLE application_board_allocation (
+	id INT auto_increment primary key,
+    evaluation_level_id INT NOT NULL,
+    application_id INT NOT NULL,
+    board_id INT NOT NULL,
+    allocated_at DATETIME,
+    FOREIGN KEY (board_id, evaluation_level_id) 
+    	REFERENCES review_board_assignment(board_id, evaluation_level_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id)
+);
+
+CREATE TABLE comments (
+	id INT AUTO_INCREMENT PRIMARY key,
+    board_id INT NOT NULL,
+    application_id INT NOT NULL,
+    comment TEXT,
+    visibility VARCHAR(7), -- visible / hidden
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id)
+);
+
+-- --------------------------
+
+CREATE TABLE form (
+    form_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    is_required BOOLEAN NOT NULL DEFAULT FALSE,
+    application_template_id INT NOT NULL,
+    is_common BOOLEAN NOT NULL DEFAULT FALSE,
+    is_deleted BOOLEAN not null default false, -- cannot be deleted/updated once the application template is published
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (application_template_id) REFERENCES application_template(id)
+);
+
+CREATE TABLE category (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    percentage DECIMAL(5,2),
+    form_id INT NOT NULL,
+    is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (form_id) REFERENCES form(form_id)
+);
+
+CREATE TABLE field (
+    field_id INT AUTO_INCREMENT PRIMARY KEY,
+    field_type VARCHAR(20) NOT NULL,       -- 'data' or 'document'
+    label VARCHAR(150) NOT NULL,
+    description TEXT,
+    field_order INT,
+    max_score DECIMAL(5,2),
+    scoring_criteria TEXT,
+    scoring_type VARCHAR(30),
+    is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    UNIQUE (field_id, field_type)
+);
+
+CREATE TABLE data_field (
+    field_id INT PRIMARY KEY,
+    field_type VARCHAR(20) NOT NULL CHECK (field_type = 'data'),
+    data_type VARCHAR(20) NOT NULL,
+    data_constraints TEXT,
+    FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
+);
+
+CREATE TABLE document_field (
+    field_id INT PRIMARY KEY,
+    field_type VARCHAR(20) NOT NULL CHECK (field_type = 'document'),
+    document_type TEXT,
+    FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
+);
+
+CREATE TABLE options (
+    option_id INT AUTO_INCREMENT PRIMARY KEY,
+    field_id INT NOT NULL,
+    field_type VARCHAR(20) NOT NULL CHECK (field_type = 'data'),
+    display_order INT,
+    text VARCHAR(255),
+    FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
+);
+
+CREATE TABLE form_field (
+    form_id INT NOT NULL,
+    field_id INT NOT NULL,
+    PRIMARY KEY (form_id, field_id),
+    FOREIGN KEY (form_id) REFERENCES form(form_id),
+    FOREIGN KEY (field_id) REFERENCES field(field_id)
+);
+
+CREATE TABLE application_category (		-- previously called 'selects'
+    application_id INT NOT NULL,
+    category_id INT NOT NULL,
+    score DECIMAL(6,2),
+    PRIMARY KEY (application_id, category_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (category_id) REFERENCES category(id)
+);
+
+CREATE TABLE response (
+    application_id INT NOT NULL,
+    field_id INT NOT NULL,
+    final_verification VARCHAR(30),
+    PRIMARY KEY (application_id, field_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (field_id) REFERENCES field(field_id)
+);
+CREATE TABLE data_response (
+    application_id INT NOT NULL,
+    field_id INT NOT NULL,
+    value VARCHAR(500),
+    PRIMARY KEY (application_id, field_id),
+    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+);
+
+CREATE TABLE document_response (
+    application_id INT NOT NULL,
+    field_id INT NOT NULL,
+    file_path VARCHAR(255),
+    mime_type VARCHAR(100),
+    uploaded_at DATETIME,
+    PRIMARY KEY (application_id, field_id),
+    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+);
+
+CREATE TABLE evaluate_field (
+    evaluation_level_id INT NOT NULL,
+    field_id INT NOT NULL,
+    type VARCHAR(30),
+    PRIMARY KEY (evaluation_level_id, field_id),
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
+    FOREIGN KEY (field_id) REFERENCES field(field_id)
+);
+
+CREATE TABLE session_verifies_field (
+    session_id INT NOT NULL,
+    application_id INT NOT NULL,
+    field_id INT NOT NULL,
+    verification VARCHAR(30),
+    note TEXT,
+    note_visibility VARCHAR(20),
+    PRIMARY KEY (session_id, application_id, field_id),
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+);
+
+-- ---------
+
+CREATE TABLE institution_preference (
+    application_id INT NOT NULL,
+    institution_id INT NOT NULL,
+    preference_number INT,
+    score DECIMAL(6,2),
+    status VARCHAR(30),
+    PRIMARY KEY (application_id, institution_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+CREATE TABLE enrollment (
+    application_id INT NOT NULL,
+    institution_admission_round_id INT NOT NULL,
+    enrollment_timestamp DATETIME,
+    PRIMARY KEY (application_id, institution_admission_round_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
+);
+
+-- ---------------------
+
+CREATE TABLE list (
+    list_id INT AUTO_INCREMENT PRIMARY KEY,
+    list_name VARCHAR(150),
+    institution_admission_round_id  INT NOT NULL,
+    is_deleted BOOLEAN not null default false,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
+);
+
+CREATE TABLE enlisted_applications (
+    list_id INT NOT NULL,
+    application_id INT NOT NULL,
+    list_rank INT,
+    category_id INT NOT NULL,
+    PRIMARY KEY (list_id, application_id, category_id),
+    FOREIGN KEY (list_id) REFERENCES list(list_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (category_id) REFERENCES category(id)
+);
+
+CREATE TABLE appeal (
+    appeal_id INT AUTO_INCREMENT PRIMARY KEY,
+    applicant_id int NOT NULL,
+    list_id INT NOT NULL,
+    type VARCHAR(30),
+    status VARCHAR(30),
+    body TEXT,
+    FOREIGN KEY (applicant_id) REFERENCES applicant(id),
+    FOREIGN KEY (list_id) REFERENCES list(list_id)
+);
+-- ------------------
+
+CREATE TABLE notification_log (
+	id INT AUTO_increment primary key,
+    institution_admission_round_id INT NOT NULL,
+    application_id INT NOT NULL,
+    timestamp DATETIME NOT NULL,
+    event_trigger VARCHAR(50),
+    message TEXT,
+    FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id)
+);
