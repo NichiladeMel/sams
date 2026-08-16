@@ -68,7 +68,7 @@ CREATE TABLE institution (
 );
 
 CREATE TABLE mis_consumer (
-    mid_id INT AUTO_INCREMENT  PRIMARY KEY,
+    mis_id INT AUTO_INCREMENT  PRIMARY KEY,
     institution_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     webhook_url VARCHAR(255),
@@ -81,13 +81,14 @@ CREATE TABLE mis_consumer (
     deleted_at DATETIME
 );
 
-CREATE TABLE admin (
-    nic VARCHAR(15) PRIMARY KEY,
+CREATE TABLE official_user (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nic VARCHAR(15) UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150),
-    phone CHAR(10),
+    phone VARCHAR(10),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    password_hash VARCHAR(255) NOT null,
+    password_hash VARCHAR(255) NOT NULL,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
@@ -95,29 +96,21 @@ CREATE TABLE admin (
 );
 
 CREATE TABLE platform_admin (
-    nic  VARCHAR(15) PRIMARY KEY,
-    FOREIGN KEY (nic) REFERENCES admin(nic)
+    id INT PRIMARY KEY,
+    FOREIGN KEY (id) REFERENCES admin(id)
 );
 
 CREATE TABLE institution_admin (
-    nic VARCHAR(15) PRIMARY KEY,
+    id INT PRIMARY KEY,
     institution_id  INT NOT NULL,
-    FOREIGN KEY (nic) REFERENCES admin(nic),
+    FOREIGN KEY (id) REFERENCES admin(id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
 CREATE TABLE board_member (
-    nic VARCHAR(15) PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
-    phone VARCHAR(10),
-    is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    password_hash VARCHAR(255) NOT NULL,
+    id INT PRIMARY KEY,
     institution_id INT NOT NULL,
-    is_deleted BOOLEAN not null default false,
-    created_at DATETIME,
-    updated_at DATETIME,
-    deleted_at DATETIME,
+    FOREIGN KEY (id) REFERENCES official_user(id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
@@ -133,7 +126,7 @@ CREATE TABLE application_template (
 
 CREATE TABLE admission_round (
 	admission_round_id INT AUTO_increment PRIMARY KEY,
-    admission_round_code CHAR(7),   -- year_num, 2026_01
+    -- admission_round_code CHAR(7),   -- year_num, 2026_01
     max_school_preferences INT,
     cutoff_dob_upper DATE,
     cutoff_dob_lower DATE,
@@ -154,7 +147,7 @@ CREATE TABLE application (
     admission_round_id INT NOT NULL,
     enrolled_institution_id INT DEFAULT NULL,
     is_marked_fraud BOOLEAN NOT NULL DEFAULT FALSE,
-    marked_fraud_by VARCHAR(15) DEFAULT NULL,
+    marked_fraud_by INT DEFAULT NULL,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     submitted_at DATETIME,
@@ -163,7 +156,7 @@ CREATE TABLE application (
     FOREIGN KEY (child_id) REFERENCES child(id),
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id),
     FOREIGN KEY (enrolled_institution_id) REFERENCES institution(institution_id),
-    FOREIGN KEY (marked_fraud_by) REFERENCES board_member(nic)
+    FOREIGN KEY (marked_fraud_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE institution_admission_round (
@@ -197,23 +190,23 @@ CREATE TABLE review_board (
     institution_admission_round_id INT NOT NULL,
     board_number INT,
     name VARCHAR(30),
-    president_id VARCHAR(15),
+    president_id INT,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id),
-    FOREIGN KEY (president_id) REFERENCES board_member(nic)
+    FOREIGN KEY (president_id) REFERENCES board_member(id)
 );
 
 CREATE TABLE review_board_members (
     board_id INT NOT NULL,
-    board_member_id VARCHAR(15) NOT NULL,
+    board_member_id INT NOT NULL,
     joined_at DATETIME,
     removed_at DATETIME NULL,
     PRIMARY KEY (board_id, board_member_id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (board_member_id) REFERENCES board_member(nic)
+    FOREIGN KEY (board_member_id) REFERENCES board_member(id)
 );
 
 CREATE TABLE evaluation_level (
@@ -233,22 +226,22 @@ CREATE TABLE session (
     session_id INT AUTO_INCREMENT PRIMARY KEY,
     opened_at DATETIME,
     signed_off_at DATETIME NULL,
-    opened_by VARCHAR(15) NOT NULL,
-    signed_off_by VARCHAR(15) NULL,
+    opened_by INT NOT NULL,
+    signed_off_by INT NULL,
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
-    FOREIGN KEY (opened_by) REFERENCES board_member(nic),
-    FOREIGN KEY (signed_off_by) REFERENCES board_member(nic),
+    FOREIGN KEY (opened_by) REFERENCES board_member(id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
     FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
 );
 
 CREATE TABLE session_writers (
     session_id INT NOT NULL,
-    board_member_id VARCHAR(15) NOT NULL,
+    board_member_id INT NOT NULL,
     PRIMARY KEY (session_id, board_member_id),
     FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (board_member_id) REFERENCES board_member(nic)
+    FOREIGN KEY (board_member_id) REFERENCES board_member(id)
 );
 
 CREATE TABLE review_board_assignment (
