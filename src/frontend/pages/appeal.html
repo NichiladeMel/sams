@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Appeal - SAMS</title>
+    <link rel="stylesheet" href="appeal-styles.css">
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>SAMS</h2>
+            </div>
+            <ul class="nav-menu">
+                <li>Dashboard</li>
+                <li>My Children</li>
+                <li class="active">Applications</li>
+                <li>School Directory</li>
+            </ul>
+        </aside>
+
+        <main class="content">
+            <a href="#" class="back-link">← Back to Royal College</a>
+            
+            <h1 class="page-heading">Submit an Appeal or Objection</h1>
+            <p class="sub-heading">Royal College · Aiden Perera</p>
+
+            <div class="result-card">
+                <p class="result-label">Your provisional result:</p>
+                <p class="result-text">Shortlisted — Distance category · Score: 81</p>
+                <p class="result-stage">Appeal window open until 30 July 2026</p>
+            </div>
+
+            <div class="warning-box">
+                Appeals can only reference documents you already submitted with your original application. You cannot upload new documents at this stage.
+            </div>
+
+            <form class="appeal-form">
+                <div class="form-group">
+                    <label class="form-label">Select basis for appeal</label>
+                    <div class="radio-option">
+                        <input type="radio" name="basis" id="doc">
+                        <label for="doc">A document I submitted was not correctly verified</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="basis" id="score">
+                        <label for="score">I believe there is an error in my score calculation</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="basis" id="eligibility">
+                        <label for="eligibility">I disagree with my eligibility category decision</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="basis" id="other">
+                        <label for="other">Other (please explain)</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Explain your appeal</label>
+                    <textarea placeholder="Describe clearly why you are submitting this appeal. Reference specific documents or scores where possible."></textarea>
+                    <span class="char-count">Minimum 50 characters required</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Which documents support your appeal?</label>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="birth">
+                        <label for="birth">Birth certificate of child</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="residence">
+                        <label for="residence">Proof of residence</label>
+                    </div>
+                    <div class="checkbox-option">
+                        <input type="checkbox" id="sibling">
+                        <label for="sibling">School confirmation of sibling</label>
+                    </div>
+                </div>
+
+                <div class="deadline-reminder">
+                    Appeal window closes: 30 July 2026 (31 days remaining)
+                </div>
+
+                <button type="button" class="btn-submit">Submit Appeal</button>
+            </form>
+        </main>
+    </div>
+</body>
+</html>
