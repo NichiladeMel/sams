@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Notifications</title>
+    <link rel="stylesheet" href="notifications_page.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Consistent Light Sidebar -->
+        <aside class="sidebar-light" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand mb-4">
+                    <div class="brand-logo">🎓</div>
+                    <div class="brand-text">
+                        <strong>SAMS</strong>
+                        <span class="text-muted text-xs">Admission Platform</span>
+                    </div>
+                </div>
+                
+                <div class="user-profile-widget border-bottom pb-4">
+                    <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                    <div class="user-info">
+                        <span class="fw-bold text-sm">Priya Perera</span>
+                        <span class="text-xs text-muted">Applicant account</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-label">MAIN</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">㗊</span> Dashboard
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">👥</span> My Children
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">📄</span> My Applications
+                    </a>
+                    <a href="#" class="nav-item active">
+                        <span class="icon">🔔</span> Notifications
+                        <span class="badge bg-primary text-white" id="sidebarNotifBadge">2</span>
+                    </a>
+                </div>
+
+                <div class="nav-section mt-4">
+                    <span class="nav-label">ACCOUNT</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">👤</span> My Profile
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">❔</span> Help Centre
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-text text-muted btn-full text-left">
+                    <span class="icon">➔</span> Log out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileToggle">☰</button>
+                    <h2 class="header-title">Notifications</h2>
+                </div>
+                <div class="header-right">
+                    <span class="text-sm text-muted fw-bold">📅 2026 Admission Cycle</span>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content">
+                
+                <div class="page-header-row align-items-center mb-4">
+                    <div>
+                        <h1 class="page-title">Notifications</h1>
+                        <p class="text-muted text-sm">Stay updated on your application progress</p>
+                    </div>
+                    <button class="btn btn-text text-primary fw-bold" id="markAllReadBtn">
+                        ✓ Mark all as read
+                    </button>
+                </div>
+
+                <div class="badge badge-blue-light mb-4" id="unreadPill">
+                    <span class="unread-dot-inline"></span> 2 unread notifications
+                </div>
+
+                <!-- Notifications List Card -->
+                <div class="card card-flush mb-4">
+                    <div class="notification-list">
+                        
+                        <!-- Section: UNREAD -->
+                        <div class="notification-section">UNREAD</div>
+                        
+                        <div class="notification-item unread">
+                            <div class="notif-icon bg-primary-light text-primary">📄</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Provisional list published</h3>
+                                <p class="text-muted text-sm mb-1">Royal College has published its provisional admission list for the 2026 Grade 1 cycle. Check whether your child has been shortlisted.</p>
+                                <a href="#" class="text-primary text-sm fw-bold">View Royal College ➔</a>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">2 days ago</span>
+                                <span class="unread-dot"></span>
+                            </div>
+                        </div>
+
+                        <div class="notification-item unread">
+                            <div class="notif-icon bg-success-light text-success">📅</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Interview confirmed</h3>
+                                <p class="text-muted text-sm mb-1">Your interview at Nalanda College is confirmed for <strong>14 July 2026 at 10:00 AM</strong>. Please arrive at the Main Hall 15 minutes before your slot.</p>
+                                <a href="#" class="text-primary text-sm fw-bold">View details ➔</a>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">5 days ago</span>
+                                <span class="unread-dot"></span>
+                            </div>
+                        </div>
+
+                        <!-- Section: EARLIER -->
+                        <div class="notification-section">EARLIER</div>
+
+                        <div class="notification-item">
+                            <div class="notif-icon bg-teal-light text-teal">🔔</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Enrolment window open</h3>
+                                <p class="text-muted text-sm mb-1">You have been offered a place at Royal College. You must confirm or decline your enrolment by <strong>15 August 2026</strong>.</p>
+                                <a href="#" class="text-primary text-sm fw-bold">Confirm enrolment ➔</a>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">1 week ago</span>
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notif-icon bg-grey-light text-muted">✓</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Application received</h3>
+                                <p class="text-muted text-sm mb-1">Your application <strong>SAMS-2026-008847</strong> was successfully submitted. You will be notified as your application progresses through the review stages.</p>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">15 June 2026</span>
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notif-icon bg-grey-light text-muted">💾</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Application draft saved</h3>
+                                <p class="text-muted text-sm mb-1">Your application draft for Aiden Perera was saved. You can continue from where you left off at any time before the deadline.</p>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">10 June 2026</span>
+                            </div>
+                        </div>
+
+                        <div class="notification-item">
+                            <div class="notif-icon bg-grey-light text-muted">✓</div>
+                            <div class="notif-content">
+                                <h3 class="fw-bold text-dark text-sm">Account verified</h3>
+                                <p class="text-muted text-sm mb-1">Your SAMS account has been verified. You can now add child profiles and submit applications for the 2026 Grade 1 admission cycle.</p>
+                            </div>
+                            <div class="notif-meta">
+                                <span class="text-xs text-muted">3 May 2026</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     VARIANT: EMPTY STATE
+                     ========================================== -->
+                <div class="variant-divider mt-4 mb-4">
+                    <span class="text-xs text-muted fw-bold uppercase">VARIANT — EMPTY STATE (NO NOTIFICATIONS)</span>
+                </div>
+
+                <div class="card p-xl text-center mb-4">
+                    <div class="empty-state-icon mx-auto mb-4 bg-primary-light text-primary">🔕</div>
+                    <h2 class="fw-bold text-dark mb-2">No notifications yet</h2>
+                    <p class="text-muted text-sm max-w-sm mx-auto">
+                        You will be notified here about your application progress, published lists, interview slots, and enrolment updates.
+                    </p>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script src="notifications_page.js"></script>
+</body>
+</html>

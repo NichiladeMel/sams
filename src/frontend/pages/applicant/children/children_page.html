@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | My Children</title>
+    <link rel="stylesheet" href="children_page.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Consistent Light Sidebar -->
+        <aside class="sidebar-light" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">🎓</div>
+                    <div class="brand-text">
+                        <strong>SAMS</strong>
+                        <span class="text-muted text-xs">Admission Management</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-label">MAIN MENU</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">㗊</span> Dashboard
+                    </a>
+                    <a href="#" class="nav-item active">
+                        <span class="icon">👥</span> My Children
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">📄</span> Applications
+                        <span class="badge bg-primary text-white">3</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🏛️</span> School Directory
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">📁</span> My Documents
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <span class="nav-label">ACCOUNT</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🔔</span> Notifications
+                        <span class="badge bg-primary text-white">2</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">⚙️</span> Settings
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">❔</span> Help Centre
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-widget">
+                    <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                    <div class="user-info">
+                        <span class="fw-bold text-sm">Priya Perera</span>
+                        <span class="text-xs text-muted">Parent / Guardian</span>
+                    </div>
+                    <span class="text-muted">↕</span>
+                </div>
+                <button class="btn btn-text text-danger btn-full text-left">
+                    <span class="icon">➔</span> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileToggle">☰</button>
+                    <div class="breadcrumbs">
+                        <a href="#">SAMS</a> <span class="separator">›</span> <strong>My Children</strong>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn-icon">🔔</button>
+                    <div class="user-dropdown">
+                        <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                        <span class="fw-bold text-sm">Priya Perera</span>
+                        <span class="text-xs">▼</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content">
+                
+                <div class="page-header-row">
+                    <div>
+                        <h1 class="page-title">My Children</h1>
+                        <p class="text-muted text-sm">Manage child profiles linked to your account.</p>
+                    </div>
+                    <button class="btn btn-primary" id="openModalBtnTop">
+                        <span class="icon">👤+</span> Add Child Profile
+                    </button>
+                </div>
+
+                <!-- Info Alert -->
+                <div class="alert alert-info">
+                    <div class="alert-icon">ⓘ</div>
+                    <span class="text-sm">Each child profile must match the details on their birth certificate to verify eligibility. You may register a maximum of <strong>3 children</strong> per guardian account for the 2026 intake.</span>
+                </div>
+
+                <!-- Children Cards Grid -->
+                <div class="cards-grid">
+                    
+                    <!-- Profile Card -->
+                    <div class="card child-card">
+                        <div class="child-card-header bg-primary">
+                            <div class="child-avatar">
+                                <img src="https://ui-avatars.com/api/?name=Aiden+Perera&background=fff&color=2563eb" alt="Aiden">
+                            </div>
+                            <h3 class="text-white">Aiden Perera</h3>
+                            <span class="badge badge-transparent text-white">✓ Profile Verified</span>
+                        </div>
+                        
+                        <div class="child-card-body">
+                            <ul class="data-list">
+                                <li>
+                                    <span class="icon text-muted">📅</span>
+                                    <div>
+                                        <span class="text-xs text-muted uppercase fw-bold">Date of Birth</span>
+                                        <div class="text-sm fw-bold">14 March 2020 <span class="text-muted">(Age 5)</span></div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="icon text-muted">👤</span>
+                                    <div>
+                                        <span class="text-xs text-muted uppercase fw-bold">Gender</span>
+                                        <div class="text-sm fw-bold">Male</div>
+                                    </div>
+                                </li>
+                                <li>
+                                    <span class="icon text-muted">📄</span>
+                                    <div>
+                                        <span class="text-xs text-muted uppercase fw-bold">Birth Certificate No.</span>
+                                        <div class="text-sm fw-bold">BC/2020/COL/04821</div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="child-card-footer">
+                            <a href="#" class="text-primary text-sm fw-bold mb-3 display-block">📄 2 Active Applications</a>
+                            <div class="button-group-full">
+                                <button class="btn btn-outline btn-full">✎ Edit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Profile Card -->
+                    <div class="card dashed-card" id="addCardBtn">
+                        <div class="dashed-card-content">
+                            <div class="icon-large text-primary">👤+</div>
+                            <h3 class="text-primary">Add Another Child</h3>
+                            <p class="text-muted text-sm mb-4">Register a new child profile to begin submitting applications for the 2025/2026 Grade 1 intake.</p>
+                            <button class="btn btn-primary">+ Add Profile</button>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODAL / POP-UP: Add Child Profile
+         ========================================== -->
+    <div class="modal-overlay hidden" id="addChildModal">
+        <div class="modal-container">
+            
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon bg-primary-light text-primary">👤+</div>
+                    <div>
+                        <h2 class="modal-title">Add Child Profile</h2>
+                        <p class="text-muted text-xs">All fields are required. Details must match the birth certificate.</p>
+                    </div>
+                </div>
+                <button class="btn-close" id="closeModalBtn">✕</button>
+            </div>
+
+            <div class="modal-body">
+                <form id="addChildForm">
+                    
+                    <div class="form-group mb-4">
+                        <label class="form-label">Full Name (as on Birth Certificate) <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="icon">👤</span>
+                            <input type="text" class="form-control" placeholder="e.g. Kasun Jayawardena">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2 mb-4">
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                            <div class="input-with-icon">
+                                <span class="icon">📅</span>
+                                <input type="text" class="form-control" placeholder="DD / MM / YYYY">
+                            </div>
+                            <span class="text-xs text-muted mt-2 block">Child must be born between 1 Jan 2020 - 31 Dec 2020.</span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">Gender <span class="text-danger">*</span></label>
+                            <div class="radio-card-group">
+                                <label class="radio-card active">
+                                    <input type="radio" name="gender" value="male" checked>
+                                    <span class="text-primary">♂ Male</span>
+                                </label>
+                                <label class="radio-card">
+                                    <input type="radio" name="gender" value="female">
+                                    <span>♀ Female</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label class="form-label">Birth Certificate Number <span class="text-danger">*</span></label>
+                        <div class="input-with-icon">
+                            <span class="icon">📄</span>
+                            <input type="text" class="form-control" placeholder="e.g. BC/2020/COL/012345">
+                        </div>
+                        <span class="text-xs text-muted mt-2 block">Enter the number exactly as printed. This will be verified against the Registrar-General's database.</span>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <div class="alert-icon">🛡️</div>
+                        <span class="text-xs"><strong>Privacy Notice:</strong> Child information is stored securely and used solely for the Grade 1 admission process in accordance with the Personal Data Protection Act, Sri Lanka.</span>
+                    </div>
+
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="cancelModalBtn">Cancel</button>
+                <button class="btn btn-primary" type="button">
+                    <span class="icon">💾</span> Save Profile
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="children_page.js"></script>
+</body>
+</html>

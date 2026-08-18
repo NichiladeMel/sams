@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Login</title>
+    <link rel="stylesheet" href="login_page.css">
+</head>
+<body class="bg-body">
+    <!-- Simplified App Navbar -->
+    <nav class="top-header auth-navbar">
+        <div class="brand">
+            <div class="brand-logo">🎓</div>
+            <div class="brand-text">
+                <strong>SAMS</strong>
+                <span class="desktop-only text-muted pl-3 border-left ml-3">Student Admission Management System</span>
+            </div>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-primary">
+                <span class="icon">➔</span> Login
+            </button>
+            <button class="btn btn-outline">
+                <span class="icon">👤</span> Register
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Login Layout -->
+    <main class="auth-container mt-4">
+        <div class="auth-grid">
+            
+            <!-- Left Column: Context & Help -->
+            <aside class="auth-sidebar">
+                <!-- Secure Login Alert Card -->
+                <div class="card card-info mb-4">
+                    <div class="card-header-icon text-primary">
+                        <span>🔒</span> <h3 class="card-title mb-0 text-primary">Secure login</h3>
+                    </div>
+                    <p class="text-sm text-primary mt-2">
+                        Your account is protected by secure encryption. Never share your password with anyone.
+                    </p>
+                </div>
+
+                <!-- Need Help Card -->
+                <div class="card card-outline">
+                    <h3 class="text-xs text-muted fw-bold uppercase mb-3">NEED HELP?</h3>
+                    <ul class="help-links list-unstyled">
+                        <li>
+                            <a href="#" class="text-primary text-sm fw-bold">
+                                <span class="icon">❔</span> Visit Help Centre
+                            </a>
+                        </li>
+                        <li class="text-muted text-sm mt-2">
+                            <span class="icon">📞</span> +94 11 268 9001
+                        </li>
+                        <li class="text-muted text-sm mt-2">
+                            <span class="icon">✉️</span> support@sams.gov.lk
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Right Column: Login Form -->
+            <section class="auth-main">
+                <div class="card p-xl">
+                    <div class="auth-header mb-4">
+                        <div class="auth-icon bg-primary text-white">➔</div>
+                        <div>
+                            <h1 class="h3 fw-bold mb-0">Welcome back</h1>
+                            <p class="text-muted text-sm">Log in to your SAMS account</p>
+                        </div>
+                    </div>
+
+                    <form id="loginForm" novalidate>
+                        <!-- Error Alert (Hidden by default, shown in error state) -->
+                        <div id="errorAlert" class="alert alert-danger mb-4 hidden">
+                            <div class="alert-icon">❌</div>
+                            <div>
+                                <strong class="d-block text-sm">Login failed</strong>
+                                <span class="text-xs">Incorrect email or password. Please try again, or reset your password if you've forgotten it.</span>
+                            </div>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div class="form-group mb-3">
+                            <label for="email" class="form-label text-sm fw-bold">Email address</label>
+                            <input type="email" id="email" class="form-control" placeholder="priya@example.com" value="priya@example.com" required>
+                        </div>
+
+                        <!-- Password Input -->
+                        <div class="form-group mb-2">
+                            <label for="password" class="form-label text-sm fw-bold">Password</label>
+                            <div class="input-icon-wrapper">
+                                <input type="password" id="password" class="form-control" value="••••••••••••" required>
+                                <button type="button" class="btn-icon toggle-password" id="togglePassword">👁️</button>
+                            </div>
+                        </div>
+
+                        <!-- Forgot Password Link -->
+                        <div class="text-right mb-4">
+                            <a href="#" class="text-sm fw-bold">Forgot your password?</a>
+                        </div>
+
+                        <!-- Warning Alert (Hidden by default, shown in error state) -->
+                        <div id="warningAlert" class="alert alert-warning mb-4 hidden">
+                            <div class="alert-icon">⚠️</div>
+                            <span class="text-xs">2 failed attempts. After 5 failed attempts your account will be temporarily locked for security.</span>
+                        </div>
+
+                        <!-- Submit Action -->
+                        <button type="submit" class="btn btn-primary w-100 py-2" id="submitBtn">
+                            <span>➔</span> Log In
+                        </button>
+
+                        <div class="text-center mt-4 text-sm text-muted">
+                            New to SAMS? <a href="#" class="fw-bold">Create an account</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Footer Note -->
+                <div class="text-center mt-4 text-xs text-muted">
+                    🏛️ An official platform of the Ministry of Education, Sri Lanka
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script src="login_page.js"></script>
+</body>
+</html>

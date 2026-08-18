@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | New Application - Step 5</title>
+    <link rel="stylesheet" href="upload_documents_page.css">
+</head>
+<body>
+
+<div class="app-layout">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <div class="brand-icon">🎓</div>
+                <div class="brand-text">
+                    <strong class="text-md">SAMS</strong>
+                    <span class="text-xs text-muted">Admission Management</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-section">
+            <span class="nav-label">MAIN MENU</span>
+            <a href="#" class="nav-item"><span class="icon text-muted">㗊</span> Dashboard</a>
+            <a href="#" class="nav-item"><span class="icon text-muted">👥</span> My Children</a>
+            <a href="#" class="nav-item active"><span class="icon text-primary">📄</span> Applications</a>
+            <a href="#" class="nav-item"><span class="icon text-muted">🏛️</span> School Directory</a>
+        </div>
+
+        <div class="nav-section mt-4">
+            <span class="nav-label">ACCOUNT</span>
+            <a href="#" class="nav-item">
+                <span class="icon text-muted">🔔</span> Notifications
+                <span class="badge-count">2</span>
+            </a>
+            <a href="#" class="nav-item"><span class="icon text-muted">⚙️</span> Settings</a>
+            <a href="#" class="nav-item"><span class="icon text-muted">❔</span> Help Centre</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile mb-3">
+                <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar">
+                <div class="d-flex flex-col">
+                    <span class="fw-bold text-sm">Priya Perera</span>
+                    <span class="text-xs text-muted">Parent / Guardian</span>
+                </div>
+                <span class="text-muted ml-auto">↕</span>
+            </div>
+            <button class="btn-signout text-danger">
+                <span class="icon">➔</span> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="main-wrapper">
+        
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div class="d-flex align-center gap-3">
+                <button class="icon-btn mobile-menu-btn" id="mobileToggle">☰</button>
+                <div class="breadcrumbs">
+                    <a href="#" class="text-muted">Applications</a> &nbsp;›&nbsp; 
+                    <a href="#" class="text-dark fw-bold">New Application</a> &nbsp;›&nbsp; 
+                    <strong class="text-dark">Step 5 — Upload Documents</strong>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn">🔔</button>
+                <div class="d-flex align-center gap-2 cursor-pointer">
+                    <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar avatar-sm">
+                    <span class="fw-bold text-sm text-dark">Priya Perera ▾</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="content">
+            
+            <!-- Title & Discard -->
+            <div class="d-flex justify-between align-start mb-4">
+                <div>
+                    <h1 class="page-title">New Application — Grade 1 · 2026</h1>
+                    <p class="text-muted text-sm m-0">Complete all steps to submit your child's admission application</p>
+                </div>
+                <button class="btn-text text-muted">✕ Discard & Exit</button>
+            </div>
+
+            <!-- Horizontal Stepper -->
+            <div class="stepper-horizontal mb-4">
+                <div class="step completed">
+                    <div class="step-icon">✓</div>
+                    <span class="step-label">Select Child</span>
+                </div>
+                <div class="step-line completed"></div>
+                
+                <div class="step completed">
+                    <div class="step-icon">✓</div>
+                    <span class="step-label">Select Schools</span>
+                </div>
+                <div class="step-line completed"></div>
+                
+                <div class="step completed">
+                    <div class="step-icon">✓</div>
+                    <span class="step-label">Categories</span>
+                </div>
+                <div class="step-line completed"></div>
+                
+                <div class="step completed">
+                    <div class="step-icon">✓</div>
+                    <span class="step-label">App. Details</span>
+                </div>
+                <div class="step-line completed"></div>
+                
+                <div class="step active">
+                    <div class="step-icon">5</div>
+                    <span class="step-label">Documents</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">6</div>
+                    <span class="step-label">Declaration</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">7</div>
+                    <span class="step-label">Review & Submit</span>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="app-step-grid">
+                
+                <!-- LEFT COLUMN (Main Form Area) -->
+                <div class="step-main-content">
+                    
+                    <div class="mb-4">
+                        <h2 class="h3 fw-bold mb-1">Step 5 of 7 — Upload documents</h2>
+                        <p class="text-muted text-sm m-0">Upload clear photos or scans of the required documents. Accepted formats: PDF, JPG, PNG. Maximum size: 5 MB each.</p>
+                    </div>
+
+                    <!-- Progress Card -->
+                    <div class="card mb-4 upload-progress-card">
+                        <div class="d-flex align-center gap-3">
+                            <div class="icon-box-light text-primary">📁</div>
+                            <div class="w-100">
+                                <div class="d-flex align-end gap-2 mb-2">
+                                    <span class="text-md fw-bold text-primary" id="uploadedCount">3</span>
+                                    <span class="text-sm text-dark fw-bold">of 5 required documents uploaded</span>
+                                </div>
+                                <div class="progress-bar-thick mb-1">
+                                    <div class="progress-fill-thick" id="uploadProgressBar" style="width: 60%;"></div>
+                                </div>
+                                <div class="text-xs text-muted" id="remainingText">60% complete — 2 required documents remaining</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Info Alert -->
+                    <div class="alert-info mb-4">
+                        <span class="alert-icon text-primary">ⓘ</span>
+                        <div class="text-sm text-primary">
+                            Make sure all documents are clearly readable. Blurry or incomplete uploads may be rejected by the admissions board. <strong>Files must be under 5 MB each in PDF, JPG, or PNG format.</strong>
+                        </div>
+                    </div>
+
+                    <!-- Section: Required for all -->
+                    <div class="d-flex align-center gap-2 mb-3 mt-4">
+                        <span class="text-primary icon">📄</span>
+                        <h3 class="text-md fw-bold m-0">Required for all applications</h3>
+                    </div>
+
+                    <!-- Document 1: Child Birth Cert (Uploaded) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">Birth certificate of child</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Upload the full birth certificate as issued by the Registrar General's Department.</p>
+                        
+                        <div class="uploaded-file-card" data-doc-id="child_bc">
+                            <div class="d-flex align-center gap-3">
+                                <div class="file-icon text-primary bg-primary-light">📄</div>
+                                <div class="d-flex flex-col">
+                                    <span class="text-sm fw-bold text-dark">birth_cert_aiden_perera.pdf</span>
+                                    <span class="text-xs text-muted">1.2 MB · Uploaded 8 days ago</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-center gap-3">
+                                <div class="success-circle">✓</div>
+                                <button class="btn-text text-danger text-sm fw-bold p-0 btn-remove">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 2: Parent Birth Cert (Uploaded) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">Birth certificate of parent / guardian</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Upload the birth certificate of the primary parent or legal guardian listed on this application.</p>
+                        
+                        <div class="uploaded-file-card" data-doc-id="parent_bc">
+                            <div class="d-flex align-center gap-3">
+                                <div class="file-icon text-primary bg-primary-light">📄</div>
+                                <div class="d-flex flex-col">
+                                    <span class="text-sm fw-bold text-dark">birth_cert_priya_perera.pdf</span>
+                                    <span class="text-xs text-muted">980 KB · Uploaded 3 days ago</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-center gap-3">
+                                <div class="success-circle">✓</div>
+                                <button class="btn-text text-danger text-sm fw-bold p-0 btn-remove">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 3: Parent NIC (Uploaded) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">National ID of parent / guardian</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Upload a clear scan of the front and back of the NIC, or a valid passport if NIC is unavailable.</p>
+                        
+                        <div class="uploaded-file-card" data-doc-id="parent_nic">
+                            <div class="d-flex align-center gap-3">
+                                <div class="file-icon text-primary bg-primary-light">🪪</div>
+                                <div class="d-flex flex-col">
+                                    <span class="text-sm fw-bold text-dark">nic_priya_perera_front_back.jpg</span>
+                                    <span class="text-xs text-muted">2.4 MB · Uploaded 3 days ago</span>
+                                </div>
+                            </div>
+                            <div class="d-flex align-center gap-3">
+                                <div class="success-circle">✓</div>
+                                <button class="btn-text text-danger text-sm fw-bold p-0 btn-remove">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 4: Proof of residence (Empty/Dropzone) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">Proof of residence</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Utility bill or bank statement dated within the last 3 months showing your current residential address.</p>
+                        
+                        <div class="dropzone-area" data-doc-id="residence">
+                            <div class="d-flex align-center gap-3">
+                                <div class="cloud-icon text-primary bg-primary-light">☁️</div>
+                                <div class="d-flex flex-col align-start">
+                                    <span class="text-sm fw-bold text-primary">Click to upload or drag and drop</span>
+                                    <span class="text-xs text-muted">PDF, JPG, PNG — max 5 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Category Specific -->
+                    <div class="d-flex align-center gap-2 mb-3 mt-4 pt-3 border-top">
+                        <span class="text-primary icon">🏷️</span>
+                        <h3 class="text-md fw-bold m-0">Category-specific documents</h3>
+                    </div>
+
+                    <!-- Document 5: Sibling (Empty) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">School confirmation of sibling</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                            <span class="badge badge-blue-light text-xs">👥 Sibling category</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">A letter from the school confirming that a sibling is currently enrolled, on school letterhead.</p>
+                        
+                        <div class="dropzone-area" data-doc-id="sibling">
+                            <div class="d-flex align-center gap-3">
+                                <div class="cloud-icon text-primary bg-primary-light">☁️</div>
+                                <div class="d-flex flex-col align-start">
+                                    <span class="text-sm fw-bold text-primary">Click to upload or drag and drop</span>
+                                    <span class="text-xs text-muted">PDF, JPG, PNG — max 5 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 6: Leaving Cert (Empty) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">School leaving certificate</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                            <span class="badge badge-blue-light text-xs">⚥ Old pupil category</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Or the O/L results sheet confirming that the parent attended the school as a student.</p>
+                        
+                        <div class="dropzone-area" data-doc-id="leaving_cert">
+                            <div class="d-flex align-center gap-3">
+                                <div class="cloud-icon text-primary bg-primary-light">☁️</div>
+                                <div class="d-flex flex-col align-start">
+                                    <span class="text-sm fw-bold text-primary">Click to upload or drag and drop</span>
+                                    <span class="text-xs text-muted">PDF, JPG, PNG — max 5 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 7: Employment letter (Optional) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">Employment letter</h4>
+                            <span class="badge badge-grey-outline text-xs">Optional</span>
+                            <span class="badge badge-blue-light text-xs">💼 Staff member category</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">A letter confirming the staff member's employment at the school, issued on school letterhead.</p>
+                        
+                        <div class="dropzone-area" data-doc-id="employment">
+                            <div class="d-flex align-center gap-3">
+                                <div class="cloud-icon text-primary bg-primary-light">☁️</div>
+                                <div class="d-flex flex-col align-start">
+                                    <span class="text-sm fw-bold text-primary">Click to upload or drag and drop</span>
+                                    <span class="text-xs text-muted">PDF, JPG, PNG — max 5 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Document 8: Service Certificate (Empty) -->
+                    <div class="doc-upload-block">
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="text-sm fw-bold m-0 text-dark">Service certificate</h4>
+                            <span class="badge badge-red-outline text-xs">* Required</span>
+                            <span class="badge badge-blue-light text-xs">🛡️ Armed forces category</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Service certificate issued by the relevant armed forces authority confirming active service status.</p>
+                        
+                        <div class="dropzone-area" data-doc-id="service">
+                            <div class="d-flex align-center gap-3">
+                                <div class="cloud-icon text-primary bg-primary-light">☁️</div>
+                                <div class="d-flex flex-col align-start">
+                                    <span class="text-sm fw-bold text-primary">Click to upload or drag and drop</span>
+                                    <span class="text-xs text-muted">PDF, JPG, PNG — max 5 MB</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Actions -->
+                    <div class="bottom-actions flex-between border-top pt-4">
+                        <div class="d-flex gap-3 align-center">
+                            <button class="btn btn-outline px-4">← Back</button>
+                            <button class="btn btn-text text-muted px-0">📄 Save as draft</button>
+                        </div>
+                        <button class="btn btn-primary px-4" id="btnNext">Next: Declaration ➔</button>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN (Widgets) -->
+                <aside class="step-sidebar">
+                    
+                    <!-- Upload Checklist Widget -->
+                    <div class="widget-card mb-4">
+                        <div class="widget-header mb-3 d-flex align-center gap-2">
+                            <span class="text-primary icon">📋</span>
+                            <span class="fw-bold text-sm text-dark">Upload checklist</span>
+                        </div>
+                        
+                        <ul class="checklist-widget-list mb-3">
+                            <li class="checklist-item" id="check-child_bc">
+                                <span class="checklist-circle done">✓</span> <span class="text-success fw-bold">Birth cert (child)</span>
+                            </li>
+                            <li class="checklist-item" id="check-parent_bc">
+                                <span class="checklist-circle done">✓</span> <span class="text-success fw-bold">Birth cert (parent)</span>
+                            </li>
+                            <li class="checklist-item" id="check-parent_nic">
+                                <span class="checklist-circle done">✓</span> <span class="text-success fw-bold">National ID</span>
+                            </li>
+                            <li class="checklist-item" id="check-residence">
+                                <span class="checklist-circle pending"></span> <span class="text-muted">Proof of residence</span>
+                            </li>
+                        </ul>
+                        
+                        <div class="text-xs text-muted fw-bold uppercase mb-2">CATEGORY-SPECIFIC</div>
+                        <ul class="checklist-widget-list">
+                            <li class="checklist-item" id="check-sibling">
+                                <span class="checklist-circle pending"></span> <span class="text-muted">Sibling confirmation</span>
+                            </li>
+                            <li class="checklist-item" id="check-leaving_cert">
+                                <span class="checklist-circle pending"></span> <span class="text-muted">School leaving cert</span>
+                            </li>
+                            <li class="checklist-item" id="check-employment">
+                                <span class="checklist-circle pending"></span> <span class="text-muted">Employment letter</span>
+                            </li>
+                            <li class="checklist-item" id="check-service">
+                                <span class="checklist-circle pending"></span> <span class="text-muted">Service certificate</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- All Steps Widget -->
+                    <div class="widget-card mb-4">
+                        <div class="widget-header mb-3 d-flex align-center gap-2">
+                            <span class="text-primary icon">📋</span>
+                            <span class="fw-bold text-sm text-dark">All Steps</span>
+                        </div>
+                        <ul class="step-list-vertical">
+                            <li class="step-item completed">
+                                <span class="step-marker">✓</span>
+                                <span class="fw-bold text-success">Select Child</span>
+                            </li>
+                            <li class="step-item completed">
+                                <span class="step-marker">✓</span>
+                                <span class="fw-bold text-success">Select Schools</span>
+                            </li>
+                            <li class="step-item completed">
+                                <span class="step-marker">✓</span>
+                                <span class="fw-bold text-success">Categories</span>
+                            </li>
+                            <li class="step-item completed">
+                                <span class="step-marker">✓</span>
+                                <span class="fw-bold text-success">Application Details</span>
+                            </li>
+                            <li class="step-item active">
+                                <span class="step-marker active">5</span>
+                                <span class="fw-bold text-dark">Documents</span>
+                                <span class="text-primary ml-auto">⊙</span>
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">6</span>
+                                <span>Declaration</span>
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">7</span>
+                                <span>Review & Submit</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Help Widget -->
+                    <div class="widget-card">
+                        <div class="widget-header mb-2 d-flex align-center gap-2">
+                            <span class="text-primary icon">❔</span>
+                            <span class="fw-bold text-sm text-dark">Need Help?</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Not sure what to upload? See the document guidance or contact the helpline.</p>
+                        
+                        <a href="#" class="text-primary text-xs fw-bold mb-3 d-block">📖 Document guidance notes</a>
+                        
+                        <div class="d-flex align-start gap-2">
+                            <span class="text-muted">📞</span>
+                            <div class="d-flex flex-col">
+                                <span class="text-xs fw-bold text-dark">Admission Helpline</span>
+                                <span class="text-primary text-xs fw-bold">+94 11 2 785 116</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="upload_documents_page.js"></script>
+
+</body>
+</html>
