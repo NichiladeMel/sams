@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | My Applications</title>
+    <link rel="stylesheet" href="applications_page.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Consistent Light Sidebar -->
+        <aside class="sidebar-light" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand mb-4">
+                    <div class="brand-logo">🎓</div>
+                    <div class="brand-text">
+                        <strong>SAMS</strong>
+                        <span class="text-muted text-xs">Admission Management System</span>
+                    </div>
+                </div>
+                
+                <!-- Profile moved to top based on new design -->
+                <div class="user-profile-widget border-bottom pb-4">
+                    <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                    <div class="user-info">
+                        <span class="fw-bold text-sm">Priya Perera</span>
+                        <span class="text-xs text-muted">Applicant</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-label">MAIN</span>
+                    <a href="../landing/landing_page.html" class="nav-item">
+                        <span class="icon">㗊</span> Dashboard<!--the webpage will be developed in future--><!--the home page after sign in-->
+                    </a>
+                    <a href="../applications/applications_page.html" class="nav-item active">
+                        <span class="icon">📄</span> My Applications
+                    </a>
+                    <a href="../children/children_page.html" class="nav-item">
+                        <span class="icon">👥</span> My Children
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🏛️</span> Browse Schools<!--the web page with school details-->
+                    </a>
+                </div>
+
+                <div class="nav-section mt-4">
+                    <span class="nav-label">ACCOUNT</span>
+                    <a href="../notifications/notifications_page.html" class="nav-item">
+                        <span class="icon">🔔</span> Notifications
+                        <span class="badge bg-primary text-white">2</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">👤</span> My Profile<!--the webpage will be developed in future-->
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">❔</span> Help & Support<!--the webpage will be developed in future-->
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-text text-muted btn-full text-left" >
+                    <span class="icon">➔</span> Sign out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileToggle">☰</button>
+                    <div class="breadcrumbs">
+                        <a href="../landing/landing_page.html">Home</a> <span class="separator">›</span> <strong>My Applications</strong>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn-icon">🔔</button>
+                    <div class="user-dropdown">
+                        <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content">
+                
+                <!-- Page Header -->
+                <div class="page-header-row">
+                    <div>
+                        <h1 class="page-title">My Applications</h1>
+                        <p class="text-muted text-sm">Track and manage all Grade 1 admission applications</p>
+                    </div>
+                    <button class="btn btn-primary" id="newApplicationBtn">
+                        <span class="icon">+</span> New Application
+                    </button>
+                </div>
+
+                <!-- Action Required Alert -->
+                <div class="alert-block alert-warning mb-4">
+                    <div class="alert-icon text-warning">⚠️</div>
+                    <div class="alert-content">
+                        <h4 class="text-warning fw-bold mb-1">Action required</h4>
+                        <p class="text-sm mb-2">The provisional list for <strong>Royal College</strong> has been published. Check your result and submit an appeal before <strong>30 July 2026</strong>.</p>
+                        <a href="#" class="text-warning fw-bold text-sm">View Result →</a><!--the webpage will be developed in future-->
+                    </div>
+                </div>
+
+                <!-- Section: Active Applications -->
+                <h3 class="section-label">ACTIVE APPLICATIONS</h3>
+                <div class="card app-card mb-4">
+                    <div class="app-card-header">
+                        <div class="app-user-info">
+                            <div class="avatar avatar-light text-primary">A</div>
+                            <div>
+                                <div class="text-xs text-muted mb-1"># SAMS-2026-008847</div>
+                                <h3 class="fw-bold">Aiden Perera</h3>
+                                <div class="text-xs text-muted">Submitted: 15 June 2026</div>
+                            </div>
+                        </div>
+                        <div class="app-status">
+                            <span class="badge badge-warning">⟳ Verification stage</span>
+                        </div>
+                    </div>
+                    
+                    <div class="app-card-body">
+                        <h4 class="text-xs text-muted uppercase fw-bold mb-3">SCHOOLS APPLIED</h4>
+                        
+                        <div class="school-choice-row">
+                            <span class="badge badge-blue-light">1st Choice</span>
+                            <strong class="school-name">Royal College</strong>
+                            <span class="text-xs text-muted">Colombo 7</span>
+                            <span class="badge badge-warning">⟳ Verification stage</span>
+                        </div>
+                        
+                        <div class="school-choice-row">
+                            <span class="badge badge-grey">2nd Choice</span>
+                            <strong class="school-name">Nalanda College</strong>
+                            <span class="text-xs text-muted">Colombo 10</span>
+                            <span class="badge badge-warning-light">⟳ Pending review</span>
+                        </div>
+
+                        <div class="progress-section mt-4">
+                            <div class="text-xs text-muted mb-2">Application stage: 2 of 5 — Verification</div>
+                            <div class="segmented-progress">
+                                <div class="segment active"></div>
+                                <div class="segment active"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="app-card-footer">
+                        <div class="text-xs text-muted">📅 Last updated: 22 June 2026</div>
+                        <button class="btn btn-outline" id="viewDetailsBtn">View details →</button>
+                    </div>
+                </div>
+
+                <!-- Section: Drafts -->
+                <h3 class="section-label">DRAFTS</h3>
+                <div class="card app-card mb-4">
+                    <div class="app-card-header border-none pb-0">
+                        <div class="app-user-info">
+                            <div class="avatar avatar-light text-muted">A</div>
+                            <div>
+                                <span class="badge badge-grey mb-1">DRAFT</span>
+                                <h3 class="fw-bold">Aiden Perera</h3>
+                                <div class="text-xs text-muted">Not yet submitted</div>
+                            </div>
+                        </div>
+                        <div class="app-status">
+                            <span class="badge badge-grey">✎ Incomplete</span>
+                        </div>
+                    </div>
+                    
+                    <div class="app-card-body">
+                        <div class="text-sm text-muted mb-3">
+                            <span class="icon">🏛️</span> 2 schools selected · Step 3 of 7 in progress
+                        </div>
+                        
+                        <div class="progress-section">
+                            <div class="text-xs text-muted mb-2">Completion: 3 of 7 steps</div>
+                            <div class="segmented-progress">
+                                <div class="segment active"></div>
+                                <div class="segment active"></div>
+                                <div class="segment active"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="app-card-footer">
+                        <button class="btn btn-text text-danger text-sm" id="deleteDraftBtn">
+                            <span class="icon">🗑</span> Delete draft
+                        </button>
+                        <button class="btn btn-primary">➔ Continue application</button><!--this is build according to current application status-->
+                    </div>
+                </div>
+
+                <!-- Section: Status Guide -->
+                <h3 class="section-label">APPLICATION STATUS GUIDE</h3>
+                <div class="status-guide-grid">
+                    <span class="badge badge-grey">✎ Draft</span>
+                    <span class="badge badge-blue">➔ Submitted</span>
+                    <span class="badge badge-warning-light">⟳ Under review</span>
+                    <span class="badge badge-blue-light">☆ Shortlisted</span>
+                    <span class="badge badge-purple">⇌ Provisional result</span>
+                    <span class="badge badge-orange">□ Appeal submitted</span>
+                    <span class="badge badge-green-light">✓ Final result</span>
+                    <span class="badge badge-teal">⏳ Awaiting enrolment</span>
+                    <span class="badge badge-green">✓ Enrolled</span>
+                    <span class="badge badge-red">✕ Not selected</span>
+                </div>
+
+            </main>
+        </div>
+    </div>
+    <script src="applications_page.js"></script>
+</body>
+</html>

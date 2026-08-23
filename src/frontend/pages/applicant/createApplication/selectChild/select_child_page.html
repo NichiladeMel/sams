@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | New Application - Step 1</title>
+    <link rel="stylesheet" href="select_child_page.css">
+</head>
+<body>
+    <div class="app-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar-light" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-logo">🎓</div>
+                    <div class="brand-text">
+                        <strong class="text-md">SAMS</strong>
+                        <span class="text-xs text-muted">Admission Management</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-label">MAIN MENU</span>
+                    <a href="#" class="nav-item"><span class="icon">㗊</span> Dashboard</a>
+                    <a href="#" class="nav-item"><span class="icon">👥</span> My Children</a>
+                    <a href="#" class="nav-item active"><span class="icon">📄</span> Applications</a>
+                    <a href="#" class="nav-item"><span class="icon">🏛️</span> School Directory</a>
+                </div>
+
+                <div class="nav-section mt-4">
+                    <span class="nav-label">ACCOUNT</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🔔</span> Notifications
+                        <span class="badge bg-primary text-white ml-auto">2</span>
+                    </a>
+                    <a href="#" class="nav-item"><span class="icon">⚙️</span> Settings</a>
+                    <a href="#" class="nav-item"><span class="icon">❔</span> Help Centre</a>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-widget border-top pt-3 mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar avatar-sm">
+                        <div class="user-info">
+                            <span class="fw-bold text-sm text-dark">Priya Perera</span>
+                            <span class="text-xs text-muted">Parent / Guardian</span>
+                        </div>
+                        <span class="text-muted ml-auto">↕</span>
+                    </div>
+                </div>
+                <button class="btn btn-text text-danger btn-full text-left px-0">
+                    <span class="icon">➔</span> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="main-wrapper">
+            
+            <!-- TOP HEADER -->
+            <header class="top-header">
+                <div class="header-left d-flex align-items-center">
+                    <button class="mobile-menu-btn" id="mobileToggle">☰</button>
+                    <div class="breadcrumbs">
+                        <a href="#" class="text-muted">Applications</a> <span class="mx-2 text-muted">›</span> 
+                        <a href="#" class="text-dark fw-bold">New Application</a> <span class="mx-2 text-muted">›</span> 
+                        <strong class="text-dark">Step 1 — Select Child</strong>
+                    </div>
+                </div>
+                
+                <div class="header-right d-flex align-items-center gap-3">
+                    <button class="btn-icon">🔔</button>
+                    <div class="user-dropdown d-flex align-items-center gap-2 cursor-pointer">
+                        <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar avatar-sm">
+                        <span class="fw-bold text-sm text-dark">Priya Perera ▾</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <main class="content">
+                
+                <!-- Title & Discard -->
+                <div class="d-flex justify-between align-items-start mb-4">
+                    <div>
+                        <h1 class="page-title">New Application — Grade 1 · 2026</h1>
+                        <p class="text-muted text-sm m-0">Complete all steps to submit your child's admission application</p>
+                    </div>
+                    <button class="btn btn-text text-muted">✕ Discard & Exit</button>
+                </div>
+
+                <!-- Horizontal Stepper -->
+                <div class="stepper-horizontal mb-4">
+                    <div class="step active">
+                        <div class="step-icon">1</div>
+                        <span class="step-label">Select Child</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">2</div>
+                        <span class="step-label">Select Schools</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">3</div>
+                        <span class="step-label">Categories</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">4</div>
+                        <span class="step-label">App. Details</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">5</div>
+                        <span class="step-label">Documents</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">6</div>
+                        <span class="step-label">Declaration</span>
+                    </div>
+                    <div class="step-line"></div>
+                    
+                    <div class="step">
+                        <div class="step-icon">7</div>
+                        <span class="step-label">Review & Submit</span>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="app-step-grid">
+                    
+                    <!-- LEFT COLUMN (Form Area) -->
+                    <div class="step-main-content">
+                        
+                        <div class="mb-3">
+                            <h2 class="h3 fw-bold mb-1">Step 1 of 7 — Select a child</h2>
+                            <p class="text-muted text-sm m-0">Choose which child you are applying for in this application</p>
+                        </div>
+
+                        <!-- Info Alert -->
+                        <div class="alert alert-info mb-4">
+                            <span class="alert-icon">ⓘ</span>
+                            <div class="text-sm">
+                                <strong>You can only submit one application per child</strong> per admission cycle. Make sure you select the correct child before continuing. If you haven't added a child yet, you can do so below.
+                            </div>
+                        </div>
+
+                        <!-- Child 1: Selected & Eligible -->
+                        <label class="card child-option-card selected mb-3">
+                            <input type="radio" name="child_selection" value="aiden" class="hidden-radio" checked>
+                            <div class="d-flex align-items-center justify-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="custom-radio">
+                                        <div class="radio-inner"></div>
+                                    </div>
+                                    <div class="avatar-lg bg-primary text-white">A</div>
+                                    <div class="d-flex flex-col gap-1">
+                                        <h3 class="fw-bold text-primary m-0">Aiden Perera</h3>
+                                        <div class="text-xs text-muted d-flex gap-2">
+                                            <span>📅 12 March 2021</span>
+                                            <span>👤 Male</span>
+                                            <span>📄 BC2021/00123</span>
+                                        </div>
+                                        <div>
+                                            <span class="badge badge-success-light">✓ Eligible for 2026 Grade 1 admission</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="check-badge bg-primary text-white">✓</div>
+                            </div>
+                        </label>
+
+                        <!-- Child 2: Disabled / Ineligible -->
+                        <label class="card child-option-card mb-4 disabled-card">
+                            <input type="radio" name="child_selection" value="nisha" class="hidden-radio" disabled>
+                            <div class="d-flex align-items-center justify-between w-100">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="custom-radio">
+                                        <div class="radio-inner"></div>
+                                    </div>
+                                    <div class="avatar-lg bg-purple text-white">N</div>
+                                    <div class="d-flex flex-col gap-1">
+                                        <h3 class="fw-bold text-dark m-0">Nisha Perera</h3>
+                                        <div class="text-xs text-muted d-flex gap-2">
+                                            <span>📅 5 August 2018</span>
+                                            <span>👤 Female</span>
+                                            <span>📄 BC2018/00457</span>
+                                        </div>
+                                        <div>
+                                            <span class="badge badge-warning-light">⚠ Not eligible for 2026 Grade 1 (already enrolled)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Add New Child Card -->
+                        <div class="card dashed-card mb-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="add-icon-circle bg-light text-muted">+</div>
+                                <div class="d-flex flex-col">
+                                    <h3 class="fw-bold text-dark text-sm m-0">Add a new child</h3>
+                                    <span class="text-xs text-muted">Register a new child profile to apply for them</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bottom Actions -->
+                        <div class="bottom-actions flex-between border-top pt-3">
+                            <button class="btn btn-text text-muted px-0">📄 Save as draft</button>
+                            <button class="btn btn-primary" id="btnNext">Next: Select Schools ➔</button>
+                        </div>
+
+                    </div>
+
+                    <!-- RIGHT COLUMN (Widgets) -->
+                    <aside class="step-sidebar">
+                        
+                        <!-- Progress Widget -->
+                        <div class="card mb-4">
+                            <div class="widget-header mb-2 d-flex align-items-center gap-2">
+                                <span class="text-primary">⚙️</span> <span class="fw-bold text-sm text-dark">Application Progress</span>
+                            </div>
+                            <div class="text-xs text-muted mb-2">Step 1 of 7 — Select Child</div>
+                            <div class="segmented-progress mb-3">
+                                <div class="segment active"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                                <div class="segment"></div>
+                            </div>
+                            <p class="text-xs text-muted m-0">You are at the very beginning of your application. Complete each step carefully — your progress is saved automatically.</p>
+                        </div>
+
+                        <!-- All Steps Widget -->
+                        <div class="card mb-4">
+                            <div class="widget-header mb-3 d-flex align-items-center gap-2">
+                                <span class="text-primary">📋</span> <span class="fw-bold text-sm text-dark">All Steps</span>
+                            </div>
+                            <ul class="step-list-vertical">
+                                <li class="step-item active">
+                                    <span class="step-marker active">1</span>
+                                    <span class="fw-bold text-dark">Select Child</span>
+                                    <span class="text-primary ml-auto">⊙</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">2</span>
+                                    <span>Select Schools</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">3</span>
+                                    <span>Categories</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">4</span>
+                                    <span>Application Details</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">5</span>
+                                    <span>Documents</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">6</span>
+                                    <span>Declaration</span>
+                                </li>
+                                <li class="step-item text-muted">
+                                    <span class="step-marker">7</span>
+                                    <span>Review & Submit</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Help Widget -->
+                        <div class="card">
+                            <div class="widget-header mb-2 d-flex align-items-center gap-2">
+                                <span class="text-primary">❔</span> <span class="fw-bold text-sm text-dark">Need Help?</span>
+                            </div>
+                            <p class="text-xs text-muted mb-3">If you're unsure about any step, our help centre has detailed guides for each section.</p>
+                            <a href="#" class="text-primary text-xs fw-bold mb-3 d-block">📖 Visit our Help Centre</a>
+                            <div class="d-flex align-items-start gap-2">
+                                <span class="text-muted">📞</span>
+                                <div class="d-flex flex-col">
+                                    <span class="text-xs fw-bold text-dark">Admission Helpline</span>
+                                    <span class="text-primary text-xs fw-bold">+94 11 2 785 116</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </aside>
+
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="select_child_page.js"></script>
+</body>
+</html>

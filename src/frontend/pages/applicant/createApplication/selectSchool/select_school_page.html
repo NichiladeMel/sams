@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | New Application - Step 2</title>
+    <link rel="stylesheet" href="select_school_page.css">
+</head>
+<body>
+
+<div class="app-layout">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <div class="brand-icon">🎓</div>
+                <div class="brand-text">
+                    <strong class="text-md">SAMS</strong>
+                    <span class="text-xs text-muted">Admission Management</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="nav-section">
+            <span class="nav-label">MAIN MENU</span>
+            <a href="#" class="nav-item"><span class="text-muted">㗊</span> Dashboard</a>
+            <a href="#" class="nav-item"><span class="text-muted">👥</span> My Children</a>
+            <a href="#" class="nav-item active"><span class="text-primary">📄</span> Applications</a>
+            <a href="#" class="nav-item"><span class="text-muted">🏛️</span> School Directory</a>
+        </div>
+
+        <div class="nav-section">
+            <span class="nav-label">ACCOUNT</span>
+            <a href="#" class="nav-item">
+                <span class="text-muted">🔔</span> Notifications
+                <span class="badge-count">2</span>
+            </a>
+            <a href="#" class="nav-item"><span class="text-muted">⚙️</span> Settings</a>
+            <a href="#" class="nav-item"><span class="text-muted">❔</span> Help Centre</a>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar">
+                <div class="d-flex flex-col">
+                    <span class="fw-bold text-sm">Priya Perera</span>
+                    <span class="text-xs text-muted">Parent / Guardian</span>
+                </div>
+            </div>
+            <button class="btn-signout text-danger">
+                Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="main-wrapper">
+        
+        <!-- TOP HEADER -->
+        <header class="top-header">
+            <div class="d-flex align-center gap-3">
+                <button class="icon-btn mobile-menu-btn" id="mobileToggle">☰</button>
+                <div class="breadcrumbs">
+                    Applications &nbsp;›&nbsp; <strong>New Application</strong> &nbsp;›&nbsp; <strong class="text-dark">Step 2 — Select Schools</strong>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="badge-dot"></div>
+                <div class="d-flex align-center gap-2 cursor-pointer">
+                    <img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User" class="avatar avatar-sm">
+                    <span class="fw-bold text-sm">Priya Perera ▾</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <main class="content">
+            
+            <!-- Title & Discard -->
+            <div class="d-flex justify-between align-start mb-4">
+                <div>
+                    <h1 class="page-title">New Application — Grade 1 · 2026</h1>
+                    <p class="text-muted text-sm m-0">Complete all steps to submit your child's admission application</p>
+                </div>
+                <button class="btn-text">✕ Discard & Exit</button>
+            </div>
+
+            <!-- Horizontal Stepper -->
+            <div class="stepper-horizontal mb-4">
+                <div class="step completed">
+                    <div class="step-icon">✓</div>
+                    <span class="step-label">Select Child</span>
+                </div>
+                <div class="step-line completed"></div>
+                
+                <div class="step active">
+                    <div class="step-icon">2</div>
+                    <span class="step-label">Select Schools</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">3</div>
+                    <span class="step-label">Categories</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">4</div>
+                    <span class="step-label">App. Details</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">5</div>
+                    <span class="step-label">Documents</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">6</div>
+                    <span class="step-label">Declaration</span>
+                </div>
+                <div class="step-line"></div>
+                
+                <div class="step">
+                    <div class="step-icon">7</div>
+                    <span class="step-label">Review & Submit</span>
+                </div>
+            </div>
+
+            <!-- Two Column Layout -->
+            <div class="app-step-grid">
+                
+                <!-- LEFT COLUMN (Form Area) -->
+                <div class="step-main-content">
+                    
+                    <div class="mb-3">
+                        <h2 class="h3 fw-bold mb-1">Step 2 of 7 — Select schools</h2>
+                        <p class="text-muted text-sm">Choose up to 6 schools in order of preference. Your first choice has the highest priority.</p>
+                    </div>
+
+                    <!-- Info Alert -->
+                    <div class="alert-info mb-4">
+                        <div class="text-sm">
+                            <strong>Order matters. If you are selected at more than one school, you will be placed at your highest-preference school. Drag the cards to reorder your choices.</strong>
+                        </div>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="form-group mb-4">
+                        <input type="text" class="form-control form-control-lg" placeholder="Search by school name or district...">
+                    </div>
+
+                    <!-- Selected Schools List (Draggable) -->
+                    <div class="school-list mb-3" id="schoolList">
+                        
+                        <!-- School Item 1 -->
+                        <div class="school-list-item card p-3 d-flex align-center justify-between" draggable="true">
+                            <div class="d-flex align-center gap-3">
+                                <div class="drag-handle"></div>
+                                <div class="d-flex flex-col gap-1">
+                                    <h3 class="fw-bold text-dark m-0 text-md">Ananda College</h3>
+                                    <span class="text-xs text-muted">Colombo District · Government · Admission Open</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-pill-outline-green">Open</span>
+                        </div>
+
+                        <!-- School Item 2 -->
+                        <div class="school-list-item card p-3 d-flex align-center justify-between" draggable="true">
+                            <div class="d-flex align-center gap-3">
+                                <div class="drag-handle"></div>
+                                <div class="d-flex flex-col gap-1">
+                                    <h3 class="fw-bold text-dark m-0 text-md">Nalanda College</h3>
+                                    <span class="text-xs text-muted">Colombo District · Government · Admission Open</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-pill-outline-green">Open</span>
+                        </div>
+
+                        <!-- School Item 3 -->
+                        <div class="school-list-item card p-3 d-flex align-center justify-between" draggable="true">
+                            <div class="d-flex align-center gap-3">
+                                <div class="drag-handle"></div>
+                                <div class="d-flex flex-col gap-1">
+                                    <h3 class="fw-bold text-dark m-0 text-md">St. Thomas' College, Mt. Lavinia</h3>
+                                    <span class="text-xs text-muted">Colombo District · Government · Admission Open</span>
+                                </div>
+                            </div>
+                            <span class="badge badge-pill-outline-green">Open</span>
+                        </div>
+
+                    </div>
+
+                    <!-- Add School Link & Counter -->
+                    <div class="d-flex justify-between align-center mb-4 pb-4 border-bottom">
+                        <a href="#" class="text-primary fw-bold text-sm">Add another school</a>
+                        <span class="text-sm text-muted"><strong>3</strong> of 6 schools selected</span>
+                    </div>
+
+                    <!-- Bottom Actions -->
+                    <div class="bottom-actions d-flex justify-between align-center">
+                        <div class="d-flex gap-3 align-center">
+                            <button class="btn btn-outline px-4">Back</button>
+                            <button class="btn btn-text text-muted">Save as draft</button>
+                        </div>
+                        <button class="btn btn-primary px-4">Next: Select Categories</button>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN (Widgets) -->
+                <aside class="step-sidebar">
+                    
+                    <!-- Progress Widget -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <span class="fw-bold text-sm text-dark">Application Progress</span>
+                        </div>
+                        <div class="text-xs text-muted">Step 2 of 7 — Select Schools</div>
+                        <div class="progress-track">
+                            <div class="progress-fill" style="width: 28%;"></div>
+                        </div>
+                        <p class="text-xs text-muted mt-2 m-0">Good progress! You can select up to 6 schools. Your progress is saved automatically as you go.</p>
+                    </div>
+
+                    <!-- All Steps Widget -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <span class="fw-bold text-sm text-dark">All Steps</span>
+                        </div>
+                        <ul class="step-list">
+                            <li class="step-item completed">
+                                <span class="step-marker">✓</span> Select Child
+                            </li>
+                            <li class="step-item active">
+                                <span class="step-marker">2</span> Select Schools
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">3</span> Categories
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">4</span> Application Details
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">5</span> Documents
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">6</span> Declaration
+                            </li>
+                            <li class="step-item text-muted">
+                                <span class="step-marker">7</span> Review & Submit
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Help Widget -->
+                    <div class="widget-card">
+                        <div class="widget-header">
+                            <span class="fw-bold text-sm text-dark">Need Help?</span>
+                        </div>
+                        <p class="text-xs text-muted mb-3">Not sure which schools to choose? Browse the School Directory to compare locations, admission criteria and available seats.</p>
+                        
+                        <a href="#" class="text-primary text-xs fw-bold mb-2 d-block">Browse School Directory</a>
+                        <a href="#" class="text-primary text-xs fw-bold mb-4 d-block">Visit our Help Centre</a>
+                        
+                        <div class="d-flex flex-col">
+                            <span class="text-xs fw-bold text-dark">Admission Helpline</span>
+                            <span class="text-primary text-xs fw-bold">+94 11 2 785 116</span>
+                        </div>
+                    </div>
+
+                </aside>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="select_school_page.js"></script>
+
+</body>
+</html>

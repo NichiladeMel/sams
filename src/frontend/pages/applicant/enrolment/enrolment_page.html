@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Enrolment Confirmation</title>
+    <link rel="stylesheet" href="enrolment.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- Consistent Light Sidebar -->
+        <aside class="sidebar-light" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand mb-4">
+                    <div class="brand-logo">🎓</div>
+                    <div class="brand-text">
+                        <strong>SAMS</strong>
+                        <span class="text-muted text-xs">Admission Management</span>
+                    </div>
+                </div>
+                
+                <div class="user-profile-widget border-bottom pb-4">
+                    <div class="avatar"><img src="https://ui-avatars.com/api/?name=Priya+Perera&background=random" alt="User"></div>
+                    <div class="user-info">
+                        <span class="fw-bold text-sm">Priya Perera</span>
+                        <span class="text-xs text-muted">Applicant</span>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <span class="nav-label">MAIN</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">㗊</span> Dashboard
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">👥</span> My Children
+                    </a>
+                    <a href="#" class="nav-item active">
+                        <span class="icon">📄</span> My Applications
+                        <span class="badge bg-primary text-white">1</span>
+                    </a>
+                </div>
+
+                <div class="nav-section mt-4">
+                    <span class="nav-label">DISCOVER</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🏛️</span> Browse Schools
+                    </a>
+                </div>
+
+                <div class="nav-section mt-4">
+                    <span class="nav-label">ACCOUNT</span>
+                    <a href="#" class="nav-item">
+                        <span class="icon">🔔</span> Notifications
+                        <span class="badge bg-primary text-white">2</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="icon">👤</span> My Profile
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-text text-muted btn-full text-left">
+                    <span class="icon">➔</span> Log out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <!-- Simplified Top Header for this focused view -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileToggle">☰</button>
+                    <h2 class="header-title">Enrolment Confirmation</h2>
+                </div>
+                <div class="header-right">
+                    <span class="status-indicator">
+                        <span class="dot bg-success"></span> Action required
+                    </span>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <main class="content">
+                <a href="#" class="page-back-link">
+                    <span class="icon">←</span> Back to My Applications
+                </a>
+
+                <!-- ==========================================
+                     STATE 1: INITIAL OFFER VIEW
+                     ========================================== -->
+                <div id="initialStateView">
+                    <!-- Success Offer Card -->
+                    <div class="card card-success-border mb-4 mt-4">
+                        <div class="offer-card-layout">
+                            <div class="offer-details-group">
+                                <div class="avatar-lg bg-light text-muted">🏛️</div>
+                                <div>
+                                    <h2 class="text-success fw-bold mb-1">Congratulations! Aiden has been offered a place.</h2>
+                                    <p class="text-dark fw-bold text-sm mb-3">Royal College, Colombo 7 - Grade 1 Admission 2026</p>
+                                    
+                                    <div class="badge-group">
+                                        <span class="badge badge-grey"><span class="text-muted">🏷️ Admitted under:</span> Distance category</span>
+                                        <span class="badge badge-green-light">☆ Final score: 87 / 100</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="offer-stamp">
+                                <div class="stamp-icon text-success">✓</div>
+                                <span class="text-xs fw-bold text-success">Offer received</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Deadline Warning Card -->
+                    <div class="card card-warning mb-4">
+                        <div class="warning-header mb-2">
+                            <div class="icon-lg text-warning">🕒</div>
+                            <div>
+                                <h3 class="text-warning fw-bold mb-1">You must respond by 15 August 2026</h3>
+                                <span class="badge badge-warning">⏳ 8 days remaining</span>
+                            </div>
+                        </div>
+                        <p class="text-warning text-sm mt-3 border-top-warning pt-3">
+                            If you do not respond before the deadline, your place will be automatically released to the next candidate on the waiting list.
+                        </p>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="action-button-grid">
+                        <button class="btn btn-primary btn-large" id="btnOpenConfirm">
+                            <span class="icon">✓</span> Confirm Enrolment
+                        </button>
+                        <button class="btn btn-outline-danger btn-large" id="btnOpenDecline">
+                            <span class="icon">✕</span> Decline this place
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     STATE 2: POST-CONFIRMATION SUCCESS STATE
+                     ========================================== -->
+                <div id="successStateView" class="hidden mt-4">
+                    <div class="card text-center p-xl">
+                        <div class="success-icon-large mx-auto mb-4">✓</div>
+                        <h1 class="text-success fw-bold mb-3">Enrolment confirmed!</h1>
+                        <p class="text-dark text-sm mb-2"><strong>Aiden Perera</strong> is confirmed for Grade 1 at <strong>Royal College, 2026</strong>.</p>
+                        <p class="text-muted text-xs mb-4">✉ A confirmation has been sent to <strong>priya@email.com</strong></p>
+                        
+                        <div class="reference-block mx-auto mb-4">
+                            <span class="text-xs text-muted uppercase fw-bold mb-1 block">Reference Number</span>
+                            <div class="reference-number">
+                                <span class="text-success">✓</span> SAMS-2026-008847
+                            </div>
+                        </div>
+
+                        <button class="btn btn-primary">
+                            <span class="icon">㗊</span> Go to Dashboard
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         MODALS (Pop-ups)
+         ========================================== -->
+    
+    <!-- Confirm Modal -->
+    <div class="modal-overlay hidden" id="confirmModal">
+        <div class="modal-container modal-sm">
+            <div class="modal-body text-center p-xl">
+                <div class="modal-icon-center bg-primary-light text-primary mx-auto mb-3">✓</div>
+                <h2 class="fw-bold mb-3">Confirm your child's place</h2>
+                <p class="text-muted text-sm mb-4">By confirming, you are accepting the place offered to <strong>Aiden Perera</strong> at <strong>Royal College</strong> for Grade 1, 2026.</p>
+                
+                <div class="reference-block text-left mb-4">
+                    <span class="text-xs text-muted uppercase fw-bold mb-1 block">Reference</span>
+                    <div class="fw-bold text-dark">SAMS-2026-008847</div>
+                </div>
+                
+                <p class="text-danger text-xs text-left fw-bold mb-4">⚠ This action cannot be reversed.</p>
+                
+                <div class="modal-action-grid">
+                    <button class="btn btn-primary" id="btnSubmitConfirm">✓ Confirm</button>
+                    <button class="btn btn-outline close-modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Decline Modal -->
+    <div class="modal-overlay hidden" id="declineModal">
+        <div class="modal-container modal-sm">
+            <div class="modal-body text-center p-xl">
+                <div class="modal-icon-center bg-danger-light text-danger mx-auto mb-3">✕</div>
+                <h2 class="fw-bold mb-3">Decline this offer?</h2>
+                <p class="text-muted text-sm mb-4">Declining will release <strong>Aiden's</strong> place at <strong>Royal College</strong> to the next candidate on the waiting list.</p>
+                
+                <p class="text-danger text-xs text-left fw-bold mb-4">⚠ Once declined, this cannot be undone.</p>
+                
+                <div class="modal-action-grid">
+                    <button class="btn btn-danger" id="btnSubmitDecline">✕ Yes, decline</button>
+                    <button class="btn btn-outline close-modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="enrolment.js"></script>
+</body>
+</html>
