@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Create your SAMS account</title>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. TOP NAVIGATION HEADER
+         ========================================================================== -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- Brand Logo -->
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon-box">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                </div>
+                <span class="brand-title">SAMS</span>
+            </a>
+
+            <!-- Back to Home Link -->
+            <a href="index.html" class="back-home-link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to home</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         2. MAIN AUTHENTICATION CONTAINER
+         ========================================================================== -->
+    <main class="auth-wrapper">
+        <!-- Header Text Area -->
+        <div class="auth-header">
+            <span class="auth-tag">Create account</span>
+            <h1 class="auth-title">Create your SAMS account</h1>
+            <p class="auth-subtitle">Your details must match your National Identity Card so your child's application can be verified.</p>
+        </div>
+
+        <!-- Register Card Box -->
+        <div class="auth-card">
+            <!-- Account Type Badge Banner -->
+            <div class="account-type-banner">
+                <div class="badge-icon-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <span class="badge-title">Parent or Guardian account</span>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registerForm">
+                <!-- NIC Field -->
+                <div class="form-group">
+                    <label for="nicInput" class="form-label">National Identity Card number</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="nicInput" class="form-input" placeholder="199012345678" required>
+                    </div>
+                    <span class="form-helper">Used to verify you are the parent or guardian.</span>
+                </div>
+
+                <!-- Full Name Field -->
+                <div class="form-group">
+                    <label for="fullNameInput" class="form-label">Full name as in your National Identity Card</label>
+                    <div class="input-wrapper">
+                        <input type="text" id="fullNameInput" class="form-input" placeholder="A. P. Perera" required>
+                    </div>
+                </div>
+
+                <!-- Phone Number Field -->
+                <div class="form-group">
+                    <label for="phoneInput" class="form-label">Phone number</label>
+                    <div class="phone-input-wrapper">
+                        <span class="phone-prefix">+94</span>
+                        <input type="tel" id="phoneInput" class="form-input" placeholder="771234567" required>
+                    </div>
+                    <span class="form-helper">We send a verification code and all status alerts here.</span>
+                </div>
+
+                <!-- Residential Address Field -->
+                <div class="form-group">
+                    <label for="addressInput" class="form-label">Residential address</label>
+                    <textarea id="addressInput" class="form-textarea" rows="3" placeholder="No. 42, Temple Road,&#10;Nugegoda, Colombo" required></textarea>
+                    <span class="form-helper">Used for distance-based scoring, so give the address on your NIC.</span>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="emailInput" class="form-label">Email address</label>
+                    <div class="input-wrapper">
+                        <input type="email" id="emailInput" class="form-input" placeholder="you@example.com" required>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="passwordInput" class="form-label">Password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="passwordInput" class="form-input" required>
+                        <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                            <svg id="eyeIconPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="form-helper">At least 8 characters, including a letter and a number.</span>
+                </div>
+
+                <!-- Confirm Password Field -->
+                <div class="form-group">
+                    <label for="confirmPasswordInput" class="form-label">Confirm password</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="confirmPasswordInput" class="form-input" required>
+                        <button type="button" class="toggle-password-btn" id="toggleConfirmPasswordBtn" aria-label="Toggle confirm password visibility">
+                            <svg id="eyeIconConfirm" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Confirmation Checkbox -->
+                <div class="checkbox-group">
+                    <input type="checkbox" id="termsCheck" class="checkbox-input" required>
+                    <label for="termsCheck" class="checkbox-label">
+                        I confirm the details above are accurate and accept the SAMS <a href="#terms">terms of use</a> and <a href="#privacy">privacy policy</a>.
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <span>Create account</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+        </div>
+
+        <!-- Subtext below card -->
+        <p class="auth-bottom-subtext">
+            Already have an account? <a href="login.html">Sign in</a>
+        </p>
+    </main>
+
+    <!-- Custom JS -->
+    <script src="js/register.js"></script>
+</body>
+</html>
+
