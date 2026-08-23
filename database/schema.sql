@@ -1,6 +1,7 @@
+CREATE DATABASE IF NOT EXISTS sams;
 USE sams;
 
-CREATE TABLE applicant (
+CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
@@ -15,7 +16,7 @@ CREATE TABLE applicant (
     deleted_at DATETIME
 );
 
-CREATE TABLE religion (
+CREATE TABLE IF NOT EXISTS religion (
     code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O
     label  VARCHAR(20) NOT NULL
 );
@@ -27,7 +28,7 @@ INSERT INTO religion (code, label) VALUES
 ('H', 'Hindu'),
 ('O', 'Other');
 
-CREATE TABLE child (
+CREATE TABLE IF NOT EXISTS child (
     id INT AUTO_INCREMENT PRIMARY KEY,
     first_name VARCHAR(25) NOT NULL,
     last_name VARCHAR(30) NOT NULL,
@@ -42,7 +43,7 @@ CREATE TABLE child (
     FOREIGN KEY (religion) REFERENCES religion(code)
 );
 
-CREATE TABLE applicant_child (
+CREATE TABLE IF NOT EXISTS applicant_child (
     child_id INT NOT NULL,
     applicant_id INT NOT NULL,
     relationship CHAR(1), -- M-mother F-father G-guardian
@@ -52,7 +53,7 @@ CREATE TABLE applicant_child (
     FOREIGN KEY (applicant_id) REFERENCES applicant(id)
 );
 
-CREATE TABLE institution (
+CREATE TABLE IF NOT EXISTS institution (
     institution_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     email VARCHAR(150),
@@ -67,7 +68,7 @@ CREATE TABLE institution (
     deleted_at DATETIME
 );
 
-CREATE TABLE mis_consumer (
+CREATE TABLE IF NOT EXISTS mis_consumer (
     mis_id INT AUTO_INCREMENT  PRIMARY KEY,
     institution_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -81,40 +82,55 @@ CREATE TABLE mis_consumer (
     deleted_at DATETIME
 );
 
-CREATE TABLE official_user (
+CREATE TABLE IF NOT EXISTS role_type (
+    role_id  INT PRIMARY KEY,
+    label    VARCHAR(20) NOT NULL
+);
+
+INSERT INTO role_type (role_id, label) VALUES
+(1, 'admin'),
+(2, 'board_member');
+
+CREATE TABLE IF NOT EXISTS official_user (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150),
     phone VARCHAR(10),
+    role_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     password_hash VARCHAR(255) NOT NULL,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME
+    deleted_at DATETIME,
+    FOREIGN KEY (role_id) REFERENCES role_type(role_id),
+    UNIQUE (id, role_id)
 );
 
-CREATE TABLE platform_admin (
+CREATE TABLE IF NOT EXISTS platform_admin (
     id INT PRIMARY KEY,
-    FOREIGN KEY (id) REFERENCES admin(id)
+    role_id INT NOT NULL CHECK (role_id = 1),
+    FOREIGN KEY (id, role_id) REFERENCES official_user(id, role_id)
 );
 
-CREATE TABLE institution_admin (
+CREATE TABLE IF NOT EXISTS institution_admin (
     id INT PRIMARY KEY,
+    role_id INT NOT NULL CHECK (role_id = 1),
     institution_id  INT NOT NULL,
-    FOREIGN KEY (id) REFERENCES admin(id),
+    FOREIGN KEY (id, role_id) REFERENCES official_user(id, role_id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
-CREATE TABLE board_member (
+CREATE TABLE IF NOT EXISTS board_member (
     id INT PRIMARY KEY,
+    role_id INT NOT NULL CHECK (role_id = 2),
     institution_id INT NOT NULL,
-    FOREIGN KEY (id) REFERENCES official_user(id),
+    FOREIGN KEY (id, role_id) REFERENCES official_user(id, role_id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
-CREATE TABLE application_template (
+CREATE TABLE IF NOT EXISTS application_template (
     id INT AUTO_INCREMENT PRIMARY KEY,
     title VARCHAR(50) NOT null,
     description TEXT,
@@ -124,7 +140,7 @@ CREATE TABLE application_template (
     deleted_at DATETIME
 );
 
-CREATE TABLE admission_round (
+CREATE TABLE IF NOT EXISTS admission_round (
 	admission_round_id INT AUTO_increment PRIMARY KEY,
     -- admission_round_code CHAR(7),   -- year_num, 2026_01
     max_school_preferences INT,
@@ -141,7 +157,7 @@ CREATE TABLE admission_round (
     FOREIGN KEY (application_template_id) REFERENCES application_template(id)
 );
 
-CREATE TABLE application (
+CREATE TABLE IF NOT EXISTS application (
     application_id INT AUTO_INCREMENT PRIMARY KEY,
     child_id INT NOT NULL,
     admission_round_id INT NOT NULL,
@@ -159,7 +175,7 @@ CREATE TABLE application (
     FOREIGN KEY (marked_fraud_by) REFERENCES board_member(id)
 );
 
-CREATE TABLE institution_admission_round (
+CREATE TABLE IF NOT EXISTS institution_admission_round (
     institution_admission_round_id INT AUTO_INCREMENT PRIMARY KEY,
     institution_id INT NOT NULL,
     admission_round_id INT NOT NULL,
@@ -172,7 +188,7 @@ CREATE TABLE institution_admission_round (
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 
-CREATE TABLE institution_religious_quota (
+CREATE TABLE IF NOT EXISTS institution_religious_quota (
     institution_admission_round_id INT NOT NULL,
     religion CHAR(1) NOT NULL, -- B-buddhist C-christian M-muslim H-hindu O-other
     percentage DECIMAL(5,2),
@@ -185,7 +201,7 @@ CREATE TABLE institution_religious_quota (
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
 );
 
-CREATE TABLE review_board (
+CREATE TABLE IF NOT EXISTS review_board (
     board_id INT AUTO_INCREMENT PRIMARY KEY,
     institution_admission_round_id INT NOT NULL,
     board_number INT,
@@ -199,7 +215,7 @@ CREATE TABLE review_board (
     FOREIGN KEY (president_id) REFERENCES board_member(id)
 );
 
-CREATE TABLE review_board_members (
+CREATE TABLE IF NOT EXISTS review_board_members (
     board_id INT NOT NULL,
     board_member_id INT NOT NULL,
     joined_at DATETIME,
@@ -209,7 +225,7 @@ CREATE TABLE review_board_members (
     FOREIGN KEY (board_member_id) REFERENCES board_member(id)
 );
 
-CREATE TABLE evaluation_level (
+CREATE TABLE IF NOT EXISTS evaluation_level (
     evaluation_level_id INT AUTO_INCREMENT PRIMARY KEY,
     admission_round_id INT NOT NULL,
     name VARCHAR(50),
@@ -222,7 +238,7 @@ CREATE TABLE evaluation_level (
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 
-CREATE TABLE session (
+CREATE TABLE IF NOT EXISTS session (
     session_id INT AUTO_INCREMENT PRIMARY KEY,
     opened_at DATETIME,
     signed_off_at DATETIME NULL,
@@ -236,7 +252,7 @@ CREATE TABLE session (
     FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
 );
 
-CREATE TABLE session_writers (
+CREATE TABLE IF NOT EXISTS session_writers (
     session_id INT NOT NULL,
     board_member_id INT NOT NULL,
     PRIMARY KEY (session_id, board_member_id),
@@ -244,7 +260,7 @@ CREATE TABLE session_writers (
     FOREIGN KEY (board_member_id) REFERENCES board_member(id)
 );
 
-CREATE TABLE review_board_assignment (
+CREATE TABLE IF NOT EXISTS review_board_assignment (
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
     PRIMARY KEY (board_id, evaluation_level_id),
@@ -252,7 +268,7 @@ CREATE TABLE review_board_assignment (
     FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
 );
 
-CREATE TABLE application_board_allocation (
+CREATE TABLE IF NOT EXISTS application_board_allocation (
 	id INT auto_increment primary key,
     evaluation_level_id INT NOT NULL,
     application_id INT NOT NULL,
@@ -263,7 +279,7 @@ CREATE TABLE application_board_allocation (
     FOREIGN KEY (application_id) REFERENCES application(application_id)
 );
 
-CREATE TABLE comments (
+CREATE TABLE IF NOT EXISTS comments (
 	id INT AUTO_INCREMENT PRIMARY key,
     board_id INT NOT NULL,
     application_id INT NOT NULL,
@@ -277,9 +293,7 @@ CREATE TABLE comments (
     FOREIGN KEY (application_id) REFERENCES application(application_id)
 );
 
--- --------------------------
-
-CREATE TABLE form (
+CREATE TABLE IF NOT EXISTS form (
     form_id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(150) NOT NULL,
     is_required BOOLEAN NOT NULL DEFAULT FALSE,
@@ -292,7 +306,7 @@ CREATE TABLE form (
     FOREIGN KEY (application_template_id) REFERENCES application_template(id)
 );
 
-CREATE TABLE category (
+CREATE TABLE IF NOT EXISTS category (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
@@ -305,7 +319,7 @@ CREATE TABLE category (
     FOREIGN KEY (form_id) REFERENCES form(form_id)
 );
 
-CREATE TABLE field (
+CREATE TABLE IF NOT EXISTS field (
     field_id INT AUTO_INCREMENT PRIMARY KEY,
     field_type VARCHAR(20) NOT NULL,       -- 'data' or 'document'
     label VARCHAR(150) NOT NULL,
@@ -321,7 +335,7 @@ CREATE TABLE field (
     UNIQUE (field_id, field_type)
 );
 
-CREATE TABLE data_field (
+CREATE TABLE IF NOT EXISTS data_field (
     field_id INT PRIMARY KEY,
     field_type VARCHAR(20) NOT NULL CHECK (field_type = 'data'),
     data_type VARCHAR(20) NOT NULL,
@@ -329,14 +343,14 @@ CREATE TABLE data_field (
     FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
 );
 
-CREATE TABLE document_field (
+CREATE TABLE IF NOT EXISTS document_field (
     field_id INT PRIMARY KEY,
     field_type VARCHAR(20) NOT NULL CHECK (field_type = 'document'),
     document_type TEXT,
     FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
 );
 
-CREATE TABLE options (
+CREATE TABLE IF NOT EXISTS options (
     option_id INT AUTO_INCREMENT PRIMARY KEY,
     field_id INT NOT NULL,
     field_type VARCHAR(20) NOT NULL CHECK (field_type = 'data'),
@@ -345,7 +359,7 @@ CREATE TABLE options (
     FOREIGN KEY (field_id, field_type) REFERENCES field(field_id, field_type)
 );
 
-CREATE TABLE form_field (
+CREATE TABLE IF NOT EXISTS form_field (
     form_id INT NOT NULL,
     field_id INT NOT NULL,
     PRIMARY KEY (form_id, field_id),
@@ -353,7 +367,7 @@ CREATE TABLE form_field (
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
-CREATE TABLE application_category (		-- previously called 'selects'
+CREATE TABLE IF NOT EXISTS application_category (		-- previously called 'selects'
     application_id INT NOT NULL,
     category_id INT NOT NULL,
     score DECIMAL(6,2),
@@ -362,7 +376,7 @@ CREATE TABLE application_category (		-- previously called 'selects'
     FOREIGN KEY (category_id) REFERENCES category(id)
 );
 
-CREATE TABLE response (
+CREATE TABLE IF NOT EXISTS response (
     application_id INT NOT NULL,
     field_id INT NOT NULL,
     final_verification VARCHAR(30),
@@ -370,7 +384,7 @@ CREATE TABLE response (
     FOREIGN KEY (application_id) REFERENCES application(application_id),
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
-CREATE TABLE data_response (
+CREATE TABLE IF NOT EXISTS data_response (
     application_id INT NOT NULL,
     field_id INT NOT NULL,
     value VARCHAR(500),
@@ -378,7 +392,7 @@ CREATE TABLE data_response (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
-CREATE TABLE document_response (
+CREATE TABLE IF NOT EXISTS document_response (
     application_id INT NOT NULL,
     field_id INT NOT NULL,
     file_path VARCHAR(255),
@@ -388,7 +402,7 @@ CREATE TABLE document_response (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
-CREATE TABLE evaluate_field (
+CREATE TABLE IF NOT EXISTS evaluate_field (
     evaluation_level_id INT NOT NULL,
     field_id INT NOT NULL,
     type VARCHAR(30),
@@ -397,7 +411,7 @@ CREATE TABLE evaluate_field (
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
-CREATE TABLE session_verifies_field (
+CREATE TABLE IF NOT EXISTS session_verifies_field (
     session_id INT NOT NULL,
     application_id INT NOT NULL,
     field_id INT NOT NULL,
@@ -409,9 +423,7 @@ CREATE TABLE session_verifies_field (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
--- ---------
-
-CREATE TABLE institution_preference (
+CREATE TABLE IF NOT EXISTS institution_preference (
     application_id INT NOT NULL,
     institution_id INT NOT NULL,
     preference_number INT,
@@ -422,7 +434,7 @@ CREATE TABLE institution_preference (
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
-CREATE TABLE enrollment (
+CREATE TABLE IF NOT EXISTS enrollment (
     application_id INT NOT NULL,
     institution_admission_round_id INT NOT NULL,
     enrollment_timestamp DATETIME,
@@ -431,9 +443,7 @@ CREATE TABLE enrollment (
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
 );
 
--- ---------------------
-
-CREATE TABLE list (
+CREATE TABLE IF NOT EXISTS list (
     list_id INT AUTO_INCREMENT PRIMARY KEY,
     list_name VARCHAR(150),
     institution_admission_round_id  INT NOT NULL,
@@ -444,7 +454,7 @@ CREATE TABLE list (
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
 );
 
-CREATE TABLE enlisted_applications (
+CREATE TABLE IF NOT EXISTS enlisted_applications (
     list_id INT NOT NULL,
     application_id INT NOT NULL,
     list_rank INT,
@@ -455,7 +465,7 @@ CREATE TABLE enlisted_applications (
     FOREIGN KEY (category_id) REFERENCES category(id)
 );
 
-CREATE TABLE appeal (
+CREATE TABLE IF NOT EXISTS appeal (
     appeal_id INT AUTO_INCREMENT PRIMARY KEY,
     applicant_id int NOT NULL,
     list_id INT NOT NULL,
@@ -465,9 +475,8 @@ CREATE TABLE appeal (
     FOREIGN KEY (applicant_id) REFERENCES applicant(id),
     FOREIGN KEY (list_id) REFERENCES list(list_id)
 );
--- ------------------
 
-CREATE TABLE notification_log (
+CREATE TABLE IF NOT EXISTS notification_log (
 	id INT AUTO_increment primary key,
     institution_admission_round_id INT NOT NULL,
     application_id INT NOT NULL,
