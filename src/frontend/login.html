@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SAMS | Log in to SAMS</title>
+    <!-- Icon Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/login.css">
 </head>
@@ -17,19 +19,14 @@
             <!-- Brand Logo -->
             <a href="index.html" class="brand-logo">
                 <div class="brand-icon-box">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                    </svg>
+                    <i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i>
                 </div>
                 <span class="brand-title">SAMS</span>
             </a>
 
             <!-- Back to Home Link -->
             <a href="index.html" class="back-home-link">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="19" y1="12" x2="5" y2="12"></line>
-                    <polyline points="12 19 5 12 12 5"></polyline>
-                </svg>
+                <i class="fa-solid fa-arrow-left" style="font-size: 16px;"></i>
                 <span>Back to home</span>
             </a>
         </div>
@@ -52,32 +49,18 @@
             <span class="tab-section-label">I am signing in as</span>
             <div class="tab-switcher-container">
                 <button type="button" class="tab-btn active" id="tabParent">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                        <circle cx="9" cy="7" r="4"></circle>
-                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                    </svg>
+                    <i class="fa-solid fa-users" style="font-size: 16px;"></i>
                     <span>Parent or Guardian</span>
                 </button>
                 <button type="button" class="tab-btn" id="tabOfficial">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M3 21h18"></path>
-                        <path d="M5 21V7l8-4 8 4v14"></path>
-                        <path d="M9 18h6"></path>
-                        <path d="M9 14h6"></path>
-                    </svg>
+                    <i class="fa-solid fa-building-columns" style="font-size: 16px;"></i>
                     <span>School Official</span>
                 </button>
             </div>
 
             <!-- Amber Notice Box (Appears only for School Official) -->
             <div class="amber-notice-box" id="amberNoticeBox">
-                <svg class="amber-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
-                </svg>
+                <i class="fa-solid fa-circle-info amber-icon" style="font-size: 18px;"></i>
                 <span>School official accounts cannot be created here — the Ministry of Education issues them. Sign in with the official email address registered for your school.</span>
             </div>
 
@@ -102,10 +85,7 @@
                     <div class="input-wrapper">
                         <input type="password" id="passwordInput" class="form-input" placeholder="" required>
                         <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
-                            <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                <circle cx="12" cy="12" r="3"></circle>
-                            </svg>
+                            <i id="eyeIcon" class="fa-solid fa-eye" style="font-size: 18px;"></i>
                         </button>
                     </div>
                 </div>
@@ -119,18 +99,13 @@
                 <!-- Submit Button -->
                 <button type="submit" class="submit-btn">
                     <span>Sign in</span>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="5" y1="12" x2="19" y2="12"></line>
-                        <polyline points="12 5 19 12 12 19"></polyline>
-                    </svg>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 16px;"></i>
                 </button>
             </form>
 
             <!-- Security Notice -->
             <div class="security-notice">
-                <svg class="security-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                </svg>
+                <i class="fa-solid fa-shield-halved security-icon" style="font-size: 14px;"></i>
                 <span>Never share your password. SAMS officers will not ask for it by phone or SMS.</span>
             </div>
         </div>
@@ -141,7 +116,7 @@
         </p>
     </main>
 
-    <!-- Custom JS -->
+    <!-- JS -->
     <script src="js/login.js"></script>
 </body>
 </html>

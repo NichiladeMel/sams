@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS child (
     last_name VARCHAR(30) NOT NULL,
     gender CHAR(1), -- M-male F-female
     religion CHAR(1),
-    birth_certificate_no VARCHAR(6) NOT NULL, -- check real number of digits
+    birth_certificate_no VARCHAR(6) NOT NULL UNIQUE, -- check real number of digits
     dob DATE NOT null,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,

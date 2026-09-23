@@ -1,65 +1,140 @@
-/**
- * SAMS Register Account Page Script (register.js)
- * Handles password visibility toggles, form validation, and submission handlers.
- */
+// register.js
+// Handles the applicant registration form on register.html.
+// Talks to POST /api/auth/register — this endpoint does not exist in
+// index.php's dispatcher yet (only students/applications/admins/boards
+// are wired up), so this will 404 until that route is added.
 
-document.addEventListener('DOMContentLoaded', () => {
-    // Password Elements
-    const passwordInput = document.getElementById('passwordInput');
-    const togglePasswordBtn = document.getElementById('togglePasswordBtn');
-    const eyeIconPassword = document.getElementById('eyeIconPassword');
+const registerForm = document.getElementById('registerForm');
+const errorBox = document.getElementById('registerErrorMessage');
 
-    // Confirm Password Elements
-    const confirmPasswordInput = document.getElementById('confirmPasswordInput');
-    const toggleConfirmPasswordBtn = document.getElementById('toggleConfirmPasswordBtn');
-    const eyeIconConfirm = document.getElementById('eyeIconConfirm');
+function setupPasswordToggle(inputEl, buttonEl, iconEl) {
+    if (!inputEl || !buttonEl || !iconEl) return;
 
-    const registerForm = document.getElementById('registerForm');
+    buttonEl.addEventListener('click', () => {
+        const isPassword = inputEl.type === 'password';
+        inputEl.type = isPassword ? 'text' : 'password';
 
-    /**
-     * Helper to toggle password input type & eye icon SVG
-     */
-    function setupPasswordToggle(inputEl, buttonEl, svgEl) {
-        if (!inputEl || !buttonEl || !svgEl) return;
+        iconEl.classList.toggle('fa-eye', isPassword);
+        iconEl.classList.toggle('fa-eye-slash', !isPassword);
+    });
+}
 
-        buttonEl.addEventListener('click', () => {
-            const isPassword = inputEl.type === 'password';
-            inputEl.type = isPassword ? 'text' : 'password';
+setupPasswordToggle(
+    document.getElementById('passwordInput'),
+    document.getElementById('togglePasswordBtn'),
+    document.getElementById('eyeIconPassword')
+);
+setupPasswordToggle(
+    document.getElementById('confirmPasswordInput'),
+    document.getElementById('toggleConfirmPasswordBtn'),
+    document.getElementById('eyeIconConfirm')
+);
 
-            if (isPassword) {
-                // Open Eye Icon
-                svgEl.innerHTML = `
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                `;
-            } else {
-                // Eye Off Icon
-                svgEl.innerHTML = `
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                `;
-            }
-        });
+function showError(message) {
+    errorBox.textContent = message;
+    errorBox.style.display = 'block';
+}
+
+function clearError() {
+    errorBox.textContent = '';
+    errorBox.style.display = 'none';
+}
+
+function isValidNic(nic) {
+    return /^([0-9]{9}[VvXx]|[0-9]{12})$/.test(nic);
+}
+
+function isValidPassword(password) {
+    return password.length >= 8
+        && /[A-Za-z]/.test(password)
+        && /[0-9]/.test(password);
+}
+
+function normalizePhoneNumber(rawInput) {
+    const digitsOnly = rawInput.replace(/\D/g, ''); 
+
+    if (/^07[0-9]{8}$/.test(digitsOnly)) {
+        return digitsOnly; // already correctly formatted
+    }
+    if (/^7[0-9]{8}$/.test(digitsOnly)) {
+        return '0' + digitsOnly; // add the missing leading zero
+    }
+    return null;
+}
+
+registerForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+
+    const nic = document.getElementById('nicInput').value.trim();
+    const fullName = document.getElementById('fullNameInput').value.trim();
+    const rawPhone = document.getElementById('phoneInput').value.trim();
+    const address = document.getElementById('addressInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passwordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+    const termsAccepted = document.getElementById('termsCheck').checked;
+
+
+    if (!isValidNic(nic)) {
+        showError('Enter a valid NIC — either 9 digits followed by V/X, or 12 digits.');
+        return;
     }
 
-    setupPasswordToggle(passwordInput, togglePasswordBtn, eyeIconPassword);
-    setupPasswordToggle(confirmPasswordInput, toggleConfirmPasswordBtn, eyeIconConfirm);
-
-    // Form Submission Handling
-    if (registerForm) {
-        registerForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-
-            if (passwordInput.value !== confirmPasswordInput.value) {
-                alert('Passwords do not match. Please verify your passwords.');
-                return;
-            }
-
-            // Redirect to Login page upon successful account creation
-            window.location.href = 'login.html';
-        });
+    const normalizedPhone = normalizePhoneNumber(rawPhone);
+    if (normalizedPhone === null) {
+        showError('Enter a valid mobile number, e.g. 0771234567 or 771234567.');
+        return;
     }
 
-    console.log('SAMS Register Page logic initialized.');
+    if (password !== confirmPassword) {
+        showError('Password and confirmation do not match.');
+        return;
+    }
+
+    if (!isValidPassword(password)) {
+        showError('Password must be at least 8 characters and include a letter and a number.');
+        return;
+    }
+
+    if (!termsAccepted) {
+        showError('You must accept the terms of use and privacy policy.');
+        return;
+    }
+
+    const payload = {
+        nic: nic,
+        fullName: fullName,
+        phone: normalizedPhone,
+        address: address,
+        email: email,
+        password: password
+    };
+
+    const submitButton = registerForm.querySelector('.submit-btn');
+    submitButton.disabled = true;
+
+    try {
+        const response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            showError(result.message || 'Registration failed. Please try again.');
+            submitButton.disabled = false;
+            return;
+        }
+
+        // Registration succeeded. Do not log the user in automatically —
+        // send them to login as a deliberate next step.
+        window.location.href = '../login.html?registered=1';
+
+    } catch (networkError) {
+        showError('Could not reach the server. Check your connection and try again.');
+        submitButton.disabled = false;
+    }
 });
-
