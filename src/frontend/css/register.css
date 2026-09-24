@@ -205,6 +205,14 @@ a:hover {
     color: var(--color-text-main);
 }
 
+/* Error Message */
+.form-error-message {
+    color: #dc2626;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
 /* Form Controls */
 .form-group {
     margin-bottom: 1.4rem;
@@ -381,5 +389,24 @@ a:hover {
 
 .auth-bottom-subtext a {
     font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   7. WIDE VIEWPORT: TWO-COLUMN FORM LAYOUT
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+    .auth-card {
+        max-width: 800px;
+    }
+
+    .form-columns {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .form-col {
+        flex: 1;
+        min-width: 0;
+    }
 }
 
