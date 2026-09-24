@@ -45,11 +45,18 @@ INSERT INTO mis_consumer (mis_id, institution_id, is_active, webhook_url, api_ke
 
 -- ---------- official_user ----------
 INSERT INTO official_user (id, nic, name, email, phone, role_id, is_active, password_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, '197511122334', 'Priya Rajapaksa',       'priya.r@sams.gov.lk',   '0771112223', 1, TRUE, '$2b$12$officialhash0000000001', FALSE, '2025-06-01 08:00:00', '2025-06-01 08:00:00', NULL),
-(2, '198022233445', 'Sunil Wickramasinghe',  'sunil.w@royal.edu.lk',  '0772223334', 1, TRUE, '$2b$12$officialhash0000000002', FALSE, '2025-06-01 08:05:00', '2025-06-01 08:05:00', NULL),
-(3, '198533344556', 'Malini Gunawardena',    'malini.g@royal.edu.lk', '0773334445', 2, TRUE, '$2b$12$officialhash0000000003', FALSE, '2025-06-01 08:10:00', '2025-06-01 08:10:00', NULL),
-(4, '199044455667', 'Ajith Kumara',          'ajith.k@royal.edu.lk',  '0774445556', 2, TRUE, '$2b$12$officialhash0000000004', FALSE, '2025-06-01 08:15:00', '2025-06-01 08:15:00', NULL),
-(5, '197655566778', 'Nadeeka Rathnayake',    'nadeeka.r@visakha.edu.lk','0775556667', 2, TRUE, '$2b$12$officialhash0000000005', FALSE, '2025-06-01 08:20:00', '2025-06-01 08:20:00', NULL);
+(1, '197511122334', 'Priya Rajapaksa',       'priya.r@sams.gov.lk',   '0771112223', 1, TRUE, '$2y$12$MQrXnSVuoZnzvJIR9DifhuGU3zN5rxZuf8u9SAMHtRm0dqAfxX1c6', FALSE, '2025-06-01 08:00:00', '2025-06-01 08:00:00', NULL),
+(2, '198022233445', 'Sunil Wickramasinghe',  'sunil.w@royal.edu.lk',  '0772223334', 1, TRUE, '$2y$12$4xZZY.7Bkbz4k8pgGElFp.khCMrxqVk5vDrb/WaF7FMbv/z7ITryu', FALSE, '2025-06-01 08:05:00', '2025-06-01 08:05:00', NULL),
+(3, '198533344556', 'Malini Gunawardena',    'malini.g@royal.edu.lk', '0773334445', 2, TRUE, '$2y$12$.hAfJX2pwfMBC5LUED079ecu95/.WVETHtK4S4DkYO533DUwLy0cG', FALSE, '2025-06-01 08:10:00', '2025-06-01 08:10:00', NULL),
+(4, '199044455667', 'Ajith Kumara',          'ajith.k@royal.edu.lk',  '0774445556', 2, TRUE, '$2y$12$z55kFz82kj..bZ9eh0dLzu6KwY7jkWcGI6LqINxmwqs0oCEOtpz82', FALSE, '2025-06-01 08:15:00', '2025-06-01 08:15:00', NULL),
+(5, '197655566778', 'Nadeeka Rathnayake',    'nadeeka.r@visakha.edu.lk','0775556667', 2, TRUE, '$2y$12$u.akTyW3MRFSQAm/w4f7keaq5dDPqaGA.WjvH0XVb2tRk.ebkwbCi', FALSE, '2025-06-01 08:20:00', '2025-06-01 08:20:00', NULL);
+
+-- official_user passwords:
+-- 1 => 'PriyaPass123'
+-- 2 => 'SunilPass123'
+-- 3 => 'MaliniPass123'
+-- 4 => 'AjithPass123'
+-- 5 => 'NadeekaPass123'
 
 -- ---------- platform_admin / institution_admin / board_member ----------
 INSERT INTO platform_admin (id, role_id) VALUES

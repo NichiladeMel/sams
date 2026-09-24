@@ -1,4 +1,3 @@
-#PDO connection_aborted
 <?php
 declare(strict_types=1);
 

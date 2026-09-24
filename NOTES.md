@@ -6,3 +6,4 @@
 - fault: diagram needs to be broken down
 - new diagrams need to be added to the proposal (ER, Activity diagrams etc.)
 - different business processes need to be identified
+- no one can be both a board member and an admin
