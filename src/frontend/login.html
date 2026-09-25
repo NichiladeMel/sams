@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Log in to SAMS</title>
+    <!-- Icon Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. TOP NAVIGATION HEADER
+         ========================================================================== -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- Brand Logo -->
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i>
+                </div>
+                <span class="brand-title">SAMS</span>
+            </a>
+
+            <!-- Back to Home Link -->
+            <a href="index.html" class="back-home-link">
+                <i class="fa-solid fa-arrow-left" style="font-size: 16px;"></i>
+                <span>Back to home</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         2. MAIN AUTHENTICATION CONTAINER
+         ========================================================================== -->
+    <main class="auth-wrapper">
+        <!-- Header Text Area -->
+        <div class="auth-header">
+            <h1 class="auth-title">Log in to SAMS</h1>
+            <p class="auth-subtitle">Choose how you use SAMS, then enter your credentials.</p>
+        </div>
+
+        <!-- Auth Card Box -->
+        <div class="auth-card">
+            <!-- Tab Switcher -->
+            <span class="tab-section-label">I am signing in as</span>
+            <div class="tab-switcher-container">
+                <button type="button" class="tab-btn active" id="tabParent">
+                    <i class="fa-solid fa-users" style="font-size: 16px;"></i>
+                    <span>Parent or Guardian</span>
+                </button>
+                <button type="button" class="tab-btn" id="tabOfficial">
+                    <i class="fa-solid fa-building-columns" style="font-size: 16px;"></i>
+                    <span>School Official</span>
+                </button>
+            </div>
+
+            <!-- Notice Boxes -->
+            <div id="registeredBanner" class="form-success-message" style="display: none;">
+                Account created successfully — please sign in.
+            </div>
+            <div id="loginErrorMessage" class="form-error-message" style="display: none;"></div>
+
+            <!-- Amber Notice Box (Appears only for School Official) -->
+            <div class="amber-notice-box" id="amberNoticeBox">
+                <i class="fa-solid fa-circle-info amber-icon" style="font-size: 18px;"></i>
+                <span>School official accounts cannot be created here, the Ministry of Education issues them. Sign in with National Identity Certificate (NIC) Number.</span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <!-- Identity Field -->
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label for="identityInput" class="form-label" id="identityLabel">National Identity Card (NIC) number</label>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="text" id="identityInput" class="form-input" placeholder="ex: 199012345678" required>
+                    </div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <div class="form-label-row">
+                        <label for="passwordInput" class="form-label">Password</label>
+                        <a href="forgot-password.html" class="forgot-link">Forgot password?</a>
+                    </div>
+                    <div class="input-wrapper">
+                        <input type="password" id="passwordInput" class="form-input" placeholder="" required>
+                        <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                            <i id="eyeIcon" class="fa-solid fa-eye" style="font-size: 18px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Checkbox -->
+                <div class="checkbox-group">
+                    <input type="checkbox" id="rememberMe" class="checkbox-input">
+                    <label for="rememberMe" class="checkbox-label">Keep me signed in on this device</label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn">
+                    <span>Sign in</span>
+                    <i class="fa-solid fa-arrow-right" style="font-size: 16px;"></i>
+                </button>
+            </form>
+
+            <!-- Security Notice -->
+            <div class="security-notice">
+                <i class="fa-solid fa-shield-halved security-icon" style="font-size: 14px;"></i>
+                <span>Never share your password. SAMS officers will not ask for it by phone or SMS.</span>
+            </div>
+        </div>
+
+        <!-- Subtext below card -->
+        <p class="auth-bottom-subtext" id="authBottomSubtext">
+            Don't have an account? <a href="register.html">Create one</a>
+        </p>
+    </main>
+
+    <!-- JS -->
+    <script src="js/login.js"></script>
+</body>
+</html>
+

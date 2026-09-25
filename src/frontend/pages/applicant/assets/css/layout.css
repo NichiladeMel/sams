@@ -1,0 +1,110 @@
+/* ==========================================================================
+   SAMS SHARED APPLICANT PORTAL LAYOUT
+   ========================================================================== */
+
+.app-layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.content-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-xl) 0;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 var(--space-lg);
+}
+
+/* Use these modifiers instead of redefining .container per page. */
+.container-narrow { max-width: 900px; }
+.container-medium { max-width: 1000px; }
+.container-wide { max-width: 1200px; }
+.container-document { max-width: 800px; }
+
+/* Sidebar */
+.sidebar {
+    width: 260px;
+    background-color: var(--surface-color);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    z-index: 40;
+    transition: transform var(--transition);
+}
+
+.sidebar-brand {
+    height: 70px;
+    display: flex;
+    align-items: center;
+    padding: 0 var(--space-lg);
+    gap: var(--space-sm);
+    color: var(--primary-color);
+    font-size: 1.25rem;
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: var(--space-md) var(--space-sm);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    overflow-y: auto;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-md);
+    color: var(--text-muted);
+    border-radius: var(--radius-md);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.nav-item:hover { background-color: var(--bg-color); color: var(--text-main); }
+.nav-item.active { background-color: var(--primary-light); color: var(--primary-color); }
+.sidebar-bottom { padding: var(--space-md) var(--space-sm); border-top: 1px solid var(--border-color); }
+.nav-logout:hover { color: var(--danger-color); background-color: var(--danger-bg); }
+
+/* Default mobile-only topbar used by most Applicant pages.
+   Dashboard overrides this because its current topbar is a desktop component. */
+.topbar {
+    display: none;
+    height: 60px;
+    background-color: var(--surface-color);
+    border-bottom: 1px solid var(--border-color);
+    align-items: center;
+    padding: 0 var(--space-lg);
+}
+
+.mobile-menu-btn { color: var(--text-main); }
+.topbar-brand-mobile { font-weight: 700; color: var(--primary-color); margin-left: var(--space-md); }
+
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: -260px;
+        box-shadow: var(--shadow-md);
+    }
+
+    .sidebar.open { transform: translateX(260px); }
+    .topbar { display: flex; }
+}

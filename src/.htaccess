@@ -1,0 +1,10 @@
+# dev-only JWT signing secret so login works out of the box:
+SetEnv JWT_SECRET "f0a0d65e54f05d0ffc7344c1f91ac15f1b6180d8872c1c4aa24ffd67d9f25849"
+
+RewriteEngine On
+
+RewriteRule ^$ frontend/index.html [L]
+
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^api/(.*)$ api/index.php [QSA,L]

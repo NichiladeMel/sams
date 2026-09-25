@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAMS | Create your SAMS account</title>
+    <!-- Icon Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/register.css">
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. TOP NAVIGATION HEADER
+         ========================================================================== -->
+    <header class="top-header">
+        <div class="header-container">
+            <!-- Brand Logo -->
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i>
+                </div>
+                <span class="brand-title">SAMS</span>
+            </a>
+
+            <!-- Back to Home Link -->
+            <a href="index.html" class="back-home-link">
+                <i class="fa-solid fa-arrow-left" style="font-size: 16px;"></i>
+                <span>Back to home</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         2. MAIN AUTHENTICATION CONTAINER
+         ========================================================================== -->
+    <main class="auth-wrapper">
+        <!-- Header Text Area -->
+        <div class="auth-header">
+            <span class="auth-tag">Create account</span>
+            <h1 class="auth-title">Create your SAMS account</h1>
+            <p class="auth-subtitle">Your details must match your National Identity Card so your child's application can be verified.</p>
+        </div>
+
+        <!-- Register Card Box -->
+        <div class="auth-card">
+            <!-- Account Type Badge Banner -->
+            <div class="account-type-banner">
+                <div class="badge-icon-box">
+                    <i class="fa-solid fa-users" style="font-size: 16px;"></i>
+                </div>
+                <span class="badge-title">Parent or Guardian account</span>
+            </div>
+
+            <div id="registerErrorMessage" class="form-error-message" style="display: none;"></div>
+
+            <!-- Registration Form -->
+            <form id="registerForm">
+                <div class="form-columns">
+                    <!-- Left Column: Identity Details -->
+                    <div class="form-col">
+                        <!-- NIC Field -->
+                        <div class="form-group">
+                            <label for="nicInput" class="form-label">National Identity Card number</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="nicInput" class="form-input" placeholder="199012345678" required>
+                            </div>
+                            <span class="form-helper">Used to verify you are the parent or guardian.</span>
+                        </div>
+
+                        <!-- Full Name Field -->
+                        <div class="form-group">
+                            <label for="fullNameInput" class="form-label">Full name as in your National Identity Card</label>
+                            <div class="input-wrapper">
+                                <input type="text" id="fullNameInput" class="form-input" placeholder="A. P. Perera" required>
+                            </div>
+                        </div>
+
+                        <!-- Phone Number Field -->
+                        <div class="form-group">
+                            <label for="phoneInput" class="form-label">Phone number</label>
+                            <div class="phone-input-wrapper">
+                                <span class="phone-prefix">+94</span>
+                                <input type="tel" id="phoneInput" class="form-input" placeholder="771234567">
+                            </div>
+                            <span class="form-helper">We send a verification code and status alerts here. Optional if you provide an email address.</span>
+                        </div>
+
+                        <!-- Residential Address Field -->
+                        <div class="form-group">
+                            <label for="addressInput" class="form-label">Residential address</label>
+                            <textarea id="addressInput" class="form-textarea" rows="3" placeholder="No. 42, Temple Road,&#10;Nugegoda, Colombo" required></textarea>
+                            <span class="form-helper">Used for distance-based scoring, so give the address on your NIC.</span>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Account Credentials -->
+                    <div class="form-col">
+                        <!-- Email Field -->
+                        <div class="form-group">
+                            <label for="emailInput" class="form-label">Email address</label>
+                            <div class="input-wrapper">
+                                <input type="email" id="emailInput" class="form-input" placeholder="you@example.com">
+                            </div>
+                            <span class="form-helper">Optional if you provide a phone number.</span>
+                        </div>
+
+                        <!-- Password Field -->
+                        <div class="form-group">
+                            <label for="passwordInput" class="form-label">Password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="passwordInput" class="form-input" required>
+                                <button type="button" class="toggle-password-btn" id="togglePasswordBtn" aria-label="Toggle password visibility">
+                                    <i id="eyeIconPassword" class="fa-solid fa-eye" style="font-size: 18px;"></i>
+                                </button>
+                            </div>
+                            <span class="form-helper">At least 8 characters, including a letter and a number.</span>
+                        </div>
+
+                        <!-- Confirm Password Field -->
+                        <div class="form-group">
+                            <label for="confirmPasswordInput" class="form-label">Confirm password</label>
+                            <div class="input-wrapper">
+                                <input type="password" id="confirmPasswordInput" class="form-input" required>
+                                <button type="button" class="toggle-password-btn" id="toggleConfirmPasswordBtn" aria-label="Toggle confirm password visibility">
+                                    <i id="eyeIconConfirm" class="fa-solid fa-eye" style="font-size: 18px;"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Checkbox -->
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="termsCheck" class="checkbox-input" required>
+                            <label for="termsCheck" class="checkbox-label">
+                                I confirm the details above are accurate and accept the SAMS <a href="#terms">terms of use</a> and <a href="#privacy">privacy policy</a>.
+                            </label>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="submit-btn">
+                            <span>Create account</span>
+                            <i class="fa-solid fa-arrow-right" style="font-size: 16px;"></i>
+                        </button>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Subtext below card -->
+        <p class="auth-bottom-subtext">
+            Already have an account? <a href="login.html">Sign in</a>
+        </p>
+    </main>
+
+    <!-- Custom JS -->
+    <script src="js/register.js"></script>
+</body>
+</html>
+
