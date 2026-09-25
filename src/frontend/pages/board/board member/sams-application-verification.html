@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SAMS — Application Verification</title>
+  <link rel="stylesheet" href="../../../css/board/sams-board.css">
+</head>
+<body class="pg-application-verification">
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">
+        <div class="name">sams</div>
+        <div class="sub">ADMISSION MANAGEMENT</div>
+      </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-item" href="sams-board-member-dashboard.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
+      Dashboard
+    </a>
+    <a class="nav-item active" href="sams-application-list.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      Assigned applications
+    </a>
+    <div class="nav-item locked">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9h18"></path><path d="M9 4v16"></path></svg>
+      Boards
+      <svg class="lock-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+    <div class="nav-item locked">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+      Session management
+      <svg class="lock-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+    <div class="nav-item locked">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      Sign-off queue
+      <svg class="lock-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+    <div class="nav-item locked">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+      Fraud flags
+      <svg class="lock-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+    <div class="nav-item locked">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+      Reports
+      <svg class="lock-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+    </div>
+
+    <div class="nav-label">ACCOUNT</div>
+    <div class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      Settings
+    </div>
+    <div class="nav-item">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path></svg>
+      Help &amp; support
+    </div>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+      <div class="footer-user">
+        <div class="footer-avatar theme-writer">SF</div>
+        <div>
+          <div class="name">S. Fernando</div>
+          <div class="role">Board member</div>
+        </div>
+      </div>
+      <div class="signout">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+        Sign out
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="breadcrumb">SAMS &gt; Assigned applications &gt; <b>SAMS-2026-008847</b></div>
+      <div class="topbar-right">
+        <div class="bell">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+        </div>
+        <div class="user-menu">
+          <div class="avatar theme-writer">SF</div>
+          <div>
+            <div class="u-name">S. Fernando</div>
+            <div class="u-role role-writer">Writer — this session</div>
+          </div>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="content">
+
+      <a class="back-link" href="#">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
+        Back to assigned applications
+      </a>
+
+      <!-- Top summary bar -->
+      <div class="summary-bar">
+        <div class="summary-left">
+          <div class="ref">SAMS-2026-008847</div>
+          <h1>Aiden Perera</h1>
+          <div class="applicant-line">Applicant: Priya Perera</div>
+        </div>
+        <div class="summary-right">
+          <div class="label">Submitted</div>
+          <div class="val">3 June 2026</div>
+        </div>
+      </div>
+
+      <!-- Read-only banner — hidden for writer view (this frame). Shown when member is not the writer. -->
+      <div class="readonly-banner" id="readonlyBanner">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;flex-shrink:0;"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+        You are viewing in read-only mode. S. Fernando is the designated writer for this session.
+      </div>
+
+      <!-- Two column layout -->
+      <div class="verify-grid">
+
+        <!-- LEFT: tabbed verification content -->
+        <div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab(event,'shared')">Shared fields</button>
+            <button class="tab-btn" onclick="switchTab(event,'distance')">Distance</button>
+            <button class="tab-btn" onclick="switchTab(event,'sibling')">Sibling</button>
+          </div>
+
+          <!-- TAB: SHARED FIELDS -->
+          <div class="tab-panel active" id="tab-shared">
+            <p class="tab-hint">These fields are verified once and apply across all categories for this applicant.</p>
+
+            <!-- Field 1: Birth certificate of child — Verified -->
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">Birth certificate of child</div>
+                  <div class="doc-value">
+                    <div class="doc-thumb">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+                    </div>
+                    <span class="field-value">birth_cert_aiden_perera.pdf</span>
+                  </div>
+                </div>
+                <button class="btn-view">View</button>
+              </div>
+              <div class="verify-toggle" data-group="f1">
+                <button class="toggle-btn verified selected" onclick="selectToggle(event,'f1','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f1','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f1','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f1"></div>
+            </div>
+
+            <!-- Field 2: Birth certificate of parent/guardian — Verified -->
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">Birth certificate of parent / guardian</div>
+                  <div class="doc-value">
+                    <div class="doc-thumb">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+                    </div>
+                    <span class="field-value">birth_cert_priya_perera.pdf</span>
+                  </div>
+                </div>
+                <button class="btn-view">View</button>
+              </div>
+              <div class="verify-toggle" data-group="f2">
+                <button class="toggle-btn verified selected" onclick="selectToggle(event,'f2','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f2','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f2','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f2"></div>
+            </div>
+
+            <!-- Field 3: National ID of parent/guardian — not yet reviewed -->
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">National ID of parent / guardian</div>
+                  <div class="doc-value">
+                    <div class="doc-thumb">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><path d="M2 10h20"></path></svg>
+                    </div>
+                    <span class="field-value">nic_priya_perera.jpg</span>
+                  </div>
+                </div>
+                <button class="btn-view">View</button>
+              </div>
+              <div class="verify-toggle" data-group="f3">
+                <button class="toggle-btn verified" onclick="selectToggle(event,'f3','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f3','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f3','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f3"></div>
+            </div>
+
+            <!-- Field 4: Proof of residence — not yet reviewed -->
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">Proof of residence</div>
+                  <div class="doc-value">
+                    <div class="doc-thumb">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+                    </div>
+                    <span class="field-value">utility_bill_may_2026.pdf</span>
+                  </div>
+                </div>
+                <button class="btn-view">View</button>
+              </div>
+              <div class="verify-toggle" data-group="f4">
+                <button class="toggle-btn verified" onclick="selectToggle(event,'f4','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f4','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f4','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f4"></div>
+            </div>
+
+            <!-- Field 5: Residential address (text value) — not yet reviewed -->
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">Residential address</div>
+                  <div class="field-value">14/2 Lauries Road, Colombo 4</div>
+                </div>
+              </div>
+              <div class="verify-toggle" data-group="f5">
+                <button class="toggle-btn verified" onclick="selectToggle(event,'f5','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f5','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f5','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f5"></div>
+            </div>
+
+          </div>
+
+          <!-- TAB: DISTANCE -->
+          <div class="tab-panel" id="tab-distance">
+
+            <div class="field-card">
+              <div class="auto-row">
+                <div class="auto-left">
+                  <div class="auto-icon">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                  </div>
+                  <div>
+                    <div class="field-label">Electoral roll verification</div>
+                    <div class="auto-sub">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                      Auto-verified by system
+                    </div>
+                  </div>
+                </div>
+                <span class="status-badge-lg verified">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+                  Verified
+                </span>
+              </div>
+            </div>
+
+            <div class="field-card">
+              <div class="field-top">
+                <div>
+                  <div class="field-label">Proximity confirmation</div>
+                  <div class="field-value">Board confirmation that declared address matches proximity records</div>
+                </div>
+              </div>
+              <div class="verify-toggle" data-group="f6">
+                <button class="toggle-btn verified selected" onclick="selectToggle(event,'f6','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f6','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f6','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f6"></div>
+            </div>
+
+            <div class="prox-panel">
+              <h4>Proximity visualisation</h4>
+              <div class="map-placeholder">Map placeholder — applicant address to nearby schools</div>
+              <ul class="prox-list">
+                <li><span>Royal College</span><b>0.8 km</b></li>
+                <li><span>Thurstan College</span><b>1.4 km</b></li>
+                <li><span>Nalanda College</span><b>2.1 km</b></li>
+              </ul>
+              <p class="prox-note">For board reference only. The proximity deduction remains a manual decision.</p>
+            </div>
+
+          </div>
+
+          <!-- TAB: SIBLING -->
+          <div class="tab-panel" id="tab-sibling">
+
+            <div class="field-card">
+              <div class="sibling-info">
+                <div class="row"><span>Sibling's name</span><span>Kavindu Perera</span></div>
+                <div class="row"><span>Admission number</span><span>RC-2021-01432</span></div>
+              </div>
+
+              <div class="field-top" style="margin-bottom:0;">
+                <div>
+                  <div class="field-label">School confirmation letter</div>
+                  <div class="doc-value">
+                    <div class="doc-thumb">
+                      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><path d="M14 2v6h6"></path></svg>
+                    </div>
+                    <span class="field-value">sibling_confirmation_letter.pdf</span>
+                  </div>
+                </div>
+                <button class="btn-view">View</button>
+              </div>
+
+              <div class="verify-toggle" data-group="f7">
+                <button class="toggle-btn verified selected" onclick="selectToggle(event,'f7','verified')">Verified</button>
+                <button class="toggle-btn rejected" onclick="selectToggle(event,'f7','rejected')">Rejected</button>
+                <button class="toggle-btn fraud" onclick="selectToggle(event,'f7','fraud')">Fraud</button>
+              </div>
+              <div class="reason-wrap" id="reason-f7"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- RIGHT: sticky score panel -->
+        <div class="sticky-col">
+
+          <div class="score-card">
+            <h3>Score summary</h3>
+            <div class="score-row"><span>Distance score</span><span>36 / 40</span></div>
+            <div class="score-row"><span>Sibling score</span><span>20 / 20</span></div>
+            <div class="score-row total"><span>Total</span><span>56 / 60</span></div>
+            <p class="score-note">Updates automatically as fields are verified.</p>
+          </div>
+
+          <div class="progress-card">
+            <div class="progress-top">
+              <span>Verification progress</span>
+              <span>2 of 5 fields reviewed</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill"></div></div>
+          </div>
+
+          <!-- Save button — writer view (active in this frame) -->
+          <div class="save-card" id="writerSaveCard">
+            <button class="btn-save" id="saveBtn" onclick="handleSave()">Save &amp; mark for sign-off</button>
+            <p class="save-hint">Button is disabled if any Rejected / Fraud field is missing a written reason.</p>
+            <p class="save-sub">Your decisions will be queued for the Board President's sign-off.</p>
+          </div>
+
+          <!-- Non-writer alternative (hidden in this frame) -->
+          <div class="save-card" id="readonlySaveCard" style="display:none;">
+            <p class="readonly-note">Only the designated writer can save verification decisions.</p>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div class="toast" id="toast">
+  <div class="toast-icon">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>
+  </div>
+  Saved. Record queued for sign-off.
+</div>
+
+<script>
+  function switchTab(e, id){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    e.currentTarget.classList.add('active');
+    document.getElementById('tab-' + id).classList.add('active');
+  }
+
+  function selectToggle(e, group, kind){
+    const wrap = document.querySelector('.verify-toggle[data-group="' + group + '"]');
+    wrap.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
+    e.currentTarget.classList.add('selected');
+
+    const reasonWrap = document.getElementById('reason-' + group);
+    if(kind === 'rejected' || kind === 'fraud'){
+      reasonWrap.innerHTML =
+        '<label class="reason-label">Reason <span class="req">*</span> (required)</label>' +
+        '<textarea class="reason-textarea" placeholder="Explain the decision..." oninput="this.classList.toggle(\'filled\', this.value.trim().length>0)"></textarea>';
+      reasonWrap.classList.add('show');
+    } else {
+      reasonWrap.innerHTML = '';
+      reasonWrap.classList.remove('show');
+    }
+  }
+
+  function handleSave(){
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+</script>
+
+</body>
+</html>
