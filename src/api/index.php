@@ -68,6 +68,54 @@ if ($resource === 'applicant' && $action === 'me') {
     exit;
 }
 
+if ($resource === 'mis-consumer' && $action === 'create') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/misConsumerController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new MisConsumerController())->create();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'mis-consumer' && $action === 'list') {
+         require_once __DIR__ . '/../config/database.php';
+         require_once __DIR__ . '/lib/response.php';
+         require_once __DIR__ . '/lib/jwt.php';
+         require_once __DIR__ . '/middleware/authMiddleware.php';
+         require_once __DIR__ . '/controllers/misConsumerController.php';
+
+         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+             (new MisConsumerController())->list();
+         } else {
+             http_response_code(405);
+             echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+         }
+         exit;
+}
+
+if ($resource === 'mis-consumer' && $action === 'revoke') {
+        require_once __DIR__ . '/../config/database.php';
+        require_once __DIR__ . '/lib/response.php';
+        require_once __DIR__ . '/lib/jwt.php';
+        require_once __DIR__ . '/middleware/authMiddleware.php';
+        require_once __DIR__ . '/controllers/misConsumerController.php';
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            (new MisConsumerController())->revoke();
+        } else {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        }
+        exit;
+}
+
 if ($resource === 'applicant' && $action === 'dashboard') {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/lib/response.php';
