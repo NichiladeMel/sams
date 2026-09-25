@@ -117,10 +117,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (loginType === 'applicant') {
                     window.location.href = 'pages/applicant/Dashboard/dashboard.html';
                 } else {
-                    // All official roles land here for now; the page itself
-                    // should branch on role once role-specific dashboards exist.
-                    window.location.href = 'pages/admin/index.html';
-                } 
+                    const role = result.data?.roles?.[0];
+
+                    switch (role) {
+                        case 'platform_admin':
+                            window.location.href = 'pages/admin/index.html';
+                            break;
+                        case 'institution_admin':
+                            window.location.href = 'pages/admin/index.html';
+                            break;
+                        case 'board_member':
+                            window.location.href = 'pages/admin/index.html';
+                            break;
+                        default:
+                            window.location.href = 'pages/admin/index.html';
+                    }
+                }
             } catch (networkError) {
                 showError('Could not reach the server. Check your connection and try again.');
                 submitButton.disabled = false;

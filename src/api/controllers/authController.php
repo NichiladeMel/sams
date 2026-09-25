@@ -22,7 +22,7 @@ class AuthController
         if ($fullName === '') {
             $errors['fullName'] = 'Full name is required.';
         }
-        if (!preg_match('/^07[0-9]{8}$/', $phone)) {
+        if ($phone !== '' && !preg_match('/^07[0-9]{8}$/', $phone)) {
             $errors['phone'] = 'Invalid mobile number format.';
         }
         if ($address === '') {
@@ -30,6 +30,9 @@ class AuthController
         }
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors['email'] = 'Invalid email format.';
+        }
+        if ($phone === '' && $email === '') {
+            $errors['contact'] = 'Provide a phone number or an email address.';
         }
         if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)){
             $errors['password'] = 'Password must be atleast 8 characters including both letters and numbers';
@@ -53,7 +56,7 @@ class AuthController
             $stmt->execute([
                 'nic' => $nic,
                 'full_name' => $fullName,
-                'phone' => $phone,
+                'phone' => $phone !== '' ? $phone : null,
                 'address' => $address,
                 'email' => $email !== '' ? $email: null,
                 'password_hash' => $passwordHash,

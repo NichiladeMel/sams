@@ -13,7 +13,8 @@ CREATE TABLE IF NOT EXISTS applicant (
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME
+    deleted_at DATETIME,
+    CONSTRAINT chk_applicant_contact CHECK (phone IS NOT NULL OR email IS NOT NULL) -- at least one contact method is required
 );
 
 CREATE TABLE IF NOT EXISTS religion (

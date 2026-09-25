@@ -14,18 +14,18 @@
     --color-text-muted: #64748b;
     --color-text-light: #94a3b8;
     --color-text-white: #ffffff;
-    
+
     --color-bg-body: #edf3f9;
     --color-bg-card: #ffffff;
     --color-bg-header: #ffffff;
     --color-bg-tabs: #f1f5f9;
-    
+
     --color-amber-bg: #fffbe6;
     --color-amber-border: #fde68a;
     --color-amber-text: #92400e;
-    
+
     --font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-    
+
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
@@ -135,34 +135,26 @@ a:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 3.5rem 1.5rem;
+    padding: 1.75rem 1.5rem;
 }
 
 .auth-header {
     text-align: center;
     max-width: 550px;
-    margin-bottom: 2rem;
-}
-
-.auth-tag {
-    display: inline-block;
-    color: var(--color-primary-light);
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 0.4rem;
+    margin-bottom: 1.25rem;
 }
 
 .auth-title {
-    font-size: 2.25rem;
+    font-size: 1.75rem;
     font-weight: 700;
     color: var(--color-text-main);
     line-height: 1.2;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.4rem;
     letter-spacing: normal;
 }
 
 .auth-subtitle {
-    font-size: 1rem;
+    font-size: 0.95rem;
     color: var(--color-text-muted);
 }
 
@@ -175,17 +167,17 @@ a:hover {
     max-width: 520px;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
-    padding: 2.5rem;
+    padding: 1.75rem;
     border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
 /* Tab Switcher */
 .tab-section-label {
     display: block;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 600;
     color: var(--color-text-main);
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.6rem;
 }
 
 .tab-switcher-container {
@@ -195,7 +187,7 @@ a:hover {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 4px;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.25rem;
 }
 
 .tab-btn {
@@ -203,7 +195,7 @@ a:hover {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.65rem 1rem;
+    padding: 0.55rem 1rem;
     font-size: 0.9rem;
     font-weight: 500;
     color: var(--color-text-muted);
@@ -248,14 +240,14 @@ a:hover {
 
 /* Form Controls */
 .form-group {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.1rem;
 }
 
 .form-label-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.4rem;
 }
 
 .form-label {
@@ -278,7 +270,7 @@ a:hover {
 
 .form-input {
     width: 100%;
-    height: 48px;
+    height: 44px;
     padding: 0 1rem;
     font-size: 0.95rem;
     font-family: inherit;
@@ -322,7 +314,7 @@ a:hover {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.25rem;
 }
 
 .checkbox-input {
@@ -343,7 +335,7 @@ a:hover {
 /* Submit Button */
 .submit-btn {
     width: 100%;
-    height: 48px;
+    height: 44px;
     background-color: var(--color-primary-light);
     color: #ffffff;
     border: none;
@@ -367,8 +359,8 @@ a:hover {
 
 /* Security Notice */
 .security-notice {
-    margin-top: 1.75rem;
-    padding-top: 1.25rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
     border-top: 1px solid #f1f5f9;
     display: flex;
     align-items: center;
@@ -386,7 +378,7 @@ a:hover {
    6. BOTTOM SUBTEXT BELOW CARD
    -------------------------------------------------------------------------- */
 .auth-bottom-subtext {
-    margin-top: 1.75rem;
+    margin-top: 1.25rem;
     text-align: center;
     font-size: 0.95rem;
     color: var(--color-text-muted);
@@ -395,4 +387,3 @@ a:hover {
 .auth-bottom-subtext a {
     font-weight: 600;
 }
-

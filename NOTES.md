@@ -7,3 +7,5 @@
 - new diagrams need to be added to the proposal (ER, Activity diagrams etc.)
 - different business processes need to be identified
 - no one can be both a board member and an admin
+
+- phone and email must be turned into mandatory fields
