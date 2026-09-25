@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 class AuthMiddleware
 {
-    public static function check(): ?array
-    {
+    public static function check(): ?array {
         $token = $_COOKIE['auth_token'] ?? null;
 
         if ($token === null) {
@@ -25,6 +24,19 @@ class AuthMiddleware
             return null;
         }
 
+        return $payload;
+    }
+
+    public static function requireRole(string $role): ?array {
+        $payload = self::check();
+        if ($payload === null) {
+            return null;
+        }
+
+        if (!in_array($role, $payload['roles'] ?? [], true)) {
+            Response::json(403, false, null, 'Forbidden: requires ' . $role . 'role.');
+            return null;
+        }
         return $payload;
     }
 }
