@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>SAMS — Application Verification</title>
-  <link rel="stylesheet" href="../../../css/board/sams-board.css">
+  <link rel="stylesheet" href="sams-application-verification.css">
 </head>
 <body class="pg-application-verification">
 
@@ -20,11 +20,13 @@
     </div>
 
     <div class="nav-label">MAIN MENU</div>
-    <a class="nav-item" href="sams-board-member-dashboard.html">
+    <!-- Link to Dashboard folder -->
+    <a class="nav-item" href="../Board_member_dashboard/sams-board-member-dashboard.html">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>
       Dashboard
     </a>
-    <a class="nav-item active" href="sams-application-list.html">
+    <!-- Link to Application List folder -->
+    <a class="nav-item" href="../Application_list/sams-application-list.html">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
       Assigned applications
     </a>
@@ -104,7 +106,8 @@
     <!-- Page content -->
     <div class="content">
 
-      <a class="back-link" href="#">
+      <!-- Navigation back to application list folder -->
+      <a class="back-link" href="../Application_list/sams-application-list.html">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>
         Back to assigned applications
       </a>
@@ -383,37 +386,7 @@
   Saved. Record queued for sign-off.
 </div>
 
-<script>
-  function switchTab(e, id){
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-    e.currentTarget.classList.add('active');
-    document.getElementById('tab-' + id).classList.add('active');
-  }
 
-  function selectToggle(e, group, kind){
-    const wrap = document.querySelector('.verify-toggle[data-group="' + group + '"]');
-    wrap.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('selected'));
-    e.currentTarget.classList.add('selected');
-
-    const reasonWrap = document.getElementById('reason-' + group);
-    if(kind === 'rejected' || kind === 'fraud'){
-      reasonWrap.innerHTML =
-        '<label class="reason-label">Reason <span class="req">*</span> (required)</label>' +
-        '<textarea class="reason-textarea" placeholder="Explain the decision..." oninput="this.classList.toggle(\'filled\', this.value.trim().length>0)"></textarea>';
-      reasonWrap.classList.add('show');
-    } else {
-      reasonWrap.innerHTML = '';
-      reasonWrap.classList.remove('show');
-    }
-  }
-
-  function handleSave(){
-    const toast = document.getElementById('toast');
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3200);
-  }
-</script>
 
 </body>
 </html>
