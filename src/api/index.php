@@ -37,6 +37,21 @@ if ($resource === 'auth' && $action === 'login') {
     exit;
 }
 
+if ($resource === 'auth' && $action === 'logout') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/controllers/authController.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new AuthController())->logout();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
 if ($resource === 'applicant' && $action === 'me') {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/lib/response.php';

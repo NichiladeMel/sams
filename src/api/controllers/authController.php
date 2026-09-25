@@ -97,6 +97,18 @@ class AuthController
         Response::json(400, false, null, 'loginType must be "applicant" or "official".');
 }
 
+    public function logout(): void
+    {
+        setcookie('auth_token', '', [
+            'expires'  => time() - 3600,
+            'path'     => '/',
+            'httponly' => true,
+            'secure'   => false,
+            'samesite' => 'Lax',
+        ]);
+        Response::json(200, true, null, 'Logged out.');
+    }
+
 private function loginApplicant(string $nic, string $password): void 
 {
     $pdo = Database::connect();

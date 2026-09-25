@@ -1,8 +1,6 @@
 // register.js
 // Handles the applicant registration form on register.html.
-// Talks to POST /api/auth/register — this endpoint does not exist in
-// index.php's dispatcher yet (only students/applications/admins/boards
-// are wired up), so this will 404 until that route is added.
+// Talks to POST /api/auth/register
 
 const registerForm = document.getElementById('registerForm');
 const errorBox = document.getElementById('registerErrorMessage');
@@ -129,8 +127,7 @@ registerForm.addEventListener('submit', async (event) => {
             return;
         }
 
-        // Registration succeeded. Do not log the user in automatically —
-        // send them to login as a deliberate next step.
+        // When registration succeeds -> send user to login as the next step. (no auto login)
         window.location.href = '../login.html?registered=1';
 
     } catch (networkError) {

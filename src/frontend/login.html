@@ -58,6 +58,12 @@
                 </button>
             </div>
 
+            <!-- Notice Boxes -->
+            <div id="registeredBanner" class="form-success-message" style="display: none;">
+                Account created successfully — please sign in.
+            </div>
+            <div id="loginErrorMessage" class="form-error-message" style="display: none;"></div>
+
             <!-- Amber Notice Box (Appears only for School Official) -->
             <div class="amber-notice-box" id="amberNoticeBox">
                 <i class="fa-solid fa-circle-info amber-icon" style="font-size: 18px;"></i>
@@ -69,10 +75,10 @@
                 <!-- Identity Field -->
                 <div class="form-group">
                     <div class="form-label-row">
-                        <label for="identityInput" class="form-label" id="identityLabel">National Identity Card or mobile number</label>
+                        <label for="identityInput" class="form-label" id="identityLabel">National Identity Card (NIC) number</label>
                     </div>
                     <div class="input-wrapper">
-                        <input type="text" id="identityInput" class="form-input" placeholder="199012345678 or 07712345678" required>
+                        <input type="text" id="identityInput" class="form-input" placeholder="ex: 199012345678" required>
                     </div>
                 </div>
 

@@ -12,9 +12,26 @@ document.addEventListener('DOMContentLoaded', () => {
     
     const loginForm = document.getElementById('loginForm');
     const authBottomSubtext = document.getElementById('authBottomSubtext');
+    const registeredBanner = document.getElementById('registeredBanner');
+    const errorBox = document.getElementById('loginErrorMessage');
 
     let currentMode = 'parent';
 
+    function showError(message) {
+        errorBox.textContent = message;
+        errorBox.style.display = 'block';
+    }
+
+    function clearError() {
+        errorBox.textContent = '';
+        errorBox.style.display = 'none';
+    }
+
+    // Show the "account created" banner if the user just registered.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('registered') === '1' && registeredBanner) {
+        registeredBanner.style.display = 'block';
+    }
 
     function setMode(mode) {
         currentMode = mode;
@@ -25,8 +42,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             amberNoticeBox.classList.remove('visible');
 
-            identityLabel.textContent = 'National Identity Card or mobile number';
-            identityInput.placeholder = '199012345678 or 07712345678';
+            identityLabel.textContent = 'National Identity Card (NIC) number';
+            identityInput.placeholder = '199012345678';
             identityInput.type = 'text';
 
             authBottomSubtext.innerHTML = 'Don\'t have an account? <a href="register.html">Create one</a>';
@@ -36,9 +53,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             amberNoticeBox.classList.add('visible');
 
-            identityLabel.textContent = 'Official email address';
-            identityInput.placeholder = 'name@moe.gov.lk';
-            identityInput.type = 'email';
+            identityLabel.textContent = 'National Identity Card (NIC) number';
+            identityInput.placeholder = '199012345678';
+            identityInput.type = 'text';
 
             authBottomSubtext.textContent = 'School official accounts are issued by your zonal education office.';
         }
@@ -57,8 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
         togglePasswordBtn.addEventListener('click', () => {
             const isPassword = passwordInput.type === 'password';
             passwordInput.type = isPassword ? 'text' : 'password';
-
-            // Toggle icon between open eye & slash eye
+            // Toggle eye icon
             eyeIcon.classList.toggle('fa-eye', isPassword);
             eyeIcon.classList.toggle('fa-eye-slash', !isPassword);
         });
@@ -66,13 +82,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     if (loginForm) {
-        loginForm.addEventListener('submit', (e) => {
+        loginForm.addEventListener('submit', async(e) => {
             e.preventDefault();
+            clearError();
             
-            if (currentMode === 'parent') {
-                window.location.href = 'pages/applicant/applications/applications_page.html';
-            } else {
-                window.location.href = 'pages/admin/index.html';
+            const nic = identityInput.value.trim();
+            const password = passwordInput.value;
+            const loginType = currentMode === 'parent' ? 'applicant' : 'official';
+
+            if (nic === '' || password === '') {
+                showError('Please enter both your NIC and password.');
+                return;
+            }
+
+            const submitButton = loginForm.querySelector('.submit-btn');
+            submitButton.disabled = true;
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', // required for the HttpOnly cookie to be set
+                    body: JSON.stringify({ nic, password, loginType })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    showError(result.message || 'Login failed. Please try again.');
+                    submitButton.disabled = false;
+                    return;
+                }
+
+                if (loginType === 'applicant') {
+                    window.location.href = 'pages/applicant/applications/applications_page.html';
+                } else {
+                    // All official roles land here for now; the page itself
+                    // should branch on role once role-specific dashboards exist.
+                    window.location.href = 'pages/admin/index.html';
+                } 
+            } catch (networkError) {
+                showError('Could not reach the server. Check your connection and try again.');
+                submitButton.disabled = false;
             }
         });
     }
