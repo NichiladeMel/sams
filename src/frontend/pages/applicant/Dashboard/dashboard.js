@@ -9,6 +9,15 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDashboardData();
 });
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
 function initDashboardInteractions() {
     const profileButton =
         document.getElementById('profileBtn');
@@ -65,18 +74,20 @@ function initDashboardInteractions() {
 
 async function loadDashboardData() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.dashboard()
-        );
+        const response = await fetch('/api/applicant/dashboard', {
+            credentials: 'include'
+        });
 
-        if (data.status !== 'success') {
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
             throw new Error(
                 data.message ||
                 'Unable to load dashboard.'
             );
         }
 
-        populateDashboard(data.payload);
+        populateDashboard(data.data);
 
     } catch (error) {
         console.error(
@@ -183,9 +194,7 @@ function renderActionRequired(actions) {
 
         const link = document.createElement('a');
         link.href =
-            SAMS.routes.applicationView(
-                action.application_id
-            );
+            `../Applications/view-application/?application_id=${encodeURIComponent(action.application_id)}`;
 
         link.className = 'btn btn-outline';
         link.textContent = 'View Draft →';
@@ -216,8 +225,7 @@ function renderApplications(applications) {
             'Start an application to begin the admission process.';
 
         const link = document.createElement('a');
-        link.href =
-            SAMS.routes.createApplication();
+        link.href = '../create-application/';
 
         link.className = 'btn btn-primary';
         link.textContent = 'Start Application';
@@ -254,7 +262,7 @@ function renderApplications(applications) {
         card.innerHTML = `
             <div class="app-details">
                 <h3>
-                    ${SAMS.escapeHtml(application.child_name)}
+                    ${escapeHtml(application.child_name)}
                 </h3>
 
                 <div class="app-meta">
@@ -263,19 +271,19 @@ function renderApplications(applications) {
                     </span>
 
                     <span>
-                        ${SAMS.escapeHtml(application.round_name)}
+                        ${escapeHtml(application.round_name)}
                     </span>
                 </div>
 
                 <div class="app-meta">
                     <span>
                         Submitted:
-                        ${SAMS.escapeHtml(application.submitted_at || 'Not submitted')}
+                        ${escapeHtml(application.submitted_at || 'Not submitted')}
                     </span>
                 </div>
 
                 <span class="badge ${badgeClass}">
-                    ${SAMS.escapeHtml(application.status)}
+                    ${escapeHtml(application.status)}
                 </span>
             </div>
 
@@ -285,9 +293,7 @@ function renderApplications(applications) {
         const link = document.createElement('a');
 
         link.href =
-            SAMS.routes.applicationView(
-                application.application_id
-            );
+            `../Applications/view-application/?application_id=${encodeURIComponent(application.application_id)}`;
 
         link.className = 'btn btn-outline';
         link.textContent = 'View Application';
@@ -367,7 +373,7 @@ function renderChildren(children) {
 
         const link = document.createElement('a');
 
-        link.href = SAMS.routes.children();
+        link.href = '../children/';
         link.className = 'btn btn-outline';
         link.textContent = 'Add Child';
 
@@ -395,7 +401,7 @@ function renderChildren(children) {
         text.append(heading, paragraph);
 
         const link = document.createElement('a');
-        link.href = SAMS.routes.children();
+        link.href = '../children/';
         link.className =
             'btn btn-outline btn-small';
         link.textContent = 'View';
@@ -408,7 +414,7 @@ function renderChildren(children) {
     footer.className = 'list-footer';
 
     const link = document.createElement('a');
-    link.href = SAMS.routes.children();
+    link.href = '../children/';
     link.textContent = '+ Add another child';
 
     footer.appendChild(link);
@@ -480,8 +486,7 @@ function renderNotifications(notifications) {
     const link =
         document.createElement('a');
 
-    link.href =
-        SAMS.routes.notifications();
+    link.href = '../notifications/';
 
     link.textContent =
         'View all notifications';

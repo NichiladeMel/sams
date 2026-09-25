@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 if (loginType === 'applicant') {
-                    window.location.href = 'pages/applicant/applications/applications_page.html';
+                    window.location.href = 'pages/applicant/Dashboard/dashboard.html';
                 } else {
                     // All official roles land here for now; the page itself
                     // should branch on role once role-specific dashboards exist.
