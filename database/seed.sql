@@ -39,9 +39,9 @@ INSERT INTO institution (institution_id, name, email, address, phone, applicatio
 (3, 'Ananda College',     'admissions@ananda.edu.lk',  'Maradana Road, Colombo 10',      '2695786',   30, 220, 12, FALSE, '2025-07-01 08:10:00', '2025-07-01 08:10:00', NULL);
 
 -- ---------- mis_consumer ----------
-INSERT INTO mis_consumer (mis_id, institution_id, is_active, webhook_url, api_key, log, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 1, TRUE, 'https://mis.royal.edu.lk/webhooks/sams',   'mis_key_royal_9f3a2b',   NULL, FALSE, '2025-07-02 10:00:00', '2025-07-02 10:00:00', NULL),
-(2, 2, TRUE, 'https://mis.visakha.edu.lk/webhooks/sams', 'mis_key_visakha_7c1d4e', NULL, FALSE, '2025-07-02 10:05:00', '2025-07-02 10:05:00', NULL);
+INSERT INTO mis_consumer (mis_id, institution_id, is_active, webhook_url, key_prefix, key_hash, log, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 1, TRUE, 'https://mis.royal.edu.lk/webhooks/sams',   'mis_key_roy', 'b34e6441251ae0a9e0daf7f1e31812d61ead5d16c4b9515c2229537d25c87875', NULL, FALSE, NOW(), NOW(), NULL),
+(2, 2, TRUE, 'https://mis.visakha.edu.lk/webhooks/sams', 'mis_key_vis', 'e01ed7856474c1eef64e34ae0b32d36406289375f5923caf95be60c6acc9f2aa', NULL, FALSE, NOW(), NOW(), NULL);
 
 -- ---------- official_user ----------
 INSERT INTO official_user (id, nic, name, email, phone, role_id, is_active, password_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
