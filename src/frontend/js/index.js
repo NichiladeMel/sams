@@ -68,6 +68,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // ----------------------------------------------------------------------
+    // 2. MOBILE NAVIGATION MENU
+    // ----------------------------------------------------------------------
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const topNavbar = document.querySelector('.top-navbar');
+
+    function setMobileMenuOpen(isOpen) {
+        topNavbar.classList.toggle('mobile-nav-open', isOpen);
+        mobileMenuToggle.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuToggle.innerHTML = isOpen
+            ? '<i class="fa-solid fa-xmark"></i>'
+            : '<i class="fa-solid fa-bars"></i>';
+    }
+
+    if (mobileMenuToggle && topNavbar) {
+        mobileMenuToggle.addEventListener('click', () => {
+            setMobileMenuOpen(!topNavbar.classList.contains('mobile-nav-open'));
+        });
+
+        // Close the menu when a nav link or action button is clicked
+        document.querySelectorAll('.nav-links a, .nav-actions .btn').forEach(el => {
+            el.addEventListener('click', () => setMobileMenuOpen(false));
+        });
+    }
+
+    // ----------------------------------------------------------------------
     // 3. NAVIGATION & EVENT LISTENERS
     // ----------------------------------------------------------------------
     const loginBtns = document.querySelectorAll('.js-login-btn');

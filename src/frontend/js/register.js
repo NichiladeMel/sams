@@ -48,6 +48,10 @@ function isValidPassword(password) {
         && /[0-9]/.test(password);
 }
 
+function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
 function normalizePhoneNumber(rawInput) {
     const digitsOnly = rawInput.replace(/\D/g, ''); 
 
@@ -79,9 +83,22 @@ registerForm.addEventListener('submit', async (event) => {
         return;
     }
 
-    const normalizedPhone = normalizePhoneNumber(rawPhone);
-    if (normalizedPhone === null) {
-        showError('Enter a valid mobile number, e.g. 0771234567 or 771234567.');
+    let normalizedPhone = null;
+    if (rawPhone !== '') {
+        normalizedPhone = normalizePhoneNumber(rawPhone);
+        if (normalizedPhone === null) {
+            showError('Enter a valid mobile number, e.g. 0771234567 or 771234567.');
+            return;
+        }
+    }
+
+    if (email !== '' && !isValidEmail(email)) {
+        showError('Enter a valid email address.');
+        return;
+    }
+
+    if (normalizedPhone === null && email === '') {
+        showError('Provide a phone number or an email address.');
         return;
     }
 

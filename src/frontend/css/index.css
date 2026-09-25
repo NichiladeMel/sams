@@ -274,11 +274,14 @@ img {
 /* Mobile Menu Toggle Button */
 .mobile-menu-toggle {
     display: none;
+    align-items: center;
+    justify-content: center;
     background: none;
     border: none;
     font-size: 1.5rem;
     color: var(--color-text-main);
     cursor: pointer;
+    padding: 0.25rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -855,5 +858,196 @@ img {
     font-size: 0.825rem;
 }
 
-/* Desktop-only layout */
+/* --------------------------------------------------------------------------
+   11. RESPONSIVE BREAKPOINTS
+   -------------------------------------------------------------------------- */
+
+/* ---- Tablet (<= 992px) ---- */
+@media (max-width: 992px) {
+    .hero-title {
+        font-size: 2.4rem;
+    }
+
+    .process-grid,
+    .features-grid,
+    .schools-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 2.5rem;
+    }
+
+    .footer-brand-col {
+        grid-column: 1 / -1;
+    }
+}
+
+/* ---- Nav Collapse (<= 900px) ----
+   The nav content (logo + links + buttons) stops fitting on one row
+   before the general tablet/mobile breakpoints kick in, so it gets
+   its own wider threshold. */
+@media (max-width: 900px) {
+    .nav-links,
+    .nav-actions {
+        display: none;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    .top-navbar.mobile-nav-open .nav-container {
+        flex-wrap: wrap;
+        height: auto;
+        padding-bottom: 1rem;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links,
+    .top-navbar.mobile-nav-open .nav-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links {
+        gap: 0;
+        order: 3;
+        margin-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links a {
+        padding: 0.9rem 0.25rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .top-navbar.mobile-nav-open .nav-actions {
+        gap: 0.75rem;
+        order: 4;
+        margin-top: 1rem;
+    }
+
+    .top-navbar.mobile-nav-open .nav-actions .btn {
+        width: 100%;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+}
+
+/* ---- Mobile / Tablet (<= 768px) ---- */
+@media (max-width: 768px) {
+    .hero-section {
+        padding-top: 3rem;
+    }
+
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    .hero-cta-group {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.75rem;
+    }
+
+    .hero-cta-group .btn {
+        width: 100%;
+    }
+
+    .hero-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.75rem 1rem;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+    }
+
+    .process-grid,
+    .features-grid,
+    .schools-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-bar-container {
+        flex-wrap: wrap;
+    }
+
+    .search-bar-container #schoolSearchBtn {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .cta-title {
+        font-size: 1.9rem;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .cta-buttons .btn {
+        width: 100%;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        row-gap: 2.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+}
+
+/* ---- Small Mobile (<= 480px) ---- */
+@media (max-width: 480px) {
+    .container {
+        padding: 0 1rem;
+    }
+
+    .brand-title {
+        font-size: 1.1rem;
+    }
+
+    .hero-title {
+        font-size: 1.6rem;
+    }
+
+    .pill-official {
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .hero-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 1.75rem 0;
+    }
+
+    .stat-number {
+        font-size: 1.6rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .announcement-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
 
