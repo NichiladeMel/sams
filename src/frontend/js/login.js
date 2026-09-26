@@ -116,7 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (loginType === 'applicant') {
                     window.location.href = 'pages/applicant/Dashboard/dashboard.html';
-                } else {
+                }
+                else {
                     const role = result.data?.roles?.[0];
 
                     switch (role) {
@@ -126,9 +127,18 @@ document.addEventListener('DOMContentLoaded', () => {
                         case 'institution_admin':
                             window.location.href = 'pages/admin/index.html';
                             break;
-                        case 'board_member':
-                            window.location.href = 'pages/admin/index.html';
+                        case 'board_member': {
+                            const boards = result.data?.boards || [];
+                            if (boards.length === 0) {
+                                showError('Your account is not yet assigned to a board. Contact your institution admin.');
+                                submitButton.disabled = false;
+                                return;
+                            }
+                            sessionStorage.setItem('sams_boards', JSON.stringify(boards));
+                            sessionStorage.setItem('sams_current_board', JSON.stringify(boards[0]));
+                            window.location.href = 'pages/board/Dashboard/sams-dashboard-v2.html';
                             break;
+                        }
                         default:
                             window.location.href = 'pages/admin/index.html';
                     }

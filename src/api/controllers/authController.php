@@ -190,8 +190,8 @@ private function loginOfficial(string $nic, string $password): void
     // role_id = 2 means a Board-member (as per database)
     elseif ((int)$user['role_id'] === 2) {
         $stmt = $pdo->prepare(
-            'SELECT institution_id 
-            FROM board_member 
+            'SELECT institution_id
+            FROM board_member
             WHERE id = :id'
             );
         $stmt->execute(['id' => $user['id']]);
@@ -201,18 +201,34 @@ private function loginOfficial(string $nic, string $password): void
             $institutionId = $row['institution_id'];
         }
     }
-    
+
     if (empty($roles)) {
         Response::json(500, false, null, 'Account has no assigned role. Contact an administrator.');
         return;
     }
 
     $payload = ['sub' => $user['id'], 'roles' => $roles];
+    $responseData = ['userId' => $user['id'], 'roles' => $roles];
+
+    // A board_member's role (president vs member) is per-board, not global, so it is
+    // returned to the frontend here rather than baked into the JWT.
+    if (in_array('board_member', $roles, true)) {
+        $stmt = $pdo->prepare(
+            'SELECT rb.board_id AS boardId, rb.name AS boardName,
+                    CASE WHEN rb.president_id = :memberId THEN "president" ELSE "member" END AS role
+             FROM review_board_members rbm
+             JOIN review_board rb ON rb.board_id = rbm.board_id
+             WHERE rbm.board_member_id = :memberId2 AND rbm.removed_at IS NULL AND rb.is_deleted = FALSE'
+        );
+        $stmt->execute(['memberId' => $user['id'], 'memberId2' => $user['id']]);
+        $responseData['boards'] = $stmt->fetchAll();
+    }
+
     if ($institutionId !== null) {
         $payload['institutionId'] = $institutionId;
     }
 
-    $this->issueTokenAndRespond($payload, ['userId' => $user['id'], 'roles' => $roles]);
+    $this->issueTokenAndRespond($payload, $responseData);
 
 }
 
