@@ -116,6 +116,70 @@ if ($resource === 'mis-consumer' && $action === 'revoke') {
         exit;
 }
 
+if ($resource === 'webhook-config' && $action === 'create') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/webhookConfigController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new WebhookConfigController())->create();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'webhook-config' && $action === 'view') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/webhookConfigController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        (new WebhookConfigController())->view();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'webhook-config' && $action === 'update') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/webhookConfigController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new WebhookConfigController())->update();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'webhook-config' && $action === 'deactivate') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/webhookConfigController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new WebhookConfigController())->deactivate();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
 if ($resource === 'applicant' && $action === 'dashboard') {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/lib/response.php';

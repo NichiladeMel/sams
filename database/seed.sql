@@ -39,9 +39,20 @@ INSERT INTO institution (institution_id, name, email, address, phone, applicatio
 (3, 'Ananda College',     'admissions@ananda.edu.lk',  'Maradana Road, Colombo 10',      '2695786',   30, 220, 12, FALSE, '2025-07-01 08:10:00', '2025-07-01 08:10:00', NULL);
 
 -- ---------- mis_consumer ----------
-INSERT INTO mis_consumer (mis_id, institution_id, is_active, webhook_url, key_prefix, key_hash, log, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 1, TRUE, 'https://mis.royal.edu.lk/webhooks/sams',   'mis_key_roy', 'b34e6441251ae0a9e0daf7f1e31812d61ead5d16c4b9515c2229537d25c87875', NULL, FALSE, NOW(), NOW(), NULL),
-(2, 2, TRUE, 'https://mis.visakha.edu.lk/webhooks/sams', 'mis_key_vis', 'e01ed7856474c1eef64e34ae0b32d36406289375f5923caf95be60c6acc9f2aa', NULL, FALSE, NOW(), NOW(), NULL);
+INSERT INTO mis_consumer (mis_id, institution_id, is_active, key_prefix, key_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 1, TRUE, 'mis_key_roy', 'b34e6441251ae0a9e0daf7f1e31812d61ead5d16c4b9515c2229537d25c87875', FALSE, NOW(), NOW(), NULL),
+(2, 2, TRUE, 'mis_key_vis', 'e01ed7856474c1eef64e34ae0b32d36406289375f5923caf95be60c6acc9f2aa', FALSE, NOW(), NOW(), NULL);
+
+-- ---------- webhook_config ----------
+INSERT INTO webhook_config (id, institution_id, webhook_url, is_active, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 1, 'https://mis.royal.edu.lk/webhooks/sams',   TRUE, FALSE, NOW(), NOW(), NULL),
+(2, 2, 'https://mis.visakha.edu.lk/webhooks/sams', TRUE, FALSE, NOW(), NOW(), NULL);
+
+-- ---------- webhook_delivery_log ----------
+INSERT INTO webhook_delivery_log (id, webhook_config_id, attempted_at, success, response_code, response_message) VALUES
+(1, 1, '2025-09-05 10:31:00', TRUE,  200, 'Delivered: application_submitted'),
+(2, 1, '2025-09-06 11:21:00', TRUE,  200, 'Delivered: application_submitted'),
+(3, 1, '2025-09-07 12:16:00', FALSE, 500, 'MIS endpoint returned server error');
 
 -- ---------- official_user ----------
 INSERT INTO official_user (id, nic, name, email, phone, role_id, is_active, password_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
