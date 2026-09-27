@@ -217,6 +217,7 @@ if ($resource === 'webhook-config' && $action === 'create') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/WebhookConfig.php';
     require_once __DIR__ . '/controllers/webhookConfigController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -233,6 +234,7 @@ if ($resource === 'webhook-config' && $action === 'view') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/WebhookConfig.php';
     require_once __DIR__ . '/controllers/webhookConfigController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -249,6 +251,7 @@ if ($resource === 'webhook-config' && $action === 'update') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/WebhookConfig.php';
     require_once __DIR__ . '/controllers/webhookConfigController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -265,10 +268,47 @@ if ($resource === 'webhook-config' && $action === 'deactivate') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/WebhookConfig.php';
     require_once __DIR__ . '/controllers/webhookConfigController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         (new WebhookConfigController())->deactivate();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'enrollments' && $action === null) {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/models/MisConsumer.php';
+    require_once __DIR__ . '/models/MisConsumerAccessLog.php';
+    require_once __DIR__ . '/models/Enrollment.php';
+    require_once __DIR__ . '/middleware/apiKeyMiddleware.php';
+    require_once __DIR__ . '/controllers/enrollmentController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        (new EnrollmentController())->list();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'enrollments' && $action !== null) {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/models/MisConsumer.php';
+    require_once __DIR__ . '/models/MisConsumerAccessLog.php';
+    require_once __DIR__ . '/models/Enrollment.php';
+    require_once __DIR__ . '/middleware/apiKeyMiddleware.php';
+    require_once __DIR__ . '/controllers/enrollmentController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        (new EnrollmentController())->view($action);
     } else {
         http_response_code(405);
         echo json_encode(['success' => false, 'message' => 'Method not allowed']);

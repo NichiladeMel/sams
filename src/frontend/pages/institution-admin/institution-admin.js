@@ -779,7 +779,13 @@ function iaInitMis() {
     }
 
     if (configureBtn) {
-        configureBtn.addEventListener('click', () => openForm('', 'create'));
+        configureBtn.addEventListener('click', () => {
+            // Also used to reactivate a deactivated webhook (create()
+            // re-provisions the existing row) — prefill with its current URL
+            // instead of blanking it, same as editBtn does.
+            const current = document.getElementById('iaWebhookUrlView').textContent;
+            openForm(current === 'Not configured' ? '' : current, 'create');
+        });
     }
     if (editBtn) {
         editBtn.addEventListener('click', () => {
@@ -833,7 +839,8 @@ function iaInitMis() {
                     iaShowAlert(alertBox, 'error', result.message || 'Could not deactivate webhook.');
                     return;
                 }
-                iaShowAlert(alertBox, 'success', result.message);
+                // No success banner here — the row's red tint + "Deactivated"
+                // status badge (iaRenderWebhook) already communicate this.
                 iaLoadWebhook();
             } catch (error) {
                 iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
@@ -1095,6 +1102,7 @@ async function iaLoadWebhook() {
 }
 
 function iaRenderWebhook(config) {
+    const panel = document.getElementById('iaWebhookPanel');
     const urlView = document.getElementById('iaWebhookUrlView');
     const statusView = document.getElementById('iaWebhookStatusView');
     const configureBtn = document.getElementById('iaConfigureWebhookBtn');
@@ -1103,6 +1111,7 @@ function iaRenderWebhook(config) {
     if (!urlView) return;
 
     if (!config) {
+        panel.classList.remove('is-inactive');
         urlView.textContent = 'Not configured';
         urlView.classList.add('empty');
         statusView.innerHTML = '<span class="status-badge inactive">Not configured</span>';
@@ -1112,19 +1121,24 @@ function iaRenderWebhook(config) {
         return;
     }
 
+    // The URL is shown either way — it's not a secret like the API key (the
+    // admin typed it in themselves), and the card's red tint + "Deactivated"
+    // badge already make the state obvious without needing to hide it too.
     urlView.textContent = config.webhook_url;
     urlView.classList.remove('empty');
 
     if (config.is_active) {
+        panel.classList.remove('is-inactive');
         statusView.innerHTML = '<span class="status-badge active">Active</span>';
         configureBtn.style.display = 'none';
         editBtn.style.display = 'inline-block';
         deactivateBtn.style.display = 'inline-block';
     } else {
-        // Deactivated: there's no separate "reactivate" endpoint — hitting
-        // create() again re-provisions this same row (see
+        // There's no separate "reactivate" endpoint — hitting create() again
+        // re-provisions this same row (see
         // webhookConfigController::reviveIfInactive()), so the only action
         // offered here is "Configure Webhook" again.
+        panel.classList.add('is-inactive');
         statusView.innerHTML = '<span class="status-badge inactive">Deactivated</span>';
         configureBtn.style.display = 'inline-block';
         editBtn.style.display = 'none';

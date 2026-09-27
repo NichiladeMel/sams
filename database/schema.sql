@@ -457,12 +457,26 @@ CREATE TABLE IF NOT EXISTS institution_preference (
 );
 
 CREATE TABLE IF NOT EXISTS enrollment (
+    id INT AUTO_INCREMENT PRIMARY KEY,
     application_id INT NOT NULL,
     institution_admission_round_id INT NOT NULL,
     enrollment_timestamp DATETIME,
-    PRIMARY KEY (application_id, institution_admission_round_id),
+    UNIQUE KEY uq_enrollment_application_round (application_id, institution_admission_round_id),
     FOREIGN KEY (application_id) REFERENCES application(application_id),
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id)
+);
+
+-- Records each read the MIS consumer's API key makes against /enrolments,
+-- for the institution admin to audit what an external system has pulled.
+-- Distinct from webhook_delivery_log, which records the opposite direction
+-- (SAMS pushing events out to the MIS's webhook).
+CREATE TABLE IF NOT EXISTS mis_consumer_access_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    mis_id INT NOT NULL,
+    endpoint VARCHAR(255) NOT NULL,
+    requested_at DATETIME NOT NULL,
+    response_status INT NOT NULL,
+    FOREIGN KEY (mis_id) REFERENCES mis_consumer(mis_id)
 );
 
 CREATE TABLE IF NOT EXISTS list (

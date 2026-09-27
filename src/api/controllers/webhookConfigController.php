@@ -23,20 +23,11 @@ class WebhookConfigController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'INSERT INTO webhook_config (institution_id, webhook_url, is_active, is_deleted, created_at, updated_at)
-                VALUES (:institution_id, :webhook_url, TRUE, FALSE, NOW(), NOW())'
-            );
-            $stmt->execute([
-                'institution_id' => $institutionId,
-                'webhook_url' => $webhookUrl,
-            ]);
-            $webhookConfigId = (int)$pdo->lastInsertId();
+            $webhookConfigId = WebhookConfig::create($institutionId, $webhookUrl);
         }
         catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
-                $this->reviveIfInactive($pdo, $institutionId, $webhookUrl);
+                $this->reviveIfInactive($institutionId, $webhookUrl);
                 return;
             }
             error_log($e->getMessage());
@@ -54,14 +45,9 @@ class WebhookConfigController
     // no separate "reactivate" endpoint. Instead, calling create() again on an
     // institution that already has a row re-provisions it if that row is
     // currently inactive, and only refuses (409) if it's still active.
-    private function reviveIfInactive(PDO $pdo, int $institutionId, string $webhookUrl): void
+    private function reviveIfInactive(int $institutionId, string $webhookUrl): void
     {
-        $stmt = $pdo->prepare(
-            'SELECT id, is_active FROM webhook_config
-            WHERE institution_id = :institution_id AND is_deleted = FALSE'
-        );
-        $stmt->execute(['institution_id' => $institutionId]);
-        $existing = $stmt->fetch();
+        $existing = WebhookConfig::findForInstitution($institutionId);
 
         if (!$existing || (bool)$existing['is_active']) {
             Response::json(409, false, null, 'A webhook is already configured for this institution. Use update instead.');
@@ -69,15 +55,7 @@ class WebhookConfigController
         }
 
         try {
-            $stmt = $pdo->prepare(
-                'UPDATE webhook_config
-                SET webhook_url = :webhook_url, is_active = TRUE, updated_at = NOW()
-                WHERE id = :id'
-            );
-            $stmt->execute([
-                'webhook_url' => $webhookUrl,
-                'id' => $existing['id'],
-            ]);
+            WebhookConfig::reviveInactive((int)$existing['id'], $webhookUrl);
         } catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to create webhook configuration.');
@@ -102,29 +80,14 @@ class WebhookConfigController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'SELECT id, webhook_url, is_active, created_at, updated_at
-                FROM webhook_config
-                WHERE institution_id = :institution_id AND is_deleted = FALSE'
-            );
-            $stmt->execute(['institution_id' => $institutionId]);
-            $config = $stmt->fetch();
+            $config = WebhookConfig::findForInstitution($institutionId);
 
             if (!$config) {
                 Response::json(404, false, null, 'No webhook configured for this institution.');
                 return;
             }
 
-            $stmt = $pdo->prepare(
-                'SELECT attempted_at, success, response_code, response_message
-                FROM webhook_delivery_log
-                WHERE webhook_config_id = :webhook_config_id
-                ORDER BY attempted_at DESC
-                LIMIT 20'
-            );
-            $stmt->execute(['webhook_config_id' => $config['id']]);
-            $deliveryLog = $stmt->fetchAll();
+            $deliveryLog = WebhookConfig::findDeliveryLog((int)$config['id']);
         } catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to retrieve webhook configuration.');
@@ -155,24 +118,15 @@ class WebhookConfigController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'UPDATE webhook_config
-                SET webhook_url = :webhook_url, updated_at = NOW()
-                WHERE institution_id = :institution_id AND is_deleted = FALSE'
-            );
-            $stmt->execute([
-                'webhook_url' => $webhookUrl,
-                'institution_id' => $institutionId,
-            ]);
-
-            if ($stmt->rowCount() === 0) {
-                Response::json(404, false, null, 'No webhook configured for this institution.');
-                return;
-            }
+            $updated = WebhookConfig::update($institutionId, $webhookUrl);
         } catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to update webhook configuration.');
+            return;
+        }
+
+        if (!$updated) {
+            Response::json(404, false, null, 'No webhook configured for this institution.');
             return;
         }
 
@@ -191,21 +145,15 @@ class WebhookConfigController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'UPDATE webhook_config
-                SET is_active = FALSE, updated_at = NOW()
-                WHERE institution_id = :institution_id AND is_deleted = FALSE AND is_active = TRUE'
-            );
-            $stmt->execute(['institution_id' => $institutionId]);
-
-            if ($stmt->rowCount() === 0) {
-                Response::json(404, false, null, 'No active webhook configured for this institution.');
-                return;
-            }
+            $deactivated = WebhookConfig::deactivate($institutionId);
         } catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to deactivate webhook configuration.');
+            return;
+        }
+
+        if (!$deactivated) {
+            Response::json(404, false, null, 'No active webhook configured for this institution.');
             return;
         }
 
