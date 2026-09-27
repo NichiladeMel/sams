@@ -76,7 +76,8 @@ svg { display: block; }
 
 .sidebar-spacer { flex: 1; }
 .sidebar-footer { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 10px; }
-.footer-user { display: flex; align-items: center; gap: 10px; padding: 4px 6px 10px; }
+.footer-user { display: flex; align-items: center; gap: 10px; padding: 4px 6px; margin-bottom: 6px; border-radius: 8px; cursor: pointer; }
+.footer-user:hover { background: var(--grey-tint); }
 .footer-avatar {
   width: 32px; height: 32px; border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
@@ -87,15 +88,17 @@ svg { display: block; }
 .footer-user .role { font-size: 12px; color: var(--text-muted); }
 .signout {
   display: flex; align-items: center; gap: 8px; font-size: 14px;
-  font-weight: 600; color: var(--red); padding: 6px; cursor: pointer;
+  font-weight: 600; color: var(--text-secondary); padding: 6px; cursor: pointer;
 }
 .signout .icon { width: 15px; height: 15px; }
+.signout:hover { color: var(--red); }
 
 /* Main Content Styles */
 .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .topbar {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 32px; background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
 }
 .breadcrumb { font-size: 13px; color: var(--text-muted); font-weight: 500; }
 .breadcrumb b { color: var(--text-secondary); }
@@ -277,3 +280,37 @@ svg { display: block; }
   padding: 8px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
 }
 .btn-confirm-red:disabled { opacity: 0.5; cursor: not-allowed; }
+/* ==========================================================================
+   RESPONSIVE — nav collapses into a hamburger menu below 768px
+   ========================================================================== */
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.hamburger-btn {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  width: 34px; height: 34px; align-items: center; justify-content: center;
+  border-radius: 6px; color: var(--text-secondary); flex-shrink: 0; padding: 0;
+}
+.hamburger-btn:hover { background: var(--grey-tint); }
+.hamburger-btn svg { width: 20px; height: 20px; }
+
+@media (max-width: 768px) {
+  .hamburger-btn { display: flex; }
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 60;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 20px 16px 40px; }
+  .topbar { padding: 14px 16px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr; }
+}

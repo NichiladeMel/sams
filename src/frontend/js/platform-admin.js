@@ -548,6 +548,7 @@ function initSettingsModal() {
     if (!overlay) return;
 
     const openBtn = document.getElementById('settingsNavBtn');
+    const profileFooterBtn = document.getElementById('profileFooterBtn');
     const closeBtn = document.getElementById('settingsModalClose');
     const doneBtn = document.getElementById('settingsModalDone');
 
@@ -610,7 +611,7 @@ function initSettingsModal() {
     if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', exitEditMode);
 
     async function loadProfile() {
-        const roleEl = document.querySelector('.user-menu .u-role');
+        const roleEl = document.querySelector('.js-admin-role');
         if (roleValue) roleValue.textContent = (roleEl && roleEl.textContent.trim()) || '—';
 
         try {
@@ -644,6 +645,7 @@ function initSettingsModal() {
     }
 
     if (openBtn) openBtn.addEventListener('click', open);
+    if (profileFooterBtn) profileFooterBtn.addEventListener('click', open);
     if (closeBtn) closeBtn.addEventListener('click', close);
     if (doneBtn) doneBtn.addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
@@ -676,7 +678,7 @@ function initSettingsModal() {
                     if (nameValue) nameValue.textContent = name || '—';
                     if (emailValue) emailValue.textContent = (emailInput && emailInput.value.trim()) || '—';
                     if (phoneValue) phoneValue.textContent = (phoneInput && phoneInput.value.trim()) || '—';
-                    document.querySelectorAll('.user-menu .u-name, .footer-user .name').forEach(el => { el.textContent = name; });
+                    document.querySelectorAll('.footer-user .name').forEach(el => { el.textContent = name; });
                     exitEditMode();
                 }
             } catch (e) {
@@ -739,3 +741,42 @@ function initSettingsModal() {
 }
 
 document.addEventListener('DOMContentLoaded', initSettingsModal);
+
+// Collapses the sidebar into a hamburger-triggered off-canvas menu below the
+// 768px breakpoint (see the "RESPONSIVE" block at the end of this page's
+// CSS). Same interaction pattern as the applicant frontend's mobile sidebar.
+document.addEventListener('DOMContentLoaded', initMobileNav);
+
+function initMobileNav() {
+    const toggleBtn = document.getElementById('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    if (!toggleBtn || !sidebar) return;
+
+    toggleBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        sidebar.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            sidebar.classList.contains('open') &&
+            !sidebar.contains(event.target) &&
+            !toggleBtn.contains(event.target)
+        ) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    sidebar.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+    });
+}

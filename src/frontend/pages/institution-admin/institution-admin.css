@@ -150,12 +150,16 @@ svg {
   margin-top: 16px; 
 }
 
-.footer-user { 
-  display: flex; 
-  align-items: center; 
-  gap: 12px; 
-  padding: 4px 8px 16px; 
+.footer-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  cursor: pointer;
 }
+.footer-user:hover { background: var(--grey-tint); }
 
 .footer-avatar {
   width: 32px;
@@ -184,19 +188,19 @@ svg {
   margin-top: 2px; 
 }
 
-.signout { 
-  display: flex; 
-  align-items: center; 
-  gap: 8px; 
-  font-size: 14px; 
-  color: var(--red); 
-  padding: 8px; 
-  cursor: pointer; 
+.signout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-secondary);
+  padding: 8px;
+  cursor: pointer;
 }
 
-.signout:hover { 
-  text-decoration: none; 
-  opacity: 0.8; 
+.signout:hover {
+  text-decoration: none;
+  color: var(--red);
 }
 
 .signout .icon { 
@@ -207,13 +211,16 @@ svg {
 /* ==========================================================================
    4. TOP HEADER BAR
    ========================================================================== */
-.topbar { 
-  display: flex; 
-  align-items: center; 
-  justify-content: space-between; 
-  padding: 16px 32px; 
-  background: var(--surface); 
-  border-bottom: 1px solid var(--border); 
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
 }
 
 .breadcrumb { 
@@ -1415,6 +1422,26 @@ svg {
   background: var(--border);
 }
 
+.settings-btn-danger {
+  background: var(--red);
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings-btn-danger:hover {
+  opacity: 0.9;
+}
+
+.settings-btn-danger:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .settings-form-message {
   font-size: 13px;
   font-weight: 500;
@@ -1431,6 +1458,7 @@ svg {
 .settings-modal-foot {
   display: flex;
   justify-content: flex-end;
+  gap: 12px;
   padding: 16px 24px;
   border-top: 1px solid var(--border);
   flex-shrink: 0;
@@ -1449,4 +1477,39 @@ svg {
 
 .settings-modal-foot button:hover {
   background: var(--border);
+}
+
+/* ==========================================================================
+   RESPONSIVE — nav collapses into a hamburger menu below 768px
+   ========================================================================== */
+.topbar-left { display: flex; align-items: center; gap: 14px; }
+.hamburger-btn {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  width: 34px; height: 34px; align-items: center; justify-content: center;
+  border-radius: 6px; color: var(--text-secondary); flex-shrink: 0; padding: 0;
+}
+.hamburger-btn:hover { background: var(--grey-tint); }
+.hamburger-btn svg { width: 20px; height: 20px; }
+
+@media (max-width: 768px) {
+  .hamburger-btn { display: flex; }
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    z-index: 60;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  }
+  .sidebar.open { transform: translateX(0); }
+  .content { padding: 20px 16px 40px; }
+  .topbar { padding: 14px 16px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr; }
 }

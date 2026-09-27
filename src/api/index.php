@@ -131,6 +131,7 @@ if ($resource === 'mis-consumer' && $action === 'create') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/MisConsumer.php';
     require_once __DIR__ . '/controllers/misConsumerController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -147,6 +148,7 @@ if ($resource === 'mis-consumer' && $action === 'list') {
          require_once __DIR__ . '/lib/response.php';
          require_once __DIR__ . '/lib/jwt.php';
          require_once __DIR__ . '/middleware/authMiddleware.php';
+         require_once __DIR__ . '/models/MisConsumer.php';
          require_once __DIR__ . '/controllers/misConsumerController.php';
 
          if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -163,6 +165,7 @@ if ($resource === 'mis-consumer' && $action === 'revoke') {
         require_once __DIR__ . '/lib/response.php';
         require_once __DIR__ . '/lib/jwt.php';
         require_once __DIR__ . '/middleware/authMiddleware.php';
+        require_once __DIR__ . '/models/MisConsumer.php';
         require_once __DIR__ . '/controllers/misConsumerController.php';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -172,6 +175,41 @@ if ($resource === 'mis-consumer' && $action === 'revoke') {
             echo json_encode(['success' => false, 'message' => 'Method not allowed']);
         }
         exit;
+}
+
+if ($resource === 'mis-consumer' && $action === 'reactivate') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/MisConsumer.php';
+    require_once __DIR__ . '/controllers/misConsumerController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new MisConsumerController())->reactivate();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
+}
+
+if ($resource === 'mis-consumer' && $action === 'delete') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/OfficialUser.php';
+    require_once __DIR__ . '/models/MisConsumer.php';
+    require_once __DIR__ . '/controllers/misConsumerController.php';
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        (new MisConsumerController())->delete();
+    } else {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    }
+    exit;
 }
 
 if ($resource === 'webhook-config' && $action === 'create') {
