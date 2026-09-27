@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>List Generation | SAMS</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="institution-admin.css">
+</head>
+<body data-ia-page="list-generation">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <i class="fa-solid fa-shield-halved"></i> SAMS
+      </div>
+      <div class="nav-label">MENU</div>
+      <a href="ia-dashboard.html" class="nav-item ">Dashboard</a>
+      <a href="ia-institution-profile.html" class="nav-item ">Institution Profile</a>
+      <a href="ia-intake-config.html" class="nav-item ">Intake Config</a>
+      <a href="ia-board-member-onboarding.html" class="nav-item ">Board Member Onboarding</a>
+      <a href="ia-board-member-management.html" class="nav-item ">Board Member Management</a>
+      <a href="ia-stage-pipeline.html" class="nav-item ">Stage Pipeline</a>
+      <a href="ia-interview-scheduling.html" class="nav-item ">Interview Scheduling</a>
+      <a href="ia-list-generation.html" class="nav-item active">List Generation</a>
+      <a href="mis.html" class="nav-item ">MIS Integration</a>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <div class="footer-user">
+          <div class="footer-avatar js-admin-avatar">IA</div>
+          <div>
+            <div class="name js-admin-name">&nbsp;</div>
+            <div class="role js-admin-role">&nbsp;</div>
+          </div>
+        </div>
+        <a href="../../login.html" class="signout">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          Sign out
+        </a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="breadcrumb">SAMS &gt; <b>List Generation</b></div>
+        <div class="topbar-right">
+          <div class="bell">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </div>
+          <div class="user-menu">
+            <div class="avatar js-admin-avatar">IA</div>
+            <div>
+              <div class="u-name js-admin-name">&nbsp;</div>
+              <div class="u-role js-admin-role">&nbsp;</div>
+            </div>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <div class="page-head">
+          <h1>List Generation</h1>
+          <p>Generate the provisional and final admission lists once quotas and interviews are complete.</p>
+        </div>
+
+        <!-- Summary cards: UI only, not connected to the database -->
+        <div class="ia-dash-grid">
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Seats Available</span>
+              <span class="stat-number">—</span>
+              <span class="stat-subtext">&nbsp;</span>
+            </div>
+            <div class="stat-icon-wrap blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Applicants Ranked</span>
+              <span class="stat-number">0</span>
+              <span class="stat-subtext">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                Across all quota categories
+              </span>
+            </div>
+            <div class="stat-icon-wrap green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generation controls: UI only, not connected to the database -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Generate List</h2>
+          </div>
+          <form class="onboard-form" id="iaListGenerationForm">
+            <div class="form-group">
+              <label for="list_type">List Type</label>
+              <select id="list_type" name="list_type">
+                <option value="">Select a list type</option>
+                <option value="provisional">Provisional Admission List</option>
+                <option value="final">Final Admission List</option>
+                <option value="waitlist">Waitlist</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="list_quota">Quota Category</label>
+              <select id="list_quota" name="list_quota">
+                <option value="all">All Categories</option>
+                <option value="b">Distance / Nearness (B)</option>
+                <option value="c">Sibling (C)</option>
+                <option value="i">Past Pupil (I)</option>
+                <option value="h">Special (H)</option>
+                <option value="o">Other (O)</option>
+              </select>
+            </div>
+
+            <button type="button" class="btn-primary" disabled>Generate List</button>
+          </form>
+        </div>
+
+        <!-- Generated list preview: UI only, not connected to the database -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Generated Lists</h2>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Applicant</th>
+                <th>Quota Category</th>
+                <th style="text-align:right;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="4" style="text-align:center; color:var(--text-muted);">No list has been generated yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="institution-admin.js"></script>
+</body>
+</html>
