@@ -11,3 +11,5 @@
 - phone and email must be turned into mandatory fields
 - updates were made to the webhook_url table (2 tables added)
 - help is out of scope
+- added a surrogate key for enrollment table to maintain clean rest api shape
+- mis consumer related cruds complete except notifying webhook when children confirm enrollment.

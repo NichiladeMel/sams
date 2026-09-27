@@ -82,5 +82,29 @@ class MisConsumer
         ]);
         return $stmt->rowCount() > 0;
     }
+
+    // Looks up an active, non-deleted key by its hash — the actual
+    // authentication check for the MIS consumer's own requests (via
+    // ApiKeyMiddleware), as opposed to everything else in this model, which
+    // is called by the institution_admin's JWT-authenticated endpoints.
+    public static function findActiveByKeyHash(string $keyHash): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT mis_id, institution_id
+             FROM mis_consumer
+             WHERE key_hash = :key_hash AND is_active = TRUE AND is_deleted = FALSE'
+        );
+        $stmt->execute(['key_hash' => $keyHash]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function touchLastUsed(int $misId): void
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('UPDATE mis_consumer SET last_used_at = NOW() WHERE mis_id = :mis_id');
+        $stmt->execute(['mis_id' => $misId]);
+    }
 }
 ?>

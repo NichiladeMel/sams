@@ -563,7 +563,8 @@ svg {
 }
 
 .form-group input[type="text"],
-.form-group input[type="email"] {
+.form-group input[type="email"],
+.form-group input[type="url"] {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -575,7 +576,8 @@ svg {
 }
 
 .form-group input[type="text"]:focus,
-.form-group input[type="email"]:focus {
+.form-group input[type="email"]:focus,
+.form-group input[type="url"]:focus {
   outline: none;
   border-color: var(--blue);
   box-shadow: 0 0 0 3px rgba(2, 96, 195, 0.15);
@@ -995,6 +997,11 @@ svg {
 .status-badge.fail {
   background: var(--red-tint);
   color: var(--red);
+}
+
+.panel.is-inactive {
+  background: var(--red-tint);
+  border-color: var(--red);
 }
 
 .key-prefix {
