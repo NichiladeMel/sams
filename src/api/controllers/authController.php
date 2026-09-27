@@ -43,28 +43,23 @@ class AuthController
             return;
         }
 
-        $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
-        $now = date('Y-m-d H:i:s');
+        if (Applicant::nicExists($nic)) {
+            Response::json(409, false, null, 'An account with this NIC already exists.');
+            return;
+        }
 
-        $pdo = Database::connect();
+        $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 
         try {
-            $stmt = $pdo->prepare(
-                'INSERT INTO applicant (nic, full_name, phone, address, email, password_hash, is_active, is_deleted, created_at, updated_at)
-                VALUES (:nic, :full_name, :phone, :address, :email, :password_hash, TRUE, FALSE, :created_at, :updated_at)'
+            Applicant::create(
+                $nic,
+                $fullName,
+                $phone !== '' ? $phone : null,
+                $address,
+                $email !== '' ? $email : null,
+                $passwordHash
             );
-            $stmt->execute([
-                'nic' => $nic,
-                'full_name' => $fullName,
-                'phone' => $phone !== '' ? $phone : null,
-                'address' => $address,
-                'email' => $email !== '' ? $email: null,
-                'password_hash' => $passwordHash,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ]);
-        }
-        catch (\PDOException $e) {
+        } catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
                 Response::json(409, false, null, 'An account with this NIC already exists.');
                 return;
@@ -98,7 +93,7 @@ class AuthController
         }
 
         Response::json(400, false, null, 'loginType must be "applicant" or "official".');
-}
+    }
 
     public function logout(): void
     {
@@ -112,16 +107,9 @@ class AuthController
         Response::json(200, true, null, 'Logged out.');
     }
 
-private function loginApplicant(string $nic, string $password): void 
-{
-    $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT id, password_hash, is_active
-            FROM applicant
-            WHERE nic = :nic AND is_deleted = FALSE'
-        );
-        $stmt->execute(['nic' => $nic]);
-        $applicant = $stmt->fetch();
+    private function loginApplicant(string $nic, string $password): void
+    {
+        $applicant = Applicant::findByNic($nic);
 
         if (!$applicant || !password_verify($password, $applicant['password_hash'])) {
             Response::json(401, false, null, 'Invalid credentials.');
@@ -137,110 +125,75 @@ private function loginApplicant(string $nic, string $password): void
             'sub'   => $applicant['id'],
             'roles' => ['applicant'],
         ], ['applicantId' => $applicant['id']]);
-}
-
-private function loginOfficial(string $nic, string $password): void 
-{
-    $pdo = Database::connect();
-    $stmt = $pdo->prepare(
-        'SELECT id, name, email, phone, password_hash, role_id, is_active
-         FROM official_user
-         WHERE nic = :nic AND is_deleted = FALSE'
-    );
-    $stmt->execute(['nic' => $nic]);
-    $user = $stmt->fetch();
-
-    if (!$user || !password_verify($password, $user['password_hash'])) {
-        Response::json(401, false, null, 'Invalid credentials.');
-        return;
-    }
-    if (!$user['is_active']) {
-        Response::json(403, false, null, 'This account has been deactivated.');
-        return;
     }
 
-    $roles = [];
-    $institutionId = null;
+    private function loginOfficial(string $nic, string $password): void
+    {
+        $user = OfficialUser::findByNic($nic);
 
-    // role_id = 1 means an Admin (as per database)
-    if ((int)$user['role_id'] ===1) {
-        //check if they are a platform admin
-        $stmt = $pdo->prepare(
-            'SELECT id 
-            FROM platform_admin 
-            WHERE id = :id'
-        );
-        $stmt->execute(['id' => $user['id']]);
-        if ($stmt->fetch()) {
-            $roles[] = 'platform_admin';
+        if (!$user || !password_verify($password, $user['password_hash'])) {
+            Response::json(401, false, null, 'Invalid credentials.');
+            return;
         }
-        //check if they are a institution admin
-        $stmt = $pdo->prepare(
-            'SELECT institution_id 
-            FROM institution_admin 
-            WHERE id = :id'
-            );
-        $stmt->execute(['id' => $user['id']]);
-        $row = $stmt->fetch();
-        if ($row) {
-            $roles[] = 'institution_admin';
-            $institutionId = $row['institution_id'];
+        if (!$user['is_active']) {
+            Response::json(403, false, null, 'This account has been deactivated.');
+            return;
         }
-    }
-    // role_id = 2 means a Board-member (as per database)
-    elseif ((int)$user['role_id'] === 2) {
-        $stmt = $pdo->prepare(
-            'SELECT institution_id
-            FROM board_member
-            WHERE id = :id'
-            );
-        $stmt->execute(['id' => $user['id']]);
-        $row = $stmt->fetch();
-        if ($row) {
-            $roles[] = 'board_member';
-            $institutionId = $row['institution_id'];
+
+        $roles = [];
+        $institutionId = null;
+
+        // role_id = 1 means an Admin (as per database)
+        if ((int)$user['role_id'] === 1) {
+            if (PlatformAdmin::exists($user['id'])) {
+                $roles[] = 'platform_admin';
+            }
+
+            $institutionAdminInstitutionId = InstitutionAdmin::findInstitutionId($user['id']);
+            if ($institutionAdminInstitutionId !== null) {
+                $roles[] = 'institution_admin';
+                $institutionId = $institutionAdminInstitutionId;
+            }
         }
+        // role_id = 2 means a Board-member (as per database)
+        elseif ((int)$user['role_id'] === 2) {
+            $boardMemberInstitutionId = BoardMember::findInstitutionId($user['id']);
+            if ($boardMemberInstitutionId !== null) {
+                $roles[] = 'board_member';
+                $institutionId = $boardMemberInstitutionId;
+            }
+        }
+
+        if (empty($roles)) {
+            Response::json(500, false, null, 'Account has no assigned role. Contact an administrator.');
+            return;
+        }
+
+        $payload = ['sub' => $user['id'], 'roles' => $roles];
+        $responseData = [
+            'userId' => $user['id'],
+            'roles' => $roles,
+            'name' => $user['name'],
+            'email' => $user['email'],
+            'phone' => $user['phone'],
+        ];
+
+        // A board_member's role (president vs member) is per-board, not global, so it is
+        // returned to the frontend here rather than baked into the JWT.
+        if (in_array('board_member', $roles, true)) {
+            $responseData['boards'] = ReviewBoard::findBoardsForMember($user['id']);
+        }
+
+        if ($institutionId !== null) {
+            $payload['institutionId'] = $institutionId;
+        }
+
+        $this->issueTokenAndRespond($payload, $responseData);
     }
 
-    if (empty($roles)) {
-        Response::json(500, false, null, 'Account has no assigned role. Contact an administrator.');
-        return;
-    }
-
-    $payload = ['sub' => $user['id'], 'roles' => $roles];
-    $responseData = [
-        'userId' => $user['id'],
-        'roles' => $roles,
-        'name' => $user['name'],
-        'email' => $user['email'],
-        'phone' => $user['phone'],
-    ];
-
-    // A board_member's role (president vs member) is per-board, not global, so it is
-    // returned to the frontend here rather than baked into the JWT.
-    if (in_array('board_member', $roles, true)) {
-        $stmt = $pdo->prepare(
-            'SELECT rb.board_id AS boardId, rb.name AS boardName,
-                    CASE WHEN rb.president_id = :memberId THEN "president" ELSE "member" END AS role
-             FROM review_board_members rbm
-             JOIN review_board rb ON rb.board_id = rbm.board_id
-             WHERE rbm.board_member_id = :memberId2 AND rbm.removed_at IS NULL AND rb.is_deleted = FALSE'
-        );
-        $stmt->execute(['memberId' => $user['id'], 'memberId2' => $user['id']]);
-        $responseData['boards'] = $stmt->fetchAll();
-    }
-
-    if ($institutionId !== null) {
-        $payload['institutionId'] = $institutionId;
-    }
-
-    $this->issueTokenAndRespond($payload, $responseData);
-
-}
-
-private function issueTokenAndRespond(array $tokenPayload, array $responseData): void
-{
-    $jwtSecret = getenv('JWT_SECRET');
+    private function issueTokenAndRespond(array $tokenPayload, array $responseData): void
+    {
+        $jwtSecret = getenv('JWT_SECRET');
         if ($jwtSecret === false) {
             Response::json(500, false, null, 'Server misconfiguration.');
             return;
@@ -269,21 +222,17 @@ private function issueTokenAndRespond(array $tokenPayload, array $responseData):
             return;
         }
 
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT name, email, phone
-             FROM official_user
-             WHERE id = :id AND is_deleted = FALSE'
-        );
-        $stmt->execute(['id' => $payload['sub']]);
-        $user = $stmt->fetch();
-
+        $user = OfficialUser::findById((int) $payload['sub']);
         if (!$user) {
             Response::json(404, false, null, 'Account not found.');
             return;
         }
 
-        Response::json(200, true, $user, 'OK');
+        Response::json(200, true, [
+            'name' => $user['name'],
+            'email' => $user['email'],
+            'phone' => $user['phone'],
+        ], 'OK');
     }
 
     // Updates the name/email/phone fields an official can change about themselves.
@@ -316,19 +265,12 @@ private function issueTokenAndRespond(array $tokenPayload, array $responseData):
             return;
         }
 
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'UPDATE official_user
-             SET name = :name, email = :email, phone = :phone, updated_at = :updated_at
-             WHERE id = :id AND is_deleted = FALSE'
+        OfficialUser::updateProfile(
+            (int) $payload['sub'],
+            $name,
+            $email !== '' ? $email : null,
+            $phone !== '' ? $phone : null
         );
-        $stmt->execute([
-            'name' => $name,
-            'email' => $email !== '' ? $email : null,
-            'phone' => $phone !== '' ? $phone : null,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'id' => $payload['sub'],
-        ]);
 
         Response::json(200, true, ['name' => $name, 'email' => $email, 'phone' => $phone], 'Profile updated.');
     }
@@ -355,27 +297,14 @@ private function issueTokenAndRespond(array $tokenPayload, array $responseData):
             return;
         }
 
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT password_hash FROM official_user WHERE id = :id AND is_deleted = FALSE'
-        );
-        $stmt->execute(['id' => $payload['sub']]);
-        $user = $stmt->fetch();
-
+        $user = OfficialUser::findById((int) $payload['sub']);
         if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
             Response::json(401, false, null, 'Current password is incorrect.');
             return;
         }
 
         $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
-        $stmt = $pdo->prepare(
-            'UPDATE official_user SET password_hash = :hash, updated_at = :updated_at WHERE id = :id'
-        );
-        $stmt->execute([
-            'hash' => $newHash,
-            'updated_at' => date('Y-m-d H:i:s'),
-            'id' => $payload['sub'],
-        ]);
+        OfficialUser::updatePasswordHash((int) $payload['sub'], $newHash);
 
         Response::json(200, true, null, 'Password changed successfully.');
     }

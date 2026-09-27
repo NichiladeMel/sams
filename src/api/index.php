@@ -11,6 +11,7 @@ $action = $parts[2] ?? null;
 if ($resource === 'auth' && $action === 'register') {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/models/Applicant.php';
     require_once __DIR__ . '/controllers/authController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -25,9 +26,15 @@ if ($resource === 'auth' && $action === 'register') {
 if ($resource === 'auth' && $action === 'login') {
     require_once __DIR__ . '/../config/database.php';
     require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/models/OfficialUser.php';
+    require_once __DIR__ . '/models/PlatformAdmin.php';
+    require_once __DIR__ . '/models/InstitutionAdmin.php';
+    require_once __DIR__ . '/models/BoardMember.php';
+    require_once __DIR__ . '/models/ReviewBoard.php';
+    require_once __DIR__ . '/models/Applicant.php';
     require_once __DIR__ . '/controllers/authController.php';
     require_once __DIR__ . '/lib/jwt.php';
-    
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         (new AuthController())->login();
     } else {
@@ -57,6 +64,7 @@ if ($resource === 'auth' && $action === 'me') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/OfficialUser.php';
     require_once __DIR__ . '/controllers/authController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -73,6 +81,7 @@ if ($resource === 'auth' && $action === 'update-profile') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/OfficialUser.php';
     require_once __DIR__ . '/controllers/authController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -89,6 +98,7 @@ if ($resource === 'auth' && $action === 'change-password') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/models/OfficialUser.php';
     require_once __DIR__ . '/controllers/authController.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
