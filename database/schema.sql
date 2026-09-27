@@ -13,8 +13,7 @@ CREATE TABLE IF NOT EXISTS applicant (
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME,
-    CONSTRAINT chk_applicant_contact CHECK (phone IS NOT NULL OR email IS NOT NULL) -- at least one contact method is required
+    deleted_at DATETIME
 );
 
 CREATE TABLE IF NOT EXISTS religion (
@@ -70,17 +69,39 @@ CREATE TABLE IF NOT EXISTS institution (
 );
 
 CREATE TABLE IF NOT EXISTS mis_consumer (
-    mis_id INT AUTO_INCREMENT  PRIMARY KEY,
+    mis_id INT AUTO_INCREMENT PRIMARY KEY,
     institution_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
-    webhook_url VARCHAR(255),
-    api_key VARCHAR(255) NOT NULL,
-    log TEXT,
+    key_prefix VARCHAR(12) NOT NULL,
+    key_hash VARCHAR(64) NOT NULL,
+    last_used_at DATETIME,
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
-    is_deleted BOOLEAN not null default false,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME
+);
+
+CREATE TABLE IF NOT EXISTS webhook_config (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    institution_id INT NOT NULL UNIQUE,
+    webhook_url VARCHAR(255) NOT NULL,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME,
+    updated_at DATETIME,
+    deleted_at DATETIME,
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+CREATE TABLE IF NOT EXISTS webhook_delivery_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    webhook_config_id INT NOT NULL,
+    attempted_at DATETIME NOT NULL,
+    success BOOLEAN NOT NULL,
+    response_code INT,
+    response_message TEXT,
+    FOREIGN KEY (webhook_config_id) REFERENCES webhook_config(id)
 );
 
 CREATE TABLE IF NOT EXISTS role_type (

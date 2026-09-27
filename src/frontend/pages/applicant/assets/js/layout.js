@@ -50,3 +50,56 @@
         });
     }
 })();
+
+// Shared "Settings" popup — same design as the board, institution-admin and
+// platform-admin frontends (see components.css "SHARED SETTINGS MODAL" and
+// the matching #settingsOverlay markup in shared/sidebar.php). No Profile tab
+// here: applicants already have a dedicated profile/ page. The Security tab
+// is UI-only for now, since this module's session-based auth isn't wired to
+// the JWT-cookie change-password endpoint the other frontends use.
+document.addEventListener('DOMContentLoaded', initSettingsModal);
+
+function initSettingsModal() {
+    const overlay = document.getElementById('settingsOverlay');
+    if (!overlay) return;
+
+    const openBtn = document.getElementById('settingsNavBtn');
+    const closeBtn = document.getElementById('settingsModalClose');
+    const doneBtn = document.getElementById('settingsModalDone');
+
+    function switchTab(name) {
+        overlay.querySelectorAll('.settings-tab-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.settingsTab === name);
+        });
+        overlay.querySelectorAll('.settings-tab-panel').forEach((panel) => {
+            panel.classList.toggle('active', panel.dataset.settingsPanel === name);
+        });
+    }
+
+    overlay.querySelectorAll('.settings-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.settingsTab));
+    });
+
+    function open(event) {
+        if (event) event.preventDefault();
+        switchTab('security');
+        overlay.classList.add('show');
+    }
+
+    function close() {
+        overlay.classList.remove('show');
+    }
+
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (doneBtn) doneBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (event) => { if (event.target === overlay) close(); });
+    document.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(); });
+
+    overlay.querySelectorAll('[data-settings-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const isOn = btn.classList.toggle('on');
+            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+    });
+}

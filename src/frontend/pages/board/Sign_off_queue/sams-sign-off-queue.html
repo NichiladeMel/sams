@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SAMS — Sign-Off Queue</title>
+<link rel="stylesheet" href="sams-sign-off-queue.css">
+<link rel="stylesheet" href="../assets/css/settings-modal.css">
+</head>
+<body class="pg-sign-off-queue">
+
+<div class="shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">
+        <div class="name">sams</div>
+        <div class="sub">ADMISSION MANAGEMENT</div>
+      </div>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+    <a class="nav-item" href="../Dashboard/sams-dashboard-v2.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="../My_boards/sams-my-boards.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path></svg>
+      My Boards
+    </a>
+    <a class="nav-item" href="../Session_management/sams-session-management.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+      Session management
+    </a>
+    <a class="nav-item active" href="sams-sign-off-queue.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"></path></svg>
+      Sign-off queue
+      <span class="nav-badge">23</span>
+    </a>
+    <a class="nav-item" href="../Applicants/sams-applicants.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"></path></svg>
+      Applicants
+    </a>
+    <a class="nav-item" href="../Fraud_flags/sams-fraud-flags.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 21h20L12 3z"></path><path d="M12 10v4"></path></svg>
+      Fraud flags
+      <span class="nav-badge">2</span>
+    </a>
+    <a class="nav-item" href="../Reports/sams-reports.html">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="12" width="4" height="8"></rect><rect x="10" y="8" width="4" height="12"></rect><rect x="16" y="4" width="4" height="16"></rect></svg>
+      Reports
+    </a>
+
+    <div class="nav-label">ACCOUNT</div>
+    <a class="nav-item" href="#" id="settingsNavBtn">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg>
+      Settings
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-2"></path><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"></circle></svg>
+      Help &amp; support
+    </a>
+
+    <div class="sidebar-spacer"></div>
+
+    <div class="sidebar-footer">
+      <a href="#" class="footer-user" id="profileFooterBtn">
+        <div class="footer-avatar theme-president" data-user-avatar>DP</div>
+        <div>
+          <div class="name">Mr. D. Perera</div>
+          <div class="role" data-role-label>Board President</div>
+        </div>
+      </a>
+      <div class="signout">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
+        Sign out
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="sidebarToggle" type="button" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+        <div class="breadcrumb">SAMS &gt; <b>Sign-off queue</b></div>
+      </div>
+      <div class="topbar-right">
+        <div class="bell">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
+          <span class="dot">3</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="content">
+
+      <div class="page-head">
+        <h1>Sign-off queue</h1>
+        <p>Review and approve pending verification actions</p>
+      </div>
+
+      <!-- Summary banner -->
+      <div class="summary-banner">
+        <div>
+          <h2>23 actions are pending your sign-off from this session</h2>
+          <p>Verification Board — Document Review stage</p>
+        </div>
+        <button class="btn-primary-lg" data-role="president-only" onclick="openModal('bulkModal')">Sign off all pending</button>
+      </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">Decision</span>
+          <div class="chip-filter">
+            <button class="chip-btn active">All</button>
+            <button class="chip-btn">Verified</button>
+            <button class="chip-btn">Rejected</button>
+            <button class="chip-btn">Fraud</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Member</span>
+          <select class="select-input-sm">
+            <option>All members</option>
+            <option>Nadeesha Perera</option>
+            <option>Kasun Fernando</option>
+            <option>Ishara Bandara</option>
+            <option>Ruwan Jayasuriya</option>
+          </select>
+        </div>
+        <input class="search-input" type="text" placeholder="Search by applicant reference">
+      </div>
+
+      <!-- Bulk select bar -->
+      <div class="bulk-bar" id="bulkBar">
+        <span id="bulkCount">0 selected</span>
+        <button class="btn-sm-primary" data-role="president-only" onclick="openModal('bulkModal')">Sign off selected</button>
+      </div>
+
+      <!-- Pending actions table -->
+      <div class="table-panel">
+        <table class="queue">
+          <thead>
+            <tr>
+              <th class="check-col"><input type="checkbox" id="selectAll" onclick="toggleAll(this)"></th>
+              <th>Applicant</th>
+              <th>Board member</th>
+              <th>Field / document</th>
+              <th>Decision</th>
+              <th>Reason</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+
+            <tr>
+              <td><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+              <td><div class="applicant-name">Sanuli Wijeratne</div><div class="applicant-ref">SAMS-2026-008847</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">NP</span>N. Perera</div></td>
+              <td>Birth certificate</td>
+              <td><span class="decision-badge verified">Verified</span></td>
+              <td class="reason-text">
+                Document matches national registry record and applicant details.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Document matches national registry record and applicant details submitted at Stage 1. No discrepancies found in name, date of birth, or parent/guardian details.</div>
+              </td>
+              <td class="time-cell">10:02 AM</td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+              <td><div class="applicant-name">Thilina Rajapaksha</div><div class="applicant-ref">SAMS-2026-008902</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">IB</span>I. Bandara</div></td>
+              <td>Proof of address</td>
+              <td><span class="decision-badge rejected">Rejected</span></td>
+              <td class="reason-text">
+                Utility bill address does not match declared residence.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Utility bill address does not match the declared residence on the application form. Requested a supporting document from the applicant showing consistent address.</div>
+              </td>
+              <td class="time-cell">10:31 AM</td>
+            </tr>
+
+            <tr class="fraud-row">
+              <td><input type="checkbox" class="row-check fraud-check" onchange="handleFraudCheck(this)"></td>
+              <td><div class="applicant-name">Dinuka Abeywardena</div><div class="applicant-ref">SAMS-2026-009112</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">KS</span>K. Silva</div></td>
+              <td>National ID</td>
+              <td><span class="decision-badge fraud">Fraud</span></td>
+              <td class="reason-text">
+                Serial number format inconsistent with issuing year.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Serial number format is inconsistent with the stated issuing year and shows signs of digital alteration around the date of birth field. Recommend nullification pending Board President confirmation.</div>
+              </td>
+              <td class="time-cell">10:18 AM</td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+              <td><div class="applicant-name">Ashvin Perera</div><div class="applicant-ref">SAMS-2026-008801</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">RJ</span>R. Jayasuriya</div></td>
+              <td>Baptismal certificate</td>
+              <td><span class="decision-badge verified">Verified</span></td>
+              <td class="reason-text">
+                Certificate seal and signatures confirmed with the issuing church.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Certificate seal and signatures confirmed with the issuing church directly by phone. Record matches applicant's declared religion and parish.</div>
+              </td>
+              <td class="time-cell">10:44 AM</td>
+            </tr>
+
+            <tr class="fraud-row">
+              <td><input type="checkbox" class="row-check fraud-check" onchange="handleFraudCheck(this)"></td>
+              <td><div class="applicant-name">Chami Gunawardena</div><div class="applicant-ref">SAMS-2026-007715</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">RJ</span>R. Jayasuriya</div></td>
+              <td>Birth certificate</td>
+              <td><span class="decision-badge fraud">Fraud</span></td>
+              <td class="reason-text">
+                Font inconsistency detected around the registration number.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Font inconsistency detected around the registration number and watermark does not match the current registrar template for the stated year of issue.</div>
+              </td>
+              <td class="time-cell">10:47 AM</td>
+            </tr>
+
+            <tr>
+              <td><input type="checkbox" class="row-check" onchange="updateBulk()"></td>
+              <td><div class="applicant-name">Nethmi Silva</div><div class="applicant-ref">SAMS-2026-008765</div></td>
+              <td><div class="member-cell"><span class="member-avatar-sm">NP</span>N. Perera</div></td>
+              <td>Vaccination record</td>
+              <td><span class="decision-badge verified">Verified</span></td>
+              <td class="reason-text">
+                Record consistent with clinic stamp and dates.
+                <div><a class="view-reason" href="#" onclick="toggleReason(event,this)">View full reason</a></div>
+                <div class="reason-full">Record consistent with clinic stamp, dates, and the child's age at each dose. No missing entries in the required schedule.</div>
+              </td>
+              <td class="time-cell">11:02 AM</td>
+            </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bulk sign-off confirmation modal -->
+<div class="modal-overlay" id="bulkModal">
+  <div class="modal-box">
+    <div class="frame-label">Frame 2 — Bulk sign-off confirmation</div>
+    <h4>Confirm sign-off</h4>
+    <p>You are about to sign off 23 verification actions. By proceeding, you confirm you have reviewed these decisions and accept responsibility for their accuracy under Circular 25/2025.</p>
+
+    <div class="declaration-box">
+      <p>"I, as Board President, hereby confirm that the verification decisions recorded in this session have been reviewed and are accepted as accurate for the purposes of the 2026 Grade 1 admission process, in accordance with Circular 25/2025 issued by the Ministry of Education."</p>
+    </div>
+
+    <div class="modal-check-row">
+      <input type="checkbox" id="bulkAck" onchange="document.getElementById('bulkConfirmBtn').disabled = !this.checked">
+      <label for="bulkAck">I understand this action is final and will be recorded in the audit log.</label>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('bulkModal')">Cancel</button>
+      <button class="btn-confirm-blue" id="bulkConfirmBtn" data-role="president-only" disabled>Sign off &amp; approve</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fraud confirmation modal -->
+<div class="modal-overlay" id="fraudModal">
+  <div class="modal-box">
+    <div class="frame-label">Frame 3 — Fraud nullification confirmation</div>
+    <div class="fraud-icon-wrap">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+    </div>
+    <h4 class="fraud-heading">Confirm fraud nullification</h4>
+
+    <div class="applicant-summary">
+      <div class="row"><span>Applicant</span><span id="fraudName">Dinuka Abeywardena</span></div>
+      <div class="row"><span>Reference</span><span id="fraudRef">SAMS-2026-009112</span></div>
+      <div class="row"><span>School</span><span>Royal College</span></div>
+      <div class="row"><span>Flagged field</span><span id="fraudField">National ID</span></div>
+      <div class="row"><span>Raised by</span><span id="fraudMember">K. Silva</span></div>
+    </div>
+
+    <div class="quote-box">
+      <p id="fraudReason">"Serial number format is inconsistent with the stated issuing year and shows signs of digital alteration around the date of birth field."</p>
+      <div class="attrib">— K. Silva, Board member</div>
+    </div>
+
+    <div class="warning-banner">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+      <p>Confirming will permanently cancel this child's application to this school across ALL categories in the current admission cycle. This cannot be reversed.</p>
+    </div>
+
+    <label class="confirm-input-label">Type CONFIRM to proceed</label>
+    <input type="text" class="confirm-input" id="fraudConfirmInput" placeholder="CONFIRM" oninput="checkFraudInput()">
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('fraudModal')">Cancel</button>
+      <button class="btn-confirm-red" id="fraudConfirmBtn" disabled>Confirm nullification</button>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/board-context.js"></script>
+<script>document.addEventListener('DOMContentLoaded', () => applyRoleGating('../../../'));</script>
+<script src="sams-sign-off-queue.js"></script>
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal-head">
+      <h2 id="settingsModalTitle">Settings</h2>
+      <button class="settings-modal-close" id="settingsModalClose" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="settings-tabs">
+      <button class="settings-tab-btn active" data-settings-tab="profile">Profile</button>
+      <button class="settings-tab-btn" data-settings-tab="security">Security</button>
+      <button class="settings-tab-btn" data-settings-tab="notifications">Notifications</button>
+    </div>
+    <div class="settings-modal-body">
+
+      <div class="settings-tab-panel active" data-settings-panel="profile">
+        <div class="settings-section">
+          <div class="settings-section-head">
+            <h3>Profile details</h3>
+            <button class="settings-edit-btn" id="settingsEditProfile" aria-label="Edit profile" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+            </button>
+          </div>
+
+          <div id="settingsProfileView">
+            <div class="settings-field">
+              <span class="settings-field-label">Role</span>
+              <span class="settings-field-value" id="settingsRoleValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Name</span>
+              <span class="settings-field-value" id="settingsNameValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Email</span>
+              <span class="settings-field-value" id="settingsEmailValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Phone</span>
+              <span class="settings-field-value" id="settingsPhoneValue">&mdash;</span>
+            </div>
+          </div>
+
+          <div id="settingsProfileForm" style="display:none;">
+            <div class="settings-form-row">
+              <label for="settingsName">Name</label>
+              <input type="text" id="settingsName" placeholder="Your full name">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsEmail">Email</label>
+              <input type="email" id="settingsEmail" placeholder="you@example.com">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsPhone">Phone</label>
+              <input type="text" id="settingsPhone" placeholder="07XXXXXXXX">
+            </div>
+            <div class="settings-form-actions">
+              <button class="settings-btn-primary" id="settingsSaveProfile">Save changes</button>
+              <button class="settings-btn-secondary" id="settingsCancelProfile" type="button">Cancel</button>
+              <span class="settings-form-message" id="settingsProfileMessage"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="security">
+        <div class="settings-section">
+          <h3>Change password</h3>
+          <div class="settings-form-row">
+            <label for="settingsCurrentPassword">Current password</label>
+            <input type="password" id="settingsCurrentPassword" autocomplete="current-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsNewPassword">New password</label>
+            <input type="password" id="settingsNewPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsConfirmPassword">Confirm new password</label>
+            <input type="password" id="settingsConfirmPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-actions">
+            <button class="settings-btn-primary" id="settingsChangePassword">Change password</button>
+            <span class="settings-form-message" id="settingsPasswordMessage"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="notifications">
+        <div class="settings-section">
+          <h3>Notifications</h3>
+          <div class="settings-field">
+            <span class="settings-field-label">Email notifications</span>
+            <button class="settings-toggle on" data-settings-toggle="email" aria-pressed="true"></button>
+          </div>
+          <div class="settings-field">
+            <span class="settings-field-label">Desktop notifications</span>
+            <button class="settings-toggle" data-settings-toggle="desktop" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="settings-modal-foot">
+      <button id="settingsModalDone">Close</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
