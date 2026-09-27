@@ -32,6 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'stage-pipeline':
             // Stage Pipeline is UI only
             break;
+        case 'mis':
+            iaInitMis();
+            break;
     }
 });
 
@@ -66,6 +69,25 @@ async function iaPost(action, formData) {
         body: formData,
     });
     return response.json();
+}
+
+// Talks directly to the real /api REST endpoints (JWT-cookie auth via
+// AuthMiddleware::requireRole()), same pattern as the Settings modal's calls
+// to /api/auth/me — bypasses institution-admin-controller.php entirely.
+async function iaApiFetch(path, options = {}) {
+    const response = await fetch(`/api${path}`, {
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        ...options,
+    });
+    let result;
+    try {
+        result = await response.json();
+    } catch (error) {
+        result = { success: false, message: 'Unexpected server response.' };
+    }
+    result.__status = response.status;
+    return result;
 }
 
 // Fills the sidebar footer + topbar user menu that every page shares.
@@ -719,5 +741,663 @@ function iaRenderManageEditForm(record) {
         } catch (error) {
             iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
         }
+    });
+}
+
+// ============================================================
+// MIS INTEGRATION
+// ============================================================
+
+function iaInitMis() {
+    iaLoadApiKeys();
+    iaLoadWebhook();
+    iaInitDeleteKeyModal();
+
+    const generateBtn = document.getElementById('iaGenerateKeyBtn');
+    if (generateBtn) {
+        generateBtn.addEventListener('click', iaGenerateApiKey);
+    }
+
+    const viewMode = document.getElementById('iaWebhookViewMode');
+    const form = document.getElementById('iaWebhookForm');
+    const urlInput = document.getElementById('iaWebhookUrlInput');
+    const configureBtn = document.getElementById('iaConfigureWebhookBtn');
+    const editBtn = document.getElementById('iaEditWebhookBtn');
+    const cancelBtn = document.getElementById('iaCancelWebhookBtn');
+    const deactivateBtn = document.getElementById('iaDeactivateWebhookBtn');
+
+    function openForm(prefillUrl, mode) {
+        viewMode.style.display = 'none';
+        form.style.display = 'flex';
+        form.dataset.mode = mode; // 'create' (configure/re-provision) or 'update'
+        urlInput.value = prefillUrl || '';
+    }
+
+    function closeForm() {
+        form.style.display = 'none';
+        viewMode.style.display = 'block';
+    }
+
+    if (configureBtn) {
+        configureBtn.addEventListener('click', () => openForm('', 'create'));
+    }
+    if (editBtn) {
+        editBtn.addEventListener('click', () => {
+            const current = document.getElementById('iaWebhookUrlView').textContent;
+            openForm(current === 'Not configured' ? '' : current, 'update');
+        });
+    }
+    if (cancelBtn) {
+        cancelBtn.addEventListener('click', closeForm);
+    }
+
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const alertBox = document.getElementById('iaWebhookAlert');
+            iaClearAlert(alertBox);
+
+            const mode = form.dataset.mode || 'create';
+            const endpoint = mode === 'update' ? '/webhook-config/update' : '/webhook-config/create';
+
+            try {
+                const result = await iaApiFetch(endpoint, {
+                    method: 'POST',
+                    body: JSON.stringify({ webhook_url: urlInput.value.trim() }),
+                });
+
+                if (!result.success) {
+                    iaShowAlert(alertBox, 'error', result.message || 'Could not save webhook.');
+                    return;
+                }
+
+                closeForm();
+                iaShowAlert(alertBox, 'success', result.message);
+                iaLoadWebhook();
+            } catch (error) {
+                iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+            }
+        });
+    }
+
+    if (deactivateBtn) {
+        deactivateBtn.addEventListener('click', async () => {
+            if (!window.confirm('Deactivate this webhook? Notifications will stop until it is reconfigured.')) {
+                return;
+            }
+            const alertBox = document.getElementById('iaWebhookAlert');
+            iaClearAlert(alertBox);
+            try {
+                const result = await iaApiFetch('/webhook-config/deactivate', { method: 'POST' });
+                if (!result.success) {
+                    iaShowAlert(alertBox, 'error', result.message || 'Could not deactivate webhook.');
+                    return;
+                }
+                iaShowAlert(alertBox, 'success', result.message);
+                iaLoadWebhook();
+            } catch (error) {
+                iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+            }
+        });
+    }
+}
+
+// ---------- API Keys ----------
+
+async function iaLoadApiKeys() {
+    try {
+        const result = await iaApiFetch('/mis-consumer/list');
+        if (!result.success) {
+            console.error(result.message);
+            return;
+        }
+        iaRenderApiKeys(result.data);
+    } catch (error) {
+        console.error('API key list load error:', error);
+    }
+}
+
+function iaRenderApiKeys(keys) {
+    const tbody = document.getElementById('iaApiKeysTableBody');
+    const empty = document.getElementById('iaApiKeysEmpty');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    if (!keys || keys.length === 0) {
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+
+    keys.forEach((key) => {
+        const tr = document.createElement('tr');
+        tr.dataset.misId = key.mis_id;
+        const statusClass = key.is_active ? 'active' : 'inactive';
+        const statusLabel = key.is_active ? 'Active' : 'Revoked';
+        const lastUsed = key.last_used_at ? key.last_used_at : 'Never';
+
+        const actionsCell = key.is_active
+            ? `<button type="button" class="btn-danger btn-small" data-revoke-id="${key.mis_id}">Revoke</button>`
+            : `<div class="action-buttons" style="margin-top:0;">
+                   <button type="button" class="btn-primary btn-small" data-reactivate-id="${key.mis_id}">Reactivate</button>
+                   <button type="button" class="btn-danger btn-small" data-delete-id="${key.mis_id}">Delete Forever</button>
+               </div>`;
+
+        tr.innerHTML = `
+            <td><span class="key-prefix">${iaEscapeHtml(key.key_prefix)}&hellip;</span></td>
+            <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
+            <td>${iaEscapeHtml(key.created_at)}</td>
+            <td>${iaEscapeHtml(lastUsed)}</td>
+            <td>${actionsCell}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll('[data-revoke-id]').forEach((btn) => {
+        btn.addEventListener('click', () => iaRevokeApiKey(Number(btn.dataset.revokeId)));
+    });
+    tbody.querySelectorAll('[data-reactivate-id]').forEach((btn) => {
+        btn.addEventListener('click', () => iaReactivateApiKey(Number(btn.dataset.reactivateId)));
+    });
+    tbody.querySelectorAll('[data-delete-id]').forEach((btn) => {
+        btn.addEventListener('click', () => iaOpenDeleteKeyModal(Number(btn.dataset.deleteId)));
+    });
+}
+
+async function iaGenerateApiKey() {
+    const alertBox = document.getElementById('iaMisKeyAlert');
+    const revealBox = document.getElementById('iaNewKeyReveal');
+    iaClearAlert(alertBox);
+    revealBox.style.display = 'none';
+    revealBox.innerHTML = '';
+
+    try {
+        const result = await iaApiFetch('/mis-consumer/create', { method: 'POST', body: JSON.stringify({}) });
+
+        if (!result.success) {
+            iaShowAlert(alertBox, 'error', result.message || 'Could not generate a key.');
+            return;
+        }
+
+        revealBox.className = 'new-key-box';
+        revealBox.innerHTML = `
+            New API key generated. Copy it now — it will not be shown again.
+            <span class="new-key-value">${iaEscapeHtml(result.data.api_key)}</span>
+        `;
+        revealBox.style.display = 'block';
+
+        iaLoadApiKeys();
+    } catch (error) {
+        iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+    }
+}
+
+async function iaRevokeApiKey(misId) {
+    if (!window.confirm('Revoke this API key? The MIS system using it will stop being able to authenticate until it is reactivated.')) {
+        return;
+    }
+
+    const alertBox = document.getElementById('iaMisKeyAlert');
+    iaClearAlert(alertBox);
+
+    try {
+        const result = await iaApiFetch('/mis-consumer/revoke', {
+            method: 'POST',
+            body: JSON.stringify({ mis_id: misId }),
+        });
+
+        if (!result.success) {
+            iaShowAlert(alertBox, 'error', result.message || 'Could not revoke key.');
+            return;
+        }
+
+        iaLoadApiKeys();
+    } catch (error) {
+        iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+    }
+}
+
+async function iaReactivateApiKey(misId) {
+    const alertBox = document.getElementById('iaMisKeyAlert');
+    iaClearAlert(alertBox);
+
+    try {
+        const result = await iaApiFetch('/mis-consumer/reactivate', {
+            method: 'POST',
+            body: JSON.stringify({ mis_id: misId }),
+        });
+
+        if (!result.success) {
+            iaShowAlert(alertBox, 'error', result.message || 'Could not reactivate key.');
+            return;
+        }
+
+        iaLoadApiKeys();
+    } catch (error) {
+        iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+    }
+}
+
+// Which key the delete-confirmation modal is currently acting on. Set when a
+// row's "Delete Forever" button opens the modal, read when its own confirm
+// button is clicked — the modal has no other way to know which key it's for.
+let iaDeleteKeyTargetId = null;
+
+// One-time wiring for the modal's open/close plumbing (Cancel, the × button,
+// clicking the overlay, Escape) — same structure as initSettingsModal().
+function iaInitDeleteKeyModal() {
+    const overlay = document.getElementById('deleteKeyOverlay');
+    if (!overlay) return;
+
+    const closeBtn = document.getElementById('deleteKeyModalClose');
+    const cancelBtn = document.getElementById('deleteKeyCancelBtn');
+    const confirmBtn = document.getElementById('deleteKeyConfirmBtn');
+    const passwordInput = document.getElementById('deleteKeyPasswordInput');
+    const messageEl = document.getElementById('deleteKeyModalMessage');
+
+    function close() {
+        overlay.classList.remove('show');
+        iaDeleteKeyTargetId = null;
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (cancelBtn) cancelBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('show')) close();
+    });
+
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', async () => {
+            const password = passwordInput.value;
+            messageEl.textContent = '';
+            messageEl.className = 'settings-form-message';
+
+            if (!password) {
+                messageEl.textContent = 'Enter your password to confirm.';
+                messageEl.classList.add('error');
+                return;
+            }
+
+            confirmBtn.disabled = true;
+            const success = await iaDeleteApiKeyForever(iaDeleteKeyTargetId, password, messageEl);
+            confirmBtn.disabled = false;
+
+            if (success) {
+                close();
+                iaLoadApiKeys();
+            }
+        });
+    }
+}
+
+function iaOpenDeleteKeyModal(misId) {
+    const overlay = document.getElementById('deleteKeyOverlay');
+    const passwordInput = document.getElementById('deleteKeyPasswordInput');
+    const messageEl = document.getElementById('deleteKeyModalMessage');
+    if (!overlay) return;
+
+    iaDeleteKeyTargetId = misId;
+    if (passwordInput) passwordInput.value = '';
+    if (messageEl) { messageEl.textContent = ''; messageEl.className = 'settings-form-message'; }
+
+    overlay.classList.add('show');
+    if (passwordInput) passwordInput.focus();
+}
+
+// Returns true on success so the caller (the modal's confirm handler) knows
+// whether to close the modal or leave it open for the admin to retry.
+async function iaDeleteApiKeyForever(misId, password, messageEl) {
+    try {
+        const result = await iaApiFetch('/mis-consumer/delete', {
+            method: 'POST',
+            body: JSON.stringify({ mis_id: misId, password }),
+        });
+
+        if (!result.success) {
+            messageEl.textContent = result.message || 'Could not delete key.';
+            messageEl.classList.add('error');
+            return false;
+        }
+
+        const alertBox = document.getElementById('iaMisKeyAlert');
+        iaShowAlert(alertBox, 'success', result.message);
+        return true;
+    } catch (error) {
+        messageEl.textContent = 'Could not reach the server. Please try again.';
+        messageEl.classList.add('error');
+        return false;
+    }
+}
+
+// ---------- Webhook Configuration ----------
+
+async function iaLoadWebhook() {
+    try {
+        const result = await iaApiFetch('/webhook-config/view');
+
+        if (result.__status === 404) {
+            iaRenderWebhook(null);
+            iaRenderDeliveryLog([]);
+            return;
+        }
+        if (!result.success) {
+            console.error(result.message);
+            return;
+        }
+
+        iaRenderWebhook(result.data);
+        iaRenderDeliveryLog(result.data.delivery_log || []);
+    } catch (error) {
+        console.error('Webhook load error:', error);
+    }
+}
+
+function iaRenderWebhook(config) {
+    const urlView = document.getElementById('iaWebhookUrlView');
+    const statusView = document.getElementById('iaWebhookStatusView');
+    const configureBtn = document.getElementById('iaConfigureWebhookBtn');
+    const editBtn = document.getElementById('iaEditWebhookBtn');
+    const deactivateBtn = document.getElementById('iaDeactivateWebhookBtn');
+    if (!urlView) return;
+
+    if (!config) {
+        urlView.textContent = 'Not configured';
+        urlView.classList.add('empty');
+        statusView.innerHTML = '<span class="status-badge inactive">Not configured</span>';
+        configureBtn.style.display = 'inline-block';
+        editBtn.style.display = 'none';
+        deactivateBtn.style.display = 'none';
+        return;
+    }
+
+    urlView.textContent = config.webhook_url;
+    urlView.classList.remove('empty');
+
+    if (config.is_active) {
+        statusView.innerHTML = '<span class="status-badge active">Active</span>';
+        configureBtn.style.display = 'none';
+        editBtn.style.display = 'inline-block';
+        deactivateBtn.style.display = 'inline-block';
+    } else {
+        // Deactivated: there's no separate "reactivate" endpoint — hitting
+        // create() again re-provisions this same row (see
+        // webhookConfigController::reviveIfInactive()), so the only action
+        // offered here is "Configure Webhook" again.
+        statusView.innerHTML = '<span class="status-badge inactive">Deactivated</span>';
+        configureBtn.style.display = 'inline-block';
+        editBtn.style.display = 'none';
+        deactivateBtn.style.display = 'none';
+    }
+}
+
+function iaRenderDeliveryLog(entries) {
+    const tbody = document.getElementById('iaDeliveryLogTableBody');
+    const empty = document.getElementById('iaDeliveryLogEmpty');
+    if (!tbody) return;
+
+    tbody.innerHTML = '';
+
+    if (!entries || entries.length === 0) {
+        empty.style.display = 'block';
+        return;
+    }
+    empty.style.display = 'none';
+
+    entries.forEach((entry) => {
+        const tr = document.createElement('tr');
+        const resultClass = entry.success ? 'success' : 'fail';
+        const resultLabel = entry.success ? 'Success' : 'Failed';
+
+        tr.innerHTML = `
+            <td>${iaEscapeHtml(entry.attempted_at)}</td>
+            <td><span class="status-badge ${resultClass}">${resultLabel}</span></td>
+            <td>${iaEscapeHtml(entry.response_code ?? '')} ${iaEscapeHtml(entry.response_message ?? '')}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// Shared "Settings" popup — same design and behavior across the board,
+// institution-admin and platform-admin frontends (see settings-modal.css and
+// the matching #settingsOverlay markup on every page). Reads whatever
+// name/role text the page's own topbar is already showing, so it needs no
+// user-lookup of its own.
+function initSettingsModal() {
+    const overlay = document.getElementById('settingsOverlay');
+    if (!overlay) return;
+
+    const openBtn = document.getElementById('settingsNavBtn');
+    const profileFooterBtn = document.getElementById('profileFooterBtn');
+    const closeBtn = document.getElementById('settingsModalClose');
+    const doneBtn = document.getElementById('settingsModalDone');
+
+    const editProfileBtn = document.getElementById('settingsEditProfile');
+    const cancelProfileBtn = document.getElementById('settingsCancelProfile');
+    const profileView = document.getElementById('settingsProfileView');
+    const profileForm = document.getElementById('settingsProfileForm');
+
+    const roleValue = document.getElementById('settingsRoleValue');
+    const nameValue = document.getElementById('settingsNameValue');
+    const emailValue = document.getElementById('settingsEmailValue');
+    const phoneValue = document.getElementById('settingsPhoneValue');
+
+    const nameInput = document.getElementById('settingsName');
+    const emailInput = document.getElementById('settingsEmail');
+    const phoneInput = document.getElementById('settingsPhone');
+    const saveProfileBtn = document.getElementById('settingsSaveProfile');
+    const profileMessage = document.getElementById('settingsProfileMessage');
+
+    const currentPasswordInput = document.getElementById('settingsCurrentPassword');
+    const newPasswordInput = document.getElementById('settingsNewPassword');
+    const confirmPasswordInput = document.getElementById('settingsConfirmPassword');
+    const changePasswordBtn = document.getElementById('settingsChangePassword');
+    const passwordMessage = document.getElementById('settingsPasswordMessage');
+
+    function showMessage(el, text, type) {
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'settings-form-message' + (type ? ' ' + type : '');
+    }
+
+    function switchTab(name) {
+        overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.settingsTab === name);
+        });
+        overlay.querySelectorAll('.settings-tab-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.dataset.settingsPanel === name);
+        });
+    }
+
+    overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.settingsTab));
+    });
+
+    function enterEditMode() {
+        if (nameInput) nameInput.value = nameValue.textContent === '—' ? '' : nameValue.textContent;
+        if (emailInput) emailInput.value = emailValue.textContent === '—' ? '' : emailValue.textContent;
+        if (phoneInput) phoneInput.value = phoneValue.textContent === '—' ? '' : phoneValue.textContent;
+        showMessage(profileMessage, '');
+        if (profileView) profileView.style.display = 'none';
+        if (profileForm) profileForm.style.display = '';
+    }
+
+    function exitEditMode() {
+        if (profileView) profileView.style.display = '';
+        if (profileForm) profileForm.style.display = 'none';
+    }
+
+    if (editProfileBtn) editProfileBtn.addEventListener('click', enterEditMode);
+    if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', exitEditMode);
+
+    async function loadProfile() {
+        const roleEl = document.querySelector('.js-admin-role');
+        if (roleValue) roleValue.textContent = (roleEl && roleEl.textContent.trim()) || '—';
+
+        try {
+            const response = await fetch('/api/auth/me', { credentials: 'include' });
+            const result = await response.json();
+            if (result.success && result.data) {
+                if (nameValue) nameValue.textContent = result.data.name || '—';
+                if (emailValue) emailValue.textContent = result.data.email || '—';
+                if (phoneValue) phoneValue.textContent = result.data.phone || '—';
+            }
+        } catch (e) {
+            showMessage(profileMessage, 'Could not load your profile.', 'error');
+        }
+    }
+
+    function open(e) {
+        if (e) e.preventDefault();
+        showMessage(profileMessage, '');
+        showMessage(passwordMessage, '');
+        if (currentPasswordInput) currentPasswordInput.value = '';
+        if (newPasswordInput) newPasswordInput.value = '';
+        if (confirmPasswordInput) confirmPasswordInput.value = '';
+        exitEditMode();
+        switchTab('profile');
+        loadProfile();
+        overlay.classList.add('show');
+    }
+
+    function close() {
+        overlay.classList.remove('show');
+    }
+
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (profileFooterBtn) profileFooterBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (doneBtn) doneBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    if (saveProfileBtn) {
+        saveProfileBtn.addEventListener('click', async () => {
+            showMessage(profileMessage, '');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+                showMessage(profileMessage, 'Name is required.', 'error');
+                return;
+            }
+            saveProfileBtn.disabled = true;
+            try {
+                const response = await fetch('/api/auth/update-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        name,
+                        email: emailInput ? emailInput.value.trim() : '',
+                        phone: phoneInput ? phoneInput.value.trim() : '',
+                    }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showMessage(profileMessage, result.message || 'Could not save your profile.', 'error');
+                } else {
+                    if (nameValue) nameValue.textContent = name || '—';
+                    if (emailValue) emailValue.textContent = (emailInput && emailInput.value.trim()) || '—';
+                    if (phoneValue) phoneValue.textContent = (phoneInput && phoneInput.value.trim()) || '—';
+                    document.querySelectorAll('.footer-user .name').forEach(el => { el.textContent = name; });
+                    exitEditMode();
+                }
+            } catch (e) {
+                showMessage(profileMessage, 'Could not reach the server.', 'error');
+            }
+            saveProfileBtn.disabled = false;
+        });
+    }
+
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', async () => {
+            showMessage(passwordMessage, '');
+            const currentPassword = currentPasswordInput ? currentPasswordInput.value : '';
+            const newPassword = newPasswordInput ? newPasswordInput.value : '';
+            const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
+
+            if (!currentPassword || !newPassword) {
+                showMessage(passwordMessage, 'Fill in both password fields.', 'error');
+                return;
+            }
+            if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                showMessage(passwordMessage, 'New password needs 8+ characters with letters and numbers.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showMessage(passwordMessage, 'New password and confirmation do not match.', 'error');
+                return;
+            }
+
+            changePasswordBtn.disabled = true;
+            try {
+                const response = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newPassword }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showMessage(passwordMessage, result.message || 'Could not change your password.', 'error');
+                } else {
+                    currentPasswordInput.value = '';
+                    newPasswordInput.value = '';
+                    confirmPasswordInput.value = '';
+                    showMessage(passwordMessage, 'Password changed.', 'success');
+                }
+            } catch (e) {
+                showMessage(passwordMessage, 'Could not reach the server.', 'error');
+            }
+            changePasswordBtn.disabled = false;
+        });
+    }
+
+    overlay.querySelectorAll('[data-settings-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const isOn = btn.classList.toggle('on');
+            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initSettingsModal);
+
+// Collapses the sidebar into a hamburger-triggered off-canvas menu below the
+// 768px breakpoint (see the "RESPONSIVE" block at the end of this page's
+// CSS). Same interaction pattern as the applicant frontend's mobile sidebar.
+document.addEventListener('DOMContentLoaded', initMobileNav);
+
+function initMobileNav() {
+    const toggleBtn = document.getElementById('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    if (!toggleBtn || !sidebar) return;
+
+    toggleBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        sidebar.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            sidebar.classList.contains('open') &&
+            !sidebar.contains(event.target) &&
+            !toggleBtn.contains(event.target)
+        ) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    sidebar.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
     });
 }

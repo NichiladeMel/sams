@@ -213,6 +213,20 @@ a:hover {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+.form-error-message {
+    color: #dc2626;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+.form-success-message {
+    color: #16a34a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
 /* Amber Warning Box (School Official) */
 .amber-notice-box {
     display: none;

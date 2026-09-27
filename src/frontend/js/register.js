@@ -145,7 +145,7 @@ registerForm.addEventListener('submit', async (event) => {
         }
 
         // When registration succeeds -> send user to login as the next step. (no auto login)
-        window.location.href = '../login.html?registered=1';
+        window.location.href = 'login.html?registered=1';
 
     } catch (networkError) {
         showError('Could not reach the server. Check your connection and try again.');

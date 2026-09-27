@@ -122,10 +122,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     switch (role) {
                         case 'platform_admin':
-                            window.location.href = 'pages/admin/index.html';
+                            window.location.href = 'pages/platform-admin/pa-dashboard.html';
                             break;
                         case 'institution_admin':
-                            window.location.href = 'pages/admin/index.html';
+                            window.location.href = 'pages/institution-admin/ia-dashboard.html';
                             break;
                         case 'board_member': {
                             const boards = result.data?.boards || [];

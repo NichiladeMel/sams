@@ -1,11 +1,11 @@
 /**
  * SAMS Applicant Dashboard JavaScript
  *
- * Shared mobile sidebar behavior is handled by assets/js/layout.js.
+ * Shared mobile sidebar behavior and the topbar profile dropdown are both
+ * handled by assets/js/layout.js.
  */
 
 document.addEventListener('DOMContentLoaded', () => {
-    initDashboardInteractions();
     loadDashboardData();
 });
 
@@ -16,60 +16,6 @@ function escapeHtml(value) {
         .replaceAll('>', '&gt;')
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#039;');
-}
-
-function initDashboardInteractions() {
-    const profileButton =
-        document.getElementById('profileBtn');
-
-    const profileDropdown =
-        document.getElementById('profileDropdown');
-
-    if (!profileButton || !profileDropdown) {
-        return;
-    }
-
-    profileButton.addEventListener('click', (event) => {
-        event.stopPropagation();
-
-        const expanded =
-            profileButton.getAttribute('aria-expanded') === 'true';
-
-        profileButton.setAttribute(
-            'aria-expanded',
-            expanded ? 'false' : 'true'
-        );
-
-        profileDropdown.classList.toggle(
-            'active',
-            !expanded
-        );
-    });
-
-    document.addEventListener('click', (event) => {
-        if (
-            !profileButton.contains(event.target) &&
-            !profileDropdown.contains(event.target)
-        ) {
-            profileButton.setAttribute(
-                'aria-expanded',
-                'false'
-            );
-
-            profileDropdown.classList.remove('active');
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            profileButton.setAttribute(
-                'aria-expanded',
-                'false'
-            );
-
-            profileDropdown.classList.remove('active');
-        }
-    });
 }
 
 async function loadDashboardData() {
