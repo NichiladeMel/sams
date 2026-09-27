@@ -15,16 +15,20 @@
       <div class="brand">
         <i class="fa-solid fa-shield-halved"></i> SAMS
       </div>
-      <div class="nav-label">MENU</div>
-      <a href="ia-dashboard.html" class="nav-item ">Dashboard</a>
-      <a href="ia-institution-profile.html" class="nav-item ">Institution Profile</a>
-      <a href="ia-intake-config.html" class="nav-item ">Intake Config</a>
-      <a href="ia-board-member-onboarding.html" class="nav-item ">Board Member Onboarding</a>
-      <a href="ia-board-member-management.html" class="nav-item ">Board Member Management</a>
-      <a href="ia-stage-pipeline.html" class="nav-item ">Stage Pipeline</a>
-      <a href="ia-interview-scheduling.html" class="nav-item ">Interview Scheduling</a>
-      <a href="ia-list-generation.html" class="nav-item ">List Generation</a>
-      <a href="mis.html" class="nav-item active">MIS Integration</a>
+      <div class="nav-label">MAIN MENU</div>
+      <a href="ia-dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>Dashboard</a>
+      <a href="ia-institution-profile.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 21v-4h6v4"></path></svg>Institution Profile</a>
+      <a href="ia-intake-config.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"></path><circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"></circle></svg>Intake Config</a>
+      <a href="ia-board-member-onboarding.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"></circle><path d="M2 21c0-4 3.6-7 7-7s7 3 7 7"></path><path d="M19 8v6M16 11h6"></path></svg>Board Member Onboarding</a>
+      <a href="ia-board-member-management.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"></circle><circle cx="16" cy="9" r="3"></circle><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M12 20c0-3.3 2.7-6 6-6"></path></svg>Board Member Management</a>
+      <a href="ia-stage-pipeline.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>Stage Pipeline</a>
+      <a href="ia-interview-scheduling.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M8 2v4M16 2v4"></path></svg>Interview Scheduling</a>
+      <a href="ia-list-generation.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"></path><circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none"></circle><circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none"></circle></svg>List Generation</a>
+      <a href="mis.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12h8"></path><path d="M8 8a4 4 0 1 0 0 8"></path><path d="M16 8a4 4 0 1 1 0 8"></path></svg>MIS Integration</a>
+      <div class="nav-label">ACCOUNT</div>
+      <a href="#" class="nav-item" id="settingsNavBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg> Settings</a>
+      <a href="#" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-2"></path><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"></circle></svg> Help &amp; support</a>
+
       <div class="sidebar-spacer"></div>
       <div class="sidebar-footer">
         <div class="footer-user">
@@ -61,16 +65,207 @@
 
       <div class="content">
 
+        <div class="page-head">
+          <h1>MIS Integration</h1>
+          <p>Manage API keys and webhook delivery for your institution's MIS system.</p>
+        </div>
 
+        <!-- ===================== API KEYS ===================== -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">API Keys</h2>
+            <button class="btn-primary" id="iaGenerateKeyBtn" type="button">Generate New Key</button>
+          </div>
 
-        <!-- the ui here -->
+          <div id="iaMisKeyAlert" style="display:none;"></div>
+          <div id="iaNewKeyReveal" style="display:none;"></div>
 
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Last Used</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="iaApiKeysTableBody"></tbody>
+          </table>
+          <div id="iaApiKeysEmpty" class="ia-placeholder-note" style="display:none;">
+            No API keys yet. Generate one to let your MIS system authenticate with SAMS.
+          </div>
+        </div>
 
-        
+        <!-- ===================== WEBHOOK CONFIG ===================== -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Webhook Configuration</h2>
+          </div>
+
+          <div id="iaWebhookAlert" style="display:none;"></div>
+
+          <div id="iaWebhookViewMode">
+            <div class="ia-view-grid">
+              <div class="ia-view-field">
+                <span class="ia-view-label">Webhook URL</span>
+                <span class="ia-view-value" id="iaWebhookUrlView">Not configured</span>
+              </div>
+              <div class="ia-view-field">
+                <span class="ia-view-label">Status</span>
+                <span class="ia-view-value" id="iaWebhookStatusView">&mdash;</span>
+              </div>
+            </div>
+            <div class="action-buttons mt-4">
+              <button class="btn-primary" id="iaConfigureWebhookBtn" type="button" style="display:none;">Configure Webhook</button>
+              <button class="btn-primary" id="iaEditWebhookBtn" type="button" style="display:none;">Edit URL</button>
+              <button class="btn-danger" id="iaDeactivateWebhookBtn" type="button" style="display:none;">Deactivate</button>
+            </div>
+          </div>
+
+          <form class="onboard-form" id="iaWebhookForm" style="display:none;">
+            <div class="form-group">
+              <label for="iaWebhookUrlInput">Webhook URL</label>
+              <input type="url" id="iaWebhookUrlInput" name="webhook_url" placeholder="https://mis.example.edu.lk/webhooks/sams" required>
+            </div>
+            <div class="action-buttons">
+              <button type="submit" class="btn-primary">Save</button>
+              <button type="button" class="btn-reset" id="iaCancelWebhookBtn">Cancel</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- ===================== DELIVERY LOG ===================== -->
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Delivery Log</h2>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Attempted</th>
+                <th>Result</th>
+                <th>Response</th>
+              </tr>
+            </thead>
+            <tbody id="iaDeliveryLogTableBody"></tbody>
+          </table>
+          <div id="iaDeliveryLogEmpty" class="ia-placeholder-note" style="display:none;">
+            No delivery attempts recorded yet.
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
 
   <script src="institution-admin.js"></script>
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal-head">
+      <h2 id="settingsModalTitle">Settings</h2>
+      <button class="settings-modal-close" id="settingsModalClose" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="settings-tabs">
+      <button class="settings-tab-btn active" data-settings-tab="profile">Profile</button>
+      <button class="settings-tab-btn" data-settings-tab="security">Security</button>
+      <button class="settings-tab-btn" data-settings-tab="notifications">Notifications</button>
+    </div>
+    <div class="settings-modal-body">
+
+      <div class="settings-tab-panel active" data-settings-panel="profile">
+        <div class="settings-section">
+          <div class="settings-section-head">
+            <h3>Profile details</h3>
+            <button class="settings-edit-btn" id="settingsEditProfile" aria-label="Edit profile" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+            </button>
+          </div>
+
+          <div id="settingsProfileView">
+            <div class="settings-field">
+              <span class="settings-field-label">Role</span>
+              <span class="settings-field-value" id="settingsRoleValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Name</span>
+              <span class="settings-field-value" id="settingsNameValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Email</span>
+              <span class="settings-field-value" id="settingsEmailValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Phone</span>
+              <span class="settings-field-value" id="settingsPhoneValue">&mdash;</span>
+            </div>
+          </div>
+
+          <div id="settingsProfileForm" style="display:none;">
+            <div class="settings-form-row">
+              <label for="settingsName">Name</label>
+              <input type="text" id="settingsName" placeholder="Your full name">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsEmail">Email</label>
+              <input type="email" id="settingsEmail" placeholder="you@example.com">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsPhone">Phone</label>
+              <input type="text" id="settingsPhone" placeholder="07XXXXXXXX">
+            </div>
+            <div class="settings-form-actions">
+              <button class="settings-btn-primary" id="settingsSaveProfile">Save changes</button>
+              <button class="settings-btn-secondary" id="settingsCancelProfile" type="button">Cancel</button>
+              <span class="settings-form-message" id="settingsProfileMessage"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="security">
+        <div class="settings-section">
+          <h3>Change password</h3>
+          <div class="settings-form-row">
+            <label for="settingsCurrentPassword">Current password</label>
+            <input type="password" id="settingsCurrentPassword" autocomplete="current-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsNewPassword">New password</label>
+            <input type="password" id="settingsNewPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsConfirmPassword">Confirm new password</label>
+            <input type="password" id="settingsConfirmPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-actions">
+            <button class="settings-btn-primary" id="settingsChangePassword">Change password</button>
+            <span class="settings-form-message" id="settingsPasswordMessage"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="notifications">
+        <div class="settings-section">
+          <h3>Notifications</h3>
+          <div class="settings-field">
+            <span class="settings-field-label">Email notifications</span>
+            <button class="settings-toggle on" data-settings-toggle="email" aria-pressed="true"></button>
+          </div>
+          <div class="settings-field">
+            <span class="settings-field-label">Desktop notifications</span>
+            <button class="settings-toggle" data-settings-toggle="desktop" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="settings-modal-foot">
+      <button id="settingsModalDone">Close</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
