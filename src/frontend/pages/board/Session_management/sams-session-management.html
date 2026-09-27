@@ -65,13 +65,13 @@
     <div class="sidebar-spacer"></div>
 
     <div class="sidebar-footer">
-      <div class="footer-user">
+      <a href="#" class="footer-user" id="profileFooterBtn">
         <div class="footer-avatar theme-president" data-user-avatar>DP</div>
         <div>
           <div class="name">Mr. D. Perera</div>
           <div class="role" data-role-label>Board President</div>
         </div>
-      </div>
+      </a>
       <div class="signout">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="M16 17l5-5-5-5"></path><path d="M21 12H9"></path></svg>
         Sign out
@@ -83,19 +83,14 @@
 
     <!-- Top bar -->
     <header class="topbar">
-      <div class="breadcrumb">SAMS &gt; <b>Session management</b></div>
+      <div class="topbar-left">
+        <button class="hamburger-btn" id="sidebarToggle" type="button" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
+        <div class="breadcrumb">SAMS &gt; <b>Session management</b></div>
+      </div>
       <div class="topbar-right">
         <div class="bell">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
           <span class="dot">3</span>
-        </div>
-        <div class="user-menu">
-          <div class="avatar theme-president" data-user-avatar>DP</div>
-          <div>
-            <div class="u-name">Mr. D. Perera</div>
-            <div class="u-role role-president" data-role-label>Board President</div>
-          </div>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
         </div>
       </div>
     </header>

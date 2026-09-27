@@ -3,21 +3,7 @@
 .dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); }
 .grid-left, .grid-right { display: flex; flex-direction: column; gap: var(--space-xl); }
 
-/* Dashboard currently uses a full desktop topbar; this intentionally overrides layout.css. */
-.topbar { height: 70px; background-color: var(--surface-color); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; padding: 0 var(--space-lg); flex-shrink: 0; }
-.mobile-menu-btn { display: none; color: var(--text-main); }
-.topbar-right { display: flex; align-items: center; gap: var(--space-md); }
-.icon-btn { color: var(--text-muted); padding: var(--space-xs); border-radius: var(--radius-md); }
-.icon-btn:hover { background-color: var(--bg-color); color: var(--text-main); }
-.profile-menu { position: relative; }
-.profile-btn { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-md); border: 1px solid transparent; }
-.profile-btn:hover, .profile-btn[aria-expanded="true"] { background-color: var(--bg-color); border-color: var(--border-color); }
-.profile-avatar { width: 32px; height: 32px; background-color: var(--primary-light); color: var(--primary-color); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-.profile-name { font-weight: 500; font-size: 0.95rem; }
-.dropdown-menu { position: absolute; top: 110%; right: 0; background-color: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-md); width: 200px; display: none; flex-direction: column; padding: var(--space-xs) 0; z-index: 50; }
-.dropdown-menu.active { display: flex; }
-.dropdown-item { padding: var(--space-sm) var(--space-md); color: var(--text-main); font-size: 0.95rem; }
-.dropdown-item:hover { background-color: var(--bg-color); }
+/* Topbar styling now lives in the shared assets/css/layout.css. */
 
 .dashboard-section h2 { font-size: 1.15rem; margin-bottom: var(--space-md); color: var(--text-main); }
 .dashboard-section .card { padding: var(--space-lg); }

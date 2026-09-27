@@ -751,6 +751,7 @@ function iaRenderManageEditForm(record) {
 function iaInitMis() {
     iaLoadApiKeys();
     iaLoadWebhook();
+    iaInitDeleteKeyModal();
 
     const generateBtn = document.getElementById('iaGenerateKeyBtn');
     if (generateBtn) {
@@ -871,22 +872,36 @@ function iaRenderApiKeys(keys) {
 
     keys.forEach((key) => {
         const tr = document.createElement('tr');
+        tr.dataset.misId = key.mis_id;
         const statusClass = key.is_active ? 'active' : 'inactive';
         const statusLabel = key.is_active ? 'Active' : 'Revoked';
         const lastUsed = key.last_used_at ? key.last_used_at : 'Never';
+
+        const actionsCell = key.is_active
+            ? `<button type="button" class="btn-danger btn-small" data-revoke-id="${key.mis_id}">Revoke</button>`
+            : `<div class="action-buttons" style="margin-top:0;">
+                   <button type="button" class="btn-primary btn-small" data-reactivate-id="${key.mis_id}">Reactivate</button>
+                   <button type="button" class="btn-danger btn-small" data-delete-id="${key.mis_id}">Delete Forever</button>
+               </div>`;
 
         tr.innerHTML = `
             <td><span class="key-prefix">${iaEscapeHtml(key.key_prefix)}&hellip;</span></td>
             <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
             <td>${iaEscapeHtml(key.created_at)}</td>
             <td>${iaEscapeHtml(lastUsed)}</td>
-            <td>${key.is_active ? `<button type="button" class="btn-danger btn-small" data-revoke-id="${key.mis_id}">Revoke</button>` : ''}</td>
+            <td>${actionsCell}</td>
         `;
         tbody.appendChild(tr);
     });
 
     tbody.querySelectorAll('[data-revoke-id]').forEach((btn) => {
         btn.addEventListener('click', () => iaRevokeApiKey(Number(btn.dataset.revokeId)));
+    });
+    tbody.querySelectorAll('[data-reactivate-id]').forEach((btn) => {
+        btn.addEventListener('click', () => iaReactivateApiKey(Number(btn.dataset.reactivateId)));
+    });
+    tbody.querySelectorAll('[data-delete-id]').forEach((btn) => {
+        btn.addEventListener('click', () => iaOpenDeleteKeyModal(Number(btn.dataset.deleteId)));
     });
 }
 
@@ -919,7 +934,7 @@ async function iaGenerateApiKey() {
 }
 
 async function iaRevokeApiKey(misId) {
-    if (!window.confirm('Revoke this API key? This cannot be undone — the MIS system using it will stop being able to authenticate.')) {
+    if (!window.confirm('Revoke this API key? The MIS system using it will stop being able to authenticate until it is reactivated.')) {
         return;
     }
 
@@ -940,6 +955,119 @@ async function iaRevokeApiKey(misId) {
         iaLoadApiKeys();
     } catch (error) {
         iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+    }
+}
+
+async function iaReactivateApiKey(misId) {
+    const alertBox = document.getElementById('iaMisKeyAlert');
+    iaClearAlert(alertBox);
+
+    try {
+        const result = await iaApiFetch('/mis-consumer/reactivate', {
+            method: 'POST',
+            body: JSON.stringify({ mis_id: misId }),
+        });
+
+        if (!result.success) {
+            iaShowAlert(alertBox, 'error', result.message || 'Could not reactivate key.');
+            return;
+        }
+
+        iaLoadApiKeys();
+    } catch (error) {
+        iaShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+    }
+}
+
+// Which key the delete-confirmation modal is currently acting on. Set when a
+// row's "Delete Forever" button opens the modal, read when its own confirm
+// button is clicked — the modal has no other way to know which key it's for.
+let iaDeleteKeyTargetId = null;
+
+// One-time wiring for the modal's open/close plumbing (Cancel, the × button,
+// clicking the overlay, Escape) — same structure as initSettingsModal().
+function iaInitDeleteKeyModal() {
+    const overlay = document.getElementById('deleteKeyOverlay');
+    if (!overlay) return;
+
+    const closeBtn = document.getElementById('deleteKeyModalClose');
+    const cancelBtn = document.getElementById('deleteKeyCancelBtn');
+    const confirmBtn = document.getElementById('deleteKeyConfirmBtn');
+    const passwordInput = document.getElementById('deleteKeyPasswordInput');
+    const messageEl = document.getElementById('deleteKeyModalMessage');
+
+    function close() {
+        overlay.classList.remove('show');
+        iaDeleteKeyTargetId = null;
+    }
+
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (cancelBtn) cancelBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('show')) close();
+    });
+
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', async () => {
+            const password = passwordInput.value;
+            messageEl.textContent = '';
+            messageEl.className = 'settings-form-message';
+
+            if (!password) {
+                messageEl.textContent = 'Enter your password to confirm.';
+                messageEl.classList.add('error');
+                return;
+            }
+
+            confirmBtn.disabled = true;
+            const success = await iaDeleteApiKeyForever(iaDeleteKeyTargetId, password, messageEl);
+            confirmBtn.disabled = false;
+
+            if (success) {
+                close();
+                iaLoadApiKeys();
+            }
+        });
+    }
+}
+
+function iaOpenDeleteKeyModal(misId) {
+    const overlay = document.getElementById('deleteKeyOverlay');
+    const passwordInput = document.getElementById('deleteKeyPasswordInput');
+    const messageEl = document.getElementById('deleteKeyModalMessage');
+    if (!overlay) return;
+
+    iaDeleteKeyTargetId = misId;
+    if (passwordInput) passwordInput.value = '';
+    if (messageEl) { messageEl.textContent = ''; messageEl.className = 'settings-form-message'; }
+
+    overlay.classList.add('show');
+    if (passwordInput) passwordInput.focus();
+}
+
+// Returns true on success so the caller (the modal's confirm handler) knows
+// whether to close the modal or leave it open for the admin to retry.
+async function iaDeleteApiKeyForever(misId, password, messageEl) {
+    try {
+        const result = await iaApiFetch('/mis-consumer/delete', {
+            method: 'POST',
+            body: JSON.stringify({ mis_id: misId, password }),
+        });
+
+        if (!result.success) {
+            messageEl.textContent = result.message || 'Could not delete key.';
+            messageEl.classList.add('error');
+            return false;
+        }
+
+        const alertBox = document.getElementById('iaMisKeyAlert');
+        iaShowAlert(alertBox, 'success', result.message);
+        return true;
+    } catch (error) {
+        messageEl.textContent = 'Could not reach the server. Please try again.';
+        messageEl.classList.add('error');
+        return false;
     }
 }
 
@@ -1041,6 +1169,7 @@ function initSettingsModal() {
     if (!overlay) return;
 
     const openBtn = document.getElementById('settingsNavBtn');
+    const profileFooterBtn = document.getElementById('profileFooterBtn');
     const closeBtn = document.getElementById('settingsModalClose');
     const doneBtn = document.getElementById('settingsModalDone');
 
@@ -1103,7 +1232,7 @@ function initSettingsModal() {
     if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', exitEditMode);
 
     async function loadProfile() {
-        const roleEl = document.querySelector('.user-menu .u-role');
+        const roleEl = document.querySelector('.js-admin-role');
         if (roleValue) roleValue.textContent = (roleEl && roleEl.textContent.trim()) || '—';
 
         try {
@@ -1137,6 +1266,7 @@ function initSettingsModal() {
     }
 
     if (openBtn) openBtn.addEventListener('click', open);
+    if (profileFooterBtn) profileFooterBtn.addEventListener('click', open);
     if (closeBtn) closeBtn.addEventListener('click', close);
     if (doneBtn) doneBtn.addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
@@ -1169,7 +1299,7 @@ function initSettingsModal() {
                     if (nameValue) nameValue.textContent = name || '—';
                     if (emailValue) emailValue.textContent = (emailInput && emailInput.value.trim()) || '—';
                     if (phoneValue) phoneValue.textContent = (phoneInput && phoneInput.value.trim()) || '—';
-                    document.querySelectorAll('.user-menu .u-name, .footer-user .name').forEach(el => { el.textContent = name; });
+                    document.querySelectorAll('.footer-user .name').forEach(el => { el.textContent = name; });
                     exitEditMode();
                 }
             } catch (e) {
@@ -1232,3 +1362,42 @@ function initSettingsModal() {
 }
 
 document.addEventListener('DOMContentLoaded', initSettingsModal);
+
+// Collapses the sidebar into a hamburger-triggered off-canvas menu below the
+// 768px breakpoint (see the "RESPONSIVE" block at the end of this page's
+// CSS). Same interaction pattern as the applicant frontend's mobile sidebar.
+document.addEventListener('DOMContentLoaded', initMobileNav);
+
+function initMobileNav() {
+    const toggleBtn = document.getElementById('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    if (!toggleBtn || !sidebar) return;
+
+    toggleBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        sidebar.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            sidebar.classList.contains('open') &&
+            !sidebar.contains(event.target) &&
+            !toggleBtn.contains(event.target)
+        ) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    sidebar.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+        });
+    });
+}

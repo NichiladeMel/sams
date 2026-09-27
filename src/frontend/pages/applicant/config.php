@@ -8,8 +8,10 @@
 
 declare(strict_types=1);
 
-// Browser URL prefix used in href/src attributes.
-define('BASE_URL', '/sams_applicant');
+// Browser URL prefix used in href/src attributes. This module is served
+// from the same src/ docroot as the rest of the site (board, admin, etc.),
+// not its own separate vhost, so this is relative to that shared docroot.
+define('BASE_URL', '/frontend/pages/applicant');
 
 // Physical project root used by require/include and uploads.
 define('ROOT_PATH', __DIR__);

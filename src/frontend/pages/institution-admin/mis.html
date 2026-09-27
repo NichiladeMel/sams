@@ -31,13 +31,13 @@
 
       <div class="sidebar-spacer"></div>
       <div class="sidebar-footer">
-        <div class="footer-user">
+        <a href="#" class="footer-user" id="profileFooterBtn">
           <div class="footer-avatar js-admin-avatar">IA</div>
           <div>
             <div class="name js-admin-name">&nbsp;</div>
             <div class="role js-admin-role">&nbsp;</div>
           </div>
-        </div>
+        </a>
         <a href="../../login.html" class="signout">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
           Sign out
@@ -47,18 +47,13 @@
 
     <div class="main">
       <header class="topbar">
+        <div class="topbar-left">
+        <button class="hamburger-btn" id="sidebarToggle" type="button" aria-label="Toggle menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg></button>
         <div class="breadcrumb">SAMS &gt; <b>MIS Integration</b></div>
+      </div>
         <div class="topbar-right">
           <div class="bell">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-          </div>
-          <div class="user-menu">
-            <div class="avatar js-admin-avatar">IA</div>
-            <div>
-              <div class="u-name js-admin-name">&nbsp;</div>
-              <div class="u-role js-admin-role">&nbsp;</div>
-            </div>
-            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
         </div>
       </header>
@@ -160,6 +155,30 @@
   </div>
 
   <script src="institution-admin.js"></script>
+<div class="settings-overlay" id="deleteKeyOverlay">
+  <div class="settings-modal" style="width:420px;" role="dialog" aria-modal="true" aria-labelledby="deleteKeyModalTitle">
+    <div class="settings-modal-head">
+      <h2 id="deleteKeyModalTitle">Delete API Key Permanently</h2>
+      <button class="settings-modal-close" id="deleteKeyModalClose" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="settings-modal-body">
+      <p style="margin:0 0 16px; font-size:13px; color:var(--text-secondary);">
+        This cannot be undone from this screen. Enter your account password to confirm.
+      </p>
+      <div class="settings-form-row">
+        <label for="deleteKeyPasswordInput">Your password</label>
+        <input type="password" id="deleteKeyPasswordInput" autocomplete="current-password">
+      </div>
+      <span class="settings-form-message" id="deleteKeyModalMessage"></span>
+    </div>
+    <div class="settings-modal-foot">
+      <button class="settings-btn-secondary" id="deleteKeyCancelBtn" type="button">Cancel</button>
+      <button class="settings-btn-danger" id="deleteKeyConfirmBtn" type="button">Delete Forever</button>
+    </div>
+  </div>
+</div>
 <div class="settings-overlay" id="settingsOverlay">
   <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
     <div class="settings-modal-head">

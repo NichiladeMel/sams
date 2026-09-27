@@ -1,6 +1,7 @@
 <?php
 require_once dirname(__DIR__) . '/config.php';
 $activePage = 'applications';
+$pageTitle = 'Create New Application';
 ?>
 
 <!DOCTYPE html>
@@ -26,8 +27,8 @@ $activePage = 'applications';
 
         <!-- Main Content -->
         <div class="main-wrapper">
-            <!-- Shared Mobile Topbar -->
-            <?php require ROOT_PATH . '/shared/mobile-topbar.php'; ?>
+            <!-- Shared Topbar -->
+            <?php require ROOT_PATH . '/shared/topbar.php'; ?>
 
             <main class="content-area">
                 <div class="container container-narrow">

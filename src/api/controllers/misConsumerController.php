@@ -18,18 +18,7 @@ class MisConsumerController
         $keyHash = hash('sha256', $rawKey);
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'INSERT INTO mis_consumer (institution_id, is_active, key_prefix, key_hash, is_deleted, created_at, updated_at)
-                VALUES (:institution_id, TRUE, :key_prefix, :key_hash, FALSE, NOW(), NOW())'
-            );
-            $stmt->execute([
-                'institution_id' => $institutionId,
-                'key_prefix' => $keyPrefix,
-                'key_hash' => $keyHash,
-            ]);
-            
-            $misId = (int)$pdo->lastInsertId();
+            $misId = MisConsumer::create($institutionId, $keyPrefix, $keyHash);
         }
         catch (\PDOException $e) {
             error_log($e->getMessage());
@@ -56,15 +45,7 @@ class MisConsumerController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'SELECT mis_id, key_prefix, is_active, last_used_at, created_at
-                FROM mis_consumer
-                WHERE institution_id = :institution_id AND is_deleted = FALSE
-                ORDER BY created_at DESC'
-            );
-            $stmt->execute(['institution_id' => $institutionId]);
-            $keys = $stmt->fetchAll();
+            $keys = MisConsumer::listForInstitution($institutionId);
         } catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to list API keys.');
@@ -93,29 +74,113 @@ class MisConsumerController
         }
 
         try {
-            $pdo = Database::connect();
-            $stmt = $pdo->prepare(
-                'UPDATE mis_consumer
-                SET is_active = FALSE, updated_at = NOW()
-                WHERE mis_id = :mis_id AND institution_id = :institution_id AND is_deleted = FALSE'
-            );
-            $stmt->execute([
-                'mis_id' => $misId,
-                'institution_id' => $institutionId,
-            ]);
-
-            if ($stmt->rowCount() === 0) {
-                Response::json(404, false, null, 'API key not found.');
-                return;
-            }
-        } 
+            $revoked = MisConsumer::revoke($misId, $institutionId);
+        }
         catch (\PDOException $e) {
             error_log($e->getMessage());
             Response::json(500, false, null, 'Failed to revoke API key.');
             return;
         }
 
+        if (!$revoked) {
+            Response::json(404, false, null, 'API key not found.');
+            return;
+        }
+
         Response::json(200, true, null, 'API key revoked.');
+    }
+
+    public function reactivate(): void
+    {
+        $payload = AuthMiddleware::requireRole('institution_admin');
+        if ($payload === null) return;
+
+        $institutionId = $payload['institutionId'] ?? null;
+        if ($institutionId === null) {
+            Response::json(403, false, null, 'No institution associated with this account.');
+            return;
+        }
+
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        $misId = isset($body['mis_id']) ? (int)$body['mis_id'] : 0;
+        if ($misId <= 0) {
+            Response::json(422, false, null, 'Validation failed.', ['mis_id' => 'mis_id is required.']);
+            return;
+        }
+
+        try {
+            $reactivated = MisConsumer::reactivate($misId, $institutionId);
+        }
+        catch (\PDOException $e) {
+            error_log($e->getMessage());
+            Response::json(500, false, null, 'Failed to reactivate API key.');
+            return;
+        }
+
+        if (!$reactivated) {
+            Response::json(404, false, null, 'No revoked key found to reactivate.');
+            return;
+        }
+
+        Response::json(200, true, null, 'API key reactivated.');
+    }
+
+    // Soft-deletes a revoked key permanently — presented to the admin as
+    // irreversible, but is_deleted=TRUE under the hood (never DELETE FROM).
+    // Since mis_consumer has no per-institution uniqueness constraint, unlike
+    // webhook_config, there's no lockout risk to work around here: create()
+    // can always mint a brand new key regardless of how many past keys this
+    // institution has deleted. Requires the caller's current password as
+    // reauthentication for a destructive, permanent action — same pattern as
+    // AuthController::changePassword().
+    public function delete(): void
+    {
+        $payload = AuthMiddleware::requireRole('institution_admin');
+        if ($payload === null) return;
+
+        $institutionId = $payload['institutionId'] ?? null;
+        if ($institutionId === null) {
+            Response::json(403, false, null, 'No institution associated with this account.');
+            return;
+        }
+
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        $misId = isset($body['mis_id']) ? (int)$body['mis_id'] : 0;
+        $password = (string)($body['password'] ?? '');
+
+        $errors = [];
+        if ($misId <= 0) {
+            $errors['mis_id'] = 'mis_id is required.';
+        }
+        if ($password === '') {
+            $errors['password'] = 'Your current password is required to confirm this action.';
+        }
+        if (!empty($errors)) {
+            Response::json(422, false, null, 'Validation failed.', $errors);
+            return;
+        }
+
+        $user = OfficialUser::findById((int)$payload['sub']);
+        if (!$user || !password_verify($password, $user['password_hash'])) {
+            Response::json(401, false, null, 'Incorrect password.');
+            return;
+        }
+
+        try {
+            $deleted = MisConsumer::softDelete($misId, $institutionId);
+        }
+        catch (\PDOException $e) {
+            error_log($e->getMessage());
+            Response::json(500, false, null, 'Failed to delete API key.');
+            return;
+        }
+
+        if (!$deleted) {
+            Response::json(404, false, null, 'No revoked key found to delete. Revoke it first.');
+            return;
+        }
+
+        Response::json(200, true, null, 'API key permanently deleted.');
     }
 }
 ?>
