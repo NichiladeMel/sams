@@ -537,3 +537,205 @@ function paInitDeduplication() {
         }
     });
 }
+
+// Shared "Settings" popup — same design and behavior across the board,
+// institution-admin and platform-admin frontends (see settings-modal.css and
+// the matching #settingsOverlay markup on every page). Reads whatever
+// name/role text the page's own topbar is already showing, so it needs no
+// user-lookup of its own.
+function initSettingsModal() {
+    const overlay = document.getElementById('settingsOverlay');
+    if (!overlay) return;
+
+    const openBtn = document.getElementById('settingsNavBtn');
+    const closeBtn = document.getElementById('settingsModalClose');
+    const doneBtn = document.getElementById('settingsModalDone');
+
+    const editProfileBtn = document.getElementById('settingsEditProfile');
+    const cancelProfileBtn = document.getElementById('settingsCancelProfile');
+    const profileView = document.getElementById('settingsProfileView');
+    const profileForm = document.getElementById('settingsProfileForm');
+
+    const roleValue = document.getElementById('settingsRoleValue');
+    const nameValue = document.getElementById('settingsNameValue');
+    const emailValue = document.getElementById('settingsEmailValue');
+    const phoneValue = document.getElementById('settingsPhoneValue');
+
+    const nameInput = document.getElementById('settingsName');
+    const emailInput = document.getElementById('settingsEmail');
+    const phoneInput = document.getElementById('settingsPhone');
+    const saveProfileBtn = document.getElementById('settingsSaveProfile');
+    const profileMessage = document.getElementById('settingsProfileMessage');
+
+    const currentPasswordInput = document.getElementById('settingsCurrentPassword');
+    const newPasswordInput = document.getElementById('settingsNewPassword');
+    const confirmPasswordInput = document.getElementById('settingsConfirmPassword');
+    const changePasswordBtn = document.getElementById('settingsChangePassword');
+    const passwordMessage = document.getElementById('settingsPasswordMessage');
+
+    function showMessage(el, text, type) {
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'settings-form-message' + (type ? ' ' + type : '');
+    }
+
+    function switchTab(name) {
+        overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.settingsTab === name);
+        });
+        overlay.querySelectorAll('.settings-tab-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.dataset.settingsPanel === name);
+        });
+    }
+
+    overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.settingsTab));
+    });
+
+    function enterEditMode() {
+        if (nameInput) nameInput.value = nameValue.textContent === '—' ? '' : nameValue.textContent;
+        if (emailInput) emailInput.value = emailValue.textContent === '—' ? '' : emailValue.textContent;
+        if (phoneInput) phoneInput.value = phoneValue.textContent === '—' ? '' : phoneValue.textContent;
+        showMessage(profileMessage, '');
+        if (profileView) profileView.style.display = 'none';
+        if (profileForm) profileForm.style.display = '';
+    }
+
+    function exitEditMode() {
+        if (profileView) profileView.style.display = '';
+        if (profileForm) profileForm.style.display = 'none';
+    }
+
+    if (editProfileBtn) editProfileBtn.addEventListener('click', enterEditMode);
+    if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', exitEditMode);
+
+    async function loadProfile() {
+        const roleEl = document.querySelector('.user-menu .u-role');
+        if (roleValue) roleValue.textContent = (roleEl && roleEl.textContent.trim()) || '—';
+
+        try {
+            const response = await fetch('/api/auth/me', { credentials: 'include' });
+            const result = await response.json();
+            if (result.success && result.data) {
+                if (nameValue) nameValue.textContent = result.data.name || '—';
+                if (emailValue) emailValue.textContent = result.data.email || '—';
+                if (phoneValue) phoneValue.textContent = result.data.phone || '—';
+            }
+        } catch (e) {
+            showMessage(profileMessage, 'Could not load your profile.', 'error');
+        }
+    }
+
+    function open(e) {
+        if (e) e.preventDefault();
+        showMessage(profileMessage, '');
+        showMessage(passwordMessage, '');
+        if (currentPasswordInput) currentPasswordInput.value = '';
+        if (newPasswordInput) newPasswordInput.value = '';
+        if (confirmPasswordInput) confirmPasswordInput.value = '';
+        exitEditMode();
+        switchTab('profile');
+        loadProfile();
+        overlay.classList.add('show');
+    }
+
+    function close() {
+        overlay.classList.remove('show');
+    }
+
+    if (openBtn) openBtn.addEventListener('click', open);
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    if (doneBtn) doneBtn.addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+
+    if (saveProfileBtn) {
+        saveProfileBtn.addEventListener('click', async () => {
+            showMessage(profileMessage, '');
+            const name = nameInput ? nameInput.value.trim() : '';
+            if (!name) {
+                showMessage(profileMessage, 'Name is required.', 'error');
+                return;
+            }
+            saveProfileBtn.disabled = true;
+            try {
+                const response = await fetch('/api/auth/update-profile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        name,
+                        email: emailInput ? emailInput.value.trim() : '',
+                        phone: phoneInput ? phoneInput.value.trim() : '',
+                    }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showMessage(profileMessage, result.message || 'Could not save your profile.', 'error');
+                } else {
+                    if (nameValue) nameValue.textContent = name || '—';
+                    if (emailValue) emailValue.textContent = (emailInput && emailInput.value.trim()) || '—';
+                    if (phoneValue) phoneValue.textContent = (phoneInput && phoneInput.value.trim()) || '—';
+                    document.querySelectorAll('.user-menu .u-name, .footer-user .name').forEach(el => { el.textContent = name; });
+                    exitEditMode();
+                }
+            } catch (e) {
+                showMessage(profileMessage, 'Could not reach the server.', 'error');
+            }
+            saveProfileBtn.disabled = false;
+        });
+    }
+
+    if (changePasswordBtn) {
+        changePasswordBtn.addEventListener('click', async () => {
+            showMessage(passwordMessage, '');
+            const currentPassword = currentPasswordInput ? currentPasswordInput.value : '';
+            const newPassword = newPasswordInput ? newPasswordInput.value : '';
+            const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
+
+            if (!currentPassword || !newPassword) {
+                showMessage(passwordMessage, 'Fill in both password fields.', 'error');
+                return;
+            }
+            if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+                showMessage(passwordMessage, 'New password needs 8+ characters with letters and numbers.', 'error');
+                return;
+            }
+            if (newPassword !== confirmPassword) {
+                showMessage(passwordMessage, 'New password and confirmation do not match.', 'error');
+                return;
+            }
+
+            changePasswordBtn.disabled = true;
+            try {
+                const response = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ currentPassword, newPassword }),
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    showMessage(passwordMessage, result.message || 'Could not change your password.', 'error');
+                } else {
+                    currentPasswordInput.value = '';
+                    newPasswordInput.value = '';
+                    confirmPasswordInput.value = '';
+                    showMessage(passwordMessage, 'Password changed.', 'success');
+                }
+            } catch (e) {
+                showMessage(passwordMessage, 'Could not reach the server.', 'error');
+            }
+            changePasswordBtn.disabled = false;
+        });
+    }
+
+    overlay.querySelectorAll('[data-settings-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const isOn = btn.classList.toggle('on');
+            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', initSettingsModal);

@@ -143,7 +143,7 @@ private function loginOfficial(string $nic, string $password): void
 {
     $pdo = Database::connect();
     $stmt = $pdo->prepare(
-        'SELECT id, password_hash, role_id, is_active
+        'SELECT id, name, email, phone, password_hash, role_id, is_active
          FROM official_user
          WHERE nic = :nic AND is_deleted = FALSE'
     );
@@ -208,7 +208,13 @@ private function loginOfficial(string $nic, string $password): void
     }
 
     $payload = ['sub' => $user['id'], 'roles' => $roles];
-    $responseData = ['userId' => $user['id'], 'roles' => $roles];
+    $responseData = [
+        'userId' => $user['id'],
+        'roles' => $roles,
+        'name' => $user['name'],
+        'email' => $user['email'],
+        'phone' => $user['phone'],
+    ];
 
     // A board_member's role (president vs member) is per-board, not global, so it is
     // returned to the frontend here rather than baked into the JWT.
@@ -251,6 +257,127 @@ private function issueTokenAndRespond(array $tokenPayload, array $responseData):
         ]);
 
         Response::json(200, true, $responseData, 'Login successful.');
+    }
+
+    // Returns the currently authenticated official's editable profile fields.
+    // Backs the "Profile" tab of the shared Settings popup on the board,
+    // institution-admin and platform-admin frontends.
+    public function me(): void
+    {
+        $payload = AuthMiddleware::check();
+        if ($payload === null) {
+            return;
+        }
+
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT name, email, phone
+             FROM official_user
+             WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute(['id' => $payload['sub']]);
+        $user = $stmt->fetch();
+
+        if (!$user) {
+            Response::json(404, false, null, 'Account not found.');
+            return;
+        }
+
+        Response::json(200, true, $user, 'OK');
+    }
+
+    // Updates the name/email/phone fields an official can change about themselves.
+    public function updateProfile(): void
+    {
+        $payload = AuthMiddleware::check();
+        if ($payload === null) {
+            return;
+        }
+
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+
+        $name = trim((string)($body['name'] ?? ''));
+        $email = trim((string)($body['email'] ?? ''));
+        $phone = trim((string)($body['phone'] ?? ''));
+
+        $errors = [];
+        if ($name === '') {
+            $errors['name'] = 'Name is required.';
+        }
+        if ($phone !== '' && !preg_match('/^07[0-9]{8}$/', $phone)) {
+            $errors['phone'] = 'Invalid mobile number format.';
+        }
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Invalid email format.';
+        }
+
+        if (!empty($errors)) {
+            Response::json(422, false, null, 'Validation failed.', $errors);
+            return;
+        }
+
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'UPDATE official_user
+             SET name = :name, email = :email, phone = :phone, updated_at = :updated_at
+             WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute([
+            'name' => $name,
+            'email' => $email !== '' ? $email : null,
+            'phone' => $phone !== '' ? $phone : null,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'id' => $payload['sub'],
+        ]);
+
+        Response::json(200, true, ['name' => $name, 'email' => $email, 'phone' => $phone], 'Profile updated.');
+    }
+
+    // Lets an official change their own password from the Security tab.
+    public function changePassword(): void
+    {
+        $payload = AuthMiddleware::check();
+        if ($payload === null) {
+            return;
+        }
+
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+
+        $currentPassword = (string)($body['currentPassword'] ?? '');
+        $newPassword = (string)($body['newPassword'] ?? '');
+
+        if ($currentPassword === '' || $newPassword === '') {
+            Response::json(400, false, null, 'Current and new password are required.');
+            return;
+        }
+        if (strlen($newPassword) < 8 || !preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+            Response::json(422, false, null, 'Password must be atleast 8 characters including both letters and numbers');
+            return;
+        }
+
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT password_hash FROM official_user WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute(['id' => $payload['sub']]);
+        $user = $stmt->fetch();
+
+        if (!$user || !password_verify($currentPassword, $user['password_hash'])) {
+            Response::json(401, false, null, 'Current password is incorrect.');
+            return;
+        }
+
+        $newHash = password_hash($newPassword, PASSWORD_BCRYPT, ['cost' => 12]);
+        $stmt = $pdo->prepare(
+            'UPDATE official_user SET password_hash = :hash, updated_at = :updated_at WHERE id = :id'
+        );
+        $stmt->execute([
+            'hash' => $newHash,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'id' => $payload['sub'],
+        ]);
+
+        Response::json(200, true, null, 'Password changed successfully.');
     }
 }
 ?>

@@ -13,9 +13,6 @@ class MisConsumerController
             return;
         }
 
-        $body = json_decode(file_get_contents('php://input'), true) ?? [];
-        $webhookUrl = isset($body['webhook_url']) ? trim((string)$body['webhook_url']) : null;
-
         $rawKey = 'sams_' . bin2hex(random_bytes(24));
         $keyPrefix = substr($rawKey, 0, 12);
         $keyHash = hash('sha256', $rawKey);
@@ -23,12 +20,11 @@ class MisConsumerController
         try {
             $pdo = Database::connect();
             $stmt = $pdo->prepare(
-                'INSERT INTO mis_consumer (institution_id, is_active, webhook_url, key_prefix, key_hash, is_deleted, created_at, updated_at)
-                VALUES (:institution_id, TRUE, :webhook_url, :key_prefix, :key_hash, FALSE, NOW(), NOW())'
+                'INSERT INTO mis_consumer (institution_id, is_active, key_prefix, key_hash, is_deleted, created_at, updated_at)
+                VALUES (:institution_id, TRUE, :key_prefix, :key_hash, FALSE, NOW(), NOW())'
             );
             $stmt->execute([
                 'institution_id' => $institutionId,
-                'webhook_url' => $webhookUrl,
                 'key_prefix' => $keyPrefix,
                 'key_hash' => $keyHash,
             ]);
@@ -62,7 +58,7 @@ class MisConsumerController
         try {
             $pdo = Database::connect();
             $stmt = $pdo->prepare(
-                'SELECT mis_id, key_prefix, webhook_url, is_active, last_used_at, created_at
+                'SELECT mis_id, key_prefix, is_active, last_used_at, created_at
                 FROM mis_consumer
                 WHERE institution_id = :institution_id AND is_deleted = FALSE
                 ORDER BY created_at DESC'

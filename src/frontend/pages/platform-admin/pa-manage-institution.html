@@ -10,12 +10,16 @@
   <div class="shell">
     <aside class="sidebar">
       <div class="brand">SAMS Platform</div>
-      <div class="nav-label">MENU</div>
-      <a href="pa-dashboard.html" class="nav-item">Dashboard</a>
-      <a href="pa-onboard-institution.html" class="nav-item">Onboard Institution</a>
-      <a href="pa-manage-institution.html" class="nav-item active">Manage Institutions</a>
-      <a href="pa-global-rules.html" class="nav-item">Global Rules</a>
-      <a href="pa-deduplication.html" class="nav-item">Deduplication</a>
+      <div class="nav-label">MAIN MENU</div>
+      <a href="pa-dashboard.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>Dashboard</a>
+      <a href="pa-onboard-institution.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1"></rect><path d="M9 21v-4h6v4"></path></svg>Onboard Institution</a>
+      <a href="pa-manage-institution.html" class="nav-item active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9" r="3"></circle><circle cx="16" cy="9" r="3"></circle><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M12 20c0-3.3 2.7-6 6-6"></path></svg>Manage Institutions</a>
+      <a href="pa-global-rules.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"></path><circle cx="9" cy="6" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"></circle><circle cx="9" cy="18" r="1.5" fill="currentColor" stroke="none"></circle></svg>Global Rules</a>
+      <a href="pa-deduplication.html" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="1"></rect><rect x="9" y="9" width="12" height="12" rx="1"></rect></svg>Deduplication</a>
+      <div class="nav-label">ACCOUNT</div>
+      <a href="#" class="nav-item" id="settingsNavBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg> Settings</a>
+      <a href="#" class="nav-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-2"></path><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"></circle></svg> Help &amp; support</a>
+
       <div class="sidebar-spacer"></div>
       <div class="sidebar-footer">
         <div class="footer-user">
@@ -108,5 +112,112 @@
   </div>
 
   <script src="../../js/platform-admin.js"></script>
+<div class="settings-overlay" id="settingsOverlay">
+  <div class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="settings-modal-head">
+      <h2 id="settingsModalTitle">Settings</h2>
+      <button class="settings-modal-close" id="settingsModalClose" aria-label="Close">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="settings-tabs">
+      <button class="settings-tab-btn active" data-settings-tab="profile">Profile</button>
+      <button class="settings-tab-btn" data-settings-tab="security">Security</button>
+      <button class="settings-tab-btn" data-settings-tab="notifications">Notifications</button>
+    </div>
+    <div class="settings-modal-body">
+
+      <div class="settings-tab-panel active" data-settings-panel="profile">
+        <div class="settings-section">
+          <div class="settings-section-head">
+            <h3>Profile details</h3>
+            <button class="settings-edit-btn" id="settingsEditProfile" aria-label="Edit profile" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>
+            </button>
+          </div>
+
+          <div id="settingsProfileView">
+            <div class="settings-field">
+              <span class="settings-field-label">Role</span>
+              <span class="settings-field-value" id="settingsRoleValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Name</span>
+              <span class="settings-field-value" id="settingsNameValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Email</span>
+              <span class="settings-field-value" id="settingsEmailValue">&mdash;</span>
+            </div>
+            <div class="settings-field">
+              <span class="settings-field-label">Phone</span>
+              <span class="settings-field-value" id="settingsPhoneValue">&mdash;</span>
+            </div>
+          </div>
+
+          <div id="settingsProfileForm" style="display:none;">
+            <div class="settings-form-row">
+              <label for="settingsName">Name</label>
+              <input type="text" id="settingsName" placeholder="Your full name">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsEmail">Email</label>
+              <input type="email" id="settingsEmail" placeholder="you@example.com">
+            </div>
+            <div class="settings-form-row">
+              <label for="settingsPhone">Phone</label>
+              <input type="text" id="settingsPhone" placeholder="07XXXXXXXX">
+            </div>
+            <div class="settings-form-actions">
+              <button class="settings-btn-primary" id="settingsSaveProfile">Save changes</button>
+              <button class="settings-btn-secondary" id="settingsCancelProfile" type="button">Cancel</button>
+              <span class="settings-form-message" id="settingsProfileMessage"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="security">
+        <div class="settings-section">
+          <h3>Change password</h3>
+          <div class="settings-form-row">
+            <label for="settingsCurrentPassword">Current password</label>
+            <input type="password" id="settingsCurrentPassword" autocomplete="current-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsNewPassword">New password</label>
+            <input type="password" id="settingsNewPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-row">
+            <label for="settingsConfirmPassword">Confirm new password</label>
+            <input type="password" id="settingsConfirmPassword" autocomplete="new-password">
+          </div>
+          <div class="settings-form-actions">
+            <button class="settings-btn-primary" id="settingsChangePassword">Change password</button>
+            <span class="settings-form-message" id="settingsPasswordMessage"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-tab-panel" data-settings-panel="notifications">
+        <div class="settings-section">
+          <h3>Notifications</h3>
+          <div class="settings-field">
+            <span class="settings-field-label">Email notifications</span>
+            <button class="settings-toggle on" data-settings-toggle="email" aria-pressed="true"></button>
+          </div>
+          <div class="settings-field">
+            <span class="settings-field-label">Desktop notifications</span>
+            <button class="settings-toggle" data-settings-toggle="desktop" aria-pressed="false"></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="settings-modal-foot">
+      <button id="settingsModalDone">Close</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
