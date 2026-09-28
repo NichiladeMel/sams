@@ -51,6 +51,31 @@
     }
 })();
 
+// Shared "Sign out" wiring — every Applicant Portal page's sidebar has a
+// #logoutBtn link. Calls the same POST /api/auth/logout endpoint (and JWT
+// cookie) the board/institution-admin/platform-admin frontends use, then
+// sends the viewer back to the login page.
+document.addEventListener('DOMContentLoaded', initLogout);
+
+function initLogout() {
+    const logoutButton = document.getElementById('logoutBtn');
+    if (!logoutButton) return;
+
+    logoutButton.addEventListener('click', async (event) => {
+        event.preventDefault();
+        try {
+            await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include',
+            });
+        } catch (error) {
+            console.error('Logout error:', error);
+        } finally {
+            window.location.href = '/frontend/login.html';
+        }
+    });
+}
+
 // Shared "Settings" popup — same design as the board, institution-admin and
 // platform-admin frontends (see components.css "SHARED SETTINGS MODAL" and
 // the matching #settingsOverlay markup in shared/sidebar.php). No Profile tab

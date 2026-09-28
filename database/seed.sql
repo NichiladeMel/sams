@@ -239,8 +239,8 @@ INSERT INTO institution_preference (application_id, institution_id, preference_n
 (2, 1, 1, NULL, 'pending');
 
 -- ---------- enrollment ----------
-INSERT INTO enrollment (id, application_id, institution_admission_round_id, enrollment_timestamp) VALUES
-(1, 1, 1, '2025-11-15 10:00:00');
+INSERT INTO enrollment (application_id, institution_admission_round_id, enrollment_timestamp) VALUES
+(1, 1, '2025-11-15 10:00:00');
 
 -- ---------- list ----------
 INSERT INTO list (list_id, list_name, institution_admission_round_id, is_deleted, created_at, updated_at, deleted_at) VALUES

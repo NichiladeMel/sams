@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Directory | SAMS</title>
+
+    <!-- Reuse the public SAMS landing-page design foundation. -->
+    <link rel="stylesheet" href="/frontend/css/index.css">
+    <link rel="stylesheet" href="schools.css">
+</head>
+<body>
+
+    <!-- ============================================================
+         PUBLIC NAVIGATION
+         ============================================================ -->
+    <header class="top-navbar public-schools-navbar">
+        <div class="container nav-container">
+
+            <a href="/frontend/index.html" class="brand-logo" aria-label="SAMS home">
+                <div class="public-brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+                        <path d="M12 3L2 8l10 5 10-5-10-5z"></path>
+                        <path d="M2 13l10 5 10-5"></path>
+                        <path d="M2 18l10 5 10-5"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">SAMS</span>
+                    <span class="brand-sub">Student Admission Management System</span>
+                </div>
+            </a>
+
+            <nav class="nav-links public-nav-links" id="publicNav" aria-label="Public navigation">
+                <a href="/frontend/index.html">Home</a>
+                <a href="schools.html" class="active" aria-current="page">Schools</a>
+                <a href="/frontend/index.html#process">How It Works</a>
+                <a href="/frontend/index.html#help">Help</a>
+            </nav>
+
+            <div class="nav-actions public-nav-actions">
+                <a href="/frontend/index.html" class="btn btn-outline-primary">Back to Home</a>
+            </div>
+
+            <button
+                class="mobile-menu-toggle"
+                id="mobileMenuToggle"
+                type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+            >
+                <span class="menu-bars" aria-hidden="true">☰</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ============================================================
+         PAGE INTRO
+         ============================================================ -->
+    <main class="public-schools-page">
+        <section class="public-schools-hero">
+            <div class="container">
+                <span class="section-tag">PUBLIC SCHOOL DIRECTORY</span>
+                <h1>Find a School</h1>
+                <p>
+                    Browse school information available in SAMS without signing in.
+                    Search by school name, address, email or phone number.
+                </p>
+            </div>
+        </section>
+
+        <!-- ========================================================
+             SEARCH + DIRECTORY
+             ======================================================== -->
+        <section class="public-schools-content">
+            <div class="container">
+
+                <div class="directory-toolbar">
+                    <div class="directory-search-block">
+                        <label for="schoolSearchInput">Search schools</label>
+
+                        <div class="directory-search-row">
+                            <span class="directory-search-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="2" fill="none">
+                                    <circle cx="11" cy="11" r="8"></circle>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                                </svg>
+                            </span>
+
+                            <input
+                                type="search"
+                                id="schoolSearchInput"
+                                class="directory-search-input"
+                                placeholder="Search by school name, address, email or phone"
+                                autocomplete="off"
+                            >
+                        </div>
+                    </div>
+
+                    <div class="directory-count" aria-live="polite">
+                        <span>Schools found</span>
+                        <strong id="schoolCount">0</strong>
+                    </div>
+                </div>
+
+                <div id="directoryAlert" class="directory-alert" hidden></div>
+
+                <div id="schoolsGrid" class="public-schools-grid">
+                    <div class="directory-loading">
+                        Loading school information...
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- ============================================================
+         SCHOOL DETAILS MODAL
+         ============================================================ -->
+    <div class="public-modal-overlay" id="schoolDetailsModal" aria-hidden="true">
+        <div
+            class="public-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="schoolModalTitle"
+        >
+            <div class="public-modal-header">
+                <div>
+                    <span class="modal-eyebrow">SCHOOL INFORMATION</span>
+                    <h2 id="schoolModalTitle">School Details</h2>
+                </div>
+
+                <button
+                    type="button"
+                    class="public-modal-close"
+                    id="btnCloseSchoolModal"
+                    aria-label="Close school details"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="public-modal-body">
+                <div class="school-detail-grid">
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Address</span>
+                        <span class="school-detail-value" id="detailAddress">-</span>
+                    </div>
+
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Phone</span>
+                        <span class="school-detail-value" id="detailPhone">-</span>
+                    </div>
+
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Email</span>
+                        <span class="school-detail-value" id="detailEmail">-</span>
+                    </div>
+
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Total Seats</span>
+                        <span class="school-detail-value" id="detailTotalSeats">-</span>
+                    </div>
+
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Armed Forces Seats</span>
+                        <span class="school-detail-value" id="detailArmedSeats">-</span>
+                    </div>
+
+                    <div class="school-detail-item">
+                        <span class="school-detail-label">Editable Period</span>
+                        <span class="school-detail-value" id="detailEditablePeriod">-</span>
+                    </div>
+                </div>
+
+                <div class="public-round-section">
+                    <h3>Admission Round Information</h3>
+                    <div id="detailRounds" class="public-round-list"></div>
+                </div>
+            </div>
+
+            <div class="public-modal-footer">
+                <a href="/frontend/index.html" class="btn btn-outline-primary">
+                    Back to SAMS Home
+                </a>
+                <button type="button" class="btn btn-primary" id="btnCloseSchoolModalFooter">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+         PUBLIC FOOTER
+         ============================================================ -->
+    <footer class="public-schools-footer">
+        <div class="container public-footer-row">
+            <div>
+                <strong>SAMS</strong>
+                <span>Student Admission Management System</span>
+            </div>
+
+            <a href="/frontend/index.html">Return to Home</a>
+        </div>
+    </footer>
+
+    <script src="schools.js"></script>
+</body>
+</html>

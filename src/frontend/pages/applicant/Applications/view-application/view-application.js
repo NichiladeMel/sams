@@ -1,58 +1,73 @@
 /**
  * SAMS View Application JavaScript
  *
- * Loads one application and renders the read-only document view.
+ * Loads one application through the shared SAMS API router and renders
+ * the read-only application document view.
  */
 
+const VIEW_APPLICATION_ENDPOINT = '/api/applicant/view-application';
+const VIEW_DOCUMENT_ENDPOINT = '/api/applicant/view-document';
+
+
 document.addEventListener('DOMContentLoaded', () => {
-    const params =
-        new URLSearchParams(window.location.search);
+    bindPageEvents();
 
-    const applicationId =
-        Number(params.get('application_id'));
+    const params = new URLSearchParams(window.location.search);
+    const applicationId = Number(params.get('application_id'));
 
-    if (
-        !Number.isInteger(applicationId) ||
-        applicationId <= 0
-    ) {
-        showError(
-            'Invalid or missing Application ID.'
-        );
+    if (!Number.isInteger(applicationId) || applicationId <= 0) {
+        showError('Invalid or missing Application ID.');
         return;
     }
 
     fetchApplicationData(applicationId);
 });
 
+
+function bindPageEvents() {
+    const printButton = document.getElementById('printApplicationBtn');
+
+    if (printButton) {
+        printButton.addEventListener('click', () => {
+            window.print();
+        });
+    }
+}
+
+
 async function fetchApplicationData(applicationId) {
     try {
-        const result = await SAMS.fetchJson(
-            SAMS.endpoints.viewApplication(
-                applicationId
-            )
+        const url = new URL(
+            VIEW_APPLICATION_ENDPOINT,
+            window.location.origin
         );
 
-        if (!result.success) {
-            showError(
+        url.searchParams.set(
+            'application_id',
+            String(applicationId)
+        );
+
+        const response = await fetch(url.toString(), {
+            method: 'GET',
+            credentials: 'include'
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
                 result.message ||
                 'Failed to load application details.'
             );
-            return;
         }
 
-        renderApplication(result.data);
+        renderApplication(result.data || {});
 
-        document.getElementById('uiLoading').style.display =
-            'none';
-
-        document.getElementById('uiDocument').style.display =
-            'block';
+        document.getElementById('uiLoading').style.display = 'none';
+        document.getElementById('uiDocument').style.display = 'block';
 
     } catch (error) {
-        console.error(
-            'View application fetch error:',
-            error
-        );
+        console.error('View application fetch error:', error);
 
         showError(
             error.message ||
@@ -60,6 +75,7 @@ async function fetchApplicationData(applicationId) {
         );
     }
 }
+
 
 function renderApplication(data) {
     renderSummary(data.summary || {});
@@ -79,6 +95,7 @@ function renderApplication(data) {
     );
 }
 
+
 function renderSummary(summary) {
     document.getElementById('valAppId').textContent =
         `#${summary.application_id ?? '-'}`;
@@ -91,29 +108,24 @@ function renderSummary(summary) {
             ? formatDateTime(summary.submitted_at)
             : 'Draft (Not Submitted)';
 
-    const badge =
-        document.getElementById('valStatus');
-
-    badge.textContent =
-        summary.status || '-';
+    const badge = document.getElementById('valStatus');
+    badge.textContent = summary.status || '-';
 
     if (summary.status === 'Draft') {
-        badge.className =
-            'badge badge-draft';
+        badge.className = 'badge badge-draft';
 
     } else if (
         summary.status === 'Enrolled' ||
         summary.status === 'Completed' ||
         summary.status === 'Round Completed'
     ) {
-        badge.className =
-            'badge badge-success';
+        badge.className = 'badge badge-success';
 
     } else {
-        badge.className =
-            'badge badge-review';
+        badge.className = 'badge badge-review';
     }
 }
+
 
 function renderChildInfo(child) {
     document.getElementById('valFirstName').textContent =
@@ -137,6 +149,7 @@ function renderChildInfo(child) {
         child.birth_certificate_no || '-';
 }
 
+
 function religionFromCode(code) {
     const religions = {
         B: 'Buddhist',
@@ -149,51 +162,38 @@ function religionFromCode(code) {
     return religions[code] || '';
 }
 
-function renderPreferences(preferences) {
-    const container =
-        document.getElementById('listPreferences');
 
+function renderPreferences(preferences) {
+    const container = document.getElementById('listPreferences');
     container.innerHTML = '';
 
-    if (!preferences || preferences.length === 0) {
-        appendEmptyText(
-            container,
-            'No schools selected.'
-        );
+    if (!Array.isArray(preferences) || preferences.length === 0) {
+        appendEmptyText(container, 'No schools selected.');
         return;
     }
 
     preferences.forEach((preference) => {
-        const row =
-            document.createElement('div');
-
+        const row = document.createElement('div');
         row.className = 'list-item';
 
-        const number =
-            document.createElement('span');
-
+        const number = document.createElement('span');
         number.className = 'list-number';
-        number.textContent =
-            `${preference.preference_number}.`;
+        number.textContent = `${preference.preference_number}.`;
 
-        const name =
-            document.createElement('span');
-
-        name.textContent =
-            preference.institution_name;
+        const name = document.createElement('span');
+        name.textContent = preference.institution_name || '-';
 
         row.append(number, name);
         container.appendChild(row);
     });
 }
 
-function renderCategories(categories) {
-    const container =
-        document.getElementById('listCategories');
 
+function renderCategories(categories) {
+    const container = document.getElementById('listCategories');
     container.innerHTML = '';
 
-    if (!categories || categories.length === 0) {
+    if (!Array.isArray(categories) || categories.length === 0) {
         appendEmptyText(
             container,
             'No specific categories selected.'
@@ -202,23 +202,20 @@ function renderCategories(categories) {
     }
 
     categories.forEach((category) => {
-        const tag =
-            document.createElement('span');
-
+        const tag = document.createElement('span');
         tag.className = 'tag';
-        tag.textContent = category.name;
+        tag.textContent = category.name || '-';
 
         container.appendChild(tag);
     });
 }
 
-function renderDetails(dataFields) {
-    const container =
-        document.getElementById('listDetails');
 
+function renderDetails(dataFields) {
+    const container = document.getElementById('listDetails');
     container.innerHTML = '';
 
-    if (!dataFields || dataFields.length === 0) {
+    if (!Array.isArray(dataFields) || dataFields.length === 0) {
         appendEmptyText(
             container,
             'No additional details provided.'
@@ -227,23 +224,16 @@ function renderDetails(dataFields) {
     }
 
     dataFields.forEach((field) => {
-        const group =
-            document.createElement('div');
-
+        const group = document.createElement('div');
         group.className = 'info-group';
 
-        const label =
-            document.createElement('span');
-
+        const label = document.createElement('span');
         label.className = 'info-label';
-        label.textContent = field.label;
+        label.textContent = field.label || '-';
 
-        const value =
-            document.createElement('span');
-
+        const value = document.createElement('span');
         value.className = 'info-value';
-        value.textContent =
-            field.value || 'Not provided';
+        value.textContent = field.value || 'Not provided';
 
         if (!field.value) {
             value.classList.add('empty');
@@ -254,69 +244,59 @@ function renderDetails(dataFields) {
     });
 }
 
-function renderDocuments(
-    documentFields,
-    applicationId
-) {
-    const container =
-        document.getElementById('listDocuments');
 
+function renderDocuments(documentFields, applicationId) {
+    const container = document.getElementById('listDocuments');
     container.innerHTML = '';
 
-    if (
-        !documentFields ||
-        documentFields.length === 0
-    ) {
-        appendEmptyText(
-            container,
-            'No documents uploaded.'
-        );
+    if (!Array.isArray(documentFields) || documentFields.length === 0) {
+        appendEmptyText(container, 'No documents uploaded.');
         return;
     }
 
     documentFields.forEach((documentField) => {
-        const row =
-            document.createElement('div');
-
+        const row = document.createElement('div');
         row.className = 'document-row';
 
-        const label =
-            document.createElement('span');
-
+        const label = document.createElement('span');
         label.className = 'info-value';
         label.style.fontWeight = '500';
-        label.textContent =
-            documentField.label;
+        label.textContent = documentField.label || '-';
 
-        const actions =
-            document.createElement('div');
+        const actions = document.createElement('div');
 
-        if (documentField.has_file) {
-            const link =
-                document.createElement('a');
-
-            link.className =
-                'btn btn-outline no-print';
-
+        if (
+            documentField.has_file &&
+            Number.isInteger(Number(applicationId)) &&
+            Number(applicationId) > 0
+        ) {
+            const link = document.createElement('a');
+            link.className = 'btn btn-outline no-print';
             link.target = '_blank';
             link.rel = 'noopener';
 
-            link.href =
-                SAMS.routes.documentView(
-                    applicationId,
-                    documentField.field_id
-                );
+            const documentUrl = new URL(
+                VIEW_DOCUMENT_ENDPOINT,
+                window.location.origin
+            );
 
-            link.textContent =
-                'View Document';
+            documentUrl.searchParams.set(
+                'application_id',
+                String(applicationId)
+            );
+
+            documentUrl.searchParams.set(
+                'field_id',
+                String(documentField.field_id)
+            );
+
+            link.href = documentUrl.toString();
+            link.textContent = 'View Document';
 
             actions.appendChild(link);
 
         } else {
-            appendEmptyText(
-                actions,
-                'Not provided'
-            );
+            appendEmptyText(actions, 'Not provided');
         }
 
         row.append(label, actions);
@@ -324,18 +304,22 @@ function renderDocuments(
     });
 }
 
-function appendEmptyText(container, message) {
-    const text =
-        document.createElement('span');
 
+function appendEmptyText(container, message) {
+    const text = document.createElement('span');
     text.className = 'info-value empty';
     text.textContent = message;
 
     container.appendChild(text);
 }
 
+
 function formatDateTime(value) {
-    const date = new Date(value);
+    const normalized = String(value).includes('T')
+        ? String(value)
+        : String(value).replace(' ', 'T');
+
+    const date = new Date(normalized);
 
     if (Number.isNaN(date.getTime())) {
         return value;
@@ -351,16 +335,10 @@ function formatDateTime(value) {
     ).format(date);
 }
 
+
 function showError(message) {
-    document.getElementById('uiLoading').style.display =
-        'none';
-
-    document.getElementById('uiDocument').style.display =
-        'none';
-
-    document.getElementById('uiErrorMessage').textContent =
-        message;
-
-    document.getElementById('uiError').style.display =
-        'block';
+    document.getElementById('uiLoading').style.display = 'none';
+    document.getElementById('uiDocument').style.display = 'none';
+    document.getElementById('uiErrorMessage').textContent = message;
+    document.getElementById('uiError').style.display = 'block';
 }
