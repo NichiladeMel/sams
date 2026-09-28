@@ -99,13 +99,12 @@ document.addEventListener('DOMContentLoaded', () => {
             submitButton.disabled = true;
 
             try {
-                const response = await fetch('/api/auth/login', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include', // required for the HttpOnly cookie to be set
-                    body: JSON.stringify({ nic, password, loginType })
+                const response = await fetch('/src/api/controllers/authController.php', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  credentials: 'include',
+                  body: JSON.stringify({ nic, password, loginType })
                 });
-
                 const result = await response.json();
 
                 if (!response.ok || !result.success) {
@@ -144,6 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
             } catch (networkError) {
+                console.error("Login Error details:", networkError);
                 showError('Could not reach the server. Check your connection and try again.');
                 submitButton.disabled = false;
             }
@@ -152,4 +152,3 @@ document.addEventListener('DOMContentLoaded', () => {
 
     console.log('SAMS Login Page logic initialized.');
 });
-

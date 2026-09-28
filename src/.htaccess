@@ -5,6 +5,9 @@ RewriteEngine On
 
 RewriteRule ^$ frontend/index.html [L]
 
+# /api/auth/login ඉල්ලීම් කෙළින්ම loginController.php වෙත යොමු කිරීම (index.php වෙනස් නොකර)
+RewriteRule ^api/auth/login$ src/api/controllers/loginController.php [L]
+
 RewriteCond %{REQUEST_URI} ^/api/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^api/(.*)$ api/index.php [QSA,L]
