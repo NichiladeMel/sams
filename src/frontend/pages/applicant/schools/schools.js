@@ -5,7 +5,6 @@
  */
 
 const INSTITUTIONS_API = '/api/applicant/institutions';
-const LOGOUT_API = '/api/auth/logout';
 const LOGIN_PAGE = '/frontend/login.html';
 
 let institutionsData = [];
@@ -21,7 +20,6 @@ function bindSchoolPageEvents() {
     const searchInput = document.getElementById('schoolSearch');
     const modal = document.getElementById('schoolModal');
     const closeButton = document.getElementById('schoolModalClose');
-    const logoutButton = document.getElementById('logoutBtn');
 
     searchInput?.addEventListener('input', applySchoolSearch);
     closeButton?.addEventListener('click', closeSchoolModal);
@@ -38,7 +36,6 @@ function bindSchoolPageEvents() {
         }
     });
 
-    logoutButton?.addEventListener('click', handleLogout);
 }
 
 
@@ -427,15 +424,3 @@ function setError(message) {
 }
 
 
-async function handleLogout() {
-    try {
-        await fetch(LOGOUT_API, {
-            method: 'POST',
-            credentials: 'include',
-        });
-    } catch (error) {
-        console.error('Logout error:', error);
-    } finally {
-        window.location.href = LOGIN_PAGE;
-    }
-}

@@ -25,7 +25,6 @@ let formFields = [];
 let documentFields = [];
 
 const CREATE_APPLICATION_API_URL = '/api/applicant/create-application';
-const LOGOUT_API_URL = '/api/auth/logout';
 const LOGIN_PAGE_URL = '/frontend/login.html';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -62,9 +61,6 @@ function bindCreateApplicationEvents() {
         .getElementById('btnConfirmSubmit')
         ?.addEventListener('click', submitApplication);
 
-    document
-        .getElementById('logoutBtn')
-        ?.addEventListener('click', handleLogout);
 }
 
 async function requestJson(url, options = {}) {
@@ -96,19 +92,6 @@ async function requestJson(url, options = {}) {
     return data;
 }
 
-async function handleLogout(event) {
-    event.preventDefault();
-
-    try {
-        await requestJson(LOGOUT_API_URL, {
-            method: 'POST'
-        });
-    } catch (error) {
-        console.error('Logout error:', error);
-    } finally {
-        window.location.href = LOGIN_PAGE_URL;
-    }
-}
 
 async function loadApplicationData() {
     try {
