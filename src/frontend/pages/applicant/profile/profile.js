@@ -1,127 +1,110 @@
 /**
  * SAMS Applicant Profile JavaScript
  *
- * Mobile sidebar behavior is handled by assets/js/layout.js.
+ * Uses the same direct-fetch pattern as the migrated Dashboard.
+ * Authentication is handled by the existing HttpOnly JWT cookie.
  */
 
+const PROFILE_ENDPOINT = '/sams/src/api/applicant/profile';
+const PASSWORD_ENDPOINT = '/sams/src/api/applicant/change-password';
+
 document.addEventListener('DOMContentLoaded', () => {
+    document
+        .getElementById('btnEditProfile')
+        ?.addEventListener('click', enableEditMode);
+
+    document
+        .getElementById('btnCancelProfile')
+        ?.addEventListener('click', cancelEditMode);
+
+    document
+        .getElementById('profileForm')
+        ?.addEventListener('submit', handleProfileUpdate);
+
+    document
+        .getElementById('btnEnablePassword')
+        ?.addEventListener('click', enablePasswordMode);
+
+    document
+        .getElementById('btnCancelPassword')
+        ?.addEventListener('click', cancelPasswordMode);
+
+    document
+        .getElementById('passwordForm')
+        ?.addEventListener('submit', handlePasswordChange);
+
     fetchProfileData();
 });
 
 async function fetchProfileData() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.profileData()
-        );
+        const response = await fetch(PROFILE_ENDPOINT, {
+            method: 'GET',
+            credentials: 'include'
+        });
 
-        if (data.status === 'success') {
-            populateUI(data.payload);
-        } else {
-            showAlert(
-                'profileAlert',
-                data.message ||
-                'Error loading profile data.',
-                'error'
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Error loading profile data.'
             );
         }
+
+        populateUI(data.data || {});
 
     } catch (error) {
         console.error('Profile fetch error:', error);
 
         showAlert(
             'profileAlert',
-            error.message ||
-            'Failed to connect to the server.',
+            error.message || 'Failed to connect to the server.',
             'error'
         );
     }
 }
 
 function populateUI(applicant) {
-    const fullName =
-        applicant.full_name || 'Applicant';
+    const fullName = applicant.full_name || 'Applicant';
+    const active = Number(applicant.is_active) === 1;
 
-    document.getElementById('ui-summary-name').textContent =
-        fullName;
-
-    document.getElementById('ui-summary-email').textContent =
-        applicant.email || '-';
-
-    document.getElementById('ui-avatar').textContent =
-        fullName.charAt(0).toUpperCase();
-
-    const active =
-        Number(applicant.is_active) === 1;
-
-    document.getElementById('ui-summary-status').textContent =
-        active
-            ? 'Active Account'
-            : 'Inactive Account';
+    document.getElementById('ui-summary-name').textContent = fullName;
+    document.getElementById('ui-summary-email').textContent = applicant.email || '-';
+    document.getElementById('ui-avatar').textContent = fullName.charAt(0).toUpperCase();
+    document.getElementById('ui-summary-status').textContent = active
+        ? 'Active Account'
+        : 'Inactive Account';
 
     document
         .getElementById('ui-status-dot')
         .classList.toggle('active', active);
 
-    document.getElementById('ui-view-name').textContent =
-        fullName;
+    document.getElementById('ui-view-name').textContent = fullName;
+    document.getElementById('ui-view-nic').textContent = applicant.nic || '-';
+    document.getElementById('ui-view-phone').textContent = applicant.phone || '-';
+    document.getElementById('ui-view-email').textContent = applicant.email || '-';
+    document.getElementById('ui-view-address').textContent = applicant.address || '-';
+    document.getElementById('ui-view-status').textContent = active ? 'Active' : 'Inactive';
+    document.getElementById('ui-view-created').textContent = applicant.created_at || '-';
+    document.getElementById('ui-view-updated').textContent = applicant.updated_at || '-';
 
-    document.getElementById('ui-view-nic').textContent =
-        applicant.nic || '-';
-
-    document.getElementById('ui-view-phone').textContent =
-        applicant.phone || '-';
-
-    document.getElementById('ui-view-email').textContent =
-        applicant.email || '-';
-
-    document.getElementById('ui-view-address').textContent =
-        applicant.address || '-';
-
-    document.getElementById('ui-view-status').textContent =
-        active ? 'Active' : 'Inactive';
-
-    document.getElementById('ui-view-created').textContent =
-        applicant.created_at || '-';
-
-    document.getElementById('ui-view-updated').textContent =
-        applicant.updated_at || '-';
-
-    document.getElementById('inputName').value =
-        fullName;
-
-    document.getElementById('inputNic').value =
-        applicant.nic || '';
-
-    document.getElementById('inputPhone').value =
-        applicant.phone || '';
-
-    document.getElementById('inputEmail').value =
-        applicant.email || '';
-
-    document.getElementById('inputAddress').value =
-        applicant.address || '';
+    document.getElementById('inputName').value = fullName;
+    document.getElementById('inputNic').value = applicant.nic || '';
+    document.getElementById('inputPhone').value = applicant.phone || '';
+    document.getElementById('inputEmail').value = applicant.email || '';
+    document.getElementById('inputAddress').value = applicant.address || '';
 }
 
 function enableEditMode() {
-    document.getElementById('profileView').style.display =
-        'none';
-
-    document.getElementById('profileForm').style.display =
-        'block';
-
-    document.getElementById('profileAlert').style.display =
-        'none';
+    document.getElementById('profileView').style.display = 'none';
+    document.getElementById('profileForm').style.display = 'block';
+    document.getElementById('profileAlert').style.display = 'none';
 }
 
 function cancelEditMode() {
-    document.getElementById('profileForm').style.display =
-        'none';
-
-    document.getElementById('profileView').style.display =
-        'block';
-
-    document.getElementById('profileAlert').style.display =
-        'none';
+    document.getElementById('profileForm').style.display = 'none';
+    document.getElementById('profileView').style.display = 'block';
+    document.getElementById('profileAlert').style.display = 'none';
 
     fetchProfileData();
 }
@@ -129,11 +112,8 @@ function cancelEditMode() {
 async function handleProfileUpdate(event) {
     event.preventDefault();
 
-    const form =
-        document.getElementById('profileForm');
-
-    const saveButton =
-        document.getElementById('btnSaveProfile');
+    const form = document.getElementById('profileForm');
+    const saveButton = document.getElementById('btnSaveProfile');
 
     if (!form.checkValidity()) {
         form.reportValidity();
@@ -147,53 +127,41 @@ async function handleProfileUpdate(event) {
         return;
     }
 
-    const formData = new FormData(form);
-    formData.append('action', 'update_profile');
-
     saveButton.disabled = true;
     saveButton.textContent = 'Saving...';
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.profile(),
-            {
-                method: 'POST',
-                body: formData
-            }
-        );
+        const response = await fetch(PROFILE_ENDPOINT, {
+            method: 'POST',
+            credentials: 'include',
+            body: new FormData(form)
+        });
 
-        if (data.status === 'success') {
-            document.getElementById('profileForm').style.display =
-                'none';
+        const data = await response.json();
 
-            document.getElementById('profileView').style.display =
-                'block';
-
-            await fetchProfileData();
-
-            showAlert(
-                'profileAlert',
-                data.message ||
-                'Profile updated successfully.',
-                'success'
-            );
-
-        } else {
-            showAlert(
-                'profileAlert',
-                data.message ||
-                'Failed to update profile.',
-                'error'
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Failed to update profile.'
             );
         }
+
+        document.getElementById('profileForm').style.display = 'none';
+        document.getElementById('profileView').style.display = 'block';
+
+        await fetchProfileData();
+
+        showAlert(
+            'profileAlert',
+            data.message || 'Profile updated successfully.',
+            'success'
+        );
 
     } catch (error) {
         console.error('Profile update error:', error);
 
         showAlert(
             'profileAlert',
-            error.message ||
-            'Server connection error.',
+            error.message || 'Server connection error.',
             'error'
         );
 
@@ -204,43 +172,25 @@ async function handleProfileUpdate(event) {
 }
 
 function enablePasswordMode() {
-    document.getElementById('passwordView').style.display =
-        'none';
-
-    document.getElementById('passwordForm').style.display =
-        'block';
-
-    document.getElementById('passwordAlert').style.display =
-        'none';
-
+    document.getElementById('passwordView').style.display = 'none';
+    document.getElementById('passwordForm').style.display = 'block';
+    document.getElementById('passwordAlert').style.display = 'none';
     document.getElementById('passwordForm').reset();
 }
 
 function cancelPasswordMode() {
-    document.getElementById('passwordForm').style.display =
-        'none';
-
-    document.getElementById('passwordView').style.display =
-        'block';
-
-    document.getElementById('passwordAlert').style.display =
-        'none';
+    document.getElementById('passwordForm').style.display = 'none';
+    document.getElementById('passwordView').style.display = 'block';
+    document.getElementById('passwordAlert').style.display = 'none';
 }
 
 async function handlePasswordChange(event) {
     event.preventDefault();
 
-    const form =
-        document.getElementById('passwordForm');
-
-    const newPassword =
-        document.getElementById('newPassword').value;
-
-    const confirmPassword =
-        document.getElementById('confirmPassword').value;
-
-    const saveButton =
-        document.getElementById('btnSavePassword');
+    const form = document.getElementById('passwordForm');
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const saveButton = document.getElementById('btnSavePassword');
 
     if (!form.checkValidity()) {
         form.reportValidity();
@@ -256,50 +206,38 @@ async function handlePasswordChange(event) {
         return;
     }
 
-    const formData = new FormData(form);
-    formData.append('action', 'change_password');
-
     saveButton.disabled = true;
     saveButton.textContent = 'Changing...';
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.profile(),
-            {
-                method: 'POST',
-                body: formData
-            }
-        );
+        const response = await fetch(PASSWORD_ENDPOINT, {
+            method: 'POST',
+            credentials: 'include',
+            body: new FormData(form)
+        });
 
-        if (data.status === 'success') {
-            cancelPasswordMode();
+        const data = await response.json();
 
-            showAlert(
-                'profileAlert',
-                data.message ||
-                'Password changed successfully.',
-                'success'
-            );
-
-        } else {
-            showAlert(
-                'passwordAlert',
-                data.message ||
-                'Failed to change password.',
-                'error'
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Failed to change password.'
             );
         }
 
-    } catch (error) {
-        console.error(
-            'Password change error:',
-            error
+        cancelPasswordMode();
+
+        showAlert(
+            'profileAlert',
+            data.message || 'Password changed successfully.',
+            'success'
         );
+
+    } catch (error) {
+        console.error('Password change error:', error);
 
         showAlert(
             'passwordAlert',
-            error.message ||
-            'Server connection error.',
+            error.message || 'Server connection error.',
             'error'
         );
 
@@ -310,18 +248,17 @@ async function handlePasswordChange(event) {
 }
 
 function showAlert(elementId, message, type) {
-    const alertBox =
-        document.getElementById(elementId);
+    const alertBox = document.getElementById(elementId);
+
+    if (!alertBox) {
+        return;
+    }
 
     alertBox.textContent = message;
-
-    alertBox.className =
-        'alert ' +
-        (
-            type === 'success'
-                ? 'alert-success'
-                : 'alert-error'
-        );
-
+    alertBox.className = 'alert ' + (
+        type === 'success'
+            ? 'alert-success'
+            : 'alert-error'
+    );
     alertBox.style.display = 'block';
 }

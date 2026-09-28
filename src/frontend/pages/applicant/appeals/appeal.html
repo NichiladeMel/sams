@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appeals | SAMS</title>
+
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="../assets/css/layout.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="appeal.css">
+
+    <script src="../assets/js/layout.js" defer></script>
+    <script src="appeal.js" defer></script>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Static Applicant sidebar, matching the migrated Applicant pages. -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <svg viewBox="0 0 24 24" width="28" height="28" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+                    <path d="M12 3L2 8l10 5 10-5-10-5z"></path>
+                    <path d="M2 13l10 5 10-5"></path>
+                    <path d="M2 18l10 5 10-5"></path>
+                </svg>
+                <span>SAMS</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Applicant navigation">
+
+                <!-- Dashboard -->
+                <a href="../Dashboard/dashboard.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Dashboard
+                </a>
+            
+                <!-- Applications -->
+                <a href="../Applications/application.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Applications
+                </a>
+            
+                <!-- Schools -->
+                <a href="../schools/schools.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <path d="M3 10l9-6 9 6"></path>
+                        <path d="M5 10v10h14V10"></path>
+                        <path d="M9 20v-6h6v6"></path>
+                        <line x1="8" y1="10" x2="8" y2="13"></line>
+                        <line x1="16" y1="10" x2="16" y2="13"></line>
+                    </svg>
+                    Schools
+                </a>
+            
+                <!-- Children -->
+                <a href="../children/children.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    Children
+                </a>
+            
+                <!-- Appeals -->
+                <a href="../appeals/appeal.html" class="nav-item active">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    Appeals
+                </a>
+            
+                <!-- Notifications -->
+                <a href="../notifications/notifications.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    Notifications
+                </a>
+            
+                <!-- Profile -->
+                <a href="../profile/profile.html" class="nav-item">
+                    <svg viewBox="0 0 24 24" width="20" height="20"
+                         stroke="currentColor" stroke-width="2" fill="none"
+                         aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    Profile
+                </a>
+            
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="/logout" class="nav-item nav-logout">
+                    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                        <polyline points="16 17 21 12 16 7"></polyline>
+                        <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <!-- Static mobile topbar because the page is now plain HTML. -->
+            <header class="topbar">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle Menu">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </header>
+
+            <main class="content-area">
+                <div class="container container-medium">
+                    <div class="page-header">
+                        <div>
+                            <h1>Appeals</h1>
+                            <p class="text-muted">Review your submitted appeals or request a reconsideration of an admission result.</p>
+                        </div>
+
+                        <button class="btn btn-primary" id="btnShowForm" type="button">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 6px;" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            Submit New Appeal
+                        </button>
+                    </div>
+
+                    <div id="uiAlert" class="alert" style="display: none;"></div>
+
+                    <div id="viewAppealsList">
+                        <div class="summary-grid">
+                            <div class="summary-card">
+                                <div class="summary-title">Total Appeals</div>
+                                <div class="summary-value" id="countTotal">0</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-title">Pending</div>
+                                <div class="summary-value" id="countPending">0</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-title">Under Review</div>
+                                <div class="summary-value" id="countReview">0</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-title">Resolved</div>
+                                <div class="summary-value" id="countResolved">0</div>
+                            </div>
+                        </div>
+
+                        <div id="appealsContainer" class="appeals-list">
+                            <div class="loading-state">Loading your appeals...</div>
+                        </div>
+                    </div>
+
+                    <div id="viewNewAppeal" style="display: none;">
+                        <div class="form-layout">
+                            <div class="card form-card">
+                                <h3>Submit a New Appeal</h3>
+
+                                <form id="newAppealForm">
+                                    <div class="form-group">
+                                        <label for="inputListId">Admission List <span class="required">*</span></label>
+                                        <select id="inputListId" name="list_id" required>
+                                            <option value="">Loading eligible lists...</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputType">Appeal Type <span class="required">*</span></label>
+                                        <select id="inputType" name="type" required>
+                                            <option value="">Select type...</option>
+                                            <option value="Ranking">Ranking Reconsideration</option>
+                                            <option value="Information">Incorrect Information Correction</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="inputReason">Why are you submitting this appeal? <span class="required">*</span></label>
+                                        <textarea id="inputReason" name="body" rows="6" maxlength="5000" placeholder="Explain clearly why you believe your admission result should be reconsidered." required></textarea>
+                                        <div class="character-counter text-muted">Please provide sufficient detail.</div>
+                                    </div>
+
+                                    <div class="form-actions">
+                                        <button type="button" class="btn btn-outline" id="btnCancelAppeal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary">Review &amp; Submit</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="info-panel">
+                                <div class="card bg-light">
+                                    <h4>Before submitting</h4>
+                                    <ul class="info-list">
+                                        <li>Make sure you have selected the correct admission list from your eligible results.</li>
+                                        <li>Clearly explain the reason for your appeal using factual details.</li>
+                                        <li>Review your information carefully before submitting.</li>
+                                        <li>Once submitted, your appeal will be reviewed by the relevant admission authorities.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Submit Appeal?</h2>
+                <button class="modal-close" id="btnCloseConfirm" type="button" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Please confirm that the information you provided is correct. Your appeal will be locked for review once submitted.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="btnReviewAgain">Go Back</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmSubmit">Confirm Submission</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detailsModal" aria-hidden="true">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Appeal Details</h2>
+                <button class="modal-close" id="btnCloseDetailsTop" type="button" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="details-grid">
+                    <div class="detail-group">
+                        <span class="detail-label">Appeal ID</span>
+                        <span class="detail-value" id="detailId"></span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Status</span>
+                        <span class="detail-value" id="detailStatus"></span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Admission List</span>
+                        <span class="detail-value" id="detailList"></span>
+                    </div>
+                    <div class="detail-group">
+                        <span class="detail-label">Appeal Type</span>
+                        <span class="detail-value" id="detailType"></span>
+                    </div>
+                </div>
+
+                <div class="detail-group" style="margin-top: 1.5rem;">
+                    <span class="detail-label">Reason for Appeal</span>
+                    <div class="detail-box" id="detailBody"></div>
+                </div>
+
+                <div class="timeline" id="detailTimeline"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" id="btnCloseDetailsBottom">Close</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

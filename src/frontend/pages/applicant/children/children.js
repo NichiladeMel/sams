@@ -1,31 +1,63 @@
 /**
- * SAMS Child Management Page JavaScript
+ * SAMS Applicant Children JavaScript
  *
- * Mobile sidebar behavior is handled by assets/js/layout.js.
+ * Uses the same direct-fetch pattern as the migrated Dashboard/Profile pages.
+ * Authentication is handled by the existing HttpOnly JWT cookie.
  */
+
+const CHILDREN_ENDPOINT = '/sams/src/api/applicant/children';
 
 let childrenData = [];
 
 document.addEventListener('DOMContentLoaded', () => {
+    document
+        .getElementById('btnAddChild')
+        ?.addEventListener('click', () => openChildModal('add'));
+
+    document
+        .getElementById('btnCloseChildModal')
+        ?.addEventListener('click', closeChildModal);
+
+    document
+        .getElementById('btnCancelChild')
+        ?.addEventListener('click', closeChildModal);
+
+    document
+        .getElementById('childForm')
+        ?.addEventListener('submit', handleChildSubmit);
+
+    document
+        .getElementById('btnCloseDeleteModal')
+        ?.addEventListener('click', closeDeleteModal);
+
+    document
+        .getElementById('btnCancelDelete')
+        ?.addEventListener('click', closeDeleteModal);
+
+    document
+        .getElementById('btnConfirmDelete')
+        ?.addEventListener('click', executeDelete);
+
     fetchChildren();
 });
 
 async function fetchChildren() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.childrenList()
-        );
+        const response = await fetch(CHILDREN_ENDPOINT, {
+            method: 'GET',
+            credentials: 'include'
+        });
 
-        if (data.status !== 'success') {
-            renderEmptyState(
-                data.message ||
-                'Failed to load children. Please try again.'
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Failed to load children. Please try again.'
             );
-            return;
         }
 
-        childrenData = Array.isArray(data.payload)
-            ? data.payload
+        childrenData = Array.isArray(data.data)
+            ? data.data
             : [];
 
         updateSummary(childrenData);
@@ -34,9 +66,10 @@ async function fetchChildren() {
     } catch (error) {
         console.error('Children fetch error:', error);
 
+        updateSummary([]);
         renderEmptyState(
-            error.message ||
-            'Unable to load children.'
+            error.message || 'Unable to load children.',
+            'Unable to load children'
         );
     }
 }
@@ -56,14 +89,9 @@ function updateSummary(children) {
         }
     });
 
-    document.getElementById('count-total').textContent =
-        children.length;
-
-    document.getElementById('count-with-app').textContent =
-        withApplication;
-
-    document.getElementById('count-without-app').textContent =
-        withoutApplication;
+    document.getElementById('count-total').textContent = children.length;
+    document.getElementById('count-with-app').textContent = withApplication;
+    document.getElementById('count-without-app').textContent = withoutApplication;
 }
 
 function renderChildren(children) {
@@ -82,15 +110,13 @@ function renderChildren(children) {
             child.application_status &&
             child.application_status !== 'No Application';
 
-        const badgeClass =
-            hasApplication
-                ? 'badge-active'
-                : 'badge-none';
+        const badgeClass = hasApplication
+            ? 'badge-active'
+            : 'badge-none';
 
-        const statusText =
-            hasApplication
-                ? child.application_status
-                : 'No Application';
+        const statusText = hasApplication
+            ? child.application_status
+            : 'No Application';
 
         const religionMap = {
             B: 'Buddhist',
@@ -101,9 +127,7 @@ function renderChildren(children) {
         };
 
         const religionDisplay =
-            religionMap[child.religion] ||
-            child.religion ||
-            '-';
+            religionMap[child.religion] || child.religion || '-';
 
         const card = document.createElement('div');
         card.className = 'child-card';
@@ -116,7 +140,7 @@ function renderChildren(children) {
 
         const name = document.createElement('h2');
         name.textContent =
-            `${child.first_name} ${child.last_name}`.trim();
+            `${child.first_name || ''} ${child.last_name || ''}`.trim();
 
         const dob = document.createElement('div');
         dob.className = 'child-meta';
@@ -140,7 +164,11 @@ function renderChildren(children) {
             ),
             createInfoItem(
                 'Relationship',
-                `${child.relationship || '-'}${Number(child.is_primary_guardian) === 1 ? ' (Primary)' : ''}`
+                `${child.relationship || '-'}${
+                    Number(child.is_primary_guardian) === 1
+                        ? ' (Primary)'
+                        : ''
+                }`
             )
         );
 
@@ -152,8 +180,7 @@ function renderChildren(children) {
         statusTitle.textContent = 'Application Status';
 
         const statusBadge = document.createElement('span');
-        statusBadge.className =
-            `app-status-badge ${badgeClass}`;
+        statusBadge.className = `app-status-badge ${badgeClass}`;
         statusBadge.textContent = statusText;
 
         statusBox.append(statusTitle, statusBadge);
@@ -178,7 +205,7 @@ function renderChildren(children) {
         removeButton.className = 'btn btn-text';
         removeButton.setAttribute(
             'aria-label',
-            `Remove ${child.first_name}`
+            `Remove ${child.first_name || 'child'}`
         );
         removeButton.innerHTML = `
             <svg
@@ -198,7 +225,7 @@ function renderChildren(children) {
         removeButton.addEventListener('click', () => {
             confirmRemove(
                 Number(child.id),
-                child.first_name
+                child.first_name || 'this child'
             );
         });
 
@@ -209,27 +236,16 @@ function renderChildren(children) {
 
         if (hasApplication && child.application_id) {
             applicationLink.href =
-                SAMS.routes.applicationView(
-                    child.application_id
-                );
+                `../Applications/view-application/?application_id=${encodeURIComponent(child.application_id)}`;
 
-            applicationLink.className =
-                'btn btn-outline';
-
-            applicationLink.textContent =
-                'View Application';
-
+            applicationLink.className = 'btn btn-outline';
+            applicationLink.textContent = 'View Application';
         } else {
             applicationLink.href =
-                SAMS.routes.createApplication(
-                    child.id
-                );
+                `../create-application/?child_id=${encodeURIComponent(child.id)}`;
 
-            applicationLink.className =
-                'btn btn-primary';
-
-            applicationLink.textContent =
-                'Start Application';
+            applicationLink.className = 'btn btn-primary';
+            applicationLink.textContent = 'Start Application';
         }
 
         rightActions.appendChild(applicationLink);
@@ -257,15 +273,18 @@ function createInfoItem(labelText, valueText) {
     return item;
 }
 
-function renderEmptyState(message) {
+function renderEmptyState(
+    message,
+    heading = 'No children added yet'
+) {
     const container = document.getElementById('childrenList');
     container.innerHTML = '';
 
     const state = document.createElement('div');
     state.className = 'empty-state';
 
-    const heading = document.createElement('h3');
-    heading.textContent = 'No children added yet';
+    const headingElement = document.createElement('h3');
+    headingElement.textContent = heading;
 
     const paragraph = document.createElement('p');
     paragraph.textContent = message;
@@ -278,7 +297,7 @@ function renderEmptyState(message) {
         openChildModal('add');
     });
 
-    state.append(heading, paragraph, button);
+    state.append(headingElement, paragraph, button);
     container.appendChild(state);
 }
 
@@ -289,23 +308,16 @@ function openChildModal(mode, childId = null) {
 
     form.reset();
     errorMessage.style.display = 'none';
+    errorMessage.textContent = '';
 
     if (mode === 'add') {
-        document.getElementById('modalTitle').textContent =
-            'Add Child';
-
-        document.getElementById('formAction').value =
-            'add';
-
-        document.getElementById('childId').value =
-            '';
+        document.getElementById('modalTitle').textContent = 'Add Child';
+        document.getElementById('formAction').value = 'add';
+        document.getElementById('childId').value = '';
 
     } else if (mode === 'edit') {
-        document.getElementById('modalTitle').textContent =
-            'Edit Child';
-
-        document.getElementById('formAction').value =
-            'edit';
+        document.getElementById('modalTitle').textContent = 'Edit Child';
+        document.getElementById('formAction').value = 'edit';
 
         const child = childrenData.find(
             (item) => Number(item.id) === Number(childId)
@@ -318,30 +330,16 @@ function openChildModal(mode, childId = null) {
             return;
         }
 
-        document.getElementById('childId').value =
-            child.id;
-
-        document.getElementById('firstName').value =
-            child.first_name;
-
-        document.getElementById('lastName').value =
-            child.last_name;
-
-        document.getElementById('dob').value =
-            child.dob;
-
-        document.getElementById('gender').value =
-            child.gender;
-
-        document.getElementById('religion').value =
-            child.religion;
-
+        document.getElementById('childId').value = child.id;
+        document.getElementById('firstName').value = child.first_name || '';
+        document.getElementById('lastName').value = child.last_name || '';
+        document.getElementById('dob').value = child.dob || '';
+        document.getElementById('gender').value = child.gender || '';
+        document.getElementById('religion').value = child.religion || '';
         document.getElementById('birthCertificate').value =
-            child.birth_certificate_no;
-
+            child.birth_certificate_no || '';
         document.getElementById('relationship').value =
-            child.relationship;
-
+            child.relationship || '';
         document.getElementById('isPrimary').checked =
             Number(child.is_primary_guardian) === 1;
     }
@@ -367,7 +365,6 @@ async function handleChildSubmit(event) {
 
         errorMessage.textContent =
             'Please fill in all required fields.';
-
         errorMessage.style.display = 'block';
         return;
     }
@@ -380,35 +377,31 @@ async function handleChildSubmit(event) {
 
     saveButton.disabled = true;
     saveButton.textContent = 'Saving...';
+    errorMessage.style.display = 'none';
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.children(),
-            {
-                method: 'POST',
-                body: formData
-            }
-        );
+        const response = await fetch(CHILDREN_ENDPOINT, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
 
-        if (data.status === 'success') {
-            closeChildModal();
-            await fetchChildren();
+        const data = await response.json();
 
-        } else {
-            errorMessage.textContent =
-                data.message ||
-                'An error occurred while saving.';
-
-            errorMessage.style.display = 'block';
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'An error occurred while saving.'
+            );
         }
+
+        closeChildModal();
+        await fetchChildren();
 
     } catch (error) {
         console.error('Child save error:', error);
 
         errorMessage.textContent =
-            error.message ||
-            'Server communication failed.';
-
+            error.message || 'Server communication failed.';
         errorMessage.style.display = 'block';
 
     } finally {
@@ -418,11 +411,8 @@ async function handleChildSubmit(event) {
 }
 
 function confirmRemove(childId, childName) {
-    document.getElementById('deleteChildName').textContent =
-        childName;
-
-    document.getElementById('deleteChildId').value =
-        childId;
+    document.getElementById('deleteChildName').textContent = childName;
+    document.getElementById('deleteChildId').value = childId;
 
     document
         .getElementById('deleteModal')
@@ -436,38 +426,32 @@ function closeDeleteModal() {
 }
 
 async function executeDelete() {
-    const childId =
-        document.getElementById('deleteChildId').value;
+    const childId = document.getElementById('deleteChildId').value;
 
     const formData = new FormData();
     formData.append('action', 'delete');
     formData.append('child_id', childId);
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.children(),
-            {
-                method: 'POST',
-                body: formData
-            }
-        );
+        const response = await fetch(CHILDREN_ENDPOINT, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+        });
 
-        if (data.status === 'success') {
-            closeDeleteModal();
-            await fetchChildren();
-        } else {
-            alert(
-                data.message ||
-                'Failed to remove child.'
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || 'Failed to remove child.'
             );
         }
 
+        closeDeleteModal();
+        await fetchChildren();
+
     } catch (error) {
         console.error('Child delete error:', error);
-
-        alert(
-            error.message ||
-            'Server communication failed.'
-        );
+        alert(error.message || 'Server communication failed.');
     }
 }

@@ -100,13 +100,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     loginBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            window.location.href = './login.html';
+            window.location.href = '/sams/src/frontend/login.html';
         });
     });
 
     registerBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-            window.location.href = './register.html';
+            window.location.href = '/sams/src/frontend/register.html';
         });
     });
 

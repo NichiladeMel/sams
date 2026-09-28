@@ -1,0 +1,234 @@
+/* SAMS School Directory — page-specific styles only. */
+
+.schools-page-header {
+    margin-bottom: var(--space-lg);
+}
+
+.school-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+}
+
+.search-group {
+    flex: 1;
+    max-width: 620px;
+}
+
+.search-input-wrap {
+    position: relative;
+    margin-top: var(--space-xs);
+}
+
+.search-input-wrap svg {
+    position: absolute;
+    left: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search-input-wrap input {
+    width: 100%;
+    padding: 0.75rem 0.9rem 0.75rem 2.7rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface-color);
+    color: var(--text-main);
+    font: inherit;
+    outline: none;
+}
+
+.search-input-wrap input:focus {
+    border-color: var(--primary-color);
+}
+
+.school-count-wrap {
+    min-width: 110px;
+    text-align: right;
+}
+
+.school-count-wrap span {
+    display: block;
+    font-size: 0.82rem;
+}
+
+.school-count-wrap strong {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 1.6rem;
+    color: var(--primary-color);
+}
+
+.school-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: var(--space-lg);
+}
+
+.school-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 270px;
+    overflow: hidden;
+}
+
+.school-card-header {
+    padding: var(--space-lg);
+    border-bottom: 1px solid var(--border-color);
+    background-color: #fafbfc;
+}
+
+.school-card-title {
+    font-size: 1.18rem;
+    margin-bottom: 0.35rem;
+}
+
+.school-card-address {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+
+.school-card-body {
+    flex: 1;
+    padding: var(--space-lg);
+}
+
+.school-info-list {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.school-info-row {
+    display: grid;
+    grid-template-columns: 105px minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: start;
+}
+
+.school-info-row .info-value {
+    word-break: break-word;
+}
+
+.school-round-badge {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    max-width: 100%;
+    margin-top: var(--space-md);
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.school-card-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-md) var(--space-lg);
+    border-top: 1px solid var(--border-color);
+    background-color: #fafbfc;
+}
+
+.school-modal-subtitle {
+    margin-top: 0.25rem;
+}
+
+.school-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+}
+
+.detail-panel {
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-color);
+}
+
+.detail-panel .detail-label {
+    display: block;
+    margin-bottom: 0.35rem;
+}
+
+.detail-panel .detail-value {
+    word-break: break-word;
+}
+
+.round-section {
+    margin-top: var(--space-xl);
+}
+
+.round-section h3 {
+    margin-bottom: var(--space-md);
+    font-size: 1.05rem;
+}
+
+.round-list {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.round-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-md);
+    align-items: center;
+    padding: var(--space-md);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.round-name {
+    font-weight: 600;
+}
+
+.round-meta {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.round-status {
+    white-space: nowrap;
+}
+
+.logout-button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .school-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .school-count-wrap {
+        text-align: left;
+    }
+
+    .school-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .school-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .round-item {
+        grid-template-columns: 1fr;
+    }
+}

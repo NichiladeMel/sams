@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDashboardData();
 });
 
+
 function escapeHtml(value) {
     return String(value ?? '')
         .replaceAll('&', '&amp;')
@@ -17,6 +18,7 @@ function escapeHtml(value) {
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#039;');
 }
+
 
 function initDashboardInteractions() {
     const profileButton =
@@ -46,6 +48,7 @@ function initDashboardInteractions() {
         );
     });
 
+
     document.addEventListener('click', (event) => {
         if (
             !profileButton.contains(event.target) &&
@@ -60,6 +63,7 @@ function initDashboardInteractions() {
         }
     });
 
+
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             profileButton.setAttribute(
@@ -72,9 +76,16 @@ function initDashboardInteractions() {
     });
 }
 
+
 async function loadDashboardData() {
     try {
-        const response = await fetch('/api/applicant/dashboard', {
+
+        // Necessary change:
+        // /api/applicant/dashboard
+        // ->
+        // /sams/src/api/applicant/dashboard
+
+        const response = await fetch('/sams/src/api/applicant/dashboard', {
             credentials: 'include'
         });
 
@@ -109,6 +120,7 @@ async function loadDashboardData() {
     }
 }
 
+
 function populateDashboard(data) {
     const applicant = data.applicant || {};
     const fullName = applicant.full_name || 'Applicant';
@@ -136,6 +148,7 @@ function populateDashboard(data) {
     renderNotifications(data.notifications || []);
 }
 
+
 function getGreeting() {
     const hour = new Date().getHours();
 
@@ -149,6 +162,7 @@ function getGreeting() {
 
     return 'Good evening';
 }
+
 
 function renderActionRequired(actions) {
     const container =
@@ -193,16 +207,23 @@ function renderActionRequired(actions) {
             'Review the draft before continuing.';
 
         const link = document.createElement('a');
+
         link.href =
             `../Applications/view-application/?application_id=${encodeURIComponent(action.application_id)}`;
 
         link.className = 'btn btn-outline';
         link.textContent = 'View Draft →';
 
-        card.append(heading, paragraph, link);
+        card.append(
+            heading,
+            paragraph,
+            link
+        );
+
         container.appendChild(card);
     });
 }
+
 
 function renderApplications(applications) {
     const container =
@@ -214,27 +235,45 @@ function renderApplications(applications) {
 
     if (!applications || applications.length === 0) {
         const state = document.createElement('div');
-        state.className = 'empty-state card';
 
-        const heading = document.createElement('h3');
+        state.className =
+            'empty-state card';
+
+        const heading =
+            document.createElement('h3');
+
         heading.textContent =
             "You haven't started an application yet.";
 
-        const paragraph = document.createElement('p');
+        const paragraph =
+            document.createElement('p');
+
         paragraph.textContent =
             'Start an application to begin the admission process.';
 
-        const link = document.createElement('a');
-        link.href = '../create-application/';
+        const link =
+            document.createElement('a');
 
-        link.className = 'btn btn-primary';
-        link.textContent = 'Start Application';
+        link.href =
+            '../create-application/';
 
-        state.append(heading, paragraph, link);
+        link.className =
+            'btn btn-primary';
+
+        link.textContent =
+            'Start Application';
+
+        state.append(
+            heading,
+            paragraph,
+            link
+        );
+
         container.appendChild(state);
 
         return;
     }
+
 
     applications.forEach((application) => {
         let badgeClass = 'badge-draft';
@@ -244,11 +283,13 @@ function renderApplications(applications) {
             application.status === 'Under Review'
         ) {
             badgeClass = 'badge-info';
+
         } else if (
             application.status === 'Verification' ||
             application.status === 'Document Verification'
         ) {
             badgeClass = 'badge-warning';
+
         } else if (
             application.status === 'Enrolled' ||
             application.status === 'Selected'
@@ -256,8 +297,13 @@ function renderApplications(applications) {
             badgeClass = 'badge-success';
         }
 
-        const card = document.createElement('div');
-        card.className = 'card app-card';
+
+        const card =
+            document.createElement('div');
+
+        card.className =
+            'card app-card';
+
 
         card.innerHTML = `
             <div class="app-details">
@@ -290,13 +336,19 @@ function renderApplications(applications) {
             <div class="app-actions"></div>
         `;
 
-        const link = document.createElement('a');
+
+        const link =
+            document.createElement('a');
 
         link.href =
             `../Applications/view-application/?application_id=${encodeURIComponent(application.application_id)}`;
 
-        link.className = 'btn btn-outline';
-        link.textContent = 'View Application';
+        link.className =
+            'btn btn-outline';
+
+        link.textContent =
+            'View Application';
+
 
         card
             .querySelector('.app-actions')
@@ -306,14 +358,18 @@ function renderApplications(applications) {
     });
 }
 
+
 function renderProgress(applications) {
     const section =
-        document.getElementById('section-progress');
+        document.getElementById(
+            'section-progress'
+        );
 
     const container =
         document.getElementById(
             'ui-progress-container'
         );
+
 
     const draftApplication =
         applications.find(
@@ -321,37 +377,51 @@ function renderProgress(applications) {
                 application.status === 'Draft'
         );
 
+
     if (!draftApplication) {
         section.style.display = 'none';
         return;
     }
 
+
     section.style.display = 'block';
+
 
     // The current database does not store wizard-step progress,
     // so do not claim individual draft steps were completed.
+
     container.innerHTML = `
         <div class="progress-step current">
             <div class="step-icon"></div>
 
             <div class="step-content">
-                <div class="step-label">Draft Application</div>
+                <div class="step-label">
+                    Draft Application
+                </div>
+
                 <div class="step-status">
                     Review this application before submission.
                 </div>
             </div>
         </div>
 
+
         <div class="progress-step">
             <div class="step-icon"></div>
 
             <div class="step-content">
-                <div class="step-label">Submit Application</div>
-                <div class="step-status">Remaining</div>
+                <div class="step-label">
+                    Submit Application
+                </div>
+
+                <div class="step-status">
+                    Remaining
+                </div>
             </div>
         </div>
     `;
 }
+
 
 function renderChildren(children) {
     const container =
@@ -361,9 +431,15 @@ function renderChildren(children) {
 
     container.innerHTML = '';
 
+
     if (!children || children.length === 0) {
-        const state = document.createElement('div');
-        state.className = 'empty-state p-md';
+
+        const state =
+            document.createElement('div');
+
+        state.className =
+            'empty-state p-md';
+
 
         const paragraph =
             document.createElement('p');
@@ -371,55 +447,111 @@ function renderChildren(children) {
         paragraph.textContent =
             'No children have been added yet.';
 
-        const link = document.createElement('a');
 
-        link.href = '../children/';
-        link.className = 'btn btn-outline';
-        link.textContent = 'Add Child';
+        const link =
+            document.createElement('a');
 
-        state.append(paragraph, link);
+        link.href =
+            '../children/';
+
+        link.className =
+            'btn btn-outline';
+
+        link.textContent =
+            'Add Child';
+
+
+        state.append(
+            paragraph,
+            link
+        );
+
         container.appendChild(state);
 
         return;
     }
 
+
     children.forEach((child) => {
-        const row = document.createElement('div');
-        row.className = 'list-group-item';
 
-        const text = document.createElement('div');
-        text.className = 'list-group-item-text';
+        const row =
+            document.createElement('div');
 
-        const heading = document.createElement('h4');
+        row.className =
+            'list-group-item';
+
+
+        const text =
+            document.createElement('div');
+
+        text.className =
+            'list-group-item-text';
+
+
+        const heading =
+            document.createElement('h4');
+
         heading.textContent =
             `${child.first_name} ${child.last_name}`.trim();
 
-        const paragraph = document.createElement('p');
+
+        const paragraph =
+            document.createElement('p');
+
         paragraph.textContent =
             `DOB: ${child.dob || '-'} | Religion: ${child.religion || '-'}`;
 
-        text.append(heading, paragraph);
 
-        const link = document.createElement('a');
-        link.href = '../children/';
+        text.append(
+            heading,
+            paragraph
+        );
+
+
+        const link =
+            document.createElement('a');
+
+        link.href =
+            '../children/';
+
         link.className =
             'btn btn-outline btn-small';
-        link.textContent = 'View';
 
-        row.append(text, link);
+        link.textContent =
+            'View';
+
+
+        row.append(
+            text,
+            link
+        );
+
         container.appendChild(row);
     });
 
-    const footer = document.createElement('div');
-    footer.className = 'list-footer';
 
-    const link = document.createElement('a');
-    link.href = '../children/';
-    link.textContent = '+ Add another child';
+    const footer =
+        document.createElement('div');
+
+    footer.className =
+        'list-footer';
+
+
+    const link =
+        document.createElement('a');
+
+    link.href =
+        '../children/';
+
+    link.textContent =
+        '+ Add another child';
+
 
     footer.appendChild(link);
+
     container.appendChild(footer);
 }
+
 
 function renderNotifications(notifications) {
     const container =
@@ -429,9 +561,17 @@ function renderNotifications(notifications) {
 
     container.innerHTML = '';
 
-    if (!notifications || notifications.length === 0) {
-        const state = document.createElement('div');
-        state.className = 'empty-state p-md';
+
+    if (
+        !notifications ||
+        notifications.length === 0
+    ) {
+        const state =
+            document.createElement('div');
+
+        state.className =
+            'empty-state p-md';
+
 
         const paragraph =
             document.createElement('p');
@@ -439,17 +579,23 @@ function renderNotifications(notifications) {
         paragraph.textContent =
             'No new notifications.';
 
+
         state.appendChild(paragraph);
+
         container.appendChild(state);
 
         return;
     }
 
+
     notifications.forEach((notification) => {
-        const row = document.createElement('div');
+
+        const row =
+            document.createElement('div');
 
         row.className =
             'list-group-item notification-item';
+
 
         const text =
             document.createElement('div');
@@ -457,69 +603,105 @@ function renderNotifications(notifications) {
         text.className =
             'list-group-item-text';
 
+
         const heading =
             document.createElement('h4');
 
         heading.textContent =
             notification.message;
 
+
         const time =
             document.createElement('div');
 
-        time.className = 'time';
+        time.className =
+            'time';
+
 
         time.textContent =
             notification.application_id
                 ? `${notification.timestamp} · App #${notification.application_id}`
                 : notification.timestamp;
 
-        text.append(heading, time);
+
+        text.append(
+            heading,
+            time
+        );
+
         row.appendChild(text);
+
         container.appendChild(row);
     });
+
 
     const footer =
         document.createElement('div');
 
-    footer.className = 'list-footer';
+    footer.className =
+        'list-footer';
+
 
     const link =
         document.createElement('a');
 
-    link.href = '../notifications/';
+    link.href =
+        '../notifications/';
 
     link.textContent =
         'View all notifications';
 
+
     footer.appendChild(link);
+
     container.appendChild(footer);
 }
 
-function renderEmptyState(containerId, title, text) {
+
+function renderEmptyState(
+    containerId,
+    title,
+    text
+) {
     const container =
-        document.getElementById(containerId);
+        document.getElementById(
+            containerId
+        );
+
 
     if (!container) {
         return;
     }
 
+
     container.innerHTML = '';
+
 
     const state =
         document.createElement('div');
 
-    state.className = 'empty-state card';
+    state.className =
+        'empty-state card';
+
 
     const heading =
         document.createElement('h3');
 
-    heading.textContent = title;
+    heading.textContent =
+        title;
+
 
     const paragraph =
         document.createElement('p');
 
-    paragraph.textContent = text;
+    paragraph.textContent =
+        text;
 
-    state.append(heading, paragraph);
+
+    state.append(
+        heading,
+        paragraph
+    );
+
     container.appendChild(state);
 }

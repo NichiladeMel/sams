@@ -24,25 +24,106 @@ let availableCategories = [];
 let formFields = [];
 let documentFields = [];
 
+const CREATE_APPLICATION_API_URL = '/sams/src/api/applicant/create-application';
+const LOGOUT_API_URL = '/sams/src/api/auth/logout';
+const LOGIN_PAGE_URL = '/sams/src/frontend/login.html';
+
 document.addEventListener('DOMContentLoaded', () => {
+    bindCreateApplicationEvents();
     loadApplicationData();
 });
 
+function bindCreateApplicationEvents() {
+    document.querySelectorAll('[data-next-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+            nextStep(Number(button.dataset.nextStep));
+        });
+    });
+
+    document.querySelectorAll('[data-prev-step]').forEach((button) => {
+        button.addEventListener('click', () => {
+            prevStep(Number(button.dataset.prevStep));
+        });
+    });
+
+    document
+        .getElementById('btnOpenConfirm')
+        ?.addEventListener('click', openConfirmationModal);
+
+    document
+        .getElementById('btnCloseConfirm')
+        ?.addEventListener('click', closeConfirmationModal);
+
+    document
+        .getElementById('btnReviewAgain')
+        ?.addEventListener('click', closeConfirmationModal);
+
+    document
+        .getElementById('btnConfirmSubmit')
+        ?.addEventListener('click', submitApplication);
+
+    document
+        .getElementById('logoutBtn')
+        ?.addEventListener('click', handleLogout);
+}
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: 'include',
+        ...options
+    });
+
+    let data = null;
+
+    try {
+        data = await response.json();
+    } catch (error) {
+        throw new Error('Server returned an invalid response.');
+    }
+
+    if (response.status === 401) {
+        window.location.href = LOGIN_PAGE_URL;
+        throw new Error('Authentication required.');
+    }
+
+    if (!response.ok || !data.success) {
+        throw new Error(
+            data?.message ||
+            'Request failed.'
+        );
+    }
+
+    return data;
+}
+
+async function handleLogout(event) {
+    event.preventDefault();
+
+    try {
+        await requestJson(LOGOUT_API_URL, {
+            method: 'POST'
+        });
+    } catch (error) {
+        console.error('Logout error:', error);
+    } finally {
+        window.location.href = LOGIN_PAGE_URL;
+    }
+}
+
 async function loadApplicationData() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.createApplicationInit()
+        const data = await requestJson(
+            CREATE_APPLICATION_API_URL
         );
 
-        if (data.status !== 'success' || !data.payload) {
+        const payload = data.data;
+
+        if (!payload) {
             showGlobalError(
-                data.message ||
                 'Failed to load application data.'
             );
             return;
         }
-
-        const payload = data.payload;
 
         if (!payload.round_config) {
             showGlobalError(
@@ -995,11 +1076,6 @@ async function submitApplication() {
     const formData = new FormData();
 
     formData.append(
-        'action',
-        'submit_application'
-    );
-
-    formData.append(
         'round_id',
         appState.roundId
     );
@@ -1034,8 +1110,8 @@ async function submitApplication() {
     );
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.createApplication(),
+        const data = await requestJson(
+            CREATE_APPLICATION_API_URL,
             {
                 method: 'POST',
                 body: formData
@@ -1044,15 +1120,10 @@ async function submitApplication() {
 
         closeConfirmationModal();
 
-        if (data.status === 'success') {
-            showSuccessScreen(data.application_id);
-            return;
-        }
-
-        showGlobalError(
-            data.message ||
-            'Submission failed. Please try again.'
+        showSuccessScreen(
+            data.data?.application_id
         );
+        return;
 
     } catch (error) {
         closeConfirmationModal();
