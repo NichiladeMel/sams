@@ -1,13 +1,14 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../models/sessionModel.php';
 
 class SessionController {
     private $model;
 
     public function __construct() {
-        $this->model = new SessionModel();
+        $this->model = new SessionModel(Database::connect());
     }
 
     public function handleRequest() {
@@ -29,15 +30,30 @@ class SessionController {
             $method = $_SERVER['REQUEST_METHOD'];
             $action = $_GET['action'] ?? 'list';
 
-            switch ($action) {
-                case 'list': if ($method === 'GET') $this->listSessions(); break;
-                case 'logs': if ($method === 'GET') $this->getLogs(); break;
-                case 'create': if ($method === 'POST') $this->createSession(); break;
-                case 'close': if ($method === 'POST') $this->closeSession(); break;
-                case 'delete': if ($method === 'POST') $this->deleteSession(); break;
-                case 'setWriter': if ($method === 'POST') $this->setWriter(); break;
-                default:
-                    echo json_encode(['success' => false, 'message' => 'Action not found']);
+            $getActions = ['list' => 'listSessions', 'logs' => 'getLogs', 'boardMembers' => 'getBoardMembers'];
+            $postActions = [
+                'create' => 'createSession',
+                'close' => 'closeSession',
+                'delete' => 'deleteSession',
+                'setWriter' => 'setWriter',
+            ];
+
+            if (isset($getActions[$action])) {
+                if ($method !== 'GET') {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'message' => 'This action requires GET.']);
+                    return;
+                }
+                $this->{$getActions[$action]}();
+            } elseif (isset($postActions[$action])) {
+                if ($method !== 'POST') {
+                    http_response_code(405);
+                    echo json_encode(['success' => false, 'message' => 'This action requires POST.']);
+                    return;
+                }
+                $this->{$postActions[$action]}();
+            } else {
+                echo json_encode(['success' => false, 'message' => 'Action not found']);
             }
         } catch (Throwable $e) {
             http_response_code(500);
@@ -58,6 +74,12 @@ class SessionController {
     private function getLogs() {
         $data = $this->model->getSessionLogs();
         echo json_encode(['success' => true, 'message' => 'Logs fetched', 'data' => $data]);
+    }
+
+    private function getBoardMembers() {
+        $boardId = (int) ($_GET['board_id'] ?? 1);
+        $data = $this->model->getBoardMembers($boardId);
+        echo json_encode(['success' => true, 'message' => 'Board members fetched', 'data' => $data]);
     }
 
     private function createSession() {

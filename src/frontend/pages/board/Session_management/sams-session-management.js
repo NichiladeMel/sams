@@ -3,7 +3,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
     const API_URL = '/api/controllers/sessionController.php';
-    let currentSessionId = null; 
+    let currentSessionId = null;
+    let currentBoardId = 1;
+
+    function loadBoardMembers() {
+        fetch(`${API_URL}?action=boardMembers&board_id=${currentBoardId}`)
+            .then(response => response.json())
+            .then(data => {
+                const selectDropdown = document.querySelector('.select-input');
+                if (!selectDropdown) return;
+                selectDropdown.innerHTML = '';
+                if (data.success && data.data && data.data.length > 0) {
+                    data.data.forEach(member => {
+                        const option = document.createElement('option');
+                        option.value = member.id;
+                        option.textContent = member.name;
+                        selectDropdown.appendChild(option);
+                    });
+                } else {
+                    selectDropdown.innerHTML = '<option value="">No board members found</option>';
+                }
+            })
+            .catch(error => console.error("Error fetching board members:", error));
+    }
 
 
     function loadRealData() {
@@ -18,6 +40,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 if (data.success && data.data && data.data.length > 0) {
                     currentSessionId = data.data[0].session_id;
+                    currentBoardId = data.data[0].board_id || currentBoardId;
+
+                    const writerNameBox = document.querySelector('.writer-name');
+                    const writerAvatarBox = document.querySelector('.writer-avatar');
+                    const writerName = data.data[0].writer_name;
+                    if (writerNameBox) {
+                        writerNameBox.textContent = writerName || 'No writer assigned yet';
+                    }
+                    if (writerAvatarBox) {
+                        writerAvatarBox.textContent = writerName
+                            ? writerName.trim().split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase()
+                            : '—';
+                    }
 
                     if (statusTitle) {
                         statusTitle.textContent = "Session open";
@@ -76,7 +111,14 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (tbody) {
                         tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #64748b; padding: 20px;">No active sessions found. Click 'Create session' above to start a new one.</td></tr>`;
                     }
+
+                    const writerNameBox = document.querySelector('.writer-name');
+                    const writerAvatarBox = document.querySelector('.writer-avatar');
+                    if (writerNameBox) writerNameBox.textContent = 'No active session';
+                    if (writerAvatarBox) writerAvatarBox.textContent = '—';
                 }
+
+                loadBoardMembers();
             })
             .catch(error => console.error("Error fetching data:", error));
     }
