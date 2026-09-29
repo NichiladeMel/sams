@@ -13,3 +13,7 @@
 - help is out of scope
 - added a surrogate key for enrollment table to maintain clean rest api shape
 - mis consumer related cruds complete except notifying webhook when children confirm enrollment.
+
+- verify emails at registration
+- when admin creates accounts, password should be emailed 
+- more feedback from the interim to be added here.

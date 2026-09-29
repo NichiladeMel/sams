@@ -39,9 +39,9 @@ $resource = $parts[$apiIndex + 1] ?? '';
 $action   = $parts[$apiIndex + 2] ?? null;
 
 
-/* ============================================================
+/* 
  * AUTH - REGISTER
- * ============================================================ */
+ *  */
 
 if ($resource === 'auth' && $action === 'register') {
 
@@ -68,9 +68,9 @@ if ($resource === 'auth' && $action === 'register') {
 }
 
 
-/* ============================================================
+/* 
  * AUTH - LOGIN
- * ============================================================ */
+ *  */
 
 if ($resource === 'auth' && $action === 'login') {
 
@@ -103,9 +103,9 @@ if ($resource === 'auth' && $action === 'login') {
 }
 
 
-/* ============================================================
+/* 
  * AUTH - LOGOUT
- * ============================================================ */
+ *  */
 
 if ($resource === 'auth' && $action === 'logout') {
 
@@ -182,9 +182,9 @@ if ($resource === 'auth' && $action === 'change-password') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - ME
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'me') {
 
@@ -212,9 +212,9 @@ if ($resource === 'applicant' && $action === 'me') {
 }
 
 
-/* ============================================================
+/* 
  * MIS CONSUMER - CREATE
- * ============================================================ */
+ *  */
 
 if ($resource === 'mis-consumer' && $action === 'create') {
 
@@ -242,9 +242,9 @@ if ($resource === 'mis-consumer' && $action === 'create') {
     exit;
 }
 
-/* ============================================================
+/* 
  * MIS CONSUMER - LIST
- * ============================================================ */
+ *  */
 
 if ($resource === 'mis-consumer' && $action === 'list') {
 
@@ -273,9 +273,9 @@ if ($resource === 'mis-consumer' && $action === 'list') {
 }
 
 
-/* ============================================================
+/* 
  * MIS CONSUMER - REVOKE
- * ============================================================ */
+ *  */
 
 if ($resource === 'mis-consumer' && $action === 'revoke') {
 
@@ -338,9 +338,9 @@ if ($resource === 'mis-consumer' && $action === 'delete') {
     exit;
 }
 
-/* ============================================================
+/* 
  * WEBHOOK CONFIG - CREATE
- * ============================================================ */
+ *  */
 
 if ($resource === 'webhook-config' && $action === 'create') {
 
@@ -369,9 +369,9 @@ if ($resource === 'webhook-config' && $action === 'create') {
 }
 
 
-/* ============================================================
+/* 
  * WEBHOOK CONFIG - VIEW
- * ============================================================ */
+ *  */
 
 if ($resource === 'webhook-config' && $action === 'view') {
 
@@ -400,9 +400,9 @@ if ($resource === 'webhook-config' && $action === 'view') {
 }
 
 
-/* ============================================================
+/* 
  * WEBHOOK CONFIG - UPDATE
- * ============================================================ */
+ *  */
 
 if ($resource === 'webhook-config' && $action === 'update') {
 
@@ -431,9 +431,9 @@ if ($resource === 'webhook-config' && $action === 'update') {
 }
 
 
-/* ============================================================
+/* 
  * WEBHOOK CONFIG - DEACTIVATE
- * ============================================================ */
+ *  */
 
 if ($resource === 'webhook-config' && $action === 'deactivate') {
 
@@ -497,9 +497,9 @@ if ($resource === 'enrollments' && $action !== null) {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - DASHBOARD
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'dashboard') {
 
@@ -526,9 +526,9 @@ if ($resource === 'applicant' && $action === 'dashboard') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - PROFILE
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'profile') {
 
@@ -560,9 +560,9 @@ if ($resource === 'applicant' && $action === 'profile') {
 }
 
 
-/* ============================================================
+/* 
  * APPLICANT - CHANGE PASSWORD
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'change-password') {
 
@@ -589,9 +589,9 @@ if ($resource === 'applicant' && $action === 'change-password') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - CHILDREN
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'children') {
 
@@ -622,9 +622,9 @@ if ($resource === 'applicant' && $action === 'children') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - NOTIFICATIONS
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'notifications') {
 
@@ -651,9 +651,9 @@ if ($resource === 'applicant' && $action === 'notifications') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - APPLICATIONS
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'applications') {
 
@@ -680,9 +680,9 @@ if ($resource === 'applicant' && $action === 'applications') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - VIEW APPLICATION
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'view-application') {
 
@@ -710,9 +710,9 @@ if ($resource === 'applicant' && $action === 'view-application') {
 }
 
 
-/* ============================================================
+/* 
  * APPLICANT - VIEW DOCUMENT
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'view-document') {
 
@@ -739,9 +739,9 @@ if ($resource === 'applicant' && $action === 'view-document') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - CREATE APPLICATION
- * ============================================================ */
+ *  */
 
 if (
     $resource === 'applicant' &&
@@ -777,9 +777,9 @@ if (
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - APPEALS
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'appeals') {
 
@@ -811,9 +811,9 @@ if ($resource === 'applicant' && $action === 'appeals') {
 }
 
 
-/* ============================================================
+/* 
  * APPLICANT - APPEAL ELIGIBLE LISTS
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'appeal-lists') {
 
@@ -841,9 +841,9 @@ if ($resource === 'applicant' && $action === 'appeal-lists') {
     exit;
 }
 
-/* ============================================================
+/* 
  * APPLICANT - INSTITUTIONS / SCHOOLS
- * ============================================================ */
+ *  */
 
 if ($resource === 'applicant' && $action === 'institutions') {
 
@@ -870,9 +870,9 @@ if ($resource === 'applicant' && $action === 'institutions') {
     exit;
 }
 
-/* ============================================================
+/* 
  * PUBLIC - INSTITUTIONS / SCHOOL DIRECTORY
- * ============================================================ */
+ *  */
 
 if ($resource === 'public' && $action === 'institutions') {
 
@@ -897,9 +897,9 @@ if ($resource === 'public' && $action === 'institutions') {
     exit;
 }
 
-/* ============================================================
+/* 
  * ROUTE NOT FOUND
- * ============================================================ */
+ *  */
 
 http_response_code(404);
 

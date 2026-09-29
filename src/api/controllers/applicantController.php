@@ -2041,7 +2041,8 @@ class ApplicantController
                 500,
                 false,
                 null,
-                'Unable to load application data.'
+                'Unable to load application data.',
+                ['debug' => $e->getMessage()]
             );
         }
     }
