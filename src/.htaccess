@@ -1,0 +1,15 @@
+# src/.htaccess
+
+# Dev-only JWT signing secret
+SetEnv JWT_SECRET "f0a0d65e54f05d0ffc7344c1f91ac15f1b6180d8872c1c4aa24ffd67d9f25849"
+
+RewriteEngine On
+
+# Home page
+RewriteRule ^$ frontend/index.html [L]
+
+# API routes
+RewriteCond %{REQUEST_URI} ^/api/
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^api/(.*)$ api/index.php [QSA,L]

@@ -1,0 +1,24 @@
+/* SAMS Children page — page-specific styles only. */
+
+.children-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--space-lg); }
+.child-card { background-color: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden; }
+.child-header { padding: var(--space-lg); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: flex-start; background-color: #fafbfc; }
+.child-title h2 { font-size: 1.25rem; margin-bottom: 2px; }
+.child-meta { font-size: 0.85rem; color: var(--text-muted); }
+.child-body { padding: var(--space-lg); flex: 1; }
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.app-status-box { padding: var(--space-md); background-color: var(--bg-color); border-radius: var(--radius-md); border: 1px solid var(--border-color); }
+.app-status-title { font-size: 0.85rem; font-weight: 600; margin-bottom: var(--space-sm); }
+.app-status-badge { display: inline-block; padding: 0.25rem 0.6rem; font-size: 0.8rem; font-weight: 600; border-radius: 20px; }
+.badge-active { background-color: var(--status-active-bg); color: var(--status-active-text); }
+.badge-none { background-color: var(--status-none-bg); color: var(--status-none-text); }
+.child-footer { padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; background-color: #fafbfc; }
+.footer-actions-left { display: flex; gap: var(--space-sm); }
+.checkbox-group { flex-direction: row; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.checkbox-group input[type="checkbox"] { width: 16px; height: 16px; cursor: pointer; }
+.checkbox-group label { margin-bottom: 0; cursor: pointer; }
+.form-error-msg { margin-top: var(--space-md); padding: var(--space-sm) var(--space-md); background-color: var(--danger-bg); color: var(--danger-color); border-radius: var(--radius-md); font-size: 0.9rem; border: 1px solid #f87171; }
+
+@media (max-width: 768px) {
+    .children-grid { grid-template-columns: 1fr; }
+}

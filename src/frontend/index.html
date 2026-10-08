@@ -1,1 +1,410 @@
-<!--to be updated - Adeesha-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/frontend/">
+    <title>SAMS | Sri Lanka Centralised Grade 1 Admission Platform</title>
+    <!-- Icon Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Custom CSS File -->
+    <link rel="stylesheet" href="css/index.css">
+</head>
+<body>
+
+    <!-- ==========================================================================
+         1. TOP NAVIGATION HEADER
+         ========================================================================== -->
+    <header class="top-navbar">
+        <div class="container nav-container">
+            <!-- Brand Logo -->
+            <a href="index.html" class="brand-logo">
+                <div class="brand-icon-box">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">SAMS</span>
+                    <span class="brand-sub">Student Admission Management System</span>
+                </div>
+            </a>
+
+            <!-- Navigation Links -->
+            <nav class="nav-links">
+                <a href="index.html" class="active">Home</a>
+                <a href="pages/public/schools/schools.html">Schools</a>
+                <a href="#process">How It Works</a>
+                <a href="#help">Help</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="nav-actions">
+                <button class="btn btn-outline-primary js-login-btn">Login</button>
+                <button class="btn btn-primary js-register-btn">Register</button>
+            </div>
+
+            <!-- Mobile Menu Toggle -->
+            <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+        </div>
+    </header>
+
+    <!-- ==========================================================================
+         2. ANNOUNCEMENT BANNER
+         ========================================================================== -->
+    <div class="announcement-banner">
+        <span><strong>2025/2026 Applications are now open.</strong> Deadline for submission is 31 October 2025.</span>
+        <a href="#dates" class="announcement-link">View Important Dates</a>
+    </div>
+
+    <!-- ==========================================================================
+         3. HERO SECTION
+         ========================================================================== -->
+    <section class="hero-section">
+        <div class="container hero-content">
+            <!-- Official Platform Badge -->
+            <div class="pill-official">
+                <i class="fa-solid fa-check" style="font-size: 14px;"></i>
+                <span>Official Platform - Ministry of Education, Sri Lanka</span>
+            </div>
+
+            <!-- Graduation Cap Icon -->
+            <div class="hero-icon-circle">
+                <i class="fa-solid fa-graduation-cap" style="font-size: 28px;"></i>
+            </div>
+
+            <!-- Hero Titles -->
+            <h1 class="hero-title">Sri Lanka's Centralised Grade 1 Admission Platform</h1>
+            <p class="hero-subtitle">
+                Apply to government schools across Sri Lanka through a single, transparent, and fair platform. Track your application, receive results, and enroll with ease.
+            </p>
+
+            <!-- Hero Action Buttons -->
+            <div class="hero-cta-group">
+                <button class="btn btn-white js-register-btn">
+                    <i class="fa-solid fa-user-plus" style="font-size: 16px;"></i>
+                    <span>Create an Account</span>
+                </button>
+                <button class="btn btn-glass js-login-btn">Login to My Application</button>
+            </div>
+
+            <!-- Hero Key Statistics -->
+            <div class="hero-stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number">4,800+</span>
+                    <span class="stat-label">Registered Schools</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">25</span>
+                    <span class="stat-label">Districts Covered</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">218,000+</span>
+                    <span class="stat-label">Applications Last Year</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">9</span>
+                    <span class="stat-label">Provinces Nationwide Coverage</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         4. HOW THE ADMISSION PROCESS WORKS
+         ========================================================================== -->
+    <section class="process-section" id="process">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">PROCESS</span>
+                <h2 class="section-title">How the Admission Process Works</h2>
+                <p class="section-subtitle">
+                    A simple three-step process to apply for your child's Grade 1 admission at any government school in Sri Lanka.
+                </p>
+            </div>
+
+            <div class="process-grid">
+                <!-- Step 1 -->
+                <div class="process-card">
+                    <div class="step-badge">1</div>
+                    <div class="process-icon-box">
+                        <i class="fa-solid fa-user" style="font-size: 22px;"></i>
+                    </div>
+                    <h3 class="process-card-title">Register Your Account</h3>
+                    <p class="process-card-desc">
+                        Create a parent/guardian account using your National Identity Card. Verify your mobile number and email to activate your profile.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="process-card">
+                    <div class="step-badge">2</div>
+                    <div class="process-icon-box">
+                        <i class="fa-solid fa-file-lines" style="font-size: 22px;"></i>
+                    </div>
+                    <h3 class="process-card-title">Apply to Schools</h3>
+                    <p class="process-card-desc">
+                        Browse participating schools and review the information available in SAMS. Sign in when you are ready to create and submit your child's application.
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="process-card">
+                    <div class="step-badge">3</div>
+                    <div class="process-icon-box">
+                        <i class="fa-solid fa-chart-simple" style="font-size: 22px;"></i>
+                    </div>
+                    <h3 class="process-card-title">Track Your Results</h3>
+                    <p class="process-card-desc">
+                        Log in at any time to check your application status. Receive SMS and email notifications when results are published by the school.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         5. SCHOOL DIRECTORY SECTION
+         ========================================================================== -->
+    <section class="directory-section" id="schools">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">SCHOOL DIRECTORY</span>
+                <h2 class="section-title">Find a School</h2>
+                <p class="section-subtitle">
+                    Browse institution information available in SAMS before you sign in.
+                    Search by school name, address, email or phone number.
+                </p>
+            </div>
+
+            <!-- Public school search. Submitting opens the public directory page. -->
+            <div class="search-filter-wrapper">
+                <form
+                    class="search-bar-container"
+                    action="pages/public/schools/schools.html"
+                    method="get"
+                >
+                    <span class="search-icon" aria-hidden="true">
+                        <i class="fa-solid fa-magnifying-glass" style="font-size: 16px;"></i>
+                    </span>
+
+                    <input
+                        type="search"
+                        name="q"
+                        class="search-input"
+                        placeholder="Search for a school by name, address, email or phone..."
+                        aria-label="Search public school directory"
+                    >
+
+                    <button class="btn btn-primary" type="submit">
+                        Search Schools
+                    </button>
+                </form>
+            </div>
+
+            <div class="directory-footer-cta">
+                <a href="pages/public/schools/schools.html" class="btn btn-outline-dark">
+                    View all schools &rarr;
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         6. WHY SAMS / FEATURES SECTION
+         ========================================================================== -->
+    <section class="why-sams-section" id="why-sams">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">WHY SAMS</span>
+                <h2 class="section-title">Designed for Every Sri Lankan Family</h2>
+                <p class="section-subtitle">
+                    A transparent and accessible process — available in Sinhala, Tamil, and English.
+                </p>
+            </div>
+
+            <div class="features-grid">
+                <!-- Feature 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-lock" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Secure & Verified</h3>
+                    <p class="feature-desc">
+                        All applications are verified with National Identity Card and birth certificate data to ensure fairness and prevent fraud.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-globe" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Trilingual Support</h3>
+                    <p class="feature-desc">
+                        Full platform support in Sinhala (සිංහල), Tamil (தமிழ்), and English for accessibility across all nine provinces.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-bell" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Real-Time Notifications</h3>
+                    <p class="feature-desc">
+                        Receive SMS and email alerts when your application status changes, results are published, or action is required.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-scale-balanced" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Fair Allocation</h3>
+                    <p class="feature-desc">
+                        A standardized merit and distance-based scoring system is applied uniformly across all applications for every school.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-file-lines" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Document Management</h3>
+                    <p class="feature-desc">
+                        Upload, manage, and reuse supporting documents across multiple applications from your secure document vault.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div class="feature-card">
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-headset" style="font-size: 20px;"></i>
+                    </div>
+                    <h3 class="feature-title">Applicant Support</h3>
+                    <p class="feature-desc">
+                        Access the help centre, step-by-step guides, and contact the helpline for assistance in your language.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         7. BOTTOM CTA BANNER
+         ========================================================================== -->
+    <section class="cta-banner-section">
+        <div class="container cta-banner-content">
+            <h2 class="cta-title">Ready to Apply for Your Child's Grade 1 Admission?</h2>
+            <p class="cta-subtitle">
+                Create your free account today and start your application before the October 31 deadline.
+            </p>
+            <div class="cta-buttons">
+                <button class="btn btn-white js-register-btn">
+                    <i class="fa-solid fa-user-plus" style="font-size: 16px;"></i>
+                    <span>Create Free Account</span>
+                </button>
+                <button class="btn btn-glass">
+                    <i class="fa-solid fa-book" style="font-size: 16px;"></i>
+                    <span>View Help Centre</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================================================
+         8. FOOTER
+         ========================================================================== -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <!-- Column 1: Brand -->
+                <div class="footer-brand-col">
+                    <a href="index.html" class="brand-logo">
+                        <div class="brand-icon-box">
+                            <i class="fa-solid fa-shield-halved" style="font-size: 20px;"></i>
+                        </div>
+                        <div class="brand-text">
+                            <span class="brand-title">SAMS</span>
+                            <span class="brand-sub">Student Admission Management System</span>
+                        </div>
+                    </a>
+
+                    <p class="footer-brand-desc">
+                        The Student Admission Management System (SAMS) is Sri Lanka's official centralized platform for Grade 1 school admissions across all government schools.
+                    </p>
+
+                    <div class="ministry-badge">
+                        <span class="ministry-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20"
+                                 stroke="currentColor" stroke-width="2"
+                                 fill="none" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M3 10h18"></path>
+                                <path d="M5 10v8"></path>
+                                <path d="M9 10v8"></path>
+                                <path d="M15 10v8"></path>
+                                <path d="M19 10v8"></path>
+                                <path d="M2 18h20"></path>
+                                <path d="M12 3 2 8h20L12 3z"></path>
+                                <path d="M2 21h20"></path>
+                            </svg>
+                        </span>
+                        <span>Ministry of Education, Democratic Socialist Republic of Sri Lanka</span>
+                    </div>
+                </div>
+
+                <!-- Column 2: Platform Links -->
+                <div>
+                    <h4 class="footer-col-title">Platform</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="#process">How It Works</a></li>
+                        <li><a href="pages/public/schools/schools.html">School Directory</a></li>
+                        <li><a href="#guide">Application Guide</a></li>
+                        <li><a href="#scores">Admission Scores</a></li>
+                        <li><a href="#dates">Key Dates</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Account Links -->
+                <div>
+                    <h4 class="footer-col-title">Account</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="register.html">Register</a></li>
+                        <li><a href="login.html">Login</a></li>
+                        <li><a href="pages/applicant/applications/applications_page.html">My Applications</a></li>
+                        <li><a href="#track">Track Status</a></li>
+                        <li><a href="#documents">My Documents</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Support Links -->
+                <div>
+                    <h4 class="footer-col-title">Support</h4>
+                    <ul class="footer-links-list">
+                        <li><a href="#help">Help Centre</a></li>
+                        <li><a href="#faqs">FAQs</a></li>
+                        <li><a href="#contact">Contact Us</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#terms">Terms of Use</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer Bottom Bar -->
+            <div class="footer-bottom">
+                <span>&copy; 2025 SAMS Sri Lanka. All Rights Reserved. Ministry of Education.</span>
+                <span>Designed for Sri Lankan Families</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript File -->
+    <script src="js/index.js"></script>
+</body>
+</html>
+

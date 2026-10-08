@@ -1,0 +1,56 @@
+/* SAMS Dashboard — page-specific styles only. */
+
+.dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: var(--space-xl); }
+.grid-left, .grid-right { display: flex; flex-direction: column; gap: var(--space-xl); }
+
+/* Topbar styling now lives in the shared assets/css/layout.css. */
+
+.dashboard-section h2 { font-size: 1.15rem; margin-bottom: var(--space-md); color: var(--text-main); }
+.dashboard-section .card { padding: var(--space-lg); }
+.action-card { border-left: 4px solid var(--warning-color); }
+.action-card h3 { font-size: 1.1rem; margin-bottom: var(--space-xs); }
+.action-card p { color: var(--text-muted); margin-bottom: var(--space-md); font-size: 0.95rem; }
+.applications-list { display: flex; flex-direction: column; gap: var(--space-md); }
+.app-card { display: flex; justify-content: space-between; align-items: flex-start; }
+.app-details h3 { font-size: 1.05rem; margin-bottom: 2px; }
+.app-meta { font-size: 0.85rem; color: var(--text-muted); display: flex; gap: var(--space-sm); margin-bottom: var(--space-sm); }
+.app-meta span::after { content: "•"; margin-left: var(--space-sm); }
+.app-meta span:last-child::after { content: ""; }
+.progress-card { padding: var(--space-md) var(--space-lg); }
+.progress-step { display: flex; align-items: flex-start; position: relative; padding-bottom: var(--space-md); }
+.progress-step:last-child { padding-bottom: 0; }
+.progress-step::before { content: ''; position: absolute; top: 24px; left: 11px; bottom: 0; width: 2px; background-color: var(--border-color); }
+.progress-step:last-child::before { display: none; }
+.step-icon { width: 24px; height: 24px; border-radius: 50%; background-color: var(--surface-color); border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; margin-right: var(--space-md); position: relative; z-index: 2; color: transparent; }
+.step-content { padding-top: 2px; }
+.step-label { font-weight: 500; font-size: 0.95rem; color: var(--text-muted); }
+.step-status { font-size: 0.8rem; color: var(--text-muted); }
+.progress-step.completed .step-icon { background-color: var(--success-color); border-color: var(--success-color); color: white; }
+.progress-step.completed .step-label { color: var(--text-main); }
+.progress-step.completed::before { background-color: var(--success-color); }
+.progress-step.current .step-icon { border-color: var(--primary-color); }
+.progress-step.current .step-icon::after { content: ''; width: 10px; height: 10px; background-color: var(--primary-color); border-radius: 50%; }
+.progress-step.current .step-label { color: var(--text-main); font-weight: 600; }
+.list-group-item { padding: var(--space-md) var(--space-lg); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.list-group-item:last-child { border-bottom: none; }
+.list-group-item-text h4 { font-size: 0.95rem; margin-bottom: 2px; }
+.list-group-item-text p { font-size: 0.85rem; color: var(--text-muted); }
+.notification-item { align-items: flex-start; }
+.notification-item .time { font-size: 0.75rem; color: var(--text-muted); margin-top: var(--space-xs); }
+.list-footer { padding: var(--space-sm) var(--space-lg); background-color: var(--bg-color); text-align: center; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.list-footer a { font-size: 0.9rem; font-weight: 500; }
+.quick-actions-card { display: flex; flex-direction: column; padding: var(--space-sm); gap: 4px; }
+.quick-action-btn { display: flex; align-items: center; gap: var(--space-sm); padding: var(--space-sm) var(--space-md); color: var(--text-main); border-radius: var(--radius-sm); font-size: 0.95rem; font-weight: 500; }
+.quick-action-btn:hover { background-color: var(--bg-color); color: var(--primary-color); }
+.quick-action-btn svg { color: var(--text-muted); }
+.quick-action-btn:hover svg { color: var(--primary-color); }
+
+@media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; gap: var(--space-lg); }
+    .grid-right { gap: var(--space-lg); }
+}
+@media (max-width: 768px) {
+    .mobile-menu-btn { display: block; }
+    .app-card { flex-direction: column; gap: var(--space-md); }
+    .app-card .btn { width: 100%; }
+}
