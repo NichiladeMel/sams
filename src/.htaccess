@@ -6,7 +6,7 @@ SetEnv JWT_SECRET "f0a0d65e54f05d0ffc7344c1f91ac15f1b6180d8872c1c4aa24ffd67d9f25
 RewriteEngine On
 
 # Home page
-RewriteRule ^$ frontend/index.html [L]
+RewriteRule ^$ frontend-new/index.php [L]
 
 # API routes
 RewriteCond %{REQUEST_URI} ^/api/

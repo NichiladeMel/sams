@@ -1,0 +1,32 @@
+services:
+  php:
+    build: .
+    container_name: sams_php
+    ports:
+      - "8080:80"
+    volumes:
+      - "../sams/src:/var/www/html"
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_NAME: sams
+      DB_USER: sams
+      DB_PASSWORD: sams
+      JWT_SECRET: 7880c8240acce2dfe989ae12ed960509e86ec2461ac5e38e07c890c89fe35964
+
+  mysql:
+    image: mysql:8.4
+    container_name: sams_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sams
+      MYSQL_USER: sams
+      MYSQL_PASSWORD: sams
+    ports:
+      - "3306:3306"
+    volumes:
+      - sams_mysql_data:/var/lib/mysql
+
+volumes:
+  sams_mysql_data:

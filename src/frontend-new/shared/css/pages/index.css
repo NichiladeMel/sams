@@ -1,0 +1,719 @@
+/* ==========================================================================
+   SAMS LANDING PAGE
+   frontend/shared/css/pages/index.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   HEADER
+   -------------------------------------------------------------------------- */
+
+.top-navbar {
+    background-color: var(--color-bg-header);
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-icon-box {
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-primary);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.brand-sub {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+.nav-links {
+    display: flex;
+    gap: 2rem;
+}
+
+.nav-links a {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #475569;
+    transition: var(--transition);
+}
+
+.nav-links a.active,
+.nav-links a:hover {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mobile-menu-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    color: var(--color-text-main);
+    cursor: pointer;
+    padding: 0.25rem;
+}
+
+
+/* --------------------------------------------------------------------------
+   ANNOUNCEMENT
+   -------------------------------------------------------------------------- */
+
+.announcement-banner {
+    background-color: var(--color-banner-bg);
+    border-bottom: 1px solid var(--color-banner-border);
+    color: var(--color-banner-text);
+    padding: 0.6rem 1rem;
+    font-size: 0.875rem;
+    text-align: center;
+    font-weight: 500;
+}
+
+.announcement-banner strong {
+    font-weight: 700;
+}
+
+.announcement-link {
+    color: var(--color-primary);
+    text-decoration: underline;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+
+/* --------------------------------------------------------------------------
+   HERO
+   -------------------------------------------------------------------------- */
+
+.hero-section {
+    background: var(--color-hero-gradient);
+    color: var(--color-text-white);
+    padding: 4.5rem 0 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 850px;
+    margin: 0 auto;
+}
+
+.pill-official {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 0.4rem 1.1rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 1.75rem;
+    backdrop-filter: blur(4px);
+}
+
+.hero-icon-circle {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.75rem;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+}
+
+.hero-subtitle {
+    font-size: 1.15rem;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 720px;
+    margin-bottom: 2.25rem;
+    line-height: 1.6;
+}
+
+.hero-cta-group {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 3.5rem;
+}
+
+.hero-stats-bar {
+    width: 100%;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 2.5rem 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2.2rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1.1;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+}
+
+
+/* --------------------------------------------------------------------------
+   PROCESS
+   -------------------------------------------------------------------------- */
+
+.process-section {
+    padding: 5rem 0;
+    background-color: #ffffff;
+}
+
+.process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+.process-card {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    padding: 2.5rem 1.75rem 2rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+}
+
+.process-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+    border-color: #cbd5e1;
+}
+
+.step-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.process-icon-box {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 1.25rem;
+    background-color: #eff6ff;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+}
+
+.process-card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+}
+
+.process-card-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+}
+
+
+/* --------------------------------------------------------------------------
+   SCHOOL DIRECTORY
+   -------------------------------------------------------------------------- */
+
+.directory-section {
+    padding: 5rem 0;
+    background-color: var(--color-bg-light);
+}
+
+.search-filter-wrapper {
+    max-width: 900px;
+    margin: 0 auto 2.5rem;
+}
+
+.search-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-md);
+    padding: 0.5rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.search-bar-container:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.1);
+}
+
+.search-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-muted);
+    padding-left: 0.75rem;
+}
+
+.search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    padding: 0.75rem 0.25rem;
+    color: var(--color-text-main);
+    background: transparent;
+}
+
+.search-input::placeholder {
+    color: var(--color-text-light);
+}
+
+.directory-footer-cta {
+    text-align: center;
+}
+
+
+/* --------------------------------------------------------------------------
+   WHY SAMS / FEATURES
+   -------------------------------------------------------------------------- */
+
+.why-sams-section {
+    padding: 5rem 0;
+    background-color: #ffffff;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+}
+
+.feature-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    padding: 1.75rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-sm);
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+    border-color: #cbd5e1;
+}
+
+.feature-icon-box {
+    width: 48px;
+    height: 48px;
+    background-color: #eff6ff;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    margin-bottom: 1.25rem;
+}
+
+.feature-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    margin-bottom: 0.6rem;
+}
+
+.feature-desc {
+    font-size: 0.9rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+}
+
+
+/* --------------------------------------------------------------------------
+   CTA
+   -------------------------------------------------------------------------- */
+
+.cta-banner-section {
+    background: var(--color-hero-gradient);
+    color: #ffffff;
+    padding: 4.5rem 0;
+    text-align: center;
+}
+
+.cta-banner-content {
+    max-width: 750px;
+    margin: 0 auto;
+}
+
+.cta-title {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.cta-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255, 255, 255, 0.9);
+    margin-bottom: 2.25rem;
+}
+
+.cta-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+}
+
+
+/* --------------------------------------------------------------------------
+   FOOTER
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+    background-color: var(--color-bg-footer);
+    color: var(--color-text-light);
+    padding: 4.5rem 0 2rem;
+    font-size: 0.9rem;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem;
+    margin-bottom: 3.5rem;
+}
+
+.footer-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.footer-brand-col .brand-title {
+    color: #ffffff;
+}
+
+.footer-brand-col .brand-sub {
+    color: #94a3b8;
+}
+
+.footer-brand-desc {
+    color: #94a3b8;
+    line-height: 1.6;
+    font-size: 0.875rem;
+}
+
+.ministry-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    max-width: fit-content;
+}
+
+.ministry-icon {
+    font-size: 1.2rem;
+}
+
+.footer-col-title {
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+}
+
+.footer-links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.footer-links-list a {
+    color: #94a3b8;
+    transition: var(--transition);
+}
+
+.footer-links-list a:hover {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #64748b;
+    font-size: 0.825rem;
+}
+
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 992px) {
+
+    .hero-title {
+        font-size: 2.4rem;
+    }
+
+    .process-grid,
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 2.5rem;
+    }
+
+    .footer-brand-col {
+        grid-column: 1 / -1;
+    }
+}
+
+
+@media (max-width: 900px) {
+
+    .nav-links,
+    .nav-actions {
+        display: none;
+    }
+
+    .mobile-menu-toggle {
+        display: flex;
+    }
+
+    .top-navbar.mobile-nav-open .nav-container {
+        flex-wrap: wrap;
+        height: auto;
+        padding-bottom: 1rem;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links,
+    .top-navbar.mobile-nav-open .nav-actions {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links {
+        gap: 0;
+        order: 3;
+        margin-top: 0.5rem;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .top-navbar.mobile-nav-open .nav-links a {
+        padding: 0.9rem 0.25rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .top-navbar.mobile-nav-open .nav-actions {
+        gap: 0.75rem;
+        order: 4;
+        margin-top: 1rem;
+    }
+
+    .top-navbar.mobile-nav-open .nav-actions .btn {
+        width: 100%;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .hero-section {
+        padding-top: 3rem;
+    }
+
+    .hero-title {
+        font-size: 2rem;
+    }
+
+    .hero-subtitle {
+        font-size: 1rem;
+    }
+
+    .hero-cta-group {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.75rem;
+    }
+
+    .hero-cta-group .btn {
+        width: 100%;
+    }
+
+    .hero-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.75rem 1rem;
+    }
+
+    .section-title {
+        font-size: 1.75rem;
+    }
+
+    .process-grid,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .search-bar-container {
+        flex-wrap: wrap;
+    }
+
+    .search-bar-container .btn {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+
+    .cta-title {
+        font-size: 1.9rem;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .cta-buttons .btn {
+        width: 100%;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        row-gap: 2.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .container {
+        padding: 0 1rem;
+    }
+
+    .brand-title {
+        font-size: 1.1rem;
+    }
+
+    .hero-title {
+        font-size: 1.6rem;
+    }
+
+    .pill-official {
+        font-size: 0.75rem;
+        text-align: center;
+    }
+
+    .hero-stats-bar {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 1.75rem 0;
+    }
+
+    .stat-number {
+        font-size: 1.6rem;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+    }
+
+    .announcement-banner {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
