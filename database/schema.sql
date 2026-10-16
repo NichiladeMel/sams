@@ -10,11 +10,30 @@ CREATE TABLE IF NOT EXISTS applicant (
     email VARCHAR(150),
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     password_hash VARCHAR(255) NOT null,
+    email_verified_at DATETIME NULL,
+    phone_verified_at DATETIME NULL,
+    verification_status ENUM('pending', 'verified') NOT NULL DEFAULT 'pending',
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME
 );
+
+CREATE TABLE applicant_contact_verification (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    applicant_id INT NOT NULL,
+    contact_type ENUM('email', 'phone') NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT UNSIGNED NOT NULL DEFAULT 0,
+    verified_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    FOREIGN KEY (applicant_id) REFERENCES applicant(id),
+    INDEX idx_contact_verification_lookup
+        (applicant_id, contact_type, verified_at, expires_at)
+)
 
 CREATE TABLE IF NOT EXISTS religion (
     code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O

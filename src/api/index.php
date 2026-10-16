@@ -86,11 +86,8 @@ if ($resource === 'auth' && $action === 'login') {
     require_once __DIR__ . '/lib/jwt.php';
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
         (new AuthController())->login();
-
     } else {
-
         http_response_code(405);
 
         echo json_encode([
