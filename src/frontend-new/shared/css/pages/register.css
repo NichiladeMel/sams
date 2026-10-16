@@ -1,9 +1,5 @@
-/* =========================================================
-   REGISTER PAGE
-   ========================================================= */
-/* ---------------------------------------------------------
-   Header
-   --------------------------------------------------------- */
+
+/* Header */
 .top-header {
     background-color: var(--color-bg-header);
     border-bottom: 1px solid #e2e8f0;
@@ -57,9 +53,7 @@
     color: var(--color-primary-hover);
     text-decoration: none;
 }
-/* ---------------------------------------------------------
-   Auth Header
-   --------------------------------------------------------- */
+/* Auth Header */
 .auth-wrapper {
     flex: 1;
     display: flex;
@@ -92,9 +86,7 @@
     color: var(--color-text-muted);
     line-height: 1.5;
 }
-/* ---------------------------------------------------------
-   Register Card
-   --------------------------------------------------------- */
+/* Register Card */
 .auth-card {
     background-color: var(--color-bg-card);
     width: 100%;
@@ -135,9 +127,7 @@
     font-weight: 600;
     margin-bottom: 1.25rem;
 }
-/* ---------------------------------------------------------
-   Form
-   --------------------------------------------------------- */
+/* Form */
 .form-group {
     margin-bottom: 1.4rem;
 }
@@ -190,9 +180,7 @@
     color: var(--color-text-muted);
     margin-top: 0.35rem;
 }
-/* ---------------------------------------------------------
-   Phone Input
-   --------------------------------------------------------- */
+/* Phone Input */
 .phone-input-wrapper {
     display: flex;
     border: 1px solid #cbd5e1;
@@ -220,9 +208,7 @@
     border-radius: 0;
     box-shadow: none !important;
 }
-/* ---------------------------------------------------------
-   Password Visibility Toggle
-   --------------------------------------------------------- */
+/* Password Visibility Toggle */
 .toggle-password-btn {
     position: absolute;
     right: 0.75rem;
@@ -239,9 +225,7 @@
 .toggle-password-btn:hover {
     color: var(--color-text-main);
 }
-/* ---------------------------------------------------------
-   Terms Checkbox
-   --------------------------------------------------------- */
+/* Terms Checkbox */
 .checkbox-group {
     display: flex;
     align-items: flex-start;
@@ -264,9 +248,7 @@
     user-select: none;
     line-height: 1.5;
 }
-/* ---------------------------------------------------------
-   Submit Button
-   --------------------------------------------------------- */
+/* Submit Button */
 .submit-btn {
     width: 100%;
     height: 48px;
@@ -293,9 +275,7 @@
     opacity: 0.65;
     cursor: not-allowed;
 }
-/* ---------------------------------------------------------
-   Bottom Sign-in Link
-   --------------------------------------------------------- */
+/* Bottom Sign-in Link */
 .auth-bottom-subtext {
     margin-top: 1.75rem;
     text-align: center;
@@ -305,9 +285,7 @@
 .auth-bottom-subtext a {
     font-weight: 600;
 }
-/* ---------------------------------------------------------
-   Responsive Form Layout
-   --------------------------------------------------------- */
+/* Responsive Form Layout */
 @media (min-width: 900px) {
     .auth-card {
         max-width: 800px;
@@ -323,9 +301,7 @@
 }
 
 }
-/* ---------------------------------------------------------
-   Mobile
-   --------------------------------------------------------- */
+/* Mobile */
 @media (max-width: 600px) {
     .top-header {
         height: 64px;

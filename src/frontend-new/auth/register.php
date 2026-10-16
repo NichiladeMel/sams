@@ -3,7 +3,6 @@
 $pageTitle = 'SAMS | Create your SAMS account';
 
 $frontendRoot = '/frontend-new/';
-
 $homeUrl = $frontendRoot . 'index.php';
 $loginUrl = $frontendRoot . 'auth/login.php';
 
@@ -23,18 +22,11 @@ $loginUrl = $frontendRoot . 'auth/login.php';
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
     <!-- Shared CSS -->
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/variables.css"
-    >
-
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/reset.css"
-    >
-
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/utilities/layout.css"
-    >
-
+    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/variables.css">
+    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/reset.css">
+    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/utilities/layout.css">
     <!-- Register page CSS -->
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/pages/register.css"
-    >
+    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/pages/register.css">
 </head>
 
 <body>

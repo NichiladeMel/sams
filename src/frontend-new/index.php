@@ -15,21 +15,17 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
-    <!-- Shared design system -->
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/variables.css">
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/reset.css">
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/utilities/layout.css">
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/components/buttons.css">
-
-    <!-- Landing-page-specific styles -->
+    <!-- Landing page specific -->
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/pages/index.css">
 </head>
 
 <body>
 
-<!-- ================================================================
-     1. TOP NAVIGATION HEADER
-     ================================================================ -->
+<!-- 1. TOP NAVIGATION HEADER -->
 
 <header class="top-navbar" id="topNavbar">
 
@@ -111,9 +107,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </header>
 
 
-<!-- ================================================================
-     2. ANNOUNCEMENT
-     ================================================================ -->
+<!-- 2. ANNOUNCEMENT -->
 
 <div class="announcement-banner">
 
@@ -129,9 +123,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </div>
 
 
-<!-- ================================================================
-     3. HERO
-     ================================================================ -->
+<!-- 3. HERO -->
 
 <section class="hero-section">
 
@@ -256,9 +248,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </section>
 
 
-<!-- ================================================================
-     4. PROCESS
-     ================================================================ -->
+<!-- 4. PROCESS -->
 
 <section class="process-section" id="process">
 
@@ -396,9 +386,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </section>
 
 
-<!-- ================================================================
-     5. SCHOOL DIRECTORY
-     ================================================================ -->
+<!-- 5. SCHOOL DIRECTORY -->
 
 <section class="directory-section" id="schools">
 
@@ -486,9 +474,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </section>
 
 
-<!-- ================================================================
-     6. WHY SAMS
-     ================================================================ -->
+<!-- 6. WHY SAMS -->
 
 <section class="why-sams-section" id="why-sams">
 
@@ -678,9 +664,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </section>
 
 
-<!-- ================================================================
-     7. CTA
-     ================================================================ -->
+<!-- 7. CTA -->
 
 <section class="cta-banner-section">
 
@@ -737,9 +721,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 </section>
 
 
-<!-- ================================================================
-     8. FOOTER
-     ================================================================ -->
+<!-- 8. FOOTER -->
 
 <footer class="site-footer">
 

@@ -1,18 +1,6 @@
-/**
- * SAMS Landing Page Interactive Script
- * Vanilla JavaScript
- *
- * Handles:
- * 1. School directory live search & district filtering
- * 2. Mobile navigation
- * 3. Login / registration navigation
- */
-
 document.addEventListener('DOMContentLoaded', function () {
 
-    // ----------------------------------------------------------------------
     // 1. SCHOOL DIRECTORY LIVE SEARCH & DISTRICT FILTER
-    // ----------------------------------------------------------------------
 
     var searchInput = document.getElementById('schoolSearchInput');
     var searchBtn = document.getElementById('schoolSearchBtn');
@@ -125,9 +113,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // ----------------------------------------------------------------------
     // 2. MOBILE NAVIGATION MENU
-    // ----------------------------------------------------------------------
 
     var mobileMenuToggle =
         document.getElementById('mobileMenuToggle');
@@ -238,9 +224,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // ----------------------------------------------------------------------
     // 3. LOGIN / REGISTRATION NAVIGATION
-    // ----------------------------------------------------------------------
 
     var loginBtns =
         document.querySelectorAll('.js-login-btn');
@@ -262,8 +246,8 @@ document.addEventListener('DOMContentLoaded', function () {
      * Fallback URLs are provided for safety.
      */
 
-    var loginUrl = '/frontend/auth/login.php';
-    var registerUrl = '/frontend/auth/register.php';
+    var loginUrl = '/frontend-new/auth/login.php';
+    var registerUrl = '/frontend-new/auth/register.php';
 
 
     if (
@@ -313,9 +297,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // ----------------------------------------------------------------------
     // 4. INITIALIZE
-    // ----------------------------------------------------------------------
 
     if (schoolCards.length > 0) {
         filterSchools();

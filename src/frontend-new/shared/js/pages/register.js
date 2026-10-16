@@ -18,10 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('registerErrorMessage');
 
 
-    // ----------------------------------------------------------------------
-    // PASSWORD VISIBILITY
-    // ----------------------------------------------------------------------
-
     function createEyeIcon() {
         return (
             '<svg width="18" height="18" viewBox="0 0 24 24" ' +
@@ -54,7 +50,6 @@ document.addEventListener('DOMContentLoaded', function () {
         inputEl,
         buttonEl
     ) {
-
         if (!inputEl || !buttonEl) {
             return;
         }
@@ -62,7 +57,6 @@ document.addEventListener('DOMContentLoaded', function () {
         buttonEl.addEventListener(
             'click',
             function () {
-
                 var isPassword =
                     inputEl.type === 'password';
 
@@ -81,9 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         'aria-pressed',
                         'true'
                     );
-
                 } else {
-
                     inputEl.type = 'password';
 
                     buttonEl.innerHTML =
@@ -104,7 +96,6 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-
     setupPasswordToggle(
         document.getElementById('passwordInput'),
         document.getElementById('togglePasswordBtn')
@@ -115,11 +106,6 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('confirmPasswordInput'),
         document.getElementById('toggleConfirmPasswordBtn')
     );
-
-
-    // ----------------------------------------------------------------------
-    // ERROR HANDLING
-    // ----------------------------------------------------------------------
 
     function showError(message) {
 
@@ -143,15 +129,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // ----------------------------------------------------------------------
-    // VALIDATION
-    // ----------------------------------------------------------------------
-
+    // Validations
     function isValidNic(nic) {
 
         return /^([0-9]{9}[VvXx]|[0-9]{12})$/.test(nic);
     }
-
 
     function isValidPassword(password) {
 
@@ -162,50 +144,36 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
-
     function isValidEmail(email) {
 
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     }
-
 
     function normalizePhoneNumber(rawInput) {
 
         var digitsOnly =
             rawInput.replace(/\D/g, '');
 
-
         if (/^07[0-9]{8}$/.test(digitsOnly)) {
             return digitsOnly;
         }
 
-
         if (/^7[0-9]{8}$/.test(digitsOnly)) {
             return '0' + digitsOnly;
         }
-
-
         return null;
     }
 
-
-    // ----------------------------------------------------------------------
-    // FORM SUBMISSION
-    // ----------------------------------------------------------------------
 
     if (!registerForm) {
         return;
     }
 
-
     registerForm.addEventListener(
         'submit',
         async function (event) {
-
             event.preventDefault();
-
             clearError();
-
 
             var nic =
                 document
@@ -213,13 +181,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     .value
                     .trim();
 
-
             var fullName =
                 document
                     .getElementById('fullNameInput')
                     .value
                     .trim();
-
 
             var rawPhone =
                 document
@@ -227,13 +193,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     .value
                     .trim();
 
-
             var address =
                 document
                     .getElementById('addressInput')
                     .value
                     .trim();
-
 
             var email =
                 document
@@ -241,28 +205,20 @@ document.addEventListener('DOMContentLoaded', function () {
                     .value
                     .trim();
 
-
             var password =
                 document
                     .getElementById('passwordInput')
                     .value;
-
 
             var confirmPassword =
                 document
                     .getElementById('confirmPasswordInput')
                     .value;
 
-
             var termsAccepted =
                 document
                     .getElementById('termsCheck')
                     .checked;
-
-
-            // --------------------------------------------------------------
-            // NIC
-            // --------------------------------------------------------------
 
             if (!isValidNic(nic)) {
 
@@ -273,67 +229,34 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-
-            // --------------------------------------------------------------
-            // PHONE
-            // --------------------------------------------------------------
-
             var normalizedPhone = null;
 
             if (rawPhone !== '') {
-
                 normalizedPhone =
                     normalizePhoneNumber(rawPhone);
 
-
                 if (normalizedPhone === null) {
-
-                    showError(
-                        'Enter a valid mobile number, e.g. 0771234567 or 771234567.'
-                    );
-
+                    showError('Enter a valid mobile number, e.g. 0771234567 or 771234567.');
                     return;
                 }
             }
 
-
-            // --------------------------------------------------------------
-            // EMAIL
-            // --------------------------------------------------------------
-
-            if (
-                email !== '' &&
-                !isValidEmail(email)
-            ) {
-
+            if (email !== '' && !isValidEmail(email)) {
                 showError(
                     'Enter a valid email address.'
                 );
-
                 return;
             }
-
-
-            // --------------------------------------------------------------
-            // PHONE OR EMAIL REQUIRED
-            // --------------------------------------------------------------
 
             if (
                 normalizedPhone === null &&
                 email === ''
             ) {
-
                 showError(
                     'Provide a phone number or an email address.'
                 );
-
                 return;
             }
-
-
-            // --------------------------------------------------------------
-            // PASSWORD MATCH
-            // --------------------------------------------------------------
 
             if (password !== confirmPassword) {
 
@@ -344,11 +267,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-
-            // --------------------------------------------------------------
-            // PASSWORD STRENGTH
-            // --------------------------------------------------------------
-
             if (!isValidPassword(password)) {
 
                 showError(
@@ -358,11 +276,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 return;
             }
 
-
-            // --------------------------------------------------------------
-            // TERMS
-            // --------------------------------------------------------------
-
             if (!termsAccepted) {
 
                 showError(
@@ -371,11 +284,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 return;
             }
-
-
-            // --------------------------------------------------------------
-            // REQUEST PAYLOAD
-            // --------------------------------------------------------------
 
             var payload = {
                 nic: nic,
@@ -396,11 +304,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (submitButton) {
                 submitButton.disabled = true;
             }
-
-
-            // --------------------------------------------------------------
-            // API REQUEST
-            // --------------------------------------------------------------
 
             try {
 
@@ -442,11 +345,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
                     return;
                 }
-
-
-                // ----------------------------------------------------------
-                // SUCCESS
-                // ----------------------------------------------------------
 
                 window.location.href =
                     '/frontend/auth/login.php?registered=1';
