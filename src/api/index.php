@@ -1,27 +1,12 @@
 <?php
-// src/api/index.php
-
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
-
-/*
- * Example request:
- *
- * /api/auth/register
- *
- * Parts:
- * sams / src / api / auth / register
- */
 
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $uri = trim($uri, '/');
 $parts = explode('/', $uri);
 
-/*
- * Find the "api" part instead of assuming
- * a fixed position in the URL.
- */
 $apiIndex = array_search('api', $parts, true);
 
 if ($apiIndex === false) {
@@ -39,9 +24,7 @@ $resource = $parts[$apiIndex + 1] ?? '';
 $action   = $parts[$apiIndex + 2] ?? null;
 
 
-/* 
- * AUTH - REGISTER
- *  */
+/* Auth related */
 
 if ($resource === 'auth' && $action === 'register') {
 
@@ -66,11 +49,6 @@ if ($resource === 'auth' && $action === 'register') {
 
     exit;
 }
-
-
-/* 
- * AUTH - LOGIN
- *  */
 
 if ($resource === 'auth' && $action === 'login') {
 
@@ -98,11 +76,6 @@ if ($resource === 'auth' && $action === 'login') {
 
     exit;
 }
-
-
-/* 
- * AUTH - LOGOUT
- *  */
 
 if ($resource === 'auth' && $action === 'logout') {
 
@@ -179,9 +152,7 @@ if ($resource === 'auth' && $action === 'change-password') {
     exit;
 }
 
-/* 
- * APPLICANT - ME
- *  */
+/* Applicant related */
 
 if ($resource === 'applicant' && $action === 'me') {
 
@@ -209,9 +180,7 @@ if ($resource === 'applicant' && $action === 'me') {
 }
 
 
-/* 
- * MIS CONSUMER - CREATE
- *  */
+/* MIS related */
 
 if ($resource === 'mis-consumer' && $action === 'create') {
 
@@ -239,10 +208,6 @@ if ($resource === 'mis-consumer' && $action === 'create') {
     exit;
 }
 
-/* 
- * MIS CONSUMER - LIST
- *  */
-
 if ($resource === 'mis-consumer' && $action === 'list') {
 
     require_once __DIR__ . '/../config/database.php';
@@ -268,11 +233,6 @@ if ($resource === 'mis-consumer' && $action === 'list') {
 
     exit;
 }
-
-
-/* 
- * MIS CONSUMER - REVOKE
- *  */
 
 if ($resource === 'mis-consumer' && $action === 'revoke') {
 
@@ -335,10 +295,6 @@ if ($resource === 'mis-consumer' && $action === 'delete') {
     exit;
 }
 
-/* 
- * WEBHOOK CONFIG - CREATE
- *  */
-
 if ($resource === 'webhook-config' && $action === 'create') {
 
     require_once __DIR__ . '/../config/database.php';
@@ -364,11 +320,6 @@ if ($resource === 'webhook-config' && $action === 'create') {
 
     exit;
 }
-
-
-/* 
- * WEBHOOK CONFIG - VIEW
- *  */
 
 if ($resource === 'webhook-config' && $action === 'view') {
 
@@ -396,11 +347,6 @@ if ($resource === 'webhook-config' && $action === 'view') {
     exit;
 }
 
-
-/* 
- * WEBHOOK CONFIG - UPDATE
- *  */
-
 if ($resource === 'webhook-config' && $action === 'update') {
 
     require_once __DIR__ . '/../config/database.php';
@@ -426,11 +372,6 @@ if ($resource === 'webhook-config' && $action === 'update') {
 
     exit;
 }
-
-
-/* 
- * WEBHOOK CONFIG - DEACTIVATE
- *  */
 
 if ($resource === 'webhook-config' && $action === 'deactivate') {
 

@@ -178,8 +178,6 @@ class AuthController
             'phone' => $user['phone'],
         ];
 
-        // A board_member's role (president vs member) is per-board, not global, so it is
-        // returned to the frontend here rather than baked into the JWT.
         if (in_array('board_member', $roles, true)) {
             $responseData['boards'] = ReviewBoard::findBoardsForMember($user['id']);
         }
