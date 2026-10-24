@@ -8,7 +8,7 @@
     <!-- Icon Font -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <!-- Custom CSS File -->
-    <link rel="stylesheet" href="./css/index.css">
+    <link rel="stylesheet" href="css/index.css">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
             <!-- Navigation Links -->
             <nav class="nav-links">
                 <a href="index.html" class="active">Home</a>
-                <a href="#schools">Schools</a>
+                <a href="pages/public/schools/schools.html">Schools</a>
                 <a href="#process">How It Works</a>
                 <a href="#help">Help</a>
             </nav>
@@ -145,7 +145,7 @@
                     </div>
                     <h3 class="process-card-title">Apply to Schools</h3>
                     <p class="process-card-desc">
-                        Search for schools by name, district, or type. Submit your child's application with required documents — up to 3 schools per child.
+                        Browse participating schools and review the information available in SAMS. Sign in when you are ready to create and submit your child's application.
                     </p>
                 </div>
 
@@ -173,242 +173,40 @@
                 <span class="section-tag">SCHOOL DIRECTORY</span>
                 <h2 class="section-title">Find a School</h2>
                 <p class="section-subtitle">
-                    Search for any government school by name or district to view details, available seats, and application status.
+                    Browse institution information available in SAMS before you sign in.
+                    Search by school name, address, email or phone number.
                 </p>
             </div>
 
-            <!-- Search & Filter Controls -->
+            <!-- Public school search. Submitting opens the public directory page. -->
             <div class="search-filter-wrapper">
-                <div class="search-bar-container">
-                    <span class="search-icon">
+                <form
+                    class="search-bar-container"
+                    action="pages/public/schools/schools.html"
+                    method="get"
+                >
+                    <span class="search-icon" aria-hidden="true">
                         <i class="fa-solid fa-magnifying-glass" style="font-size: 16px;"></i>
                     </span>
-                    <input type="text" id="schoolSearchInput" class="search-input" placeholder="Search for a school by name or district...">
-                    <button class="btn btn-primary" id="schoolSearchBtn">Search</button>
-                </div>
 
-                <!-- District Filter Pills -->
-                <div class="filter-pills">
-                    <button class="filter-pill active" data-district="all">All Districts</button>
-                    <button class="filter-pill" data-district="colombo">Colombo</button>
-                    <button class="filter-pill" data-district="kandy">Kandy</button>
-                    <button class="filter-pill" data-district="galle">Galle</button>
-                    <button class="filter-pill" data-district="jaffna">Jaffna</button>
-                    <button class="filter-pill" data-district="kurunegala">Kurunegala</button>
-                    <button class="filter-pill" data-district="ratnapura">Ratnapura</button>
-                </div>
+                    <input
+                        type="search"
+                        name="q"
+                        class="search-input"
+                        placeholder="Search for a school by name, address, email or phone..."
+                        aria-label="Search public school directory"
+                    >
+
+                    <button class="btn btn-primary" type="submit">
+                        Search Schools
+                    </button>
+                </form>
             </div>
 
-            <!-- School Cards Grid (6 Cards) -->
-            <div class="schools-grid">
-                <!-- Card 1 -->
-                <div class="school-card" data-district="colombo">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Royal College</h3>
-                                <span class="school-location">Colombo District · Western Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">National School</span>
-                            <span class="badge badge-open">✓ Applications Open</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-                                <i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>60 seats available</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closes Sep 30</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Card 2 -->
-                <div class="school-card" data-district="colombo">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Visakha Vidyalaya</h3>
-                                <span class="school-location">Colombo District · Western Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">National School</span>
-                            <span class="badge badge-open">✓ Applications Open</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-<i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>50 seats available</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closes Oct 15</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Card 3 -->
-                <div class="school-card" data-district="kandy">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Trinity College</h3>
-                                <span class="school-location">Kandy District · Central Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">Provincial School</span>
-                            <span class="badge badge-open">✓ Applications Open</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-<i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>45 seats available</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closes Oct 05</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Card 4 -->
-                <div class="school-card" data-district="kandy">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Dharmaraja College</h3>
-                                <span class="school-location">Kandy District · Central Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">National School</span>
-                            <span class="badge badge-closed">❌ Applications Closed</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-<i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>55 seats total</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closed Sep 15</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Card 5 -->
-                <div class="school-card" data-district="galle">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Richmond College</h3>
-                                <span class="school-location">Galle District · Southern Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">National School</span>
-                            <span class="badge badge-open">✓ Applications Open</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-<i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>55 seats available</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closes Oct 10</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-
-                <!-- Card 6 -->
-                <div class="school-card" data-district="jaffna">
-                    <div>
-                        <div class="school-card-header">
-                            <div class="school-icon-box">
-                                <i class="fa-solid fa-building-columns" style="font-size: 20px;"></i>
-                            </div>
-                            <div class="school-header-info">
-                                <h3 class="school-name">Hartley College</h3>
-                                <span class="school-location">Jaffna District · Northern Province</span>
-                            </div>
-                        </div>
-
-                        <div class="school-badges">
-                            <span class="badge badge-type">Provincial School</span>
-                            <span class="badge badge-open">✓ Applications Open</span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="school-card-details">
-                            <div class="detail-item">
-<i class="fa-solid fa-users" style="font-size: 14px;"></i>
-                                <span>40 seats available</span>
-                            </div>
-                            <div class="detail-item">
-<i class="fa-solid fa-calendar" style="font-size: 14px;"></i>
-                                <span>Closes Oct 12</span>
-                            </div>
-                        </div>
-                        <a href="pages/applicant/school/school_page.html" class="school-view-link">View School &rarr;</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- View All Schools CTA -->
             <div class="directory-footer-cta">
-                <a href="pages/applicant/school/school_page.html" class="btn btn-outline-dark">View all schools &rarr;</a>
+                <a href="pages/public/schools/schools.html" class="btn btn-outline-dark">
+                    View all schools &rarr;
+                </a>
             </div>
         </div>
     </section>
@@ -541,7 +339,21 @@
                     </p>
 
                     <div class="ministry-badge">
-                        <span class="ministry-icon">🏛️</span>
+                        <span class="ministry-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="20" height="20"
+                                 stroke="currentColor" stroke-width="2"
+                                 fill="none" stroke-linecap="round"
+                                 stroke-linejoin="round">
+                                <path d="M3 10h18"></path>
+                                <path d="M5 10v8"></path>
+                                <path d="M9 10v8"></path>
+                                <path d="M15 10v8"></path>
+                                <path d="M19 10v8"></path>
+                                <path d="M2 18h20"></path>
+                                <path d="M12 3 2 8h20L12 3z"></path>
+                                <path d="M2 21h20"></path>
+                            </svg>
+                        </span>
                         <span>Ministry of Education, Democratic Socialist Republic of Sri Lanka</span>
                     </div>
                 </div>
@@ -551,7 +363,7 @@
                     <h4 class="footer-col-title">Platform</h4>
                     <ul class="footer-links-list">
                         <li><a href="#process">How It Works</a></li>
-                        <li><a href="#schools">School Directory</a></li>
+                        <li><a href="pages/public/schools/schools.html">School Directory</a></li>
                         <li><a href="#guide">Application Guide</a></li>
                         <li><a href="#scores">Admission Scores</a></li>
                         <li><a href="#dates">Key Dates</a></li>

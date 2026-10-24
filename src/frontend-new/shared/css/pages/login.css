@@ -1,0 +1,455 @@
+/* =========================================================
+   SAMS LOGIN PAGE
+   Page-specific styles only.
+   Shared variables and reset remain in the base CSS files.
+   ========================================================= */
+
+/* Header */
+
+.top-header {
+    background-color: var(--color-bg-header);
+    border-bottom: 1px solid #e2e8f0;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    flex-shrink: 0;
+}
+
+.header-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+}
+
+.brand-icon-box {
+    width: 40px;
+    height: 40px;
+    background-color: var(--color-primary);
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.brand-icon-box svg,
+.back-home-link svg,
+.tab-btn svg,
+.toggle-password-btn svg,
+.submit-btn svg,
+.security-notice svg {
+    flex-shrink: 0;
+}
+
+.brand-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    line-height: 1;
+}
+
+.back-home-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--color-primary-hover);
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.back-home-link:hover {
+    color: var(--color-primary-hover);
+    text-decoration: none;
+}
+
+/* Main authentication layout */
+
+.auth-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem 1.5rem;
+}
+
+.auth-header {
+    width: 100%;
+    max-width: 550px;
+    text-align: center;
+    margin-bottom: 1.25rem;
+}
+
+.auth-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--color-text-main);
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+}
+
+.auth-subtitle {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+    line-height: 1.5;
+}
+
+/* Login card */
+
+.auth-card {
+    width: 100%;
+    max-width: 520px;
+    background-color: var(--color-bg-card);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 1.75rem;
+}
+
+/* Account-type tabs */
+
+.tab-section-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+    margin-bottom: 0.6rem;
+}
+
+.tab-switcher-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 1.25rem;
+    background-color: var(--color-bg-tabs, #f1f5f9);
+    border-radius: var(--radius-md);
+}
+
+.tab-btn {
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.5rem;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab-btn:hover {
+    color: var(--color-primary-hover);
+}
+
+.tab-btn.active {
+    background-color: #ffffff;
+    color: var(--color-primary-hover);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.tab-btn:focus-visible,
+.toggle-password-btn:focus-visible,
+.submit-btn:focus-visible {
+    outline: 3px solid rgba(29, 78, 216, 0.25);
+    outline-offset: 2px;
+}
+
+/* Success and error messages */
+
+.form-error-message {
+    color: #dc2626;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+}
+
+.form-success-message {
+    color: #16a34a;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 1.25rem;
+}
+
+/* School official notice */
+
+.amber-notice-box {
+    display: none;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.75rem;
+    background-color: var(--color-amber-bg, #fffbe6);
+    border: 1px solid var(--color-amber-border, #fde68a);
+    border-radius: var(--radius-sm);
+    color: var(--color-amber-text, #92400e);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.amber-notice-box.visible {
+    display: flex;
+}
+
+.amber-icon {
+    color: #d97706;
+    margin-top: 2px;
+}
+
+/* Form fields */
+
+.form-group {
+    margin-bottom: 1.1rem;
+}
+
+.form-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.45rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+}
+
+.forgot-link {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-primary-hover);
+    text-decoration: none;
+}
+
+.forgot-link:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+}
+
+.input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-input {
+    display: block;
+    width: 100%;
+    height: 48px;
+    padding: 0 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-sm);
+    outline: none;
+    background-color: #ffffff;
+    color: var(--color-text-main);
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.form-input:focus {
+    border-color: var(--color-primary-hover);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+
+.form-input::placeholder {
+    color: var(--color-text-light);
+}
+
+/* Password visibility control */
+
+.toggle-password-btn {
+    position: absolute;
+    right: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    border: none;
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.toggle-password-btn:hover {
+    color: var(--color-text-main);
+}
+
+/* Keep password text clear of the visibility icon */
+
+#passwordInput {
+    padding-right: 3rem;
+}
+
+/* Remember-me checkbox */
+
+.checkbox-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin: 1.5rem 0;
+}
+
+.checkbox-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--color-primary-hover);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.checkbox-label {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Submit button */
+.auth-card .submit-btn {
+    width: 100%;
+    min-height: 48px;
+}
+
+.auth-card .submit-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Security notice */
+
+.security-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 1.5rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid #e2e8f0;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+.security-icon {
+    flex-shrink: 0;
+    color: var(--color-primary-hover);
+    margin-top: 2px;
+}
+
+/* Link below the card */
+
+.auth-bottom-subtext {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.auth-bottom-subtext a {
+    color: var(--color-primary-hover);
+    font-weight: 600;
+}
+
+/* Mobile layout */
+
+@media (max-width: 600px) {
+    .top-header {
+        height: 64px;
+    }
+
+    .header-container {
+        padding: 0 1rem;
+    }
+
+    .brand-icon-box {
+        width: 36px;
+        height: 36px;
+    }
+
+    .brand-title {
+        font-size: 1.1rem;
+    }
+
+    .back-home-link {
+        gap: 0.35rem;
+        font-size: 0.85rem;
+    }
+
+    .auth-wrapper {
+        justify-content: flex-start;
+        padding: 2rem 1rem;
+    }
+
+    .auth-header {
+        margin-bottom: 1.25rem;
+    }
+
+    .auth-title {
+        font-size: 1.65rem;
+    }
+
+    .auth-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .auth-card {
+        padding: 1.25rem;
+    }
+
+    .tab-btn {
+        gap: 0.35rem;
+        padding: 0.6rem 0.3rem;
+        font-size: 0.8rem;
+    }
+
+    .form-label-row {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 360px) {
+    .back-home-link {
+        font-size: 0.8rem;
+    }
+
+    .tab-btn {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}

@@ -1,16 +1,83 @@
 /**
- * SAMS Appeal Page JavaScript
+ * SAMS Applicant Appeals JavaScript
  *
- * Mobile sidebar behavior is handled by assets/js/layout.js.
+ * Migrated architecture:
+ * appeal.html -> appeal.js -> shared API router -> ApplicantController
  */
+
+const APPEALS_API_URL = '/api/applicant/appeals';
+const APPEAL_LISTS_API_URL = '/api/applicant/appeal-lists';
 
 let appealsData = [];
 let eligibleLists = [];
 
+
 document.addEventListener('DOMContentLoaded', () => {
+    bindAppealEvents();
     loadAppeals();
     loadEligibleLists();
 });
+
+
+function bindAppealEvents() {
+    document
+        .getElementById('btnShowForm')
+        ?.addEventListener('click', showFormView);
+
+    document
+        .getElementById('btnCancelAppeal')
+        ?.addEventListener('click', showListView);
+
+    document
+        .getElementById('newAppealForm')
+        ?.addEventListener('submit', openConfirmationModal);
+
+    document
+        .getElementById('btnCloseConfirm')
+        ?.addEventListener('click', closeConfirmationModal);
+
+    document
+        .getElementById('btnReviewAgain')
+        ?.addEventListener('click', closeConfirmationModal);
+
+    document
+        .getElementById('btnConfirmSubmit')
+        ?.addEventListener('click', executeAppealSubmission);
+
+    document
+        .getElementById('btnCloseDetailsTop')
+        ?.addEventListener('click', closeDetailsModal);
+
+    document
+        .getElementById('btnCloseDetailsBottom')
+        ?.addEventListener('click', closeDetailsModal);
+}
+
+
+async function requestJson(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: 'include',
+        ...options
+    });
+
+    let result;
+
+    try {
+        result = await response.json();
+    } catch (error) {
+        throw new Error('The server returned an invalid response.');
+    }
+
+    if (!response.ok || !result.success) {
+        throw new Error(
+            result.message ||
+            'The request could not be completed.'
+        );
+    }
+
+    return result;
+}
+
 
 function showFormView() {
     document.getElementById('viewAppealsList').style.display = 'none';
@@ -19,12 +86,14 @@ function showFormView() {
     document.getElementById('uiAlert').style.display = 'none';
 }
 
+
 function showListView() {
     document.getElementById('viewNewAppeal').style.display = 'none';
     document.getElementById('viewAppealsList').style.display = 'block';
     document.getElementById('btnShowForm').style.display = 'inline-flex';
     document.getElementById('newAppealForm').reset();
 }
+
 
 function showAlert(message, isSuccess) {
     const alertBox = document.getElementById('uiAlert');
@@ -40,22 +109,13 @@ function showAlert(message, isSuccess) {
     });
 }
 
+
 async function loadAppeals() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.appealList()
-        );
+        const result = await requestJson(APPEALS_API_URL);
 
-        if (data.status !== 'success') {
-            showEmptyState(
-                data.message ||
-                'Failed to load appeals. Please try again later.'
-            );
-            return;
-        }
-
-        appealsData = Array.isArray(data.payload)
-            ? data.payload
+        appealsData = Array.isArray(result.data)
+            ? result.data
             : [];
 
         renderSummaryCards();
@@ -64,6 +124,8 @@ async function loadAppeals() {
     } catch (error) {
         console.error('Appeals fetch error:', error);
 
+        appealsData = [];
+        renderSummaryCards();
         showEmptyState(
             error.message ||
             'Unable to load appeals.'
@@ -71,19 +133,16 @@ async function loadAppeals() {
     }
 }
 
+
 async function loadEligibleLists() {
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.appealEligibleLists()
-        );
+        const result = await requestJson(APPEAL_LISTS_API_URL);
 
-        if (data.status === 'success') {
-            eligibleLists = Array.isArray(data.payload)
-                ? data.payload
-                : [];
+        eligibleLists = Array.isArray(result.data)
+            ? result.data
+            : [];
 
-            populateDropdown();
-        }
+        populateDropdown();
 
     } catch (error) {
         console.error(
@@ -95,6 +154,7 @@ async function loadEligibleLists() {
         populateDropdown();
     }
 }
+
 
 function renderSummaryCards() {
     const total = appealsData.length;
@@ -124,6 +184,7 @@ function renderSummaryCards() {
     document.getElementById('countResolved').textContent = resolved;
 }
 
+
 function renderAppealsList() {
     const container = document.getElementById('appealsContainer');
     container.innerHTML = '';
@@ -151,64 +212,91 @@ function renderAppealsList() {
             badgeClass = 'badge-resolved';
         }
 
-        // list_name, type and short_body are already escaped by appeal.php.
         const card = document.createElement('div');
         card.className = 'card';
 
-        card.innerHTML = `
-            <div class="appeal-card-header">
-                <div class="appeal-title">
-                    <h2>Appeal #${Number(appeal.appeal_id)}</h2>
-                    <div class="appeal-meta">List: ${appeal.list_name}</div>
-                </div>
+        const header = document.createElement('div');
+        header.className = 'appeal-card-header';
 
-                <div>
-                    <span class="badge ${badgeClass}">
-                        ${SAMS.escapeHtml(appeal.status)}
-                    </span>
-                </div>
-            </div>
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'appeal-title';
 
-            <div class="appeal-card-body">
-                <div class="info-group">
-                    <span class="info-label">Appeal Type</span>
-                    <span class="info-value">${appeal.type}</span>
-                </div>
+        const title = document.createElement('h2');
+        title.textContent = `Appeal #${Number(appeal.appeal_id)}`;
 
-                <div class="info-group">
-                    <span class="info-label">Submitted Date</span>
-                    <span class="info-value">
-                        ${SAMS.escapeHtml(appeal.submitted_date)}
-                    </span>
-                </div>
+        const meta = document.createElement('div');
+        meta.className = 'appeal-meta';
+        meta.textContent = `List: ${appeal.list_name || '-'}`;
 
-                <div class="info-reason">
-                    <strong>Reason:</strong> ${appeal.short_body}
-                </div>
-            </div>
+        titleWrap.append(title, meta);
 
-            <div class="appeal-card-footer">
-                <button
-                    type="button"
-                    class="btn btn-outline"
-                    data-appeal-id="${Number(appeal.appeal_id)}"
-                >
-                    View Details
-                </button>
-            </div>
-        `;
+        const badgeWrap = document.createElement('div');
+        const badge = document.createElement('span');
+        badge.className = `badge ${badgeClass}`;
+        badge.textContent = appeal.status || '-';
+        badgeWrap.appendChild(badge);
 
-        card
-            .querySelector('[data-appeal-id]')
-            .addEventListener('click', () => {
-                openDetailsModal(
-                    Number(appeal.appeal_id)
-                );
-            });
+        header.append(titleWrap, badgeWrap);
 
+        const body = document.createElement('div');
+        body.className = 'appeal-card-body';
+
+        body.append(
+            createInfoGroup('Appeal Type', appeal.type || '-'),
+            createInfoGroup(
+                'Submitted Date',
+                appeal.submitted_date || 'Recent'
+            )
+        );
+
+        const reason = document.createElement('div');
+        reason.className = 'info-reason';
+
+        const reasonLabel = document.createElement('strong');
+        reasonLabel.textContent = 'Reason: ';
+
+        reason.append(
+            reasonLabel,
+            document.createTextNode(appeal.short_body || '')
+        );
+
+        body.appendChild(reason);
+
+        const footer = document.createElement('div');
+        footer.className = 'appeal-card-footer';
+
+        const detailsButton = document.createElement('button');
+        detailsButton.type = 'button';
+        detailsButton.className = 'btn btn-outline';
+        detailsButton.textContent = 'View Details';
+        detailsButton.addEventListener('click', () => {
+            openDetailsModal(Number(appeal.appeal_id));
+        });
+
+        footer.appendChild(detailsButton);
+        card.append(header, body, footer);
         container.appendChild(card);
     });
 }
+
+
+function createInfoGroup(labelText, valueText) {
+    const group = document.createElement('div');
+    group.className = 'info-group';
+
+    const label = document.createElement('span');
+    label.className = 'info-label';
+    label.textContent = labelText;
+
+    const value = document.createElement('span');
+    value.className = 'info-value';
+    value.textContent = valueText;
+
+    group.append(label, value);
+
+    return group;
+}
+
 
 function showEmptyState(message) {
     const container = document.getElementById('appealsContainer');
@@ -233,17 +321,18 @@ function showEmptyState(message) {
     container.appendChild(state);
 }
 
+
 function populateDropdown() {
     const select = document.getElementById('inputListId');
+    select.innerHTML = '';
 
-    select.innerHTML =
-        '<option value="">Select an admission list...</option>';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = eligibleLists.length > 0
+        ? 'Select an admission list...'
+        : 'No eligible lists found';
 
-    if (eligibleLists.length === 0) {
-        select.innerHTML =
-            '<option value="">No eligible lists found</option>';
-        return;
-    }
+    select.appendChild(placeholder);
 
     eligibleLists.forEach((list) => {
         const option = document.createElement('option');
@@ -253,25 +342,29 @@ function populateDropdown() {
     });
 }
 
+
 function openConfirmationModal(event) {
     event.preventDefault();
 
     const form = document.getElementById('newAppealForm');
 
-    if (form.checkValidity()) {
-        document
-            .getElementById('confirmModal')
-            .setAttribute('aria-hidden', 'false');
-    } else {
+    if (!form.checkValidity()) {
         form.reportValidity();
+        return;
     }
+
+    document
+        .getElementById('confirmModal')
+        .setAttribute('aria-hidden', 'false');
 }
+
 
 function closeConfirmationModal() {
     document
         .getElementById('confirmModal')
         .setAttribute('aria-hidden', 'true');
 }
+
 
 async function executeAppealSubmission() {
     const button = document.getElementById('btnConfirmSubmit');
@@ -281,11 +374,10 @@ async function executeAppealSubmission() {
     button.textContent = 'Submitting...';
 
     const formData = new FormData(form);
-    formData.append('action', 'submit_appeal');
 
     try {
-        const data = await SAMS.fetchJson(
-            SAMS.endpoints.appeals(),
+        const result = await requestJson(
+            APPEALS_API_URL,
             {
                 method: 'POST',
                 body: formData
@@ -294,23 +386,17 @@ async function executeAppealSubmission() {
 
         closeConfirmationModal();
 
-        if (data.status === 'success') {
-            showAlert(
-                data.message ||
-                'Your appeal has been submitted successfully.',
-                true
-            );
+        showAlert(
+            result.message ||
+            'Your appeal has been submitted successfully.',
+            true
+        );
 
-            showListView();
-            await loadAppeals();
-
-        } else {
-            showAlert(
-                data.message ||
-                'Failed to submit appeal.',
-                false
-            );
-        }
+        showListView();
+        await Promise.all([
+            loadAppeals(),
+            loadEligibleLists()
+        ]);
 
     } catch (error) {
         closeConfirmationModal();
@@ -329,6 +415,7 @@ async function executeAppealSubmission() {
     }
 }
 
+
 function openDetailsModal(id) {
     const appeal = appealsData.find(
         (item) => Number(item.appeal_id) === Number(id)
@@ -342,16 +429,16 @@ function openDetailsModal(id) {
         `#${appeal.appeal_id}`;
 
     document.getElementById('detailStatus').textContent =
-        appeal.status;
+        appeal.status || '-';
 
     document.getElementById('detailList').textContent =
-        decodeApiText(appeal.list_name);
+        appeal.list_name || '-';
 
     document.getElementById('detailType').textContent =
-        decodeApiText(appeal.type);
+        appeal.type || '-';
 
     document.getElementById('detailBody').textContent =
-        appeal.body;
+        appeal.body || '-';
 
     updateTimeline(appeal.status);
 
@@ -360,11 +447,13 @@ function openDetailsModal(id) {
         .setAttribute('aria-hidden', 'false');
 }
 
+
 function closeDetailsModal() {
     document
         .getElementById('detailsModal')
         .setAttribute('aria-hidden', 'true');
 }
+
 
 function updateTimeline(status) {
     const timeline = document.getElementById('detailTimeline');
@@ -383,26 +472,30 @@ function updateTimeline(status) {
         'resolved'
     ].includes(normalizedStatus);
 
-    timeline.innerHTML = `
-        <div class="timeline-step active">
-            <div class="timeline-dot"></div>
-            <div class="timeline-label">Submitted</div>
-        </div>
+    timeline.innerHTML = '';
 
-        <div class="timeline-step ${reviewActive ? 'active' : ''}">
-            <div class="timeline-dot"></div>
-            <div class="timeline-label">Under Review</div>
-        </div>
-
-        <div class="timeline-step ${decisionActive ? 'active' : ''}">
-            <div class="timeline-dot"></div>
-            <div class="timeline-label">Decision</div>
-        </div>
-    `;
+    timeline.append(
+        createTimelineStep('Submitted', true),
+        createTimelineStep('Under Review', reviewActive),
+        createTimelineStep('Decision', decisionActive)
+    );
 }
 
-function decodeApiText(value) {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = String(value ?? '');
-    return textarea.value;
+
+function createTimelineStep(labelText, active) {
+    const step = document.createElement('div');
+    step.className = active
+        ? 'timeline-step active'
+        : 'timeline-step';
+
+    const dot = document.createElement('div');
+    dot.className = 'timeline-dot';
+
+    const label = document.createElement('div');
+    label.className = 'timeline-label';
+    label.textContent = labelText;
+
+    step.append(dot, label);
+
+    return step;
 }
