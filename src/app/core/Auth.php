@@ -1,17 +1,15 @@
 <?php
 declare(strict_types=1);
 
-// TEMPORARY: reuse the legacy JWT code until it moves into app/core
-require_once __DIR__ . '/../../api/lib/jwt.php';
+require_once __DIR__ . '/Jwt.php';
+require_once __DIR__ . '/Response.php';
 
 class Auth {
     /** Returns the token payload, or null when not logged in. */
     public static function user(): ?array {
         $secret = getenv('JWT_SECRET');
         if ($secret === false) {
-            http_response_code(500);
-            header('Content-Type: text/plain');
-            echo '500 Server misconfiguration' . PHP_EOL;
+            Response::json(500, false, null, 'Server misconfiguration.');
             exit;
         }
 
@@ -36,6 +34,21 @@ class Auth {
             http_response_code(403);
             header('Content-Type: text/plain');
             echo '403 Forbidden' . PHP_EOL;
+            exit;
+        }
+        return $user;
+    }
+
+    /** For API routes: JSON 401/403 instead of redirects. Allows any one of $roles. */
+    public static function requireApiRole(array $roles): array {
+        $user = self::user();
+        if ($user === null) {
+            Response::json(401, false, null, 'Not authenticated.');
+            exit;
+        }
+
+        if (array_intersect($roles, $user['roles'] ?? []) === []) {
+            Response::json(403, false, null, 'Forbidden.');
             exit;
         }
         return $user;
