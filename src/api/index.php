@@ -28,7 +28,7 @@ $action   = $parts[$apiIndex + 2] ?? null;
 
 if ($resource === 'auth' && $action === 'register') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/models/Applicant.php';
     require_once __DIR__ . '/controllers/authController.php';
@@ -52,7 +52,7 @@ if ($resource === 'auth' && $action === 'register') {
 
 if ($resource === 'auth' && $action === 'login') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/models/OfficialUser.php';
     require_once __DIR__ . '/models/PlatformAdmin.php';
@@ -79,7 +79,7 @@ if ($resource === 'auth' && $action === 'login') {
 
 if ($resource === 'auth' && $action === 'logout') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/controllers/authController.php';
     require_once __DIR__ . '/lib/jwt.php';
@@ -102,7 +102,7 @@ if ($resource === 'auth' && $action === 'logout') {
 }
 
 if ($resource === 'auth' && $action === 'me') {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -119,7 +119,7 @@ if ($resource === 'auth' && $action === 'me') {
 }
 
 if ($resource === 'auth' && $action === 'update-profile') {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -136,7 +136,7 @@ if ($resource === 'auth' && $action === 'update-profile') {
 }
 
 if ($resource === 'auth' && $action === 'change-password') {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -156,7 +156,7 @@ if ($resource === 'auth' && $action === 'change-password') {
 
 if ($resource === 'applicant' && $action === 'me') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -184,7 +184,7 @@ if ($resource === 'applicant' && $action === 'me') {
 
 if ($resource === 'mis-consumer' && $action === 'create') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -210,7 +210,7 @@ if ($resource === 'mis-consumer' && $action === 'create') {
 
 if ($resource === 'mis-consumer' && $action === 'list') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -236,7 +236,7 @@ if ($resource === 'mis-consumer' && $action === 'list') {
 
 if ($resource === 'mis-consumer' && $action === 'revoke') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -261,7 +261,7 @@ if ($resource === 'mis-consumer' && $action === 'revoke') {
 }
 
 if ($resource === 'mis-consumer' && $action === 'reactivate') {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -278,7 +278,7 @@ if ($resource === 'mis-consumer' && $action === 'reactivate') {
 }
 
 if ($resource === 'mis-consumer' && $action === 'delete') {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -297,7 +297,7 @@ if ($resource === 'mis-consumer' && $action === 'delete') {
 
 if ($resource === 'webhook-config' && $action === 'create') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -323,7 +323,7 @@ if ($resource === 'webhook-config' && $action === 'create') {
 
 if ($resource === 'webhook-config' && $action === 'view') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -349,7 +349,7 @@ if ($resource === 'webhook-config' && $action === 'view') {
 
 if ($resource === 'webhook-config' && $action === 'update') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -375,7 +375,7 @@ if ($resource === 'webhook-config' && $action === 'update') {
 
 if ($resource === 'webhook-config' && $action === 'deactivate') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -400,7 +400,7 @@ if ($resource === 'webhook-config' && $action === 'deactivate') {
 }
 
 if ($resource === 'enrollments' && $action === null) {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/models/MisConsumer.php';
     require_once __DIR__ . '/models/MisConsumerAccessLog.php';
@@ -418,7 +418,7 @@ if ($resource === 'enrollments' && $action === null) {
 }
 
 if ($resource === 'enrollments' && $action !== null) {
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/models/MisConsumer.php';
     require_once __DIR__ . '/models/MisConsumerAccessLog.php';
@@ -441,7 +441,7 @@ if ($resource === 'enrollments' && $action !== null) {
 
 if ($resource === 'applicant' && $action === 'dashboard') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -470,7 +470,7 @@ if ($resource === 'applicant' && $action === 'dashboard') {
 
 if ($resource === 'applicant' && $action === 'profile') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -504,7 +504,7 @@ if ($resource === 'applicant' && $action === 'profile') {
 
 if ($resource === 'applicant' && $action === 'change-password') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -533,7 +533,7 @@ if ($resource === 'applicant' && $action === 'change-password') {
 
 if ($resource === 'applicant' && $action === 'children') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -566,7 +566,7 @@ if ($resource === 'applicant' && $action === 'children') {
 
 if ($resource === 'applicant' && $action === 'notifications') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -595,7 +595,7 @@ if ($resource === 'applicant' && $action === 'notifications') {
 
 if ($resource === 'applicant' && $action === 'applications') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -624,7 +624,7 @@ if ($resource === 'applicant' && $action === 'applications') {
 
 if ($resource === 'applicant' && $action === 'view-application') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -654,7 +654,7 @@ if ($resource === 'applicant' && $action === 'view-application') {
 
 if ($resource === 'applicant' && $action === 'view-document') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -686,7 +686,7 @@ if (
     $action === 'create-application'
 ) {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -721,7 +721,7 @@ if (
 
 if ($resource === 'applicant' && $action === 'appeals') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -755,7 +755,7 @@ if ($resource === 'applicant' && $action === 'appeals') {
 
 if ($resource === 'applicant' && $action === 'appeal-lists') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -785,7 +785,7 @@ if ($resource === 'applicant' && $action === 'appeal-lists') {
 
 if ($resource === 'applicant' && $action === 'institutions') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
@@ -814,7 +814,7 @@ if ($resource === 'applicant' && $action === 'institutions') {
 
 if ($resource === 'public' && $action === 'institutions') {
 
-    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/../app/core/Database.php';
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/controllers/publicController.php';
 
