@@ -1,14 +1,3 @@
-/**
- * SAMS Registration Page
- * Vanilla JavaScript
- *
- * Handles:
- * - Password visibility
- * - Registration validation
- * - Registration API submission
- * - Redirect to login after successful registration
- */
-
 document.addEventListener('DOMContentLoaded', function () {
 
     var registerForm =
@@ -222,9 +211,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!isValidNic(nic)) {
 
-                showError(
-                    'Enter a valid NIC — either 9 digits followed by V/X, or 12 digits.'
-                );
+                showError('Enter a valid NIC — either 9 digits followed by V/X, or 12 digits.');
 
                 return;
             }
@@ -242,9 +229,7 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             if (email !== '' && !isValidEmail(email)) {
-                showError(
-                    'Enter a valid email address.'
-                );
+                showError('Enter a valid email address.');
                 return;
             }
 
@@ -252,35 +237,27 @@ document.addEventListener('DOMContentLoaded', function () {
                 normalizedPhone === null &&
                 email === ''
             ) {
-                showError(
-                    'Provide a phone number or an email address.'
-                );
+                showError('Provide a phone number or an email address.');
                 return;
             }
 
             if (password !== confirmPassword) {
 
-                showError(
-                    'Password and confirmation do not match.'
-                );
+                showError('Password and confirmation do not match.');
 
                 return;
             }
 
             if (!isValidPassword(password)) {
 
-                showError(
-                    'Password must be at least 8 characters and include a letter and a number.'
-                );
+                showError('Password must be at least 8 characters and include a letter and a number.');
 
                 return;
             }
 
             if (!termsAccepted) {
 
-                showError(
-                    'You must accept the terms of use and privacy policy.'
-                );
+                showError('You must accept the terms of use and privacy policy.');
 
                 return;
             }
@@ -295,10 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
             };
 
 
-            var submitButton =
-                registerForm.querySelector(
-                    '.submit-btn'
-                );
+            var submitButton = registerForm.querySelector('.submit-btn');
 
 
             if (submitButton) {
@@ -306,22 +280,17 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             try {
-
                 var result = await window.SAMSApi.post(
                     '/api/auth/register',
                     payload
                 );
 
 
-                if (
-                    !result.success
-                ) {
-
+                if (!result.success) {
                     showError(
                         result.message ||
                         'Registration failed. Please try again.'
                     );
-
 
                     if (submitButton) {
                         submitButton.disabled = false;
@@ -330,19 +299,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
-                window.location.href =
-                    '/frontend-new/auth/login.php?registered=1';
+                window.location.href = '/login?registered=1';
 
 
             } catch (networkError) {
-
                 console.error(networkError);
 
                 showError(
                     (networkError.data && networkError.data.message) ||
                     'Could not reach the server. Check your connection and try again.'
                 );
-
 
                 if (submitButton) {
                     submitButton.disabled = false;
