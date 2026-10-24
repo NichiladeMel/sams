@@ -1,0 +1,72 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: center;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    color: var(--color-text-white);
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-hover);
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.3);
+    text-decoration: none;
+}
+
+.btn-outline-primary {
+    background-color: transparent;
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: #eff6ff;
+    text-decoration: none;
+}
+
+.btn-white {
+    background-color: #ffffff;
+    color: var(--color-primary-dark);
+}
+
+.btn-white:hover {
+    background-color: #f1f5f9;
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.btn-glass {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: var(--color-text-white);
+    backdrop-filter: blur(4px);
+}
+
+.btn-glass:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.6);
+    text-decoration: none;
+}
+
+.btn-outline-dark {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+    color: var(--color-text-main);
+}
+
+.btn-outline-dark:hover {
+    background-color: #f8fafc;
+    border-color: #94a3b8;
+    text-decoration: none;
+}
