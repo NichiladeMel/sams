@@ -2,12 +2,16 @@
 declare(strict_types=1);
 
 class Router {
+    public const OK = 'ok';
+    public const NOT_FOUND = 'not_found';
+    public const METHOD_NOT_ALLOWED = 'method_not_allowed';
+
     public function __construct(
         private array $routes,
         private string $controllerDir
     ) {}
 
-    public function dispatch(string $method, string $path): void {
+    public function dispatch(string $method, string $path): string {
         $path = rtrim($path, '/') ?: '/';
         $pathMatched = false;
 
@@ -26,11 +30,9 @@ class Router {
             require_once $this->controllerDir . '/' . $class . '.php';
             $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
             (new $class())->$action($params);
-            return;
+            return self::OK;
         }
 
-        http_response_code($pathMatched ? 405 : 404);
-        header('Content-Type: text/plain');
-        echo ($pathMatched ? '405 Method Not Allowed' : '404 Not Found') . PHP_EOL;
+        return $pathMatched ? self::METHOD_NOT_ALLOWED : self::NOT_FOUND;
     }
 }
