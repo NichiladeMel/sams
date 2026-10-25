@@ -5,13 +5,13 @@ require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Jwt.php';
 require_once __DIR__ . '/../../core/Auth.php';
-// TEMPORARY: reuse the legacy models until the auth slice has fully migrated
+// TEMPORARY: OfficialUser is still shared with the legacy MIS routes
 require_once __DIR__ . '/../../../api/models/OfficialUser.php';
-require_once __DIR__ . '/../../../api/models/Applicant.php';
-require_once __DIR__ . '/../../../api/models/PlatformAdmin.php';
-require_once __DIR__ . '/../../../api/models/InstitutionAdmin.php';
-require_once __DIR__ . '/../../../api/models/BoardMember.php';
-require_once __DIR__ . '/../../../api/models/ReviewBoard.php';
+require_once __DIR__ . '/../../models/Applicant.php';
+require_once __DIR__ . '/../../models/PlatformAdmin.php';
+require_once __DIR__ . '/../../models/InstitutionAdmin.php';
+require_once __DIR__ . '/../../models/BoardMember.php';
+require_once __DIR__ . '/../../models/ReviewBoard.php';
 
 class AuthApiController {
     public function login(array $params): void {
