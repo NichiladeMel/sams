@@ -1,15 +1,109 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/Database.php';
+// legacy file for OfficialUser table
+require_once __DIR__ . '/../../../api/models/OfficialUser.php';
+
 class BoardController {
     public function index(array $params): void {
         $user = Auth::requireRole('board_member');
 
         View::render('board/my-boards', [
-            'title'      => 'My Boards',
-            'heading'    => 'My Boards',
-            'memberName' => 'User #' . $user['sub'],
-        ]);
+            'title'       => 'My Boards',
+            'pageTitle'   => 'My Boards',
+            'currentPath' => '/board/boards',
+            'heading'     => 'My Boards',
+            'officialUser' => $this->official($user),
+        ], 'board');
+    }
+
+    public function dashboard(array $params): void {
+        $user     = Auth::requireRole('board_member');
+        $official = $this->official($user);
+
+        // MOCK DATA: each block below gets replaced by a real model query, one per iteration.
+        // Paste the definitions from the old dashboard.php here, unchanged:
+        // $schoolNotice, $roundStages, $currentStageIndex, $currentStageClosesOn,
+        // $boardProgress, $activeSession, $upcomingSessions
+
+        $schoolNotice = [
+            'tag' => 'Royal College Admin',
+            'text' => 'Board schedules for Stage 2 must be submitted to the Zonal Director by 28 February 2026.',
+        ];
+
+        $roundStages = [
+            'Screening',
+            'Verification',
+            'Interview',
+            'Scoring',
+            'Results',
+        ];
+
+        $currentStageIndex = 1;
+        $currentStageClosesOn = '28 February 2026';
+
+        $boardProgress = [
+            ['name' => 'Board A', 'total' => 156, 'completed' => 89],
+            ['name' => 'Board B', 'total' => 98, 'completed' => 42],
+        ];
+
+        $activeSession = [
+            'board' => 'Board A',
+            'title' => 'Verification batch 2',
+            'openedAgo' => '2h 14m',
+            'since' => '7:12 AM',
+            'writer' => 'Mr. A. Fernando',
+        ];
+
+        $upcomingSessions = [
+            [
+                'id' => 's3',
+                'month' => 'Feb',
+                'day' => '17',
+                'weekday' => 'Mon',
+                'time' => '9:00 AM',
+                'title' => 'Verification batch 3',
+                'board' => 'Board A',
+            ],
+            [
+                'id' => 's4',
+                'month' => 'Feb',
+                'day' => '19',
+                'weekday' => 'Wed',
+                'time' => '9:00 AM',
+                'title' => 'Verification batch 2',
+                'board' => 'Board B',
+            ],
+            [
+                'id' => 's5',
+                'month' => 'Feb',
+                'day' => '21',
+                'weekday' => 'Fri',
+                'time' => '10:30 AM',
+                'title' => 'Verification batch 4',
+                'board' => 'Board A',
+            ],
+        ];
+
+
+        View::render('board/dashboard', [
+            'title'                => 'Dashboard',
+            'pageTitle'            => 'Dashboard',
+            'currentPath'          => '/board/dashboard',
+            'officialUser'         => $official + [
+                'greetingName' => $official['name'],
+                'school'       => 'Royal College',
+                'cycle'        => '2025/2026 Admission Cycle',
+            ],
+            'schoolNotice'         => $schoolNotice,
+            'roundStages'          => $roundStages,
+            'currentStageIndex'    => $currentStageIndex,
+            'currentStageClosesOn' => $currentStageClosesOn,
+            'boardProgress'        => $boardProgress,
+            'activeSession'        => $activeSession,
+            'upcomingSessions'     => $upcomingSessions,
+        ], 'board');
     }
 
     public function show(array $params): void {
@@ -18,4 +112,51 @@ class BoardController {
         header('Content-Type: text/plain');
         echo 'BoardController::show id=' . $params['id'] . PHP_EOL;
     }
+
+    private static function initials(string $name): string {
+        $letters = '';
+        foreach (preg_split('/\s+/', trim($name)) as $word) {
+            if ($word !== '') {
+                $letters .= mb_strtoupper(mb_substr($word, 0, 1));
+            }
+        }
+        return mb_substr($letters, 0, 2);
+    }
+
+    private function official(array $user): array {
+        $row = OfficialUser::findById((int) $user['sub']);
+        return [
+            'name' => $row['name'],
+            'initials' => self::initials($row['name']),
+            'role' => 'Board Member',
+        ];
+    }
+
+    public function sessions(array $params): void {
+    $this->comingSoon('Session Manager', '/board/sessions');
+}
+
+public function notifications(array $params): void {
+    $this->comingSoon('Notifications', '/board/notifications');
+}
+
+public function settings(array $params): void {
+    $this->comingSoon('Settings', '/board/settings');
+}
+
+public function help(array $params): void {
+    $this->comingSoon('Help Centre', '/board/help');
+}
+
+private function comingSoon(string $title, string $path): void {
+    $user = Auth::requireRole('board_member');
+
+    View::render('board/coming-soon', [
+        'title'        => $title,
+        'pageTitle'    => $title,
+        'currentPath'  => $path,
+        'heading'      => $title,
+        'officialUser' => $this->official($user),
+    ], 'board');
+}
 }

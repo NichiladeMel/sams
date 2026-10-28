@@ -242,7 +242,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             JSON.stringify(boards[0])
                         );
 
-                        window.location.href = '/official/boards';
+                        window.location.href = '/board/dashboard';
                         return;
 
                     default:

@@ -72,6 +72,7 @@ docker/                    Dockerfile and compose
 ```
 
 Apache serves only `src/public/`. A controller, model, view or config file can never be requested by URL.
+layouts, partials and pages each get one folder per role (board/, institution/, platform/), and a role’s files are never shared with another role’s without the team agreeing first.
 
 ---
 
