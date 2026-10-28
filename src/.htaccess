@@ -12,4 +12,4 @@ RewriteRule ^$ frontend-new/index.php [L]
 RewriteCond %{REQUEST_URI} ^/api/
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+RewriteRule ^api/(.*)$ api/index.php?url=$1 [QSA,L]

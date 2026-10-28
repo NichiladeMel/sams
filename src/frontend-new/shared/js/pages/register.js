@@ -307,29 +307,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
             try {
 
-                var response =
-                    await fetch(
-                        '/api/auth/register',
-                        {
-                            method: 'POST',
-
-                            headers: {
-                                'Content-Type':
-                                    'application/json'
-                            },
-
-                            body:
-                                JSON.stringify(payload)
-                        }
-                    );
-
-
-                var result =
-                    await response.json();
+                var result = await window.SAMSApi.post(
+                    '/api/auth/register',
+                    payload
+                );
 
 
                 if (
-                    !response.ok ||
                     !result.success
                 ) {
 
@@ -347,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 window.location.href =
-                    '/frontend/auth/login.php?registered=1';
+                    '/frontend-new/auth/login.php?registered=1';
 
 
             } catch (networkError) {
@@ -355,6 +339,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 console.error(networkError);
 
                 showError(
+                    (networkError.data && networkError.data.message) ||
                     'Could not reach the server. Check your connection and try again.'
                 );
 

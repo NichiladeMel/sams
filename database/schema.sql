@@ -33,7 +33,7 @@ CREATE TABLE applicant_contact_verification (
     FOREIGN KEY (applicant_id) REFERENCES applicant(id),
     INDEX idx_contact_verification_lookup
         (applicant_id, contact_type, verified_at, expires_at)
-)
+);
 
 CREATE TABLE IF NOT EXISTS religion (
     code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O

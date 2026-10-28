@@ -250,11 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var registerUrl = '/frontend-new/auth/register.php';
 
 
-    if (
-        typeof window.SAMS_CONFIG !== 'undefined' &&
-        window.SAMS_CONFIG !== null
-    ) {
-
+    if (typeof window.SAMS_CONFIG !== 'undefined' && window.SAMS_CONFIG !== null) {
         if (window.SAMS_CONFIG.loginUrl) {
             loginUrl = window.SAMS_CONFIG.loginUrl;
         }
@@ -268,12 +264,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Login buttons
     loginBtns.forEach(function (button) {
 
-        button.addEventListener(
-            'click',
-            function (event) {
-
+        button.addEventListener('click', function (event) {
                 event.preventDefault();
-
                 window.location.href = loginUrl;
             }
         );
@@ -284,12 +276,8 @@ document.addEventListener('DOMContentLoaded', function () {
     // Register buttons
     registerBtns.forEach(function (button) {
 
-        button.addEventListener(
-            'click',
-            function (event) {
-
+        button.addEventListener('click', function (event) {
                 event.preventDefault();
-
                 window.location.href = registerUrl;
             }
         );
