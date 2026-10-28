@@ -1,12 +1,12 @@
 # Student Admission Management System (SAMS)
 
-A web-based system designed to digitize the Grade 01 admission process for government schools in Sri Lanka. 
+A web-based system designed to digitize the Grade 01 admission process for government schools in Sri Lanka.
 
 ## Project Context
 * **Institution:** University of Colombo School of Computing (UCSC)
 * **Course:** CS 2nd Year Group Project
 * **Industry Mentor:** Codegen International (Pvt) Ltd.
-* **Constraints:** Built entirely using Vanilla PHP and native web technologies (HTML5, CSS3, Vanilla JS) (no frameworks).
+* **Constraints:** Built entirely with plain PHP and native web technologies (HTML5, CSS3, vanilla JavaScript). No frameworks. PHPUnit is the only external dependency.
 
 ---
 
@@ -14,8 +14,9 @@ A web-based system designed to digitize the Grade 01 admission process for gover
 
 ### Prerequisites
 Install the following before you begin:
-- [XAMPP](https://www.apachefriends.org) — includes Apache, PHP 8.2, and MariaDB
-- [DBeaver](https://dbeaver.io) — GUI client to inspect and manage the database
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/): runs the PHP/Apache and MySQL containers
+- [Git for Windows](https://git-scm.com/download/win): includes **Git Bash**, which you should use for every command in this repo (and for `curl`, not PowerShell)
+- [DBeaver](https://dbeaver.io): GUI client to inspect and manage the database
 
 ### First-Time Setup
 
@@ -25,24 +26,74 @@ git clone https://github.com/NichiladeMel/sams.git
 cd sams
 ```
 
-**2. Start XAMPP**
-- Open XAMPP Control Panel
-- Start **Apache** and **MySQL**
+**2. Start the containers**
+```bash
+cd docker
+docker compose up -d --build
+```
+This starts two containers: `sams_php` (PHP 8.2 + Apache, served on port **8080**) and `sams_mysql` (MySQL 8.4, on port **3306**). The empty `sams` database is created automatically.
 
 **3. Set up the database**
-- Open DBeaver
-- Create a new MariaDB connection:
+- Open DBeaver and create a new MySQL connection:
   - Host: `localhost`
   - Port: `3306`
-  - User: `root`
-  - Password: *(leave blank)*
-- Create a database named `sams`
+  - Database: `sams`
+  - User: `sams`
+  - Password: `sams`
 - Open and run `database/schema.sql` to create all tables
-- Open and run `database/dummy_data.sql` to insert test data
+- Open and run `database/seed.sql` to insert test data
 
-**4. Serve the project**
-- Copy or symlink the `src/` folder into your XAMPP `htdocs/` directory, or point Apache's document root to `src/`
-- Open `http://localhost/sams` in your browser
+**4. Open the app**
+
+Go to `http://localhost:8080/login`.
+
+There is no `/sams` in the URL and no XAMPP involved. Apache serves only `src/public/`, so nothing else in `src/` can be reached by a URL.
+
+### Day-to-day commands
+Run these from the `docker/` folder:
+
+| Task | Command |
+|---|---|
+| Start | `docker compose up -d` |
+| Stop | `docker compose down` |
+| Rebuild after a Dockerfile change | `docker compose up -d --build` |
+| See PHP errors and the access log | `docker logs sams_php --tail 20` |
+
+Code changes under `src/` show up immediately. You do not need to restart anything.
+
+### Test accounts
+Accounts in `seed.sql` may not have passwords you know. For local development only, give an account a known password:
+```bash
+docker exec sams_php php -r 'echo password_hash("YourPassword1", PASSWORD_BCRYPT, ["cost" => 12]);'
+```
+Copy the output into that account's `password_hash` column in DBeaver. Use test accounts only, never a teammate's.
+
+### Common problems
+
+| Symptom | Likely cause and check |
+|---|---|
+| `403 Forbidden` on every page | The container cannot see your code. Run `MSYS_NO_PATHCONV=1 docker exec sams_php ls /var/www/sams`. It should list `app`, `public` and so on. If it is empty, the volume path in `docker-compose.yaml` is wrong |
+| Page shows a PHP `Parse error` | A syntax error in a file you just edited. Run `docker exec sams_php php -l /var/www/sams/<path to file>` |
+| Everything returns `404` | Check that `src/public/index.php` and `src/public/.htaccess` exist |
+| Git Bash rewrites `/var/www/...` paths | Put `MSYS_NO_PATHCONV=1` in front of the `docker exec` command |
+| Cannot connect to the database from DBeaver | Check `docker ps` shows `sams_mysql` as running, and that nothing else is using port 3306 |
+
+---
+
+## How a Request Flows
+
+```
+Browser --> Apache --> src/public/index.php --> Router --> Controller --> Model --> Database
+                                                              |
+                                          web controller --> View (HTML page)
+                                          api controller --> Response (JSON)
+```
+
+- **Page URLs** (for example `/board/dashboard`) go through the web route table. A page URL is prefixed by role: `/board/...`, and later `/institution/...` and `/platform/...`.
+- **`/api/...` URLs** go through the API route table, and return JSON.
+- Real files (CSS, JS, images) are served by Apache directly.
+
+Read `docs/backend_convensions.md` before you write any code. It explains each layer, the naming rules, and how to build things in small tested steps.
 
 ---
 
@@ -51,74 +102,85 @@ cd sams
 ```
 sams/
 ├── database/
-│   ├── schema.sql          ← All CREATE TABLE statements — source of truth for the DB
-│   └── dummy_data.sql      ← Test INSERT statements for local development
+│   ├── schema.sql          ← All CREATE TABLE statements. Source of truth for the DB
+│   ├── seed.sql            ← Test INSERT statements for local development
+│   └── sams.graphml        ← Editable ER diagram source
+│
+├── docker/
+│   ├── Dockerfile          ← PHP 8.2 + Apache, document root set to src/public
+│   └── docker-compose.yaml ← The PHP and MySQL containers
 │
 ├── docs/
-│   ├── api.yaml            ← OpenAPI 3.0 API specification
-│   └── ER_diagram.png      ← Entity-relationship diagram
+│   ├── backend_convensions.md  ← Read this first
+│   ├── curl-testing-guide.md   ← How to test routes with curl
+│   └── sams_ER_v2.png          ← Entity-relationship diagram
 │
 ├── src/
-│   ├── api/
-│   │   ├── index.php       ← Front controller — all API requests enter here
-│   │   ├── controllers/    ← One PHP controller file per vertical slice
-│   │   └── middleware/     ← JWT authentication and request validation
+│   ├── public/             ← The ONLY folder Apache serves
+│   │   ├── index.php       ← Single entry point for every request
+│   │   ├── .htaccess       ← Sends any non-file request to index.php
+│   │   └── assets/         ← css/ and js/ (organised by area, e.g. css/board/)
 │   │
-│   ├── config/
-│   │   └── Database.php    ← PDO connection — do not duplicate this elsewhere
+│   ├── app/
+│   │   ├── core/           ← Router, View, Auth, Jwt, Response, Database
+│   │   ├── routes/
+│   │   │   ├── web.php     ← Page routes
+│   │   │   └── api.php     ← JSON routes
+│   │   ├── controllers/
+│   │   │   ├── web/        ← Return HTML (one controller per role, e.g. BoardController)
+│   │   │   └── api/        ← Return JSON (e.g. AuthApiController)
+│   │   ├── models/         ← All SQL lives here
+│   │   └── views/
+│   │       ├── layouts/    ← One page shell per role (board.php)
+│   │       ├── partials/   ← Reusable pieces, one folder per role
+│   │       └── pages/      ← The pages themselves, one folder per role
 │   │
-│   └── frontend/
-│       ├── css/            ← Shared stylesheets
-│       ├── js/             ← Shared JavaScript (api.js lives here)
-│       ├── pages/
-│       │   ├── admin/      ← HTML pages for Institution Admin and Platform Admin
-│       │   ├── applicant/  ← HTML pages for Applicant
-│       │   └── board/      ← HTML pages for Board President and Board Member
-│       ├── login.html      ← Single login page for all roles
-│       └── index.html      ← Entry point
+│   ├── api/                ← LEGACY: the old API router. Do not add to it
+│   └── frontend/, frontend-new/  ← LEGACY: old pages, kept as a reference until migrated
 │
-└── tests/                  ← PHPUnit test files
+├── tests/                  ← PHPUnit test files
+├── NOTES.md                ← Team decisions and meeting notes
+└── CODEOWNERS
 ```
 
 ---
 
 ## Where to Add Your Code
 
-### Frontend (HTML/CSS/JS)
+### A new page
 
-| Your role module | Where your files go |
+| What | Where |
 |---|---|
-| Admin pages | `src/frontend/pages/admin/` |
-| Applicant pages | `src/frontend/pages/applicant/` |
-| Board pages | `src/frontend/pages/board/` |
-| Shared styles | `src/frontend/css/` |
-| Shared scripts | `src/frontend/js/` |
+| The route | `src/app/routes/web.php` |
+| The controller | `src/app/controllers/web/<Role>Controller.php` |
+| The view | `src/app/views/pages/<role>/<page-name>.php` |
+| Role-specific pieces (sidebar, header) | `src/app/views/partials/<role>/` |
+| The role's page shell | `src/app/views/layouts/<role>.php` |
+| CSS and JS | `src/public/assets/css/<role>/` and `src/public/assets/js/<role>/` |
 
-**Naming convention:** use lowercase, hyphen-separated filenames.
-```
-pages/applicant/dashboard.html
-pages/applicant/apply.html
-pages/admin/manage-rounds.html
-```
+### A new API route
 
-### Backend (PHP)
-
-| What you are building | Where it goes |
+| What | Where |
 |---|---|
-| Your controller | `src/api/controllers/YourFeatureController.php` |
-| Route registration | `src/api/index.php` — add your route here |
-| DB queries | Inside your controller only, using `Database.php` |
+| The route | `src/app/routes/api.php` |
+| The controller | `src/app/controllers/api/<Name>ApiController.php` |
+| SQL | `src/app/models/<Name>.php`. Controllers never contain SQL |
+
+### Naming
+- Files are named exactly after their class, with matching capitalisation (Linux is case-sensitive): `BoardController.php`
+- Views, CSS and JS files use lowercase with hyphens: `my-boards.php`
+- Page URLs have no `.php`: `/board/boards`
 
 ---
 
 ## Rules Everyone Must Follow
 
-1. **Never push directly to `main`** — all work goes through a feature branch and a pull request
-2. **Never modify `schema.sql` without telling the team** — schema changes affect everyone's local database
-3. **Never build SQL by string concatenation** — use PDO prepared statements only
-4. **Never duplicate the DB connection** — always use `src/config/Database.php`
-5. **Soft deletes only** — never use `DELETE FROM` on any table; set `is_deleted = true` instead
-6. **All API responses must use the standard envelope:**
+1. **Never push directly to `main`.** All work goes through a feature branch and a pull request
+2. **Never modify `schema.sql` without telling the team.** Schema changes affect everyone's local database
+3. **Never build SQL by string concatenation.** Use PDO prepared statements only
+4. **Never duplicate the DB connection.** Always use `Database::connect()` from `src/app/core/Database.php`
+5. **Soft deletes only.** Never use `DELETE FROM` in application code. Set `is_deleted = true` instead
+6. **All API responses use the standard envelope, through `Response::json()`:**
 ```json
 {
   "success": true,
@@ -127,6 +189,11 @@ pages/admin/manage-rounds.html
   "errors": []
 }
 ```
+7. **Test every route with `curl` before wiring any frontend.** Build in small steps and test after each one
+8. **Check the role on every guarded route**, and check ownership where it matters. Being logged in is not enough
+9. **Escape every value you print in a view** with `e()`
+10. **Never commit secrets.** No passwords, JWT secrets or cookie files in git. Keep cookie jars in `/tmp`, not in the repo
+11. **Do not edit the legacy folders** (`src/api/`, `src/frontend/`, `src/frontend-new/`) except to delete a block you have just migrated
 
 ---
 
@@ -144,13 +211,15 @@ main          ← stable code only, never push here directly
 git checkout feature/your-feature-name
 git pull origin dev
 
-# End of day — push your work
+# End of day: push your work
 git add .
 git commit -m "descriptive message of what you did"
 git push origin feature/your-feature-name
 ```
 
-When your feature is working, open a pull request from your branch into `dev`. At least one teammate must review and approve before it merges.
+When your feature is working, open a pull request from your branch into `dev`. At least one teammate must review and approve before it merges. The pull request description lists what changed, the `curl` commands you tested with, and anything you could not test.
+
+Changes to shared files (`Router.php`, `View.php`, `Auth.php`, `public/index.php`, the Docker files) are announced to the team first and merged on their own, not mixed into a feature pull request.
 
 ---
 
@@ -159,4 +228,25 @@ When your feature is working, open a pull request from your branch into `dev`. A
 When `schema.sql` is updated by anyone:
 1. They announce it to the team
 2. Everyone runs the updated `schema.sql` on their local database
-3. Drop and recreate the `sams` database in DBeaver if needed to apply changes cleanly
+3. If it will not apply cleanly, recreate the database. **This deletes all local data**, so only do it on your own machine:
+```bash
+cd docker
+docker compose down -v
+docker compose up -d --build
+```
+Then run `schema.sql` and `seed.sql` again.
+
+---
+
+## Migration Status
+
+The project is being moved from the old structure (`src/api/` and `src/frontend*/`) to the structure above, one route or page at a time. See section 10 of `docs/backend_convensions.md` for how to move one.
+
+| Area | Status |
+|---|---|
+| Auth API: register, login, logout, me, update-profile, change-password | Moved to `app/` |
+| Login, register and forgot-password pages | Moved |
+| Board member dashboard and My Boards pages | Moved, but dashboard data is still mock data |
+| Board detail, sessions, notifications, settings | Placeholders only |
+| Applicant, institution admin, platform admin pages | Not moved (still in `src/frontend/`) |
+| Applicant, MIS consumer, webhook, enrollment, public API routes | Not moved (still served by `src/api/`) |
