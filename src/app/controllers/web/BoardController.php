@@ -7,16 +7,29 @@ require_once __DIR__ . '/../../../api/models/OfficialUser.php';
 
 class BoardController {
     public function index(array $params): void {
-        $user = Auth::requireRole('board_member');
+    $user = Auth::requireRole('board_member');
 
-        View::render('board/my-boards', [
-            'title'       => 'My Boards',
-            'pageTitle'   => 'My Boards',
-            'currentPath' => '/board/boards',
-            'heading'     => 'My Boards',
-            'officialUser' => $this->official($user),
-        ], 'board');
+    // MOCK DATA: replaced by a model query in the backend iteration
+    $boards = require __DIR__ . '/../../mock/boards.php';
+    foreach ($boards as &$board) {
+        $board['unread'] = count(array_filter(
+            $board['announcements'],
+            static fn(array $announcement): bool => !empty($announcement['unread'])
+        ));
     }
+    unset($board);
+
+    View::render('board/my-boards', [
+        'title'        => 'My Boards',
+        'pageTitle'    => 'My Boards',
+        'currentPath'  => '/board/boards',
+        'heading'      => 'My Boards',
+        'officialUser' => $this->official($user),
+        'boards'       => $boards,
+        'styles'       => ['/assets/css/board/boards.css'],
+        'scripts'      => ['/assets/js/board/boards.js'],
+    ], 'board');
+}
 
     public function dashboard(array $params): void {
         $user     = Auth::requireRole('board_member');

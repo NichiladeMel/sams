@@ -1,6 +1,7 @@
 <?php
 return [
     ['GET', '/', 'HomeController', 'index'],
+    ['GET', '/schools', 'HomeController', 'schools'],
     ['GET', '/login', 'AuthController', 'showLogin'],
     ['GET', '/register', 'AuthController', 'showRegister'],
     ['GET', '/forgot-password', 'AuthController', 'showForgotPassword'],
