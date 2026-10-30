@@ -13,12 +13,20 @@
             <?= renderBoardIcon('menu') ?>
         </button>
 
+        <?php
+        $crumbs    = $breadcrumbs ?? [['label' => $pageTitle ?? 'Dashboard']];
+        $lastIndex = count($crumbs) - 1;
+        ?>
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <span>SAMS</span>
-            <?= renderBoardIcon('chevron-right', 'icon breadcrumb-chevron') ?>
-            <span class="breadcrumb-current" aria-current="page">
-                <?= e($pageTitle ?? 'Dashboard') ?>
-            </span>
+            <?php foreach ($crumbs as $index => $crumb): ?>
+                <?= renderBoardIcon('chevron-right', 'icon breadcrumb-chevron') ?>
+                <?php if ($index === $lastIndex): ?>
+                    <span class="breadcrumb-current" aria-current="page"><?= e($crumb['label']) ?></span>
+                <?php else: ?>
+                    <a class="breadcrumb-link" href="<?= e($crumb['url']) ?>"><?= e($crumb['label']) ?></a>
+                <?php endif; ?>
+            <?php endforeach; ?>
         </nav>
     </div>
 
@@ -29,11 +37,5 @@
             <?= renderBoardIcon('bell') ?>
             <span class="notification-dot" aria-hidden="true"></span>
         </a>
-
-        <div class="topbar-profile">
-            <span class="user-avatar"><?= e($officialUser['initials']) ?></span>
-            <span class="topbar-user-name"><?= e($officialUser['name']) ?></span>
-            <?= renderBoardIcon('chevron-down', 'icon profile-chevron') ?>
-        </div>
     </div>
 </header>

@@ -20,19 +20,19 @@ class BoardController {
     unset($board);
 
     View::render('board/my-boards', [
-        'title'        => 'My Boards',
-        'pageTitle'    => 'My Boards',
-        'currentPath'  => '/board/boards',
-        'heading'      => 'My Boards',
+        'title' => 'My Boards',
+        'pageTitle' => 'My Boards',
+        'currentPath' => '/board/boards',
+        'heading' => 'My Boards',
         'officialUser' => $this->official($user),
-        'boards'       => $boards,
-        'styles'       => ['/assets/css/board/boards.css'],
-        'scripts'      => ['/assets/js/board/boards.js'],
+        'boards' => $boards,
+        'styles' => ['/assets/css/board/boards.css'],
+        'scripts' => ['/assets/js/board/boards.js'],
     ], 'board');
 }
 
     public function dashboard(array $params): void {
-        $user     = Auth::requireRole('board_member');
+        $user = Auth::requireRole('board_member');
         $official = $this->official($user);
 
         // MOCK DATA: each block below gets replaced by a real model query, one per iteration.
@@ -101,29 +101,71 @@ class BoardController {
 
 
         View::render('board/dashboard', [
-            'title'                => 'Dashboard',
-            'pageTitle'            => 'Dashboard',
-            'currentPath'          => '/board/dashboard',
-            'officialUser'         => $official + [
+            'title' => 'Dashboard',
+            'pageTitle' => 'Dashboard',
+            'currentPath' => '/board/dashboard',
+            'officialUser' => $official + [
                 'greetingName' => $official['name'],
-                'school'       => 'Royal College',
-                'cycle'        => '2025/2026 Admission Cycle',
+                'school' => 'Royal College',
+                'cycle' => '2025/2026 Admission Cycle',
             ],
-            'schoolNotice'         => $schoolNotice,
-            'roundStages'          => $roundStages,
-            'currentStageIndex'    => $currentStageIndex,
+            'schoolNotice' => $schoolNotice,
+            'roundStages' => $roundStages,
+            'currentStageIndex' => $currentStageIndex,
             'currentStageClosesOn' => $currentStageClosesOn,
-            'boardProgress'        => $boardProgress,
-            'activeSession'        => $activeSession,
-            'upcomingSessions'     => $upcomingSessions,
+            'boardProgress' => $boardProgress,
+            'activeSession' => $activeSession,
+            'upcomingSessions' => $upcomingSessions,
         ], 'board');
     }
 
     public function show(array $params): void {
         $user = Auth::requireRole('board_member');
 
-        header('Content-Type: text/plain');
-        echo 'BoardController::show id=' . $params['id'] . PHP_EOL;
+        // MOCK DATA: replaced by a model query in the backend iteration
+        $boards = require __DIR__ . '/../../mock/boards.php';
+
+        $board = null;
+        foreach ($boards as $candidate) {
+            if ($candidate['id'] === $params['id']) {
+                $board = $candidate;
+                break;
+            }
+        }
+
+        $allowedTabs = ['announcements', 'sessions', 'members'];
+        $tab = (string) ($_GET['tab'] ?? 'announcements');
+        if (!in_array($tab, $allowedTabs, true)) {
+            $tab = 'announcements';
+        }
+
+        $unreadAnnouncements = 0;
+        if ($board === null) {
+            http_response_code(404);
+        } else {
+            $unreadAnnouncements = count(array_filter(
+                $board['announcements'],
+                static fn(array $item): bool => !empty($item['unread'])
+            ));
+        }
+
+        $name = $board['name'] ?? 'Board not found';
+
+        View::render('board/board-detail', [
+            'title' => $name,
+            'pageTitle' => $name,
+            'breadcrumbs' => [
+                ['label' => 'My Boards', 'url' => '/board/boards'],
+                ['label' => $name],
+            ],
+            'currentPath' => '/board/boards',
+            'officialUser' => $this->official($user),
+            'board' => $board,
+            'tab' => $tab,
+            'unreadAnnouncements' => $unreadAnnouncements,
+            'styles' => ['/assets/css/board/boards.css'],
+            'scripts' => ['/assets/js/board/boards.js'],
+        ], 'board');
     }
 
     private static function initials(string $name): string {
@@ -165,10 +207,10 @@ private function comingSoon(string $title, string $path): void {
     $user = Auth::requireRole('board_member');
 
     View::render('board/coming-soon', [
-        'title'        => $title,
-        'pageTitle'    => $title,
-        'currentPath'  => $path,
-        'heading'      => $title,
+        'title' => $title,
+        'pageTitle' => $title,
+        'currentPath' => $path,
+        'heading' => $title,
         'officialUser' => $this->official($user),
     ], 'board');
 }
