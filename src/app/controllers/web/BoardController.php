@@ -7,29 +7,29 @@ require_once __DIR__ . '/../../../api/models/OfficialUser.php';
 
 class BoardController {
     public function index(array $params): void {
-    $user = Auth::requireRole('board_member');
+        $user = Auth::requireRole('board_member');
 
-    // MOCK DATA: replaced by a model query in the backend iteration
-    $boards = require __DIR__ . '/../../mock/boards.php';
-    foreach ($boards as &$board) {
-        $board['unread'] = count(array_filter(
-            $board['announcements'],
-            static fn(array $announcement): bool => !empty($announcement['unread'])
-        ));
+        // MOCK DATA: replaced by a model query in the backend iteration
+        $boards = require __DIR__ . '/../../mock/boards.php';
+        foreach ($boards as &$board) {
+            $board['unread'] = count(array_filter(
+                $board['announcements'],
+                static fn(array $announcement): bool => !empty($announcement['unread'])
+            ));
+        }
+        unset($board);
+
+        View::render('board/my-boards', [
+            'title' => 'My Boards',
+            'pageTitle' => 'My Boards',
+            'currentPath' => '/board/boards',
+            'heading' => 'My Boards',
+            'officialUser' => $this->official($user),
+            'boards' => $boards,
+            'styles' => ['/assets/css/board/boards.css'],
+            'scripts' => ['/assets/js/board/boards.js'],
+        ], 'board');
     }
-    unset($board);
-
-    View::render('board/my-boards', [
-        'title' => 'My Boards',
-        'pageTitle' => 'My Boards',
-        'currentPath' => '/board/boards',
-        'heading' => 'My Boards',
-        'officialUser' => $this->official($user),
-        'boards' => $boards,
-        'styles' => ['/assets/css/board/boards.css'],
-        'scripts' => ['/assets/js/board/boards.js'],
-    ], 'board');
-}
 
     public function dashboard(array $params): void {
         $user = Auth::requireRole('board_member');
@@ -150,6 +150,7 @@ class BoardController {
         }
 
         $name = $board['name'] ?? 'Board not found';
+        $extra = ($board !== null && $tab === 'sessions') ? self::sessionTabData($board) : [];
 
         View::render('board/board-detail', [
             'title' => $name,
@@ -165,7 +166,7 @@ class BoardController {
             'unreadAnnouncements' => $unreadAnnouncements,
             'styles' => ['/assets/css/board/boards.css'],
             'scripts' => ['/assets/js/board/boards.js'],
-        ], 'board');
+        ] + $extra, 'board');
     }
 
     private static function initials(string $name): string {
@@ -187,31 +188,57 @@ class BoardController {
         ];
     }
 
-    public function sessions(array $params): void {
-    $this->comingSoon('Session Manager', '/board/sessions');
-}
+        public function sessions(array $params): void {
+        $this->comingSoon('Session Manager', '/board/sessions');
+    }
 
-public function notifications(array $params): void {
-    $this->comingSoon('Notifications', '/board/notifications');
-}
+    public function notifications(array $params): void {
+        $this->comingSoon('Notifications', '/board/notifications');
+    }
 
-public function settings(array $params): void {
-    $this->comingSoon('Settings', '/board/settings');
-}
+    public function settings(array $params): void {
+        $this->comingSoon('Settings', '/board/settings');
+    }
 
-public function help(array $params): void {
-    $this->comingSoon('Help Centre', '/board/help');
-}
+    public function help(array $params): void {
+        $this->comingSoon('Help Centre', '/board/help');
+    }
 
-private function comingSoon(string $title, string $path): void {
-    $user = Auth::requireRole('board_member');
+    private function comingSoon(string $title, string $path): void {
+        $user = Auth::requireRole('board_member');
 
-    View::render('board/coming-soon', [
-        'title' => $title,
-        'pageTitle' => $title,
-        'currentPath' => $path,
-        'heading' => $title,
-        'officialUser' => $this->official($user),
-    ], 'board');
-}
+        View::render('board/coming-soon', [
+            'title' => $title,
+            'pageTitle' => $title,
+            'currentPath' => $path,
+            'heading' => $title,
+            'officialUser' => $this->official($user),
+        ], 'board');
+    }
+
+    private static function sessionTabData(array $board): array {
+        $order = ['live' => 0, 'scheduled' => 1, 'completed' => 2];
+
+        $sessions = $board['sessions'];
+        usort($sessions, static function (array $a, array $b) use ($order): int {
+            $byStatus = $order[$a['status']] <=> $order[$b['status']];
+            if ($byStatus !== 0) {
+                return $byStatus;
+            }
+            return $a['status'] === 'completed'
+                ? strcmp($b['date'], $a['date'])
+                : strcmp($a['date'], $b['date']);
+        });
+
+        $assigned = (int) $board['assigned'];
+        $reviewed = (int) $board['reviewed'];
+
+        return [
+            'sessions' => $sessions,
+            'assigned' => $assigned,
+            'reviewed' => $reviewed,
+            'pending' => max(0, $assigned - $reviewed),
+            'progress' => $assigned > 0 ? (int) round(($reviewed / $assigned) * 100) : 0,
+        ];
+    }
 }

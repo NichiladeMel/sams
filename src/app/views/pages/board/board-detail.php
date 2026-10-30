@@ -25,9 +25,11 @@
         role="tabpanel"
         aria-labelledby="<?= e($board['id']) ?>-tab-<?= e($tab) ?>"
     >
-        <?php if ($tab === 'announcements'): ?>
-            <?php require __DIR__ . '/../../partials/board/boards/announcements-tab.php'; ?>
-        <?php else: ?>
+        <?php if ($tab === 'announcements'):
+            require __DIR__ . '/../../partials/board/boards/announcements-tab.php';
+        elseif ($tab === 'sessions'):
+            require __DIR__ . '/../../partials/board/boards/sessions-tab.php';
+        else: ?>
             <p>This tab has not been moved yet.</p>
         <?php endif; ?>
     </section>

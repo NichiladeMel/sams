@@ -390,14 +390,6 @@
         } else {
             tbody.appendChild(row);
         }
-
-        var toolbar = document.querySelector('.board-sessions-toolbar p');
-
-        if (toolbar) {
-            var total = tbody.querySelectorAll('tr').length;
-            var upcoming = tbody.querySelectorAll('[data-status="scheduled"]').length;
-            toolbar.textContent = total + ' total · ' + upcoming + ' upcoming';
-        }
     }
 
     if (sessionForm) {
