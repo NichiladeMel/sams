@@ -59,48 +59,6 @@
         });
     }
 
-    /* Member search and role filter */
-
-    var memberSearch = byId('member-search');
-    var memberRole = byId('member-role-filter');
-    var memberRows = Array.prototype.slice.call(
-        document.querySelectorAll('[data-member-row]')
-    );
-    var membersEmpty = byId('members-empty');
-
-    function filterMembers() {
-        if (!memberRows.length) {
-            return;
-        }
-
-        var query = memberSearch ? memberSearch.value.trim().toLowerCase() : '';
-        var role = memberRole ? memberRole.value : 'All';
-        var shown = 0;
-
-        memberRows.forEach(function (row) {
-            var name = row.getAttribute('data-name') || '';
-            var rowRole = row.getAttribute('data-role') || '';
-            var matches = (!query || name.indexOf(query) !== -1) &&
-                (role === 'All' || role === rowRole);
-
-            row.hidden = !matches;
-
-            if (matches) {
-                shown += 1;
-            }
-        });
-
-        setHidden(membersEmpty, shown !== 0);
-    }
-
-    if (memberSearch) {
-        memberSearch.addEventListener('input', filterMembers);
-    }
-
-    if (memberRole) {
-        memberRole.addEventListener('change', filterMembers);
-    }
-
     /* Announcement filtering */
 
     var sourceFilter = byId('announcement-source-filter');

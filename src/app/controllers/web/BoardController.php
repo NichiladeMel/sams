@@ -150,7 +150,12 @@ class BoardController {
         }
 
         $name = $board['name'] ?? 'Board not found';
-        $extra = ($board !== null && $tab === 'sessions') ? self::sessionTabData($board) : [];
+        $extra = match (true) {
+            $board === null     => [],
+            $tab === 'sessions' => self::sessionTabData($board),
+            $tab === 'members'  => self::memberTabData($board),
+            default             => [],
+        };
 
         View::render('board/board-detail', [
             'title' => $name,
@@ -240,5 +245,14 @@ class BoardController {
             'pending' => max(0, $assigned - $reviewed),
             'progress' => $assigned > 0 ? (int) round(($reviewed / $assigned) * 100) : 0,
         ];
+    }
+    private static function memberTabData(array $board): array {
+        $members = $board['members'];
+
+        // President first; everyone else keeps their original order
+        usort($members, static fn(array $a, array $b): int =>
+            ($b['role'] === 'President') <=> ($a['role'] === 'President'));
+
+        return ['members' => $members];
     }
 }

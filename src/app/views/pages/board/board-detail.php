@@ -29,9 +29,9 @@
             require __DIR__ . '/../../partials/board/boards/announcements-tab.php';
         elseif ($tab === 'sessions'):
             require __DIR__ . '/../../partials/board/boards/sessions-tab.php';
-        else: ?>
-            <p>This tab has not been moved yet.</p>
-        <?php endif; ?>
+        elseif ($tab === 'members'):
+            require __DIR__ . '/../../partials/board/boards/members-tab.php';
+        endif; ?>
     </section>
 <?php endif; ?>
 </main>
