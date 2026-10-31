@@ -1,10 +1,15 @@
 <?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../config/urls.php';
+
 $pageTitle = 'SAMS | Sri Lanka Centralised Grade 1 Admission Platform';
 
-$frontendRoot = '/frontend-new/';
-$loginUrl = $frontendRoot . 'auth/login.php';
-$registerUrl = $frontendRoot . 'auth/register.php';
-$schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
+$loginUrl = sams_url('page.auth.login');
+$registerUrl = sams_url('page.auth.register');
+$schoolsUrl = sams_url('page.schools');
+
 ?>
 
 <!DOCTYPE html>
@@ -15,12 +20,12 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
 
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/variables.css">
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/reset.css">
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/utilities/layout.css">
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/components/buttons.css">
-    <!-- Landing page specific -->
-    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/pages/index.css">
+    <link rel="stylesheet" href="<?= sams_url_html('asset.css.variables') ?>">
+    <link rel="stylesheet" href="<?= sams_url_html('asset.css.reset') ?>">
+    <link rel="stylesheet" href="<?= sams_url_html('asset.css.layout') ?>">
+    <link rel="stylesheet" href="<?= sams_url_html('asset.css.buttons') ?>">
+    <link rel="stylesheet" href="<?= sams_url_html('asset.css.home') ?>">
+
 </head>
 
 <body>
@@ -30,16 +35,18 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
 <header class="top-navbar" id="topNavbar">
 
     <div class="container nav-container">
+        <!-- Brand -->
+        <?php
+            $href = sams_url('page.home');
 
-        <!-- Brand $href = $frontendRoot . 'shared/views/pages/index.php';
-        include $frontendRoot . 'shared/views/components/brand.php';
+            require __DIR__ . '/shared/views/components/brand.php';
         ?>
 
         <!-- Navigation -->
         <nav class="nav-links" aria-label="Primary navigation">
 
             <a
-                href="<?= $frontendRoot ?>shared/views/pages/index.php"
+                href="<?= sams_url_html('page.home') ?>"
                 class="active"
             >
                 Home
@@ -732,10 +739,11 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
             <!-- Brand -->
             <div class="footer-brand-col">
 
-                <?php
-                $href = $frontendRoot . '/index.php';
-                include __DIR__ . '/shared/views/components/brand.php';
-                ?>
+            <?php
+            $href = sams_url('page.home');
+
+                require __DIR__ . '/shared/views/components/brand.php';
+            ?>
 
                 <p class="footer-brand-desc">
                     The Student Admission Management System (SAMS) is
@@ -846,8 +854,8 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
                     </li>
 
                     <li>
-                        <a href="<?= $frontendRoot ?>pages/applicant/applications/applications_page.html">
-                            My Applications
+                        <a href="<?= sams_url_html('page.auth.login') ?>">
+                            Sign in to view applications
                         </a>
                     </li>
 
@@ -939,7 +947,7 @@ $schoolsUrl = $frontendRoot . 'pages/public/schools/schools.html';
     };
 </script>
 
-<script src="<?= $frontendRoot ?>shared/js/pages/index.js"></script>
+<script src="<?= sams_url_html('asset.js.home') ?>"></script>
 
 </body>
 </html>
