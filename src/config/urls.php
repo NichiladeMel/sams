@@ -16,6 +16,9 @@ const SAMS_URLS = [
     'page.auth.forgot_password' => '/frontend-new/auth/forgot-password.php',
     'page.schools' => '/frontend/pages/public/schools/schools.html',
 
+    // Applicant pages
+    'page.applicant.dashboard' => '/frontend-new/applicant/dashboard.php',
+
     // Authentication API
     'api.auth.login' => '/api/auth/login',
     'api.auth.register' => '/api/auth/register',
@@ -44,8 +47,14 @@ const SAMS_URLS = [
     'asset.css.buttons' => '/frontend-new/shared/css/components/buttons.css',
     'asset.css.home' => '/frontend-new/shared/css/pages/index.css',
 
+    // Applicant CSS
+    'asset.css.applicant.layout' => '/frontend-new/applicant/assets/css/layout.css',
+
     // Shared JavaScript
     'asset.js.home' => '/frontend-new/shared/js/pages/index.js',
+
+    // Applicant JavaScript
+    'asset.js.applicant.navigation' => '/frontend-new/applicant/assets/js/navigation.js',
 ];
 
 /**

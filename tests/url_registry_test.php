@@ -62,6 +62,24 @@ assertUrlEquals(
     ])
 );
 
+assertUrlEquals(
+    'Applicant dashboard page',
+    '/frontend-new/applicant/dashboard.php',
+    sams_url('page.applicant.dashboard')
+);
+
+assertUrlEquals(
+    'Applicant layout CSS',
+    '/frontend-new/applicant/assets/css/layout.css',
+    sams_url('asset.css.applicant.layout')
+);
+
+assertUrlEquals(
+    'Applicant navigation JS',
+    '/frontend-new/applicant/assets/js/navigation.js',
+    sams_url('asset.js.applicant.navigation')
+);
+
 // Unknown URL names must fail explicitly.
 try {
     sams_url('page.not_registered');
