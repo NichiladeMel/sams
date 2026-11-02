@@ -8,6 +8,13 @@ if (!function_exists('boardEscape')) {
     }
 }
 
+if (!function_exists('e')) {
+    function e(string $value): string
+    {
+        return boardEscape($value);
+    }
+}
+
 if (!function_exists('renderBoardIcon')) {
     function renderBoardIcon(string $name, string $class = 'icon'): string
     {

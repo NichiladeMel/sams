@@ -14,4 +14,10 @@
 - when admin creates accounts, password should be emailed 
 - more feedback from the interim to be added here.
 
-- 'help' is out of scope
+meeting notes:
+git extensions
+remove claude's commit message
+have logs at the beginning and end of every method. - for error handling
+client requested a service that runs on a docker container
+is it okay to keep jwt secret as a env variable?
+fontawsome library used in forgot password. - will not work offline

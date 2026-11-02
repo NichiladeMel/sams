@@ -258,6 +258,7 @@ $forgotPasswordUrl = $frontendRoot . 'auth/forgot-password.php';
 
     </main>
 
+    <script src="<?= $frontendRoot ?>shared/js/services/api.js" defer></script>
     <script src="<?= $frontendRoot ?>shared/js/pages/login.js" defer></script>
 </body>
 </html>

@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var registeredBanner = document.getElementById('registeredBanner');
     var errorBox = document.getElementById('loginErrorMessage');
 
-    var registerUrl = '/frontend/shared/views/pages/register.php';
+    var registerUrl = '/frontend-new/auth/register.php';
 
     var currentMode = 'parent';
 
@@ -176,26 +176,18 @@ document.addEventListener('DOMContentLoaded', function () {
             submitButtonText.textContent = 'Signing in...';
 
             try {
-                var response = await fetch('/api/auth/login', {
-                    method: 'POST',
-
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-
-                    // Required for the HttpOnly authentication cookie.
-                    credentials: 'include',
-
-                    body: JSON.stringify({
+                var result = await window.SAMSApi.post(
+                    '/api/auth/login',
+                    {
                         nic: nic,
                         password: password,
                         loginType: loginType
-                    })
-                });
+                    },
+                    // Required for the HttpOnly authentication cookie.
+                    { credentials: 'include' }
+                );
 
-                var result = await response.json();
-
-                if (!response.ok || !result.success) {
+                if (!result.success) {
                     showError(
                         result.message || 'Login failed. Please try again.'
                     );
@@ -269,6 +261,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 console.error('Login request error:', networkError);
 
                 showError(
+                    (networkError.data && networkError.data.message) ||
                     'Could not reach the server. Check your connection and try again.'
                 );
 

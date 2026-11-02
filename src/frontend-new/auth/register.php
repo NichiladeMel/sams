@@ -25,6 +25,7 @@ $loginUrl = $frontendRoot . 'auth/login.php';
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/variables.css">
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/base/reset.css">
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/utilities/layout.css">
+    <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/components/buttons.css">
     <!-- Register page CSS -->
     <link rel="stylesheet" href="<?= $frontendRoot ?>shared/css/pages/register.css">
 </head>
@@ -534,7 +535,11 @@ $loginUrl = $frontendRoot . 'auth/login.php';
     </main>
 
 
-    <!-- Register Page JavaScript -->
+    <!-- Shared API service, then registration page behavior -->
+    <script
+        src="<?= $frontendRoot ?>shared/js/services/api.js"
+        defer
+    ></script>
     <script
         src="<?= $frontendRoot ?>shared/js/pages/register.js"
         defer
