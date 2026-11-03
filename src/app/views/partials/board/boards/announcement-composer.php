@@ -1,5 +1,10 @@
-
-<form class="board-inline-form" id="announcement-form" novalidate>
+<form
+    class="board-inline-form"
+    id="announcement-form"
+    data-author-name="<?= e($officialUser['name']) ?>"
+    data-author-initials="<?= e($officialUser['initials']) ?>"
+    novalidate
+>
     <p class="board-form-intro">
         Posting to all members of
         <strong><?= e($board['name']) ?></strong>

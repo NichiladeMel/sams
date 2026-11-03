@@ -307,6 +307,10 @@
     font-size: 13px;
 }
 
+.board-toolbar-end {
+    justify-content: flex-end;
+}
+
 .board-filter-control {
     display: inline-flex;
     align-items: center;
@@ -661,6 +665,10 @@
     color: #0f47a8;
 }
 
+.announcement-board {
+    color: #64748b;
+}
+
 /* Forms */
 
 .board-inline-form {
@@ -974,6 +982,10 @@
     .board-primary-button {
         align-self: flex-start;
     }
+
+    .board-toolbar-end .board-primary-button {
+    align-self: flex-end;
+}
 
     .board-tabs {
         gap: 20px;

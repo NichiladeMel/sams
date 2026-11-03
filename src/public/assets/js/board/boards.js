@@ -188,16 +188,16 @@
         var item = document.createElement('li');
         item.className = 'announcement-list-item';
         item.setAttribute('data-announcement-item', '');
-        item.setAttribute('data-source', 'Board members');
+        item.setAttribute('data-source', 'President');
 
         var article = createElement('article', 'announcement-item');
-        var avatar = createElement('span', 'board-avatar announcement-avatar is-president', 'RJ');
+        var avatar = createElement('span', 'board-avatar announcement-avatar is-president', announcementForm.dataset.authorInitials);
         avatar.setAttribute('aria-hidden', 'true');
 
         var content = createElement('div', 'announcement-content');
         var meta = createElement('div', 'announcement-meta');
 
-        meta.appendChild(createElement('span', 'announcement-author', 'Dr. R. Jayawardena'));
+        meta.appendChild(createElement('span', 'announcement-author', announcementForm.dataset.authorName));
         meta.appendChild(createElement('span', 'announcement-source is-president', 'President'));
         meta.appendChild(createElement('span', '', '·'));
 

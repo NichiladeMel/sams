@@ -10,12 +10,10 @@ class BoardController {
         $user = Auth::requireRole('board_member');
 
         // MOCK DATA: replaced by a model query in the backend iteration
+        $all = self::allAnnouncements();
         $boards = require __DIR__ . '/../../mock/boards.php';
         foreach ($boards as &$board) {
-            $board['unread'] = count(array_filter(
-                $board['announcements'],
-                static fn(array $announcement): bool => !empty($announcement['unread'])
-            ));
+            $board['unread'] = self::unreadCount(self::boardAnnouncements($all, $board['id']));
         }
         unset($board);
 
@@ -139,17 +137,15 @@ class BoardController {
             $tab = 'announcements';
         }
 
-        $unreadAnnouncements = 0;
         if ($board === null) {
             http_response_code(404);
-        } else {
-            $unreadAnnouncements = count(array_filter(
-                $board['announcements'],
-                static fn(array $item): bool => !empty($item['unread'])
-            ));
         }
 
-        $name = $board['name'] ?? 'Board not found';
+        $announcements = $board === null
+            ? []
+            : self::boardAnnouncements(self::allAnnouncements(), $board['id']);
+        $unreadAnnouncements = self::unreadCount($announcements);
+
         $extra = match (true) {
             $board === null     => [],
             $tab === 'sessions' => self::sessionTabData($board),
@@ -157,20 +153,23 @@ class BoardController {
             default             => [],
         };
 
+        $name = $board['name'] ?? 'Board not found';
+
         View::render('board/board-detail', [
-            'title' => $name,
-            'pageTitle' => $name,
-            'breadcrumbs' => [
+            'title'               => $name,
+            'pageTitle'           => $name,
+            'currentPath'         => '/board/boards',
+            'breadcrumbs'         => [
                 ['label' => 'My Boards', 'url' => '/board/boards'],
                 ['label' => $name],
             ],
-            'currentPath' => '/board/boards',
-            'officialUser' => $this->official($user),
-            'board' => $board,
-            'tab' => $tab,
+            'officialUser'        => $this->official($user),
+            'board'               => $board,
+            'tab'                 => $tab,
+            'announcements'       => $announcements,
             'unreadAnnouncements' => $unreadAnnouncements,
-            'styles' => ['/assets/css/board/boards.css'],
-            'scripts' => ['/assets/js/board/boards.js'],
+            'styles'              => ['/assets/css/board/boards.css'],
+            'scripts'             => ['/assets/js/board/boards.js'],
         ] + $extra, 'board');
     }
 
@@ -198,7 +197,34 @@ class BoardController {
     }
 
     public function notifications(array $params): void {
-        $this->comingSoon('Notifications', '/board/notifications');
+        $user = Auth::requireRole('board_member');
+
+        // MOCK DATA: replaced by model queries in the backend iteration
+        $boards     = require __DIR__ . '/../../mock/boards.php';
+        $boardNames = array_column($boards, 'name', 'id');
+
+        // Institution announcements, plus announcements from boards I belong to
+        $notifications = array_values(array_filter(
+            self::allAnnouncements(),
+            static fn(array $a): bool =>
+                $a['scope'] === 'institution'
+                || ($a['scope'] === 'board' && isset($boardNames[$a['boardId']]))
+        ));
+
+        foreach ($notifications as &$item) {
+            $item['boardName'] = $item['scope'] === 'board' ? $boardNames[$item['boardId']] : '';
+        }
+        unset($item);
+
+        View::render('board/notifications', [
+            'title'         => 'Notifications',
+            'pageTitle'     => 'Notifications',
+            'currentPath'   => '/board/notifications',
+            'officialUser'  => $this->official($user),
+            'announcements' => $notifications,
+            'styles'        => ['/assets/css/board/boards.css'],
+            'scripts'       => ['/assets/js/board/boards.js'],
+        ], 'board');
     }
 
     public function settings(array $params): void {
@@ -246,6 +272,28 @@ class BoardController {
             'progress' => $assigned > 0 ? (int) round(($reviewed / $assigned) * 100) : 0,
         ];
     }
+
+    private static function allAnnouncements(): array {
+        // MOCK DATA: replaced by a model query in the backend iteration
+        return require __DIR__ . '/../../mock/announcements.php';
+    }
+
+    /** What one board's Announcements tab shows: that board's president only. */
+    private static function boardAnnouncements(array $all, string $boardId): array {
+        return array_values(array_filter(
+            $all,
+            static fn(array $a): bool =>
+                $a['scope'] === 'board' && $a['boardId'] === $boardId && $a['source'] === 'President'
+        ));
+    }
+
+    private static function unreadCount(array $announcements): int {
+        return count(array_filter(
+            $announcements,
+            static fn(array $a): bool => !empty($a['unread'])
+        ));
+    }
+
     private static function memberTabData(array $board): array {
         $members = $board['members'];
 
