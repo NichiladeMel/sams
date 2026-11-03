@@ -2,6 +2,9 @@
 declare(strict_types=1);
 if (!defined('SAMS_APPLICANT_VIEW')) { http_response_code(404); exit; }
 $iconsHref = $assetBase . 'img/icons.svg#';
+$isChildrenPage = $pageKind !== 'dashboard';
+$dashboardUrl = sams_url_html('page.applicant.dashboard');
+$childrenUrl = '/frontend-new/applicant/children.php';
 ?>
 <aside id="applicantSidebar" class="applicant-sidebar" aria-label="Applicant navigation">
   <div class="sidebar-brand">
@@ -12,34 +15,20 @@ $iconsHref = $assetBase . 'img/icons.svg#';
     <div class="portal-pill">Applicant Portal</div>
   </div>
   <nav class="sidebar-navigation" aria-label="Main navigation">
-    <a class="nav-item is-active" href="<?= sams_url_html('page.applicant.dashboard') ?>" aria-current="page">
+    <a class="nav-item<?= $isChildrenPage ? '' : ' is-active' ?>" href="<?= $dashboardUrl ?>"<?= $isChildrenPage ? '' : ' aria-current="page"' ?>>
       <svg class="icon"><use href="<?= $iconsHref ?>layout-dashboard"></use></svg><span>Dashboard</span>
     </a>
-    <a class="nav-item" href="#children-panel" data-section-link>
+    <a class="nav-item<?= $isChildrenPage ? ' is-active' : '' ?>" href="<?= $childrenUrl ?>"<?= $isChildrenPage ? ' aria-current="page"' : '' ?>>
       <svg class="icon"><use href="<?= $iconsHref ?>users"></use></svg><span>My Children</span>
     </a>
-    <button class="nav-item" type="button" data-not-ready="Schools">
-      <svg class="icon"><use href="<?= $iconsHref ?>school"></use></svg><span>Schools</span>
-    </button>
-    <a class="nav-item" href="#applications-panel" data-section-link>
-      <svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><span>My Applications</span>
-    </a>
-    <button class="nav-item" type="button" data-not-ready="Appeals / Objections">
-      <svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span>
-    </button>
-    <a class="nav-item" href="#notifications-panel" data-section-link>
-      <svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg><span>Notifications</span><span id="sidebarNotificationCount" class="nav-count" hidden></span>
-    </a>
+    <button class="nav-item" type="button" data-not-ready="Schools"><svg class="icon"><use href="<?= $iconsHref ?>school"></use></svg><span>Schools</span></button>
+    <a class="nav-item" href="<?= $dashboardUrl ?>#applications-panel"><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><span>My Applications</span></a>
+    <button class="nav-item" type="button" data-not-ready="Appeals / Objections"><svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span></button>
+    <a class="nav-item" href="<?= $dashboardUrl ?>#notifications-panel"><svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg><span>Notifications</span><span id="sidebarNotificationCount" class="nav-count" hidden></span></a>
     <div class="nav-separator"></div>
-    <button class="nav-item" type="button" data-not-ready="My Profile">
-      <svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span>
-    </button>
-    <button class="nav-item" type="button" data-not-ready="Settings">
-      <svg class="icon"><use href="<?= $iconsHref ?>settings"></use></svg><span>Settings</span>
-    </button>
-    <button class="nav-item" type="button" data-not-ready="Help &amp; Support">
-      <svg class="icon"><use href="<?= $iconsHref ?>help-circle"></use></svg><span>Help &amp; Support</span>
-    </button>
+    <button class="nav-item" type="button" data-not-ready="My Profile"><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span></button>
+    <button class="nav-item" type="button" data-not-ready="Settings"><svg class="icon"><use href="<?= $iconsHref ?>settings"></use></svg><span>Settings</span></button>
+    <button class="nav-item" type="button" data-not-ready="Help &amp; Support"><svg class="icon"><use href="<?= $iconsHref ?>help-circle"></use></svg><span>Help &amp; Support</span></button>
   </nav>
   <div class="sidebar-account">
     <div class="avatar avatar-side" id="sidebarAvatar" aria-hidden="true">PG</div>

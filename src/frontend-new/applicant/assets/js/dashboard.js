@@ -111,13 +111,12 @@
     const list = $('childrenList');
     list.replaceChildren();
     if (!children.length) {
-      empty(list, 'No children registered yet. Use Add Child when that module is available.');
+      empty(list, 'No children registered yet. Use Add Child to register a child.');
       return;
     }
     for (const child of children.slice(0, 4)) {
-      const item = node('button', 'child-card');
-      item.type = 'button';
-      item.dataset.notReady = 'Child details';
+      const item = node('a', 'child-card');
+      item.href = `/frontend-new/applicant/child-details.php?id=${encodeURIComponent(child.id)}`;
       const symbol = node('span', 'child-icon');
       symbol.append(icon('user-round'));
       const copy = node('span', 'child-card-copy');

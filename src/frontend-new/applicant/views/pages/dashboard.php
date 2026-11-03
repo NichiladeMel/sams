@@ -25,7 +25,7 @@ $iconsHref = $assetBase . 'img/icons.svg#';
   <article class="summary-card">
     <span class="summary-icon summary-icon-blue"><svg class="icon"><use href="<?= $iconsHref ?>users"></use></svg></span>
     <div class="summary-details"><h2>Registered Children</h2><strong id="countChildren" aria-live="polite">—</strong></div>
-    <a class="summary-link" href="#children-panel" data-not-ready="My Children management">Manage Children <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
+    <a class="summary-link" href="/frontend-new/applicant/children.php">Manage Children <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
   </article>
   <article class="summary-card">
     <span class="summary-icon summary-icon-green"><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg></span>
@@ -56,7 +56,7 @@ $iconsHref = $assetBase . 'img/icons.svg#';
     <section class="dashboard-panel children-panel" id="children-panel" aria-labelledby="childrenTitle">
       <div class="panel-header">
         <div class="panel-heading"><svg class="icon"><use href="<?= $iconsHref ?>users"></use></svg><h2 id="childrenTitle">My Children</h2></div>
-        <button class="btn btn-primary btn-add-child" type="button" data-not-ready="Add Child">Add Child <svg class="icon"><use href="<?= $iconsHref ?>plus"></use></svg></button>
+        <a class="btn btn-primary btn-add-child" href="/frontend-new/applicant/child-add.php">Add Child <svg class="icon"><use href="<?= $iconsHref ?>plus"></use></svg></a>
       </div>
       <div id="childrenList" class="children-list" aria-live="polite"><div class="loading-state">Loading children…</div></div>
     </section>
