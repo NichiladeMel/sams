@@ -7,12 +7,19 @@ declare(strict_types=1);
  *
  * !! Authorization and CSRF are checked through the EXISTING M12 middleware.
  * !! Every field, institution and category is independently validated server-side.
- * !! File replacements are non-destructive: prior files stay on disk for recovery.
- * !! Historical-version policy still needs approval from the database team.
+ * !! Failed uploads roll back database changes and remove newly moved files.
+ * !! Superseded files are removed ONLY after commit (latest-document-only policy).
+ * !! If historical documents must be retained, enable the retention flag below
+ * !! and implement a version/audit record with the database team.
  */
 final class ApplicantFullEditController
 {
     private const MAX_UPLOAD_BYTES = 5242880;
+
+    // !! Default policy: retain only the latest document for each application field.
+    // !! Set to true if the SAMS team approves keeping previous file versions.
+    // !! Retained versions require a separate audit/retention and cleanup policy.
+    private const RETAIN_SUPERSEDED_DOCUMENTS = false;
     private const MIME_EXTENSION = [
         'application/pdf' => 'pdf',
         'image/jpeg' => 'jpg',
@@ -306,6 +313,87 @@ SQL);
         return $uploads;
     }
 
+    /**
+     * Remove previous file versions only AFTER the new DB reference is committed.
+     *
+     * !! Database commits and filesystem deletes cannot be one atomic transaction.
+     * !! If a delete fails, log it without changing the successful API response.
+     * !! Never remove a file still referenced by any document_response record.
+     * !! Never trust a DB file path without verifying its application/field scope.
+     *
+     * @param array<int,string> $oldDocumentPaths Original path keyed by field ID.
+     */
+    private static function cleanupSupersededDocuments(
+        PDO $pdo,
+        int $applicationId,
+        string $projectRoot,
+        string $directory,
+        array $oldDocumentPaths
+    ): void {
+        if (self::RETAIN_SUPERSEDED_DOCUMENTS || $oldDocumentPaths === []) {
+            return;
+        }
+
+        $canonicalDir = realpath($directory);
+        if ($canonicalDir === false) {
+            error_log('SAMS old-document cleanup skipped: application directory missing.');
+            return;
+        }
+
+        try {
+            $stillReferenced = $pdo->prepare(
+                'SELECT 1 FROM document_response WHERE file_path = :path LIMIT 1'
+            );
+        } catch (Throwable $exception) {
+            error_log('SAMS old-document cleanup lookup failed: ' . $exception->getMessage());
+            return;
+        }
+
+        foreach ($oldDocumentPaths as $fieldId => $storedPath) {
+            // !! A DB value is not a trusted filesystem path. Restrict to generated
+            // !! upload names for this exact application and document field.
+            $expectedPrefix = '/uploads/applications/' . $applicationId . '/';
+            if (!str_starts_with($storedPath, $expectedPrefix)) {
+                error_log('SAMS old-document cleanup skipped an unexpected path.');
+                continue;
+            }
+
+            $fileName = substr($storedPath, strlen($expectedPrefix));
+            if (!preg_match('/\Afield_([1-9][0-9]*)_[a-f0-9]{16,64}\.(?:pdf|png|jpe?g)\z/D', $fileName, $matches)
+                || (int) $matches[1] !== $fieldId) {
+                error_log('SAMS old-document cleanup skipped a non-standard filename.');
+                continue;
+            }
+
+            try {
+                $stillReferenced->execute(['path' => $storedPath]);
+                if ($stillReferenced->fetchColumn() !== false) {
+                    continue;
+                }
+            } catch (Throwable $exception) {
+                error_log('SAMS old-document reference check failed: ' . $exception->getMessage());
+                continue;
+            }
+
+            $candidate = $projectRoot . $storedPath;
+            $oldAbsolute = realpath($candidate);
+            if ($oldAbsolute === false) {
+                continue; // Already absent: nothing to clean up.
+            }
+
+            // !! Ensure this is a regular file directly inside the current app's
+            // !! storage directory; never follow a symlink or escape this directory.
+            if (is_link($candidate) || dirname($oldAbsolute) !== $canonicalDir || !is_file($oldAbsolute)) {
+                error_log('SAMS old-document cleanup skipped an unsafe file path.');
+                continue;
+            }
+
+            if (!@unlink($oldAbsolute)) {
+                error_log('SAMS old-document cleanup could not remove a superseded file.');
+            }
+        }
+    }
+
     public function save(): void
     {
         $applicantId = self::applicantId();
@@ -327,7 +415,10 @@ SQL);
         }
 
         $pdo = Database::connect();
+
         $movedFiles = [];
+        $oldDocumentPaths = [];
+        $committed = false;
         try {
             $pdo->beginTransaction();
             $row = self::owned($pdo, $id, $applicantId, true);
@@ -384,8 +475,19 @@ SQL);
 
             $response = $pdo->prepare('INSERT INTO response (application_id, field_id) VALUES (:id, :field) ON DUPLICATE KEY UPDATE field_id = field_id');
             $answer = $pdo->prepare('INSERT INTO data_response (application_id, field_id, value) VALUES (:id, :field, :value) ON DUPLICATE KEY UPDATE value = :new_value');
+            $clearOptionalAnswer = $pdo->prepare('DELETE FROM data_response WHERE application_id = :id AND field_id = :field');
             foreach ($details as $fieldId => $value) {
                 $fieldId = (int) $fieldId;
+
+                // !! An explicitly cleared optional field means "no answer".
+                // !! Delete its old data_response instead of leaving stale data.
+                // !! Keep the parent response row if it exists: it may be used by
+                // !! other tables and by the official verification workflow.
+                if ($value === '' && (int) $validData[$fieldId]['is_required'] !== 1) {
+                    $clearOptionalAnswer->execute(['id' => $id, 'field' => $fieldId]);
+                    continue;
+                }
+
                 $response->execute(['id' => $id, 'field' => $fieldId]);
                 $answer->execute(['id' => $id, 'field' => $fieldId, 'value' => $value, 'new_value' => $value]);
             }
@@ -398,7 +500,16 @@ SQL);
                 throw new RuntimeException('Failed to create document storage.');
             }
             $document = $pdo->prepare('INSERT INTO document_response (application_id, field_id, file_path, mime_type, uploaded_at) VALUES (:id, :field, :path, :mime, NOW()) ON DUPLICATE KEY UPDATE file_path = :new_path, mime_type = :new_mime, uploaded_at = NOW()');
+            $previousDocument = $pdo->prepare('SELECT file_path FROM document_response WHERE application_id = :id AND field_id = :field FOR UPDATE');
             foreach ($uploads as $fieldId => $upload) {
+                // !! Read and lock the previous reference before replacing it.
+                // !! The previous file must remain available until commit succeeds.
+                $previousDocument->execute(['id' => $id, 'field' => $fieldId]);
+                $previousPath = $previousDocument->fetchColumn();
+                if (is_string($previousPath) && $previousPath !== '') {
+                    $oldDocumentPaths[$fieldId] = $previousPath;
+                }
+
                 $name = sprintf('field_%d_%s.%s', $fieldId, bin2hex(random_bytes(16)), $upload['ext']);
                 $absolute = $dir . DIRECTORY_SEPARATOR . $name;
                 if (!move_uploaded_file($upload['tmp'], $absolute)) throw new RuntimeException('Unable to store uploaded document.');
@@ -409,12 +520,27 @@ SQL);
             }
 
             $pdo->prepare('UPDATE application SET updated_at = NOW() WHERE application_id = :id')->execute(['id' => $id]);
-            $pdo->commit();
-            Response::json(200, true, ['application_id' => $id], 'Application updated successfully.');
+            if (!$pdo->commit()) {
+                throw new RuntimeException('Application changes could not be committed.');
+            }
+            $committed = true;
         } catch (Throwable $exception) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
-            foreach ($movedFiles as $filePath) {
-                if (is_file($filePath)) @unlink($filePath);
+            // !! On failure BEFORE commit, rollback the DB and remove only files
+            // !! created by this request. Never delete the previous documents.
+            if (!$committed) {
+                try {
+                    if ($pdo->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+                } catch (Throwable $rollbackError) {
+                    error_log('SAMS full-edit rollback failed: ' . $rollbackError->getMessage());
+                }
+
+                foreach ($movedFiles as $filePath) {
+                    if (is_file($filePath) && !@unlink($filePath)) {
+                        error_log('SAMS failed to remove a newly uploaded document after rollback.');
+                    }
+                }
             }
             if ($exception instanceof DomainException) {
                 Response::json(409, false, null, $exception->getMessage());
@@ -426,6 +552,13 @@ SQL);
                 error_log('SAMS full application edit failed: ' . $exception->getMessage());
                 Response::json(500, false, null, 'Unable to update application.');
             }
+            return;
         }
+
+        // !! The application row, responses and new file paths are now committed.
+        // !! Post-commit cleanup is best-effort; it must never cause a false 500 or
+        // !! delete newly committed files if deleting an old version fails.
+        self::cleanupSupersededDocuments($pdo, $id, $projectRoot, $dir, $oldDocumentPaths);
+        Response::json(200, true, ['application_id' => $id], 'Application updated successfully.');
     }
 }
