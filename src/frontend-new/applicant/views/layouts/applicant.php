@@ -12,11 +12,15 @@ $views = [
     'child-add' => 'child-form.php',
     'child-edit' => 'child-form.php',
     'child-details' => 'child-details.php',
+    'applications' => 'applications.php',
+    'application-create' => 'application-create.php',
+    'application-details' => 'application-details.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
-$cssFile = $isDashboard ? 'dashboard.css' : 'children.css';
-$jsFile = $isDashboard ? 'dashboard.js' : 'children.js';
+$isApplications = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
+$cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : 'children.css');
+$jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : 'children.js');
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -36,6 +40,10 @@ $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'U
 <body class="applicant-app" data-applicant-view="<?= htmlspecialchars($pageKind, ENT_QUOTES, 'UTF-8') ?>"
       data-api-dashboard="<?= sams_url_html('api.applicant.dashboard') ?>"
       data-api-children="<?= sams_url_html('api.applicant.children') ?>"
+      data-api-applications="<?= sams_url_html('api.applicant.applications') ?>"
+      data-api-application-details="<?= sams_url_html('api.applicant.view_application') ?>"
+      data-api-application-create="<?= sams_url_html('api.applicant.create_application') ?>"
+      data-api-document="<?= sams_url_html('api.applicant.view_document') ?>"
       data-api-me="<?= sams_url_html('api.applicant.me') ?>"
       data-api-logout="<?= sams_url_html('api.auth.logout') ?>"
       data-login-url="<?= sams_url_html('page.auth.login') ?>">

@@ -2,7 +2,9 @@
 declare(strict_types=1);
 if (!defined('SAMS_APPLICANT_VIEW')) { http_response_code(404); exit; }
 $iconsHref = $assetBase . 'img/icons.svg#';
-$isChildrenPage = $pageKind !== 'dashboard';
+$isChildrenPage = in_array($pageKind, ['children', 'child-add', 'child-edit', 'child-details'], true);
+$isDashboardPage = $pageKind === 'dashboard';
+$isApplicationsPage = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
 $dashboardUrl = sams_url_html('page.applicant.dashboard');
 $childrenUrl = '/frontend-new/applicant/children.php';
 ?>
@@ -15,14 +17,14 @@ $childrenUrl = '/frontend-new/applicant/children.php';
     <div class="portal-pill">Applicant Portal</div>
   </div>
   <nav class="sidebar-navigation" aria-label="Main navigation">
-    <a class="nav-item<?= $isChildrenPage ? '' : ' is-active' ?>" href="<?= $dashboardUrl ?>"<?= $isChildrenPage ? '' : ' aria-current="page"' ?>>
+    <a class="nav-item<?= $isDashboardPage ? ' is-active' : '' ?>" href="<?= $dashboardUrl ?>"<?= $isDashboardPage ? ' aria-current="page"' : '' ?>>
       <svg class="icon"><use href="<?= $iconsHref ?>layout-dashboard"></use></svg><span>Dashboard</span>
     </a>
     <a class="nav-item<?= $isChildrenPage ? ' is-active' : '' ?>" href="<?= $childrenUrl ?>"<?= $isChildrenPage ? ' aria-current="page"' : '' ?>>
       <svg class="icon"><use href="<?= $iconsHref ?>users"></use></svg><span>My Children</span>
     </a>
     <button class="nav-item" type="button" data-not-ready="Schools"><svg class="icon"><use href="<?= $iconsHref ?>school"></use></svg><span>Schools</span></button>
-    <a class="nav-item" href="<?= $dashboardUrl ?>#applications-panel"><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><span>My Applications</span></a>
+    <a class="nav-item<?= $isApplicationsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/applications.php"<?= $isApplicationsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><span>My Applications</span></a>
     <button class="nav-item" type="button" data-not-ready="Appeals / Objections"><svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span></button>
     <a class="nav-item" href="<?= $dashboardUrl ?>#notifications-panel"><svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg><span>Notifications</span><span id="sidebarNotificationCount" class="nav-count" hidden></span></a>
     <div class="nav-separator"></div>

@@ -981,7 +981,7 @@ class ApplicantController
     // ============================================================
     public function getApplications(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -1120,7 +1120,7 @@ class ApplicantController
      */
     public function viewApplication(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return;
         }
@@ -1453,7 +1453,7 @@ class ApplicantController
      */
     public function viewDocument(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return;
         }
@@ -1555,9 +1555,9 @@ class ApplicantController
             }
 
             // Documents are stored under the project-level /uploads folder.
-            // applicantController.php lives in /src/api/controllers, so three
-            // dirname levels take us back to the project root.
-            $projectRoot = dirname(__DIR__, 3);
+            // The Docker document root is /var/www/html (= src/).
+            // Two dirname levels return the same path in local deployments.
+            $projectRoot = dirname(__DIR__, 2);
             $uploadsRoot = realpath(
                 $projectRoot . DIRECTORY_SEPARATOR . 'uploads'
             );
@@ -1673,7 +1673,7 @@ class ApplicantController
     // ============================================================
     public function getCreateApplicationData(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return;
         }
@@ -1748,6 +1748,10 @@ class ApplicantController
                 'name' => (string) $round['name'],
                 'max_school_preferences' =>
                     (int) $round['max_school_preferences'],
+                'applications_open_date' => $round['applications_open_date'],
+                'applications_close_date' => $round['applications_close_date'],
+                'cutoff_dob_lower' => $round['cutoff_dob_lower'],
+                'cutoff_dob_upper' => $round['cutoff_dob_upper'],
             ];
 
             // ----------------------------------------------------
@@ -1843,7 +1847,8 @@ class ApplicantController
                     f.field_id AS id,
                     f.label,
                     df.data_type AS type,
-                    frm.is_required
+                    frm.is_required,
+                    f.field_order
                  FROM form frm
                  INNER JOIN form_field ff
                     ON frm.form_id = ff.form_id
@@ -1879,7 +1884,8 @@ class ApplicantController
                     f.field_id AS id,
                     f.label,
                     df.document_type,
-                    frm.is_required
+                    frm.is_required,
+                    f.field_order
                  FROM form frm
                  INNER JOIN form_field ff
                     ON frm.form_id = ff.form_id
@@ -1953,7 +1959,7 @@ class ApplicantController
     // ============================================================
     public function submitApplication(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return;
         }
@@ -2033,6 +2039,10 @@ class ApplicantController
                     admission_round_id,
                     max_school_preferences,
                     application_template_id,
+                    applications_open_date,
+                    applications_close_date,
+                    cutoff_dob_lower,
+                    cutoff_dob_upper,
                     is_admission_round_complete
                  FROM admission_round
                  WHERE admission_round_id = :round_id
@@ -2059,6 +2069,18 @@ class ApplicantController
                 return;
             }
 
+            // !! Validate the submission window on the server, not only in JS.
+            $today = date('Y-m-d');
+            if (
+                empty($round['applications_open_date']) ||
+                empty($round['applications_close_date']) ||
+                $today < $round['applications_open_date'] ||
+                $today > $round['applications_close_date']
+            ) {
+                Response::json(422, false, null, 'Applications are not currently open for this admission round.');
+                return;
+            }
+
             $templateId = (int) $round['application_template_id'];
             $maxPreferences = (int) $round['max_school_preferences'];
 
@@ -2076,7 +2098,7 @@ class ApplicantController
             // Verify selected child belongs to Applicant
             // ----------------------------------------------------
             $childStmt = $pdo->prepare(
-                'SELECT 1
+                'SELECT c.dob
                  FROM applicant_child ac
                  INNER JOIN child c
                     ON ac.child_id = c.id
@@ -2091,13 +2113,18 @@ class ApplicantController
                 'child_id' => $childId,
             ]);
 
-            if (!$childStmt->fetchColumn()) {
-                Response::json(
-                    403,
-                    false,
-                    null,
-                    'Unauthorized child selection.'
-                );
+            $childRecord = $childStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$childRecord) {
+                Response::json(403, false, null, 'Unauthorized child selection.');
+                return;
+            }
+
+            // !! Check DOB eligibility using round cutoffs, never trust the UI.
+            if (
+                (isset($round['cutoff_dob_lower']) && $round['cutoff_dob_lower'] !== null && $childRecord['dob'] < $round['cutoff_dob_lower']) ||
+                (isset($round['cutoff_dob_upper']) && $round['cutoff_dob_upper'] !== null && $childRecord['dob'] > $round['cutoff_dob_upper'])
+            ) {
+                Response::json(422, false, null, 'This child does not meet the admission round date-of-birth requirements.');
                 return;
             }
 
@@ -2480,7 +2507,7 @@ class ApplicantController
                 }
 
                 // E. Documents
-                $projectRoot = dirname(__DIR__, 3);
+                $projectRoot = dirname(__DIR__, 2);
                 $applicationUploadDir =
                     $projectRoot .
                     DIRECTORY_SEPARATOR .

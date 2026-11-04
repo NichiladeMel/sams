@@ -30,7 +30,7 @@ $iconsHref = $assetBase . 'img/icons.svg#';
   <article class="summary-card">
     <span class="summary-icon summary-icon-green"><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg></span>
     <div class="summary-details"><h2>My Applications</h2><strong id="countApplications" aria-live="polite">—</strong></div>
-    <a class="summary-link" href="#applications-panel" data-section-link>View Applications <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
+    <a class="summary-link" href="/frontend-new/applicant/applications.php">View Applications <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
   </article>
   <article class="summary-card">
     <span class="summary-icon summary-icon-amber"><svg class="icon"><use href="<?= $iconsHref ?>alert-triangle"></use></svg></span>
@@ -44,7 +44,7 @@ $iconsHref = $assetBase . 'img/icons.svg#';
     <section class="dashboard-panel applications-panel" id="applications-panel" aria-labelledby="applicationsTitle">
       <div class="panel-header">
         <div class="panel-heading"><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><h2 id="applicationsTitle">My Applications</h2></div>
-        <a class="panel-link" id="viewAllApplications" href="#applications-panel"><span id="viewAllApplicationsLabel">View All Applications</span> <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
+        <a class="panel-link" id="viewAllApplications" href="/frontend-new/applicant/applications.php"><span id="viewAllApplicationsLabel">View All Applications</span> <svg class="icon"><use href="<?= $iconsHref ?>arrow-right"></use></svg></a>
       </div>
       <div class="applications-table-scroll">
         <table class="applications-table">

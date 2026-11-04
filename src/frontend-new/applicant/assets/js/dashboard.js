@@ -97,9 +97,8 @@
       tr.append(badgeCell);
       tr.append(node('td', 'muted-cell', formattedDate(application.updated_at || application.last_updated || application.created_at || application.submitted_at, true)));
       const actions = node('td');
-      const view = node('button', 'btn btn-outline application-action', 'View');
-      view.type = 'button';
-      view.dataset.applicationId = id;
+      const view = node('a', 'btn btn-outline application-action', 'View');
+      view.href = `/frontend-new/applicant/application-details.php?id=${encodeURIComponent(id)}`;
       view.setAttribute('aria-label', `View application ${id}`);
       actions.append(view);
       tr.append(actions);
@@ -146,7 +145,7 @@
       btn.type = 'button';
       const id = action.application_id;
       if (id !== undefined && id !== null && applicationsById.has(String(id))) {
-        btn.dataset.applicationId = String(id);
+        btn.addEventListener('click', () => window.location.assign(`/frontend-new/applicant/application-details.php?id=${encodeURIComponent(id)}`));
       } else {
         btn.dataset.notReady = 'Action management';
       }
@@ -294,12 +293,6 @@
   });
   $('applicationDialog').addEventListener('click', (event) => {
     if (event.target === $('applicationDialog')) $('applicationDialog').close();
-  });
-  $('viewAllApplications').addEventListener('click', (event) => {
-    event.preventDefault();
-    showAllApplications = !showAllApplications;
-    $('viewAllApplicationsLabel').textContent = showAllApplications ? 'Show Recent' : 'View All Applications';
-    renderApplications(allApplications);
   });
   $('viewAllNotifications').addEventListener('click', (event) => {
     event.preventDefault();
