@@ -7,7 +7,7 @@ class ApplicantController
 {
     public function me(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -327,7 +327,7 @@ class ApplicantController
     // ============================================================
     public function getChildren(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -441,7 +441,7 @@ class ApplicantController
     // ============================================================
     public function manageChild(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -501,6 +501,26 @@ class ApplicantController
                 $countStmt->execute([
                     'child_id' => $childId,
                 ]);
+
+                // !! Preserve submitted application history. Removing a child
+                // would hide its applications from applicant-facing queries.
+                $applicationStmt = $pdo->prepare(
+                    'SELECT 1
+                     FROM application
+                     WHERE child_id = :child_id
+                       AND is_deleted = 0
+                     LIMIT 1'
+                );
+                $applicationStmt->execute(['child_id' => $childId]);
+                if ($applicationStmt->fetchColumn()) {
+                    Response::json(
+                        409,
+                        false,
+                        null,
+                        'This child has an existing application and cannot be removed.'
+                    );
+                    return;
+                }
 
                 $guardianCount = (int) $countStmt->fetchColumn();
 
@@ -2979,7 +2999,7 @@ class ApplicantController
      */
     public function getInstitutions(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }

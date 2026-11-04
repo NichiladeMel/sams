@@ -5,6 +5,10 @@ SetEnv JWT_SECRET "f0a0d65e54f05d0ffc7344c1f91ac15f1b6180d8872c1c4aa24ffd67d9f25
 
 RewriteEngine On
 
+# !! Private uploaded documents must only be streamed via the authenticated
+# /api/applicant/view-document endpoint. Never expose raw /uploads URLs.
+RewriteRule ^uploads(/|$) - [F,L,NC]
+
 # Home page
 RewriteRule ^$ frontend-new/index.php [L]
 
