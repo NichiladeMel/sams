@@ -59,6 +59,7 @@ $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'U
   <link rel="stylesheet" href="<?= sams_url_html('asset.css.reset') ?>">
   <link rel="stylesheet" href="<?= sams_url_html('asset.css.applicant.layout') ?>">
   <link rel="stylesheet" href="<?= $escapedAssetBase ?>css/<?= $cssFile ?>">
+  <script src="<?= $escapedAssetBase ?>js/security.js" defer></script>
   <script src="<?= sams_url_html('asset.js.applicant.navigation') ?>" defer></script>
   <script src="<?= $escapedAssetBase ?>js/<?= $jsFile ?>" defer></script>
 </head>

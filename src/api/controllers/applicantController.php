@@ -314,7 +314,18 @@ class ApplicantController
                 'id' => $applicantId,
             ]);
 
-            Response::json(200, true, null, 'Password changed successfully.');
+            // !! Clear this browser's tokens; all old JWTs are now invalid.
+            $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            foreach (['auth_token' => true, 'sams_csrf' => false] as $name => $httpOnly) {
+                setcookie($name, '', [
+                    'expires' => time() - 3600,
+                    'path' => '/',
+                    'httponly' => $httpOnly,
+                    'secure' => $secure,
+                    'samesite' => 'Lax',
+                ]);
+            }
+            Response::json(200, true, null, 'Password changed. Please sign in again.');
 
         } catch (\PDOException $e) {
             error_log('Password change database error: ' . $e->getMessage());
@@ -2426,6 +2437,30 @@ class ApplicantController
             $pdo->beginTransaction();
 
             try {
+                // !! Serialize active applications per child, including concurrent
+                // submissions from separate sessions sharing a guardian.
+                $lockChildStmt = $pdo->prepare(
+                    'SELECT id FROM child WHERE id = :child_id AND is_deleted = 0 FOR UPDATE'
+                );
+                $lockChildStmt->execute(['child_id' => $childId]);
+                if (!$lockChildStmt->fetchColumn()) {
+                    $pdo->rollBack();
+                    Response::json(422, false, null, 'Child is no longer available.');
+                    return;
+                }
+                $repeatStmt = $pdo->prepare(
+                    'SELECT application_id FROM application
+                     WHERE child_id = :child_id AND admission_round_id = :round_id
+                       AND is_deleted = 0 LIMIT 1 FOR UPDATE'
+                );
+                $repeatStmt->execute(['child_id' => $childId, 'round_id' => $roundId]);
+                if ($repeatStmt->fetchColumn()) {
+                    $pdo->rollBack();
+                    Response::json(409, false, null,
+                        'An active application already exists for this child and round.');
+                    return;
+                }
+
                 // A. Main application
                 $stmtApp = $pdo->prepare(
                     'INSERT INTO application

@@ -26,7 +26,7 @@
     try {
       response = await fetch(url, {
         method, credentials: 'same-origin', cache: 'no-store',
-        headers: {Accept: 'application/json'},
+        headers: {Accept: 'application/json', ...(method !== 'GET' ? window.SAMSApplicantSecurity.headers() : {})},
         ...(formData ? {body: formData} : {})
       });
     } catch {
@@ -257,7 +257,8 @@
       form.set('confirm_password', confirmation);
       await api(endpoints.password, 'POST', form);
       $('profilePasswordForm').reset();
-      setMessage('profilePasswordMessage', 'Password changed successfully.');
+      setMessage('profilePasswordMessage', 'Password changed. Please sign in again.');
+      window.location.assign(loginUrl);
       window.SAMSApplicantNavigation?.notify('Your password was changed.');
     } catch (err) {
       setMessage('profilePasswordMessage', err.message || 'Could not change password.', true);

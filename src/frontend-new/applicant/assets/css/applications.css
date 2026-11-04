@@ -129,3 +129,23 @@
 @media(max-width:950px) { .apps-wizard-grid,.apps-detail-grid { grid-template-columns:1fr; } .apps-wizard-side { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .apps-heading { align-items:stretch; flex-direction:column; } .apps-create { width:100%; } .apps-filter-bar { grid-template-columns:1fr 1fr; } .apps-search { grid-column:1/-1; } .apps-filter-bar .btn { grid-column:1/-1; width:100%; } .apps-steps { padding:16px 5px; } .apps-steps li { font-size:10px; padding-top:39px; } .apps-steps li::before { width:29px; height:29px; font-size:13px; } .apps-steps li:not(:last-child)::after { top:16px; } .apps-submitted-banner { flex-wrap:wrap; gap:17px; } .apps-banner-identity { flex:1; } .apps-wizard-side { grid-template-columns:1fr; } .apps-selection-grid,.apps-field-grid,.apps-data-grid { grid-template-columns:1fr; } }
 @media(max-width:540px) { .apps-overview { padding:17px; min-height:105px; } .apps-overview-icon { width:51px; height:51px; flex-basis:51px; } .apps-overview-icon .icon { width:30px; height:30px; } .apps-overview h2 { font-size:18px; } .apps-overview p { font-size:12px; } .apps-overview img { display:none; } .apps-section,.apps-wizard-main { padding:17px; } .apps-wizard-main>h2 { font-size:20px; } .apps-table-footer { flex-direction:column; align-items:flex-start; } .apps-wizard-footer .btn { flex:1; min-width:130px; } .apps-submitted-banner { padding:17px; } .apps-banner-identity { min-width:125px; padding-left:12px; } }
+
+/* M12: application lifecycle controls and print-friendly non-official summary */
+.apps-manage-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:14px 0; }
+.apps-manage-actions .btn-danger { background:#fff1f2; border:1px solid #fda4af; color:#9f1239; }
+.apps-inline-editor { margin-top:18px; padding:18px; background:#f8fbff; border:1px solid #dbe6f5; border-radius:12px; }
+.apps-inline-editor h3 { font-size:17px; margin-bottom:9px; color:#102b59; }
+.apps-inline-editor .apps-field-grid { margin:18px 0; }
+.apps-inline-editor[hidden], .apps-manage-actions [hidden] { display:none !important; }
+@media print {
+  .applicant-sidebar, .applicant-topbar, .applicant-workspace > header, .mobile-backdrop,
+  .apps-breadcrumb, .apps-bottom-nav, #appsManageSection, #appsError, .toast-region,
+  .apps-manage-actions { display:none !important; }
+  body, .applicant-app, .applicant-workspace, .dashboard-main { background:#fff !important;
+    color:#000 !important; margin:0 !important; padding:0 !important; box-shadow:none !important;
+    overflow:visible !important; max-width:100% !important; }
+  .apps-detail-grid { grid-template-columns:1fr 1fr; gap:12px; }
+  .apps-card, .apps-submitted-banner { box-shadow:none !important; break-inside:avoid;
+    border:1px solid #bbb !important; }
+  .apps-submitted-banner { background:white !important; color:black !important; }
+}

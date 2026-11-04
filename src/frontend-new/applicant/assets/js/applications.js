@@ -70,7 +70,13 @@
     try {
       response = await fetch(url, {
         method: 'GET', credentials: 'same-origin', cache: 'no-store',
-        headers: {Accept: 'application/json'}, ...options
+        ...options,
+        headers: {
+          Accept: 'application/json',
+          ...(options.headers || {}),
+          ...(String(options.method || 'GET').toUpperCase() !== 'GET'
+            ? window.SAMSApplicantSecurity.headers() : {})
+        }
       });
     } catch { throw new Error('Unable to connect to SAMS. Check your connection and retry.'); }
     if (response.status === 401) {
@@ -229,6 +235,90 @@
     line.append(el('p', '', summary.submitted_at ? `Submitted ${formatDate(summary.submitted_at)}.` : 'Not submitted.'));
     timeline.append(line);
   }
+  // --------------------- Submitted application lifecycle (M12) ---------------------
+  const actionAPI = '/api/applicant/application-actions';
+  const editAPI = '/api/applicant/edit-application-answers';
+  const withdrawAPI = '/api/applicant/withdraw-application';
+  let detailRecord = null;
+  let busy = false;
+
+  function openAnswerEditor() {
+    if (!detailRecord) return;
+    const fields = $('appsEditFields'); fields.replaceChildren();
+    const answers = detailRecord.responses?.data_fields || [];
+    if (!answers.length) {
+      $('appsManageNotice').textContent = 'No editable answers are recorded.';
+      return;
+    }
+    for (const field of answers) {
+      const label = el('label', 'apps-field');
+      label.append(el('span', '', value(field.label)));
+      const input = el('input');
+      input.type = 'text'; input.maxLength = 500; input.required = true;
+      input.name = `field_${field.field_id}`;
+      input.value = field.value === null ? '' : String(field.value);
+      label.append(input); fields.append(label);
+    }
+    $('appsEditForm').hidden = false;
+    $('appsEditAnswers').hidden = true;
+    fields.querySelector('input')?.focus();
+  }
+
+  async function loadActions(id) {
+    $('appsEditAnswers').hidden = true;
+    $('appsWithdraw').hidden = true;
+    $('appsManageNotice').textContent = 'Checking permitted actions…';
+    try {
+      const action = await request(`${actionAPI}?application_id=${encodeURIComponent(id)}`);
+      $('appsEditAnswers').hidden = !action.can_edit_answers;
+      $('appsWithdraw').hidden = !action.can_withdraw;
+      $('appsManageNotice').textContent = action.can_edit_answers
+        ? `Answer editing is permitted until ${value(action.editable_until)} (server time).`
+        : action.can_withdraw ? 'Withdrawal is currently available; answer editing has closed.'
+          : 'No changes are available for this application. Contact the responsible admissions authority for assistance.';
+    } catch (error) { $('appsManageNotice').textContent = error.message; }
+  }
+
+  if (page === 'application-details') {
+    $('appsPrintSummary').addEventListener('click', () => window.print());
+    $('appsEditAnswers').addEventListener('click', openAnswerEditor);
+    $('appsCancelEdit').addEventListener('click', () => {
+      $('appsEditForm').hidden = true; $('appsEditAnswers').hidden = false;
+    });
+    $('appsEditForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      if (busy || !$('appsEditForm').reportValidity()) return;
+      const answers = {};
+      for (const input of $('appsEditFields').querySelectorAll('input')) {
+        if (!/^field_[1-9]\d*$/.test(input.name)) return;
+        answers[input.name.slice(6)] = input.value.trim();
+      }
+      const payload = new FormData();
+      payload.set('application_id', detailId);
+      payload.set('details', JSON.stringify(answers));
+      busy = true; $('appsSaveAnswers').disabled = true;
+      try {
+        await request(editAPI, {method: 'POST', body: payload});
+        $('appsEditForm').hidden = true;
+        await loadDetails();
+        $('appsManageNotice').textContent = 'Answers saved successfully.';
+      } catch (error) { $('appsManageNotice').textContent = error.message; }
+      finally { busy = false; $('appsSaveAnswers').disabled = false; }
+    });
+    $('appsWithdraw').addEventListener('click', async () => {
+      if (busy || !window.confirm('Withdraw this application? This hides it from current admissions processing. You cannot undo this action.')) return;
+      const payload = new FormData(); payload.set('application_id', detailId);
+      busy = true; $('appsWithdraw').disabled = true;
+      try {
+        await request(withdrawAPI, {method: 'POST', body: payload});
+        window.location.assign(listURL);
+      } catch (error) {
+        $('appsManageNotice').textContent = error.message;
+        busy = false; $('appsWithdraw').disabled = false;
+      }
+    });
+  }
+
   const detailId = new URLSearchParams(location.search).get('id');
   async function loadDetails() {
     showError('');
@@ -237,7 +327,9 @@
     }
     try {
       const data = await request(`${apiDetails}?application_id=${encodeURIComponent(detailId)}`);
+      detailRecord = data;
       renderDetails(data, detailId);
+      await loadActions(detailId);
     } catch (error) { showError(error.message); $('appsDetailStatus').textContent = 'Unable to load application'; }
   }
   if (page === 'application-details') { $('appsRetry').addEventListener('click', loadDetails); loadDetails(); }

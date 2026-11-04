@@ -42,7 +42,7 @@
     try {
       response = await fetch(url, {
         method, body, credentials: 'same-origin', cache: 'no-store',
-        headers: {Accept: 'application/json'}
+        headers: {Accept: 'application/json', ...(method !== 'GET' ? window.SAMSApplicantSecurity.headers() : {})}
       });
     } catch {
       throw new Error('Unable to connect to SAMS. Check the connection and try again.');

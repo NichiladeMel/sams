@@ -17,4 +17,23 @@ $icons = $assetBase . 'img/icons.svg#';
 <section class="apps-card apps-section" aria-labelledby="appsTimelineTitle"><h2 id="appsTimelineTitle">Recorded Progress</h2><div id="appsTimeline" class="apps-timeline">Loading…</div><p class="apps-muted">Verification and assessment stages are shown only when supported by an official status record.</p></section>
 <section class="apps-card apps-section" aria-labelledby="appsDocsTitle"><h2 id="appsDocsTitle">Submitted Documents</h2><div id="appsDetailDocuments" class="apps-detail-list">Loading…</div></section>
 </div></div>
+<section class="apps-card apps-section" id="appsManageSection" aria-labelledby="appsManageTitle">
+  <h2 id="appsManageTitle">Manage Application</h2>
+  <p class="apps-muted">Changes and withdrawal are limited by admission rules. Printed summaries are not official offer letters.</p>
+  <div class="apps-manage-actions">
+    <button type="button" class="btn btn-outline" id="appsPrintSummary">Print application summary</button>
+    <button type="button" class="btn btn-outline" id="appsEditAnswers" hidden>Edit answers</button>
+    <button type="button" class="btn btn-danger" id="appsWithdraw" hidden>Withdraw application</button>
+  </div>
+  <p id="appsManageNotice" class="apps-muted" role="status">Checking permitted actions…</p>
+  <form id="appsEditForm" class="apps-inline-editor" hidden>
+    <h3>Update submitted answers</h3>
+    <p class="apps-muted">Only text answers may be edited here. School preferences, categories and uploaded documents remain unchanged.</p>
+    <div id="appsEditFields" class="apps-field-grid"></div>
+    <div class="apps-manage-actions">
+      <button type="submit" class="btn btn-primary" id="appsSaveAnswers">Save answers</button>
+      <button type="button" class="btn btn-outline" id="appsCancelEdit">Cancel</button>
+    </div>
+  </form>
+</section>
 <div class="apps-bottom-nav"><a class="btn btn-outline" href="/frontend-new/applicant/applications.php">← Back to My Applications</a></div>

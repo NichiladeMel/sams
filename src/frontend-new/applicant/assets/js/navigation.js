@@ -70,7 +70,7 @@
     button.disabled = true;
     try {
       const response = await fetch(root.dataset.apiLogout || '/api/auth/logout', {
-        method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json' }, cache: 'no-store'
+        method: 'POST', credentials: 'same-origin', headers: { Accept: 'application/json', ...window.SAMSApplicantSecurity.headers() }, cache: 'no-store'
       });
       if (!response.ok) throw new Error('Server could not complete sign out.');
       window.location.replace(root.dataset.loginUrl || '/frontend-new/auth/login.php');

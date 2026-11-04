@@ -97,13 +97,35 @@ class AuthController
 
     public function logout(): void
     {
-        setcookie('auth_token', '', [
-            'expires'  => time() - 3600,
-            'path'     => '/',
-            'httponly' => true,
-            'secure'   => false,
-            'samesite' => 'Lax',
-        ]);
+        // !! Only the Applicant portal sends the double-submit CSRF token
+        // on logout. Preserve existing Official portal logout behavior.
+        $rawToken = $_COOKIE['auth_token'] ?? null;
+        $secret = getenv('JWT_SECRET');
+        if (is_string($rawToken) && is_string($secret) && $secret !== '') {
+            $claims = Jwt::decode($rawToken, $secret);
+            if (is_array($claims) && in_array('applicant', $claims['roles'] ?? [], true)) {
+                $expected = $claims['csrf'] ?? null;
+                $cookie = $_COOKIE['sams_csrf'] ?? null;
+                $header = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+                if (!is_string($expected) || strlen($expected) !== 64 ||
+                    !is_string($cookie) || !is_string($header) ||
+                    !hash_equals($expected, $cookie) ||
+                    !hash_equals($expected, $header)) {
+                    Response::json(403, false, null, 'Invalid CSRF token. Reload and retry.');
+                    return;
+                }
+            }
+        }
+        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+        foreach (['auth_token' => true, 'sams_csrf' => false] as $name => $httpOnly) {
+            setcookie($name, '', [
+                'expires' => time() - 3600,
+                'path' => '/',
+                'httponly' => $httpOnly,
+                'secure' => $secure,
+                'samesite' => 'Lax',
+            ]);
+        }
         Response::json(200, true, null, 'Logged out.');
     }
 
@@ -121,9 +143,16 @@ class AuthController
             return;
         }
 
+        // !! All pre-password-change Applicant JWTs become invalid immediately.
+        $secret = getenv('JWT_SECRET');
+        if (!is_string($secret) || $secret === '') {
+            Response::json(500, false, null, 'Server misconfiguration.');
+            return;
+        }
         $this->issueTokenAndRespond([
             'sub'   => $applicant['id'],
             'roles' => ['applicant'],
+            'pwdv'  => hash_hmac('sha256', (string) $applicant['password_hash'], $secret),
         ], ['applicantId' => $applicant['id']]);
     }
 
@@ -199,17 +228,46 @@ class AuthController
             return;
         }
 
+        // !! A cryptographically random CSRF secret is signed into each JWT.
+        $csrf = bin2hex(random_bytes(32));
+        $tokenPayload['csrf'] = $csrf;
         $token = Jwt::encode($tokenPayload, $jwtSecret, 3600);
-
+        $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
         setcookie('auth_token', $token, [
             'expires' => time() + 3600,
             'path' => '/',
             'httponly' => true,
-            'secure' => false,
+            'secure' => $secure,
             'samesite' => 'Lax',
+        ]);
+        // JavaScript reads this cookie; it cannot forge the HMAC-signed JWT.
+        setcookie('sams_csrf', $csrf, [
+            'expires' => time() + 3600,
+            'path' => '/',
+            'httponly' => false,
+            'secure' => $secure,
+            'samesite' => 'Strict',
         ]);
 
         Response::json(200, true, $responseData, 'Login successful.');
+    }
+
+    /**
+     * !! Applicant IDs and Official IDs occupy separate tables; numeric IDs
+     * may coincide. Never allow an Applicant JWT to access Official profiles.
+     */
+    private function authenticatedOfficial(): ?array
+    {
+        $payload = AuthMiddleware::check();
+        if ($payload === null) return null;
+        $roles = $payload['roles'] ?? [];
+        if (!is_array($roles) || !array_intersect(
+            ['platform_admin', 'institution_admin', 'board_member'], $roles
+        ) || in_array('applicant', $roles, true)) {
+            Response::json(403, false, null, 'Official role required.');
+            return null;
+        }
+        return $payload;
     }
 
     // Returns the currently authenticated official's editable profile fields.
@@ -217,7 +275,7 @@ class AuthController
     // institution-admin and platform-admin frontends.
     public function me(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = $this->authenticatedOfficial();
         if ($payload === null) {
             return;
         }
@@ -238,7 +296,7 @@ class AuthController
     // Updates the name/email/phone fields an official can change about themselves.
     public function updateProfile(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = $this->authenticatedOfficial();
         if ($payload === null) {
             return;
         }
@@ -278,7 +336,7 @@ class AuthController
     // Lets an official change their own password from the Security tab.
     public function changePassword(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = $this->authenticatedOfficial();
         if ($payload === null) {
             return;
         }

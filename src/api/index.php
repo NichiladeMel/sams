@@ -736,6 +736,32 @@ if ($resource === 'applicant' && $action === 'view-document') {
     exit;
 }
 
+/*
+ * APPLICANT - APPLICATION LIFECYCLE (M12)
+ * !! These routes use the same stateless Applicant JWT/CSRF middleware.
+ */
+if ($resource === 'applicant' && in_array($action, [
+    'application-actions', 'edit-application-answers', 'withdraw-application'
+], true)) {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/applicantApplicationActions.php';
+
+    $controller = new ApplicantApplicationActions();
+    if ($action === 'application-actions' && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $controller->availability();
+    } elseif ($action === 'edit-application-answers' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $controller->editAnswers();
+    } elseif ($action === 'withdraw-application' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $controller->withdraw();
+    } else {
+        Response::json(405, false, null, 'Method not allowed.');
+    }
+    exit;
+}
+
 /* 
  * APPLICANT - CREATE APPLICATION
  *  */

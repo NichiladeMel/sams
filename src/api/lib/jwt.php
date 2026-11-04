@@ -26,20 +26,23 @@ class Jwt
     public static function decode(string $token, string $secret): ?array
     {
         $parts = explode('.', $token);
-        if (count($parts) !== 3) {
-            return null;
-        }
+        if (count($parts) !== 3) return null;
         [$headerB64, $payloadB64, $sigB64] = $parts;
-
-        $expectedSig = self::b64(hash_hmac(self::ALG, "$headerB64.$payloadB64", $secret, true));
-        if (!hash_equals($expectedSig, $sigB64)) {
-            return null;
+        foreach ($parts as $part) {
+            if ($part === '' || !preg_match('/^[A-Za-z0-9_-]+$/D', $part)) return null;
         }
-
-        $payload = json_decode(self::unb64($payloadB64), true);
-        if (($payload['exp'] ?? 0) < time()) {
-            return null;
-        }
+        $headerJson = self::unb64($headerB64);
+        $payloadJson = self::unb64($payloadB64);
+        $signature = self::unb64($sigB64);
+        if ($headerJson === false || $payloadJson === false || $signature === false) return null;
+        $header = json_decode($headerJson, true);
+        if (!is_array($header) || ($header['alg'] ?? null) !== 'HS256' ||
+            ($header['typ'] ?? null) !== 'JWT') return null;
+        $expected = hash_hmac(self::ALG, "$headerB64.$payloadB64", $secret, true);
+        if (!hash_equals($expected, $signature)) return null;
+        $payload = json_decode($payloadJson, true);
+        if (!is_array($payload) || !is_int($payload['exp'] ?? null) ||
+            $payload['exp'] <= time()) return null;
         return $payload;
     }
 
@@ -55,7 +58,7 @@ class Jwt
         if ($pad) {
             $data .= str_repeat('=', 4 - $pad);
         }
-        return base64_decode($data);
+        return base64_decode($data, true);
     }
 }
 ?>

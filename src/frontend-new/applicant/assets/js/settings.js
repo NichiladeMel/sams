@@ -27,7 +27,7 @@
         method,
         credentials: 'same-origin',
         cache: 'no-store',
-        headers: {Accept: 'application/json'},
+        headers: {Accept: 'application/json', ...(method !== 'GET' ? window.SAMSApplicantSecurity.headers() : {})},
         ...(body ? {body} : {})
       });
     } catch {
@@ -241,7 +241,8 @@
       body.set('confirm_password', confirm);
       await api(endpoints.password, 'POST', body);
       $('settingsPasswordForm').reset();
-      message('settingsPasswordMessage', 'Password updated. Use your new password the next time you sign in.');
+      message('settingsPasswordMessage', 'Password changed. Please sign in again.');
+      window.location.assign(loginUrl);
       window.SAMSApplicantNavigation?.notify('Password updated successfully.');
     } catch (error) {
       message('settingsPasswordMessage', error.message || 'Password update failed.', true);
