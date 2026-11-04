@@ -15,12 +15,15 @@ $views = [
     'applications' => 'applications.php',
     'application-create' => 'application-create.php',
     'application-details' => 'application-details.php',
+    'schools' => 'schools.php',
+    'school-details' => 'school-details.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
 $isApplications = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
-$cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : 'children.css');
-$jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : 'children.js');
+$isSchools = in_array($pageKind, ['schools', 'school-details'], true);
+$cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : ($isSchools ? 'schools.css' : 'children.css'));
+$jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : ($isSchools ? 'schools.js' : 'children.js'));
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -40,6 +43,7 @@ $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'U
 <body class="applicant-app" data-applicant-view="<?= htmlspecialchars($pageKind, ENT_QUOTES, 'UTF-8') ?>"
       data-api-dashboard="<?= sams_url_html('api.applicant.dashboard') ?>"
       data-api-children="<?= sams_url_html('api.applicant.children') ?>"
+      data-api-institutions="/api/applicant/institutions"
       data-api-applications="<?= sams_url_html('api.applicant.applications') ?>"
       data-api-application-details="<?= sams_url_html('api.applicant.view_application') ?>"
       data-api-application-create="<?= sams_url_html('api.applicant.create_application') ?>"
