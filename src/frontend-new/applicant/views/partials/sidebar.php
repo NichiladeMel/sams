@@ -10,6 +10,7 @@ $isAppealsPage = in_array($pageKind, ['appeals', 'appeal-create', 'appeal-detail
 $isNotificationsPage = $pageKind === 'notifications';
 $isProfilePage = $pageKind === 'profile';
 $isSettingsPage = $pageKind === 'settings';
+$isHelpPage = $pageKind === 'help';
 $dashboardUrl = sams_url_html('page.applicant.dashboard');
 $childrenUrl = '/frontend-new/applicant/children.php';
 ?>
@@ -35,7 +36,7 @@ $childrenUrl = '/frontend-new/applicant/children.php';
     <div class="nav-separator"></div>
     <a class="nav-item<?= $isProfilePage ? ' is-active' : '' ?>" href="/frontend-new/applicant/profile.php"<?= $isProfilePage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span></a>
     <a class="nav-item<?= $isSettingsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/settings.php"<?= $isSettingsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>settings"></use></svg><span>Settings</span></a>
-    <button class="nav-item" type="button" data-not-ready="Help &amp; Support"><svg class="icon"><use href="<?= $iconsHref ?>help-circle"></use></svg><span>Help &amp; Support</span></button>
+    <a class="nav-item<?= $isHelpPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/help.php"<?= $isHelpPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>help-circle"></use></svg><span>Help &amp; Support</span></a>
   </nav>
   <div class="sidebar-account">
     <div class="avatar avatar-side" id="sidebarAvatar" aria-hidden="true">PG</div>

@@ -23,6 +23,7 @@ $views = [
     'notifications' => 'notifications.php',
     'profile' => 'profile.php',
     'settings' => 'settings.php',
+    'help' => 'help.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
@@ -40,6 +41,10 @@ if ($pageKind === 'profile') {
 if ($pageKind === 'settings') {
     $cssFile = 'settings.css';
     $jsFile = 'settings.js';
+}
+if ($pageKind === 'help') {
+    $cssFile = 'help.css';
+    $jsFile = 'help.js';
 }
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
