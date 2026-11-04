@@ -1,0 +1,74 @@
+/* SAMS Applicant Portal — Settings & Security (M09)
+ * Scoped to the new Applicant UI. Reuses the existing sidebar, topbar and controls.
+ */
+.applicant-app [hidden]{display:none!important}
+.applicant-app .settings-breadcrumb{display:flex;align-items:center;gap:11px;margin:7px 3px 17px;font-size:12.5px;color:#657995}
+.applicant-app .settings-breadcrumb a{color:#075fcb;font-weight:800;text-decoration:none}
+.applicant-app .settings-breadcrumb a:hover{text-decoration:underline}
+.applicant-app .settings-heading{margin:0 4px 21px}
+.applicant-app .settings-heading h1{color:#0b2149;font-size:clamp(28px,2.6vw,35px);line-height:1.15;letter-spacing:-.9px;font-weight:850}
+.applicant-app .settings-heading p{margin-top:7px;color:#506786;font-size:14px}
+.applicant-app .settings-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dae6f5;background:#fff;color:#395676;padding:16px 19px;border-radius:13px;margin-bottom:15px}
+.applicant-app .settings-notice-error{background:#fff2ef;border-color:#efbdb5;color:#9b2e27}
+.applicant-app .settings-tabs{display:flex;align-items:stretch;gap:7px;border-bottom:1px solid #d5e1f1;margin:0 0 18px;min-width:0}
+.applicant-app .settings-tab{border:0;border-bottom:3px solid transparent;background:none;color:#263d66;display:flex;align-items:center;gap:10px;cursor:pointer;font:inherit;font-size:14px;font-weight:800;padding:13px 25px 14px;white-space:nowrap;transition:color .15s ease,background-color .15s ease}
+.applicant-app .settings-tab .icon{width:20px;height:20px;color:#1857b1}
+.applicant-app .settings-tab.is-active{color:#075acf;border-bottom-color:#1663ed}
+.applicant-app .settings-tab:hover{background:#eaf2ff}
+.applicant-app .settings-tab:focus-visible{outline:2px solid #2c79e8;outline-offset:-2px}
+.applicant-app .settings-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(310px,.91fr);gap:17px;align-items:start}
+.applicant-app .settings-stack{display:grid;gap:17px;min-width:0}
+.applicant-app .settings-card{min-width:0;border:1px solid #dce5f3;border-radius:15px;background:#fff;box-shadow:0 4px 16px rgba(11,52,115,.045);padding:23px 24px}
+.applicant-app .settings-card-header{display:flex;align-items:flex-start;gap:14px;color:#0a5be0;margin:0 0 20px}
+.applicant-app .settings-card-header>.icon{width:26px;height:26px;flex:none;margin-top:1px}
+.applicant-app .settings-card-header h2{font-size:19px;font-weight:850;letter-spacing:-.3px;line-height:1.22;color:#0c224b}
+.applicant-app .settings-card-header p{color:#5e7290;font-size:12.7px;line-height:1.5;margin-top:4px}
+.applicant-app .settings-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 19px}
+.applicant-app .settings-field{display:flex;flex-direction:column;gap:7px;min-width:0;color:#142f60;font-size:13px;font-weight:780}
+.applicant-app .settings-field em{color:#cd283f;font-style:normal}
+.applicant-app .settings-field-full{grid-column:1/-1}
+.applicant-app .settings-field input,.applicant-app .settings-field textarea{display:block;width:100%;min-height:43px;border:1px solid #c8d7e9;border-radius:8px;background:#fff;color:#0d2850;padding:10px 12px;font:inherit;font-size:13.7px;font-weight:560;resize:vertical;box-sizing:border-box}
+.applicant-app .settings-field input:focus,.applicant-app .settings-field textarea:focus{outline:2px solid #7caeee;outline-offset:1px}
+.applicant-app .settings-field input:disabled{color:#647991;background:#f0f4fa;cursor:not-allowed}
+.applicant-app .settings-field small{font-size:11.4px;color:#697e9d;font-weight:510;line-height:1.5}
+.applicant-app .settings-actions{display:flex;justify-content:flex-end;gap:10px;align-items:center;margin-top:21px;flex-wrap:wrap}
+.applicant-app .settings-btn{font:inherit;font-weight:770;font-size:13px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:9px;padding:10px 19px;cursor:pointer;text-decoration:none;transition:background-color .15s ease,box-shadow .15s ease;box-sizing:border-box}
+.applicant-app .settings-btn-primary{border:1px solid #0a58db;color:white;background:#0c60e9;box-shadow:0 4px 10px rgba(7,86,216,.1)}
+.applicant-app .settings-btn-primary:hover{background:#0a50c7}
+.applicant-app .settings-btn-outline{border:1px solid #bdd2ed;color:#0c3978;background:#fff}
+.applicant-app .settings-btn-outline:hover{background:#f0f6ff}
+.applicant-app .settings-btn:disabled{opacity:.58;cursor:wait}
+.applicant-app .settings-btn:focus-visible{outline:3px solid #7eaeed;outline-offset:2px}
+.applicant-app .settings-message{margin-top:13px;padding:11px 13px;border-radius:9px;background:#eaf8ee;color:#187241;font-weight:700;font-size:12.7px;line-height:1.5}
+.applicant-app .settings-message.is-error{background:#fff1ef;color:#a12b2b}
+.applicant-app .settings-status{display:flex;flex-direction:column;gap:5px;padding:17px 18px;background:#edf4fe;border:1px solid #dbe9fa;border-radius:11px;color:#3a5985;margin-bottom:16px}
+.applicant-app .settings-status strong{font-size:17px;color:#164682}
+.applicant-app .settings-status span{font-size:12.8px;line-height:1.5}
+.applicant-app .settings-status.is-verified{background:#eaf8ee;border-color:#cdeed7;color:#356950}
+.applicant-app .settings-status.is-verified strong{color:#166e3b}
+.applicant-app .settings-status.is-pending{background:#fff7e8;border-color:#f7e3be;color:#795a2d}
+.applicant-app .settings-status.is-pending strong{color:#815a11}
+.applicant-app .settings-status.is-inactive{background:#fff1f0;border-color:#f4c6c3;color:#88453c}
+.applicant-app .settings-status.is-inactive strong{color:#9e302c}
+.applicant-app .settings-facts{margin:0;display:grid;gap:0}
+.applicant-app .settings-facts>div{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;padding:11px 7px;border-bottom:1px solid #edf2fa;font-size:12.8px}
+.applicant-app .settings-facts>div:last-child{border-bottom:0}
+.applicant-app .settings-facts dt{color:#687a96;font-weight:660}
+.applicant-app .settings-facts dd{margin:0;text-align:right;color:#122f5b;font-weight:800;overflow-wrap:anywhere;max-width:57%}
+.applicant-app .settings-text-link{display:inline-block;margin:15px 4px 0;color:#075ad0;font-size:13px;font-weight:800;text-decoration:none}
+.applicant-app .settings-text-link:hover{text-decoration:underline}
+.applicant-app .settings-security-callout>p{color:#5a6f90;line-height:1.6;font-size:13px;margin:-2px 0 17px}
+.applicant-app .settings-password-fields{display:grid;grid-template-columns:1fr;gap:16px}
+.applicant-app .settings-password-fields .settings-field{max-width:450px}
+.applicant-app .settings-password-guidance{background:#edf5ff;border-radius:11px;padding:16px 18px;margin-top:18px;border:1px solid #deebfb}
+.applicant-app .settings-password-guidance strong{display:block;color:#14366b;font-size:13px;margin-bottom:5px}
+.applicant-app .settings-password-guidance p{color:#547297;font-size:12.4px;line-height:1.6}
+.applicant-app .settings-tips{color:#50678a;font-size:13px;line-height:1.65;display:grid;gap:8px;padding-left:20px;margin:0}
+.applicant-app .settings-session-message{border:1px solid #e0e9f7;background:#f5f8fe;border-radius:10px;padding:16px 17px}
+.applicant-app .settings-session-message strong{display:block;color:#163766;font-size:14px;margin-bottom:6px}
+.applicant-app .settings-session-message p{font-size:12.8px;color:#567092;line-height:1.6}
+.applicant-app .settings-sign-out{margin-top:16px;color:#a12b2b;border-color:#e7c4c4}
+.applicant-app .settings-sign-out:hover{background:#fff2f2}
+@media(max-width:1150px){.applicant-app .settings-grid{grid-template-columns:minmax(0,1fr)}.applicant-app .settings-stack{min-width:0}.applicant-app .settings-card{padding:21px 23px}}
+@media(max-width:700px){.applicant-app .settings-tabs{gap:0;overflow-x:auto}.applicant-app .settings-tab{padding:13px 15px;font-size:12.8px}.applicant-app .settings-fields{grid-template-columns:1fr;gap:14px}.applicant-app .settings-field-full{grid-column:auto}.applicant-app .settings-card{padding:19px 17px}.applicant-app .settings-heading h1{font-size:28px}.applicant-app .settings-actions{justify-content:stretch}.applicant-app .settings-actions .settings-btn{flex:1}.applicant-app .settings-card-header h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.applicant-app .settings-btn,.applicant-app .settings-tab{transition:none}}

@@ -22,6 +22,7 @@ $views = [
     'appeal-details' => 'appeal-details.php',
     'notifications' => 'notifications.php',
     'profile' => 'profile.php',
+    'settings' => 'settings.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
@@ -35,6 +36,10 @@ $jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' :
 if ($pageKind === 'profile') {
     $cssFile = 'profile.css';
     $jsFile = 'profile.js';
+}
+if ($pageKind === 'settings') {
+    $cssFile = 'settings.css';
+    $jsFile = 'settings.js';
 }
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
