@@ -2676,7 +2676,7 @@ class ApplicantController
     // ============================================================
     public function getAppeals(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -2765,7 +2765,7 @@ class ApplicantController
     // ============================================================
     public function getEligibleAppealLists(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -2835,7 +2835,7 @@ class ApplicantController
     // ============================================================
     public function submitAppeal(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }

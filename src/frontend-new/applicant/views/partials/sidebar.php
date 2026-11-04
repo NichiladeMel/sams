@@ -6,6 +6,7 @@ $isChildrenPage = in_array($pageKind, ['children', 'child-add', 'child-edit', 'c
 $isDashboardPage = $pageKind === 'dashboard';
 $isSchoolsPage = in_array($pageKind, ['schools','school-details'], true);
 $isApplicationsPage = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
+$isAppealsPage = in_array($pageKind, ['appeals', 'appeal-create', 'appeal-details'], true);
 $dashboardUrl = sams_url_html('page.applicant.dashboard');
 $childrenUrl = '/frontend-new/applicant/children.php';
 ?>
@@ -26,7 +27,7 @@ $childrenUrl = '/frontend-new/applicant/children.php';
     </a>
     <a class="nav-item<?= $isSchoolsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/schools.php"<?= $isSchoolsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>school"></use></svg><span>Schools</span></a>
     <a class="nav-item<?= $isApplicationsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/applications.php"<?= $isApplicationsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>file-text"></use></svg><span>My Applications</span></a>
-    <button class="nav-item" type="button" data-not-ready="Appeals / Objections"><svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span></button>
+    <a class="nav-item<?= $isAppealsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/appeals.php"<?= $isAppealsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span></a>
     <a class="nav-item" href="<?= $dashboardUrl ?>#notifications-panel"><svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg><span>Notifications</span><span id="sidebarNotificationCount" class="nav-count" hidden></span></a>
     <div class="nav-separator"></div>
     <button class="nav-item" type="button" data-not-ready="My Profile"><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span></button>
