@@ -392,7 +392,7 @@ SQL);
 
             // !! Use the same project storage root and /uploads/... DB path
             // convention as existing submitApplication() and viewDocument().
-            $projectRoot = dirname(__DIR__, 3);
+            $projectRoot = dirname(__DIR__, 2);
             $dir = $projectRoot . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'applications' . DIRECTORY_SEPARATOR . $id;
             if ($uploads && !is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
                 throw new RuntimeException('Failed to create document storage.');
