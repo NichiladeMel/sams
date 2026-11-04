@@ -10,7 +10,7 @@ $dashboardUrl = sams_url_html('page.applicant.dashboard');
     <strong class="topbar-title"><?= htmlspecialchars($pageTitle, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></strong>
   </div>
   <div class="topbar-right">
-    <a href="<?= $dashboardUrl ?>#notifications-panel" class="icon-button topbar-notification" aria-label="Recent notifications">
+    <a href="/frontend-new/applicant/notifications.php" class="icon-button topbar-notification" aria-label="Open notifications">
       <svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg>
       <span class="notification-indicator" id="headerNotificationDot" hidden></span>
     </a>

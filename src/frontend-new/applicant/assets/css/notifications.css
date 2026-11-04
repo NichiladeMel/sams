@@ -1,0 +1,93 @@
+/* SAMS Applicant Portal — Notifications Center (M07)
+ * !! Scoped to this page: no modifications to the shared shell/legacy frontend.
+ */
+.applicant-app .notifications-breadcrumb{display:flex;align-items:center;gap:12px;margin:8px 4px 17px;color:#607390;font-size:13px}
+.applicant-app .notifications-breadcrumb a{color:#0861cc;font-weight:700;text-decoration:none}
+.applicant-app .notifications-breadcrumb a:hover{text-decoration:underline}
+.applicant-app .notifications-page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:17px;margin:0 4px 23px}
+.applicant-app .notifications-page-heading h1{font-size:clamp(26px,2.5vw,34px);line-height:1.2;font-weight:850;letter-spacing:-.7px;color:#0a2049}
+.applicant-app .notifications-page-heading p{margin-top:7px;font-size:14.5px;color:#496180;line-height:1.55}
+.applicant-app .notifications-refresh{margin-top:5px;min-height:42px;flex:none}
+.applicant-app .notifications-refresh .icon{height:17px;width:17px}
+.applicant-app .notifications-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.applicant-app .notifications-summary-card{min-width:0;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #dce5f2;border-radius:13px;padding:22px 24px;box-shadow:var(--ap-shadow)}
+.applicant-app .notifications-summary-card:first-child{background:linear-gradient(110deg,#f1f7ff 5%,#e2efff 100%);border-color:#d5e6ff}
+.applicant-app .notifications-summary-icon{height:58px;width:58px;display:flex;align-items:center;justify-content:center;flex:none;border-radius:15px;background:#edf3fb;color:#193d77}
+.applicant-app .notifications-summary-icon.blue{background:#d6e7ff;color:#0761d9}
+.applicant-app .notifications-summary-icon.green{background:#e7f7ef;color:#17834f}
+.applicant-app .notifications-summary-icon .icon{width:28px;height:28px}
+.applicant-app .notifications-summary-card div{display:grid;gap:1px;min-width:0}
+.applicant-app .notifications-summary-card strong{font-size:30px;line-height:1.2;font-weight:850;color:#0a2049}
+.applicant-app .notifications-summary-card span:last-child{font-size:13.5px;font-weight:680;color:#28436c;line-height:1.35}
+.applicant-app .notifications-columns{display:grid;grid-template-columns:minmax(400px,1.05fr) minmax(350px,.95fr);align-items:start;gap:18px}
+.applicant-app .notifications-panel{min-width:0;background:#fff;border:1px solid #dae5f2;border-radius:14px;box-shadow:var(--ap-shadow);overflow:hidden}
+.applicant-app .notifications-panel-heading{padding:23px 24px 12px}
+.applicant-app .notifications-panel-heading h2{font-size:21px;color:#0e234c;font-weight:820;letter-spacing:-.3px}
+.applicant-app .notifications-panel-heading p{margin-top:4px;font-size:12.5px;color:#66809d}
+.applicant-app .notifications-filters{padding:0 19px 15px}
+.applicant-app .notifications-chips{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+.applicant-app .notifications-chip{border-radius:8px;border:1px solid #cbdaf0;background:#fff;color:#18365f;font-size:12.5px;font-weight:720;padding:9px 13px;min-height:38px;transition:background .12s,color .12s}
+.applicant-app .notifications-chip:hover{background:#f0f6ff}
+.applicant-app .notifications-chip.is-selected{background:#075fd2;border-color:#075fd2;color:#fff}
+.applicant-app .notifications-filter-row{display:grid;grid-template-columns:minmax(0,1fr) 165px;gap:11px}
+.applicant-app .notifications-search{position:relative;display:flex;align-items:center;min-width:0}
+.applicant-app .notifications-search .icon{position:absolute;left:12px;width:19px;height:19px;color:#587395;pointer-events:none}
+.applicant-app .notifications-search input,.applicant-app .notifications-select-wrapper select{width:100%;height:43px;background:white;border:1px solid #cbd9eb;border-radius:9px;color:#18365f;font:inherit;font-size:13.5px;outline-offset:2px}
+.applicant-app .notifications-search input{padding:0 13px 0 42px;min-width:0}
+.applicant-app .notifications-select-wrapper select{padding:0 12px;cursor:pointer}
+.applicant-app .notifications-search input:focus,.applicant-app .notifications-select-wrapper select:focus{outline:2px solid #7eaff0}
+.applicant-app .notifications-items{min-height:160px;padding:0 13px 8px}
+.applicant-app .notifications-item{display:flex;align-items:flex-start;gap:12px;width:100%;min-height:91px;text-align:left;background:#fff;color:#132b53;border:1px solid transparent;border-bottom-color:#e4ecf6;padding:13px 12px;cursor:pointer;border-radius:9px;transition:background .12s,border-color .12s}
+.applicant-app .notifications-item:hover{background:#f4f8ff}
+.applicant-app .notifications-item.is-selected{background:#e6f0ff;border:1px solid #a8ceff}
+.applicant-app .notifications-item-icon{display:flex;align-items:center;justify-content:center;flex:none;background:#e8f2ff;color:#0865d5;border-radius:11px;width:42px;height:42px;margin-top:1px}
+.applicant-app .notifications-item-icon.admissions,.applicant-app .notifications-detail-icon.admissions{background:#e7f7e9;color:#19834e}
+.applicant-app .notifications-item-icon.appeals,.applicant-app .notifications-detail-icon.appeals{background:#f0e9ff;color:#7047c7}
+.applicant-app .notifications-item-icon.other,.applicant-app .notifications-detail-icon.other{background:#fff3dd;color:#946719}
+.applicant-app .notifications-item-icon .icon{width:21px;height:21px}
+.applicant-app .notifications-item-copy{display:grid;gap:4px;flex:1;min-width:0}
+.applicant-app .notifications-item-copy strong{font-size:13.5px;font-weight:800;line-height:1.35;color:#152c52;overflow-wrap:anywhere}
+.applicant-app .notifications-item-preview{font-size:12.5px;color:#506b8a;line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow-wrap:anywhere}
+.applicant-app .notifications-item-date{font-size:11.2px;color:#587396;white-space:nowrap;margin-top:2px;text-align:right;flex:none}
+.applicant-app .notifications-empty{padding:46px 18px;text-align:center;color:#5c7695;font-size:13.5px;line-height:1.65}
+.applicant-app .notifications-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 21px;border-top:1px solid #e4edf6;color:#617897;font-size:12.5px}
+.applicant-app .notifications-pagination[hidden]{display:none}
+.applicant-app .notifications-page-actions{display:flex;align-items:center;gap:8px}
+.applicant-app .notifications-page-actions .btn{min-height:34px;font-size:12px;padding:7px 10px}
+.applicant-app .notifications-page-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.applicant-app .notifications-page-number{font-weight:800;color:#075cc7;min-width:40px;text-align:center}
+.applicant-app .notifications-detail-panel{min-height:500px;scroll-margin-top:82px}
+.applicant-app .notifications-detail-empty{text-align:center;padding:110px 26px 95px;color:#637b9a}
+.applicant-app .notifications-detail-empty>.icon{width:46px;height:46px;color:#1d67ca;margin-bottom:16px}
+.applicant-app .notifications-detail-empty h2{font-size:21px;font-weight:800;color:#12315a;margin-bottom:6px}
+.applicant-app .notifications-detail-empty p{font-size:13.5px}
+.applicant-app #notificationsDetailContent{padding:25px 27px}
+.applicant-app #notificationsDetailContent[hidden]{display:none}
+.applicant-app .notifications-detail-heading{display:flex;align-items:flex-start;gap:17px;padding-bottom:21px;border-bottom:1px solid #e3eaf4}
+.applicant-app .notifications-detail-icon{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:12px;background:#e8f2ff;color:#0861d4}
+.applicant-app .notifications-detail-icon .icon{width:28px;height:28px}
+.applicant-app .notifications-detail-headcopy{min-width:0;display:grid;justify-items:start;gap:7px}
+.applicant-app .notifications-type-badge{border-radius:8px;background:#e5efff;color:#0759c8;padding:5px 10px;font-size:11.5px;font-weight:800}
+.applicant-app .notifications-type-badge.admissions{background:#e1f6e8;color:#16814c}
+.applicant-app .notifications-type-badge.appeals{background:#eee8ff;color:#6640b6}
+.applicant-app .notifications-type-badge.other{background:#fff0d4;color:#8c6013}
+.applicant-app .notifications-detail-headcopy h2{font-size:22px;font-weight:850;line-height:1.25;color:#102951;overflow-wrap:anywhere}
+.applicant-app .notifications-detail-headcopy time{font-size:12px;color:#65809e}
+.applicant-app .notifications-detail-message{padding:26px 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#1c375d;font-size:14px;line-height:1.85;min-height:150px}
+.applicant-app .notifications-meta{padding:11px 16px;border-radius:11px;background:#f3f7fe;border:1px solid #e0eaf6;display:grid;gap:0}
+.applicant-app .notifications-meta div{display:grid;grid-template-columns:110px 1fr;gap:14px;padding:12px 2px;border-bottom:1px solid #dce7f4}
+.applicant-app .notifications-meta div:last-child{border-bottom:0}
+.applicant-app .notifications-meta dt{font-weight:700;color:#536c8b;font-size:12.5px}
+.applicant-app .notifications-meta dd{font-size:13px;font-weight:760;color:#19395f;overflow-wrap:anywhere}
+.applicant-app .notifications-detail-footer{border-top:1px solid #e3eaf4;margin-top:25px;padding-top:19px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.applicant-app .notifications-detail-footer a[hidden]{display:none}
+.applicant-app .notifications-info-note{display:flex;align-items:flex-start;gap:12px;margin:17px 3px 0;padding:14px 17px;background:#edf5ff;border:1px solid #cadff9;border-radius:10px;color:#426280;font-size:12.5px;line-height:1.6}
+.applicant-app .notifications-info-note .icon{width:20px;height:20px;color:#0961cd;flex:none;margin-top:1px}
+.applicant-app .notifications-error{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 17px;margin-bottom:16px;border:1px solid #eeb8b2;background:#fff2f0;color:#9d3027;border-radius:11px;font-size:13.5px}
+.applicant-app .notifications-error[hidden]{display:none}
+@media(max-width:1280px){.applicant-app .notifications-item{flex-wrap:wrap}.applicant-app .notifications-item-date{margin-left:54px;text-align:left;width:calc(100% - 54px)}}
+@media(max-width:1080px){.applicant-app .notifications-summary-card{padding:17px;gap:11px}.applicant-app .notifications-summary-icon{width:48px;height:48px}.applicant-app .notifications-columns{grid-template-columns:minmax(0,1fr) minmax(0,.95fr)}.applicant-app .notifications-filter-row{grid-template-columns:1fr}.applicant-app .notifications-item-date{margin-left:54px}}
+@media(max-width:1000px){.applicant-app .notifications-columns{grid-template-columns:1fr}.applicant-app .notifications-detail-panel{min-height:320px}.applicant-app .notifications-item{flex-wrap:nowrap}.applicant-app .notifications-item-date{width:auto;margin-left:0}.applicant-app .notifications-filter-row{grid-template-columns:minmax(0,1fr) 165px}}
+@media(max-width:680px){.applicant-app .notifications-summary{grid-template-columns:1fr 1fr;gap:9px}.applicant-app .notifications-summary-card{padding:14px}.applicant-app .notifications-summary-card:last-child{grid-column:1/-1}.applicant-app .notifications-summary-card strong{font-size:25px}.applicant-app .notifications-summary-icon{width:42px;height:42px}.applicant-app .notifications-summary-icon .icon{width:23px;height:23px}.applicant-app .notifications-page-heading{align-items:stretch;flex-direction:column}.applicant-app .notifications-refresh{align-self:flex-start}.applicant-app .notifications-panel-heading{padding:18px 17px 12px}.applicant-app .notifications-filters{padding-inline:12px}.applicant-app .notifications-filter-row{grid-template-columns:1fr}.applicant-app .notifications-items{padding-inline:8px}.applicant-app .notifications-item{flex-wrap:wrap;min-height:78px}.applicant-app .notifications-item-date{width:calc(100% - 54px);margin-left:54px;text-align:left}.applicant-app #notificationsDetailContent{padding:20px 16px}.applicant-app .notifications-detail-heading{gap:12px}.applicant-app .notifications-detail-icon{width:46px;height:46px}.applicant-app .notifications-detail-headcopy h2{font-size:19px}.applicant-app .notifications-meta div{grid-template-columns:92px 1fr}.applicant-app .notifications-pagination{flex-wrap:wrap;justify-content:center}.applicant-app .notifications-pagination>span{width:100%;text-align:center}}
+@media(max-width:420px){.applicant-app .notifications-summary-card{gap:8px}.applicant-app .notifications-summary-card span:last-child{font-size:11.8px}.applicant-app .notifications-chips{gap:6px}.applicant-app .notifications-chip{padding-inline:10px}.applicant-app .notifications-detail-footer .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){.applicant-app .notifications-chip,.applicant-app .notifications-item{transition:none}}

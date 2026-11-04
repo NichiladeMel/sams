@@ -849,7 +849,7 @@ class ApplicantController
     // ============================================================
     public function getNotifications(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -943,6 +943,9 @@ class ApplicantController
                         'd M Y, h:i A',
                         strtotime((string) $row['timestamp'])
                     ),
+
+                    // !! Machine-readable timestamp for reliable date filters.
+                    'timestamp' => (string) $row['timestamp'],
 
                     'application_id' =>
                         (int) $row['application_id'],

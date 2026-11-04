@@ -20,14 +20,16 @@ $views = [
     'appeals' => 'appeals.php',
     'appeal-create' => 'appeal-create.php',
     'appeal-details' => 'appeal-details.php',
+    'notifications' => 'notifications.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
 $isApplications = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
 $isSchools = in_array($pageKind, ['schools', 'school-details'], true);
 $isAppeals = in_array($pageKind, ['appeals', 'appeal-create', 'appeal-details'], true);
-$cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : ($isSchools ? 'schools.css' : ($isAppeals ? 'appeals.css' : 'children.css')));
-$jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : ($isSchools ? 'schools.js' : ($isAppeals ? 'appeals.js' : 'children.js')));
+$isNotifications = $pageKind === 'notifications';
+$cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : ($isSchools ? 'schools.css' : ($isAppeals ? 'appeals.css' : ($isNotifications ? 'notifications.css' : 'children.css'))));
+$jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : ($isSchools ? 'schools.js' : ($isAppeals ? 'appeals.js' : ($isNotifications ? 'notifications.js' : 'children.js'))));
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -48,6 +50,7 @@ $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'U
       data-api-dashboard="<?= sams_url_html('api.applicant.dashboard') ?>"
       data-api-children="<?= sams_url_html('api.applicant.children') ?>"
       data-api-institutions="/api/applicant/institutions"
+      data-api-notifications="/api/applicant/notifications"
       data-api-appeals="/api/applicant/appeals"
       data-api-appeal-lists="/api/applicant/appeal-lists"
       data-api-applications="<?= sams_url_html('api.applicant.applications') ?>"
