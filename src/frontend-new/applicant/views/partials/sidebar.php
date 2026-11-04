@@ -8,6 +8,7 @@ $isSchoolsPage = in_array($pageKind, ['schools','school-details'], true);
 $isApplicationsPage = in_array($pageKind, ['applications', 'application-create', 'application-details'], true);
 $isAppealsPage = in_array($pageKind, ['appeals', 'appeal-create', 'appeal-details'], true);
 $isNotificationsPage = $pageKind === 'notifications';
+$isProfilePage = $pageKind === 'profile';
 $dashboardUrl = sams_url_html('page.applicant.dashboard');
 $childrenUrl = '/frontend-new/applicant/children.php';
 ?>
@@ -31,7 +32,7 @@ $childrenUrl = '/frontend-new/applicant/children.php';
     <a class="nav-item<?= $isAppealsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/appeals.php"<?= $isAppealsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>gavel"></use></svg><span>Appeals / Objections</span></a>
     <a class="nav-item<?= $isNotificationsPage ? ' is-active' : '' ?>" href="/frontend-new/applicant/notifications.php"<?= $isNotificationsPage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>bell"></use></svg><span>Notifications</span><span id="sidebarNotificationCount" class="nav-count" hidden></span></a>
     <div class="nav-separator"></div>
-    <button class="nav-item" type="button" data-not-ready="My Profile"><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span></button>
+    <a class="nav-item<?= $isProfilePage ? ' is-active' : '' ?>" href="/frontend-new/applicant/profile.php"<?= $isProfilePage ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg><span>My Profile</span></a>
     <button class="nav-item" type="button" data-not-ready="Settings"><svg class="icon"><use href="<?= $iconsHref ?>settings"></use></svg><span>Settings</span></button>
     <button class="nav-item" type="button" data-not-ready="Help &amp; Support"><svg class="icon"><use href="<?= $iconsHref ?>help-circle"></use></svg><span>Help &amp; Support</span></button>
   </nav>

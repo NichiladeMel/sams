@@ -102,7 +102,7 @@ class ApplicantController
     // ============================================================
     public function getProfile(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -119,6 +119,9 @@ class ApplicantController
                     address,
                     email,
                     is_active,
+                    verification_status,
+                    email_verified_at,
+                    phone_verified_at,
                     created_at,
                     updated_at
                  FROM applicant
@@ -158,7 +161,7 @@ class ApplicantController
     // ============================================================
     public function updateProfile(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }
@@ -236,7 +239,7 @@ class ApplicantController
     // ============================================================
     public function changePassword(): void
     {
-        $payload = AuthMiddleware::check();
+        $payload = AuthMiddleware::requireRole('applicant');
         if ($payload === null) {
             return; // AuthMiddleware sends the error response
         }

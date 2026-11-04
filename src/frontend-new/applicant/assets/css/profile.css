@@ -1,0 +1,70 @@
+/* SAMS Applicant Portal — My Profile, Milestone 08
+ * !! Scoped to the Applicant shell, no legacy frontend changes.
+ */
+.applicant-app .profile-breadcrumb{display:flex;gap:11px;align-items:center;color:#677a98;font-size:13px;margin:8px 4px 16px}
+.applicant-app .profile-breadcrumb a{color:#075dc9;font-weight:750;text-decoration:none}
+.applicant-app .profile-breadcrumb a:hover{text-decoration:underline}
+.applicant-app .profile-page-heading{margin:0 4px 22px}
+.applicant-app .profile-page-heading h1{font-size:clamp(27px,2.5vw,34px);font-weight:850;letter-spacing:-.8px;line-height:1.18;color:#0c2149}
+.applicant-app .profile-page-heading p{font-size:14.5px;color:#506583;margin-top:5px}
+.applicant-app .profile-notice{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:19px 22px;background:#fff;border:1px solid #dbe5f4;border-radius:13px;color:#375677;margin-bottom:17px}
+.applicant-app .profile-notice[hidden]{display:none!important}
+.applicant-app .profile-notice-error{background:#fff4f1;border-color:#ffb7ac;color:#a62a21}
+.applicant-app #profileContent[hidden],.applicant-app .profile-edit-panel[hidden],.applicant-app .profile-form-message[hidden]{display:none!important}
+.applicant-app .profile-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;background:linear-gradient(110deg,#fff 5%,#f3f8ff 100%);border:1px solid #d8e6fa;box-shadow:var(--ap-shadow);border-radius:16px;padding:24px 27px;margin-bottom:18px}
+.applicant-app .profile-identity{display:flex;align-items:center;gap:19px;min-width:0}
+.applicant-app .profile-avatar{width:77px;height:77px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(135deg,#dcecff,#b3d5ff);color:#0754c1;font-size:27px;font-weight:850;letter-spacing:.5px}
+.applicant-app .profile-hero-text{min-width:0}
+.applicant-app .profile-hero-text h2{font-size:clamp(20px,2vw,29px);font-weight:850;color:#0c2149;line-height:1.2;overflow-wrap:anywhere}
+.applicant-app .profile-hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-top:8px;color:#4f6482;font-size:13.5px}
+.applicant-app .profile-status{display:inline-flex;align-items:center;border-radius:999px;background:#eaf1fa;color:#345478;padding:5px 11px;font-size:12px;font-weight:760}
+.applicant-app .profile-status.is-verified{background:#e6f8ed;color:#117b41}
+.applicant-app .profile-status.is-pending{background:#fff2d9;color:#8c5a00}
+.applicant-app .profile-edit-trigger{min-height:43px;flex:none;border-color:#bad5fa;color:#075bcc;font-weight:800}
+.applicant-app .profile-edit-trigger .icon{width:17px;height:17px}
+.applicant-app .profile-grid{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(300px,.8fr);gap:17px;align-items:start}
+.applicant-app .profile-main-column,.applicant-app .profile-side-column{min-width:0;display:grid;gap:17px}
+.applicant-app .profile-panel{min-width:0;background:#fff;border:1px solid #dce6f4;border-radius:15px;box-shadow:var(--ap-shadow);padding:22px 24px}
+.applicant-app .profile-section-heading{display:flex;align-items:center;gap:12px;margin-bottom:17px;color:#075bd0}
+.applicant-app .profile-section-heading>.icon{width:24px;height:24px;stroke-width:2.1}
+.applicant-app .profile-section-heading h2{font-size:19px;font-weight:830;letter-spacing:-.2px;color:#0d244c}
+.applicant-app .profile-section-heading p{font-size:12.5px;color:#657b98;margin-top:2px}
+.applicant-app .profile-details{display:grid;gap:0}
+.applicant-app .profile-details>div{display:grid;grid-template-columns:minmax(122px,.47fr) minmax(0,1fr);gap:11px;padding:12px 13px;align-items:start;border-radius:8px;font-size:13.5px}
+.applicant-app .profile-details>div:nth-child(odd){background:#f3f7fd}
+.applicant-app .profile-details dt{color:#536782;font-weight:700}
+.applicant-app .profile-details dd{color:#17345e;font-weight:760;white-space:pre-wrap;overflow-wrap:anywhere}
+.applicant-app .profile-compact>div{grid-template-columns:minmax(120px,1fr) minmax(0,1fr)}
+.applicant-app .profile-footnote{margin:12px 1px 0;font-size:12.5px;color:#667f9c;line-height:1.55}
+.applicant-app .profile-account-state{display:flex;flex-direction:column;gap:4px;padding:17px;border-radius:11px;background:#eef5fd;color:#28547e;margin-bottom:14px}
+.applicant-app .profile-account-state strong{font-size:17px;color:#153768}
+.applicant-app .profile-account-state span{font-size:12.8px;line-height:1.4}
+.applicant-app .profile-account-state.is-verified{background:#e9f9ed;color:#2c7350}
+.applicant-app .profile-account-state.is-verified strong{color:#127139}
+.applicant-app .profile-account-state.is-pending{background:#fff4e0;color:#876224}
+.applicant-app .profile-account-state.is-pending strong{color:#805a0b}
+.applicant-app .profile-children-list{display:grid;gap:8px;margin:12px 0}
+.applicant-app .profile-child{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:13px;border:1px solid #e1eaf6;border-radius:9px;background:#f7faff}
+.applicant-app .profile-child-name{min-width:0;font-size:13.5px;font-weight:800;color:#14325d;overflow-wrap:anywhere}
+.applicant-app .profile-child-link,.applicant-app .profile-inline-link{font-size:12.5px;color:#075cca;font-weight:750;text-decoration:none}
+.applicant-app .profile-child-link{flex:none;white-space:nowrap}
+.applicant-app .profile-child-link:hover,.applicant-app .profile-inline-link:hover{text-decoration:underline}
+.applicant-app .profile-empty{color:#6b7e99;font-size:13px;padding:9px 3px}
+.applicant-app .profile-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+.applicant-app .profile-field{display:flex;flex-direction:column;gap:7px;min-width:0;font-size:13px;color:#1a3762;font-weight:780}
+.applicant-app .profile-field-wide{grid-column:1/-1}
+.applicant-app .profile-required{color:#d22d31}
+.applicant-app .profile-field input,.applicant-app .profile-field textarea{font:inherit;font-size:14px;font-weight:500;border:1px solid #c9d7ea;background:#fff;border-radius:9px;min-height:43px;padding:10px 12px;color:#0f2950;width:100%;resize:vertical}
+.applicant-app .profile-field input:disabled{color:#5d7190;background:#eef3f8;cursor:not-allowed}
+.applicant-app .profile-field input:focus,.applicant-app .profile-field textarea:focus{outline:2px solid #83b4f3;outline-offset:1px}
+.applicant-app .profile-field small{font-size:11.5px;color:#68809d;font-weight:500}
+.applicant-app .profile-form-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:17px}
+.applicant-app .profile-form-actions .btn{min-height:41px}
+.applicant-app .profile-form-actions button:disabled{opacity:.55;cursor:wait}
+.applicant-app .profile-form-message{margin-top:14px;padding:11px 13px;border-radius:9px;background:#e8f7ee;color:#187442;font-size:13px;font-weight:680}
+.applicant-app .profile-form-message.is-error{background:#fff0ee;color:#a62626}
+.applicant-app .profile-password-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.applicant-app .profile-password-grid>.profile-field:first-child{grid-column:1/-1;max-width:calc(50% - 8px)}
+@media(max-width:1080px){.applicant-app .profile-grid{grid-template-columns:minmax(0,1fr)}.applicant-app .profile-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}.applicant-app .profile-side-column>.profile-panel:last-child{grid-column:1/-1}}
+@media(max-width:640px){.applicant-app .profile-hero{align-items:flex-start;flex-direction:column;padding:18px}.applicant-app .profile-avatar{width:61px;height:61px;font-size:22px}.applicant-app .profile-section-heading h2{font-size:18px}.applicant-app .profile-panel{padding:18px}.applicant-app .profile-side-column{grid-template-columns:minmax(0,1fr)}.applicant-app .profile-side-column>.profile-panel:last-child{grid-column:auto}.applicant-app .profile-form-grid,.applicant-app .profile-password-grid{grid-template-columns:minmax(0,1fr)}.applicant-app .profile-password-grid>.profile-field:first-child{max-width:none}.applicant-app .profile-hero-text h2{font-size:22px}.applicant-app .profile-details>div{grid-template-columns:minmax(95px,.45fr) minmax(0,1fr);padding:10px 9px;gap:9px;font-size:12.6px}}
+@media(max-width:380px){.applicant-app .profile-hero-meta{font-size:12px}.applicant-app .profile-child{flex-direction:column;align-items:flex-start}}

@@ -21,6 +21,7 @@ $views = [
     'appeal-create' => 'appeal-create.php',
     'appeal-details' => 'appeal-details.php',
     'notifications' => 'notifications.php',
+    'profile' => 'profile.php',
 ];
 if (!isset($views[$pageKind])) { http_response_code(404); exit; }
 $isDashboard = $pageKind === 'dashboard';
@@ -30,6 +31,11 @@ $isAppeals = in_array($pageKind, ['appeals', 'appeal-create', 'appeal-details'],
 $isNotifications = $pageKind === 'notifications';
 $cssFile = $isDashboard ? 'dashboard.css' : ($isApplications ? 'applications.css' : ($isSchools ? 'schools.css' : ($isAppeals ? 'appeals.css' : ($isNotifications ? 'notifications.css' : 'children.css'))));
 $jsFile = $isDashboard ? 'dashboard.js' : ($isApplications ? 'applications.js' : ($isSchools ? 'schools.js' : ($isAppeals ? 'appeals.js' : ($isNotifications ? 'notifications.js' : 'children.js'))));
+// Profile has its own scoped assets and shares the existing Applicant shell.
+if ($pageKind === 'profile') {
+    $cssFile = 'profile.css';
+    $jsFile = 'profile.js';
+}
 $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!doctype html>
@@ -58,6 +64,8 @@ $escapedAssetBase = htmlspecialchars($assetBase, ENT_QUOTES | ENT_SUBSTITUTE, 'U
       data-api-application-create="<?= sams_url_html('api.applicant.create_application') ?>"
       data-api-document="<?= sams_url_html('api.applicant.view_document') ?>"
       data-api-me="<?= sams_url_html('api.applicant.me') ?>"
+      data-api-profile="/api/applicant/profile"
+      data-api-change-password="/api/applicant/change-password"
       data-api-logout="<?= sams_url_html('api.auth.logout') ?>"
       data-login-url="<?= sams_url_html('page.auth.login') ?>">
   <a class="skip-link" href="#dashboard-main">Skip to main content</a>

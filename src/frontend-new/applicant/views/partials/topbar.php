@@ -22,7 +22,7 @@ $dashboardUrl = sams_url_html('page.applicant.dashboard');
       </button>
       <div id="accountMenu" class="account-menu" hidden>
         <div class="account-menu-header"><strong id="topbarAccountName">Parent / Guardian</strong><span>Applicant account</span></div>
-        <button type="button" data-not-ready="My Profile"><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg>My Profile</button>
+        <button type="button" id="accountProfileButton"><svg class="icon"><use href="<?= $iconsHref ?>user-round"></use></svg>My Profile</button>
         <button type="button" id="logoutButton"><svg class="icon"><use href="<?= $iconsHref ?>log-out"></use></svg>Sign out</button>
       </div>
     </div>

@@ -61,6 +61,10 @@
     }
   });
 
+  document.getElementById('accountProfileButton')?.addEventListener('click', () => {
+    window.location.assign('/frontend-new/applicant/profile.php');
+  });
+
   document.getElementById('logoutButton')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
     button.disabled = true;
