@@ -893,6 +893,27 @@ if ($resource === 'applicant' && $action === 'institutions') {
     exit;
 }
 
+/*
+ * APPLICANT - FULL EDIT OF SUBMITTED APPLICATION (M12)
+ * !! The existing role and signed-CSRF middleware guards every request.
+ */
+if ($resource === 'applicant' && $action === 'full-edit') {
+    require_once __DIR__ . '/../config/database.php';
+    require_once __DIR__ . '/lib/response.php';
+    require_once __DIR__ . '/lib/jwt.php';
+    require_once __DIR__ . '/middleware/authMiddleware.php';
+    require_once __DIR__ . '/controllers/ApplicantFullEditController.php';
+    $controller = new ApplicantFullEditController();
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+        $controller->show();
+    } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $controller->save();
+    } else {
+        Response::json(405, false, null, 'Method not allowed.');
+    }
+    exit;
+}
+
 /* 
  * PUBLIC - INSTITUTIONS / SCHOOL DIRECTORY
  *  */
