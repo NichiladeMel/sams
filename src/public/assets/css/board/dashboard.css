@@ -304,10 +304,6 @@
     background: #fff;
 }
 
-.topbar-left,
-.breadcrumb,
-.topbar-actions
-
 .topbar-left {
     display: flex;
     align-items: center;
@@ -1011,14 +1007,21 @@ body.board-menu-open {
 .topbar-notifications {
     position: relative;
     display: inline-flex;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
     align-items: center;
     justify-content: center;
     padding: 6px;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
     color: #475569 !important;
-    cursor: pointer;
     background: transparent;
-    border-color: transparent;
     box-shadow: none;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: pointer;
 }
 
 .topbar-notifications:hover {
@@ -1026,6 +1029,9 @@ body.board-menu-open {
 }
 
 .topbar-notifications svg {
+    display: block;
+    width: 20px;
+    height: 20px;
     color: inherit;
 }
 
@@ -1034,8 +1040,23 @@ body.board-menu-open {
 .topbar-notifications:active,
 .topbar-notifications[aria-expanded="true"] {
     background: transparent;
-    border-color: transparent;
     box-shadow: none;
+}
+
+.notification-popover {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 60;
+    display: flex;
+    width: min(380px, calc(100vw - 32px));
+    flex-direction: column;
+    overflow: hidden;
+    padding-top: 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 16px 40px rgba(11, 46, 92, .16);
 }
 
 .notification-popover[hidden] {
@@ -1078,7 +1099,7 @@ body.board-menu-open {
 
 .notification-tab {
     position: relative;
-    padding: 10px 0 12px;
+    padding: 10px 10px 12px;
     border: 0;
     color: #64748b;
     background: transparent;
