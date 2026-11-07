@@ -1,6 +1,7 @@
+/* SAMS board styles — consolidated by feature, cascade order preserved. */
 
+/* ===== BOARDS CARDS ===== */
 /* Board list and board-detail styles */
-
 .board-page-content {
     width: 100%;
     min-width: 0;
@@ -190,6 +191,7 @@
     color: #fff;
 }
 
+/* ===== BOARDS NAVIGATION ===== */
 /* Board detail header and tabs */
 
 .board-detail-heading {
@@ -216,14 +218,7 @@
     height: 16px !important;
 }
 
-.board-tabs {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    margin-top: 26px;
-    overflow-x: auto;
-    border-bottom: 1px solid #e2e8f0;
-}
+
 
 .board-tab {
     position: relative;
@@ -406,6 +401,7 @@
     opacity: .55;
 }
 
+/* ===== BOARDS DATA ===== */
 /* Tables */
 
 .board-table-wrap {
@@ -669,6 +665,7 @@
     color: #64748b;
 }
 
+/* ===== BOARDS FORMS STATES ===== */
 /* Forms */
 
 .board-inline-form {
@@ -917,6 +914,7 @@
     clip-path: inset(50%);
 }
 
+/* ===== BOARDS RESPONSIVE ===== */
 /* Responsive */
 
 @media (max-width: 1200px) {
@@ -1038,7 +1036,7 @@
     }
 }
 
-
+/* ===== BOARDS TABLES OVERRIDES ===== */
 /* My Boards — Sessions and Members tables */
 
 .board-sessions-content .board-table-wrap,
@@ -1174,58 +1172,18 @@
     white-space: nowrap;
 }
 
-.board-sessions-table .board-session-enter-button,
-.board-sessions-table .board-session-enter-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: none;
-    border-radius: 0;
-    color: #1354c6;
-    background: transparent;
-    box-shadow: none;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.board-sessions-table .board-session-enter-button:hover,
-.board-sessions-table .board-session-enter-link:hover {
-    color: #0f47a8;
-    background: transparent;
-    box-shadow: none;
-}
-
-.board-sessions-table .board-session-enter-button svg,
-.board-sessions-table .board-session-enter-link svg {
-    width: 18px;
-    height: 18px;
-}
-
 .board-sessions-table .board-session-enter-button:focus-visible,
 .board-sessions-table .board-session-enter-link:focus-visible {
     outline: 2px solid #1354c6;
     outline-offset: 3px;
 }
 
-/* Leftmost Enter Session column */
-.board-sessions-table th.board-session-enter-cell,
-.board-sessions-table td.board-session-enter-cell {
-    width: 48px;
-    min-width: 48px;
-    padding-left: 16px;
-    padding-right: 8px;
-    text-align: center;
-}
-
-
 /* Match the Session Manager's arrow column */
-
 .board-sessions-table th.board-session-enter-cell,
 .board-sessions-table td.board-session-enter-cell {
-    width: 48px;
+padding-left: 16px;
+    padding-right: 8px;
+width: 48px;
     min-width: 48px;
     max-width: 48px;
     padding: 16px 12px;
@@ -1236,6 +1194,7 @@
 /* Arrow-only action */
 .board-sessions-table .board-session-enter-button,
 .board-sessions-table .board-session-enter-link {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1276,6 +1235,10 @@
 /* Remove scrollbar from board tab navigation */
 
 .board-tabs {
+    align-items: center;
+    gap: 24px;
+    margin-top: 26px;
+    border-bottom: 1px solid #e2e8f0;
     display: flex;
     flex-wrap: wrap;
     overflow: visible;

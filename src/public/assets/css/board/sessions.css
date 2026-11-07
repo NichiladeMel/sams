@@ -1,40 +1,12 @@
-/* =========================================================
-   SAMS — Session Manager
-   Page-specific styles. The global board layout is unchanged.
-   ========================================================= */
+/* SAMS board styles — consolidated by feature, cascade order preserved. */
 
-.session-manager-page {
-    width: 100%;
-}
-
+/* ===== SESSIONS BASE ===== */
 .session-manager-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-}
-
-.session-count {
-    display: inline-flex;
-    align-items: center;
-    padding: 4px 9px;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    background: #fff;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.session-manager-card {
-    margin-top: 24px;
-    overflow: visible;
-    border: 1px solid #e2e8f0;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
 }
 
 .session-toolbar {
@@ -205,18 +177,6 @@
     cursor: pointer;
 }
 
-.session-active-filter {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 20px 12px;
-    padding: 5px 8px 5px 12px;
-    border-radius: 30px;
-    background: #eff4ff;
-    color: #294b91;
-    font-size: 13px;
-}
-
 .session-active-filter button {
     display: inline-flex;
     width: 23px;
@@ -233,16 +193,6 @@
 
 .session-active-filter button:hover {
     background: #dce7ff;
-}
-
-/* Scheduling panel */
-
-.session-scheduler {
-    margin: 0 20px 18px;
-    padding: 18px;
-    border: 1px solid #e2e8f0;
-    border-radius: 11px;
-    background: #f8fafc;
 }
 
 .session-scheduler-heading {
@@ -344,45 +294,9 @@
     color: #fff;
 }
 
-/* Sessions table */
-
-.session-table-wrap {
-    width: 100%;
-    overflow-x: auto;
-}
-
-.session-table {
-    width: 100%;
-    min-width: 820px;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: 13px;
-}
-
-.session-table thead {
-    border-top: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
-    background: #f8fafc;
-}
-
-.session-table th {
-    padding: 13px 14px;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
 .session-table th:first-child {
     width: 55px;
     padding-left: 20px;
-}
-
-.session-table td {
-    padding: 13px 14px;
-    border-bottom: 1px solid #f1f5f9;
-    color: #475569;
-    white-space: nowrap;
 }
 
 .session-table tbody tr {
@@ -405,25 +319,6 @@
 
 .session-enter-cell {
     padding-left: 20px !important;
-}
-
-.session-enter-button {
-    display: inline-flex;
-    width: 31px;
-    height: 31px;
-    align-items: center;
-    justify-content: center;
-    border: 0;
-    border-radius: 6px;
-    background: #294b91;
-    color: #fff;
-    cursor: pointer;
-}
-
-.session-enter-button:disabled {
-    background: transparent;
-    color: #cbd5e1;
-    cursor: not-allowed;
 }
 
 .session-status {
@@ -467,30 +362,6 @@
     background: #f1f5f9;
     color: #94a3b8;
     font-size: 22px;
-}
-
-.session-empty-state h2 {
-    margin: 13px 0 0;
-    color: #334155;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.session-empty-state p {
-    margin: 5px 0 0;
-    color: #64748b;
-    font-size: 13px;
-}
-
-/* Pagination */
-
-.session-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 16px;
-    border-top: 1px solid #e2e8f0;
 }
 
 .session-pagination > button,
@@ -585,7 +456,7 @@
     display: none !important;
 }
 
-
+/* ===== SESSIONS FINAL STYLES ===== */
 /* Match the spacing and colour palette of the existing board pages */
 
 .session-manager-page {
@@ -607,12 +478,22 @@
 }
 
 .session-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
     color: #1354c6;
     background: #eff5ff;
 }
 
 /* Main card */
 .session-manager-card {
+    overflow: visible;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
     margin-top: 24px;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
@@ -668,6 +549,10 @@
 }
 
 .session-scheduler {
+    margin: 0 20px 18px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
     border-radius: 10px;
 }
 
@@ -682,35 +567,42 @@
 
 /* Active board filter */
 .session-active-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 20px 12px;
+    padding: 5px 8px 5px 12px;
+    border-radius: 30px;
+    font-size: 13px;
     border-color: #bed5f8;
     color: #1354c6;
     background: #eff5ff;
 }
 
-/* Sessions table */
-.session-table {
-    color: #475569;
-}
-
 .session-table thead {
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
     background: #f8fafc;
 }
 
 .session-table th {
+    padding: 13px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
     color: #64748b;
 }
 
 .session-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
     border-color: #e2e8f0;
 }
 
 .session-title-cell {
     color: #0b2e5c;
-}
-
-/* Enter session button */
-.session-enter-button {
-    color: #1354c6;
 }
 
 .session-enter-button:hover:not(:disabled) {
@@ -719,34 +611,22 @@
 }
 
 .session-enter-button:disabled {
+    background: transparent;
+    cursor: not-allowed;
     color: #94a3b8;
-}
-
-/* Status labels */
-.session-status.status-live {
-    color: #047857;
-    background: #d1fae5;
-}
-
-.session-status.status-scheduled {
-    color: #1354c6;
-    background: #eff5ff;
-}
-
-.session-status.status-live .session-status-dot {
-    background: #10b981;
-}
-
-.session-status.status-scheduled .session-status-dot {
-    background: #2f70de;
 }
 
 /* Empty state and pagination */
 .session-empty-state h2 {
+    margin: 13px 0 0;
+    font-size: 14px;
+    font-weight: 600;
     color: #0b2e5c;
 }
 
 .session-empty-state p {
+    margin: 5px 0 0;
+    font-size: 13px;
     color: #64748b;
 }
 
@@ -784,6 +664,8 @@
 
 /* Enter arrow: no button background or highlighting */
 .session-enter-button {
+    width: 31px;
+    height: 31px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -822,6 +704,11 @@
 }
 
 .session-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+    color: #475569;
     min-width: 900px;
 }
 

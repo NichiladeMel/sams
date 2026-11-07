@@ -1,8 +1,3 @@
-
-/* =========================================
-   Notifications Page
-   ========================================= */
-
 .notifications-page {
     width: 100%;
     min-width: 0;
@@ -355,10 +350,6 @@
     font-size: 13px;
     line-height: 1.6;
 }
-
-/* =========================================
-   Responsive layout
-   ========================================= */
 
 @media (max-width: 1023px) {
     .notifications-page {

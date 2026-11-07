@@ -1,6 +1,4 @@
-
 /* Reuse the Notifications page design inside My Boards */
-
 .board-announcements-page {
     width: 100%;
     min-width: 0;
@@ -12,10 +10,6 @@
 }
 
 .board-announcements-page .board-toolbar {
-    margin-bottom: 20px;
-}
-
-.board-announcements-page #announcement-composer:not([hidden]) {
     margin-bottom: 20px;
 }
 
@@ -75,29 +69,11 @@
 }
 
 /* Composer spacing inside right panel */
-.board-announcements-page #announcement-composer:not([hidden]) {
-    margin: 0;
-    padding: 16px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
 .board-announcements-page #announcement-composer[hidden] {
     display: none !important;
 }
 
-
 /* Announcement composer inside detail panel */
-
-.board-announcements-page #announcement-composer {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-}
-
-.board-announcements-page #announcement-composer:not([hidden]) {
-    display: block;
-}
-
 .board-announcements-page #announcement-composer input,
 .board-announcements-page #announcement-composer textarea,
 .board-announcements-page #announcement-composer select {
@@ -138,7 +114,6 @@
 /* Remove the extra tile surrounding the announcement form */
 .board-announcements-page #announcement-composer .board-inline-form {
     background: transparent;
-    background-color: transparent;
     border: none;
     border-radius: 0;
     box-shadow: none;
