@@ -1,0 +1,134 @@
+/* Reuse the Notifications page design inside My Boards */
+.board-announcements-page {
+    width: 100%;
+    min-width: 0;
+}
+
+.board-announcements-layout {
+    width: 100%;
+    margin-top: 0;
+}
+
+.board-announcements-page .board-toolbar {
+    margin-bottom: 20px;
+}
+
+.board-announcements-page .notifications-list-panel,
+.board-announcements-page .notifications-detail-panel {
+    min-width: 0;
+}
+
+.board-announcements-page .notifications-list-link {
+    padding: 12px 16px;
+}
+
+.board-announcements-page .notifications-list-item.is-selected
+.notifications-list-link {
+    background: #eff5ff;
+    box-shadow: inset 3px 0 #1354c6;
+}
+
+.board-announcements-page .notifications-list-item[hidden],
+.board-announcements-page [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 767px) {
+    .board-announcements-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* New announcement button inside right panel */
+
+.board-announcement-panel-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.board-new-announcement-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-height: 32px;
+    padding: 6px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.board-new-announcement-button svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Composer spacing inside right panel */
+.board-announcements-page #announcement-composer[hidden] {
+    display: none !important;
+}
+
+/* Announcement composer inside detail panel */
+.board-announcements-page #announcement-composer input,
+.board-announcements-page #announcement-composer textarea,
+.board-announcements-page #announcement-composer select {
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+
+/* Switchable right panel content */
+
+.board-announcements-page #announcement-detail-content,
+.board-announcements-page #announcement-composer {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.board-announcements-page #announcement-detail-content[hidden],
+.board-announcements-page #announcement-composer[hidden] {
+    display: none !important;
+}
+
+/* Form occupies the detail area */
+.board-announcements-page #announcement-composer:not([hidden]) {
+    display: block;
+    margin: 0;
+    padding: 24px 32px;
+    border-bottom: none;
+}
+
+@media (max-width: 767px) {
+    .board-announcements-page #announcement-composer:not([hidden]) {
+        padding: 20px 18px;
+    }
+}
+
+
+/* Remove the extra tile surrounding the announcement form */
+.board-announcements-page #announcement-composer .board-inline-form {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    max-width: none;
+}
+
+/* Keep the form fields and buttons styled normally */
+.board-announcements-page #announcement-composer .board-form-field {
+    background: transparent;
+}
+
+/* Maintain spacing between fields */
+.board-announcements-page #announcement-composer .board-form-field + .board-form-field {
+    margin-top: 16px;
+}

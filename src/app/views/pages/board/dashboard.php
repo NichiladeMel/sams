@@ -5,13 +5,6 @@
                 <span id="greeting">Good morning</span>,
                 <?= e($officialUser['greetingName']) ?>
             </h1>
-            <p class="welcome-meta">
-                <?= e($officialUser['role']) ?>
-                <span aria-hidden="true">·</span>
-                <?= e($officialUser['school']) ?>
-                <span aria-hidden="true">·</span>
-                <?= e($officialUser['cycle']) ?>
-            </p>
         </section>
 
         <section class="school-notice" role="status">

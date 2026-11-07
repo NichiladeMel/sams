@@ -59,48 +59,6 @@
         });
     }
 
-    /* Member search and role filter */
-
-    var memberSearch = byId('member-search');
-    var memberRole = byId('member-role-filter');
-    var memberRows = Array.prototype.slice.call(
-        document.querySelectorAll('[data-member-row]')
-    );
-    var membersEmpty = byId('members-empty');
-
-    function filterMembers() {
-        if (!memberRows.length) {
-            return;
-        }
-
-        var query = memberSearch ? memberSearch.value.trim().toLowerCase() : '';
-        var role = memberRole ? memberRole.value : 'All';
-        var shown = 0;
-
-        memberRows.forEach(function (row) {
-            var name = row.getAttribute('data-name') || '';
-            var rowRole = row.getAttribute('data-role') || '';
-            var matches = (!query || name.indexOf(query) !== -1) &&
-                (role === 'All' || role === rowRole);
-
-            row.hidden = !matches;
-
-            if (matches) {
-                shown += 1;
-            }
-        });
-
-        setHidden(membersEmpty, shown !== 0);
-    }
-
-    if (memberSearch) {
-        memberSearch.addEventListener('input', filterMembers);
-    }
-
-    if (memberRole) {
-        memberRole.addEventListener('change', filterMembers);
-    }
-
     /* Announcement filtering */
 
     var sourceFilter = byId('announcement-source-filter');
@@ -164,22 +122,9 @@
 
     var announcementForm = byId('announcement-form');
     var announcementPanel = byId('announcement-composer');
-    var announcementTrigger = byId('show-announcement-form');
     var announcementTitle = byId('announcement-title');
     var announcementBody = byId('announcement-body');
     var announcementCounter = byId('announcement-character-count');
-
-    showForm(
-        'show-announcement-form',
-        'announcement-composer',
-        'announcement-title'
-    );
-
-    hideForm(
-        'cancel-announcement',
-        'announcement-composer',
-        'show-announcement-form'
-    );
 
     function updateAnnouncementCounter() {
         if (announcementBody && announcementCounter) {
@@ -230,16 +175,16 @@
         var item = document.createElement('li');
         item.className = 'announcement-list-item';
         item.setAttribute('data-announcement-item', '');
-        item.setAttribute('data-source', 'Board members');
+        item.setAttribute('data-source', 'President');
 
         var article = createElement('article', 'announcement-item');
-        var avatar = createElement('span', 'board-avatar announcement-avatar is-president', 'RJ');
+        var avatar = createElement('span', 'board-avatar announcement-avatar is-president', announcementForm.dataset.authorInitials);
         avatar.setAttribute('aria-hidden', 'true');
 
         var content = createElement('div', 'announcement-content');
         var meta = createElement('div', 'announcement-meta');
 
-        meta.appendChild(createElement('span', 'announcement-author', 'Dr. R. Jayawardena'));
+        meta.appendChild(createElement('span', 'announcement-author', announcementForm.dataset.authorName));
         meta.appendChild(createElement('span', 'announcement-source is-president', 'President'));
         meta.appendChild(createElement('span', '', '·'));
 
@@ -389,14 +334,6 @@
             tbody.insertBefore(row, firstScheduled);
         } else {
             tbody.appendChild(row);
-        }
-
-        var toolbar = document.querySelector('.board-sessions-toolbar p');
-
-        if (toolbar) {
-            var total = tbody.querySelectorAll('tr').length;
-            var upcoming = tbody.querySelectorAll('[data-status="scheduled"]').length;
-            toolbar.textContent = total + ' total · ' + upcoming + ' upcoming';
         }
     }
 

@@ -4,6 +4,9 @@ PW="MaliniPass123"
 curl -s -c /tmp/jar.txt -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
   -d '{"nic":"BOARD_NIC","password":"BOARD_PW","loginType":"official"}' > /dev/null
 
+# curl -s -c /tmp/jar.txt -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
+#  -d '{"nic":"198533344556","password":"MaliniPass123","loginType":"official"}'
+
 norm(){ grep -v -i "^date:" | tr -d '\r'; }
 post(){ curl -s -i -X POST localhost:8080/api/auth/$1 -H 'Content-Type: application/json' ${3:+-b $3} -d "$2" | norm; }
 cmp(){ a=$(post $1 "$3" $5); b=$(post $2 "$4" $5); [ "$a" == "$b" ] && echo "SAME :: $6" || { echo "DIFF :: $6"; diff <(echo "$a") <(echo "$b"); }; }
