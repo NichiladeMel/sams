@@ -12,8 +12,7 @@
 <?php else: ?>
     <div class="board-detail-heading">
         <div>
-            <h1><?= e($board['name']) ?></h1>
-            <p><?= e($board['institution']) ?></p>
+            <h1><?= e($board['name']) ?> - <?= e($board['institution']) ?></h1>
         </div>
     </div>
 

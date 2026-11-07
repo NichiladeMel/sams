@@ -1,0 +1,855 @@
+/* =========================================================
+   SAMS — Session Manager
+   Page-specific styles. The global board layout is unchanged.
+   ========================================================= */
+
+.session-manager-page {
+    width: 100%;
+}
+
+.session-manager-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.session-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.session-manager-card {
+    margin-top: 24px;
+    overflow: visible;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+
+.session-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.session-search {
+    position: relative;
+    display: block;
+    width: min(100%, 290px);
+}
+
+.session-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    color: #94a3b8;
+    font-size: 19px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.session-search input {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px 9px 36px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: #172554;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.session-search input:focus {
+    border-color: #647bb5;
+    box-shadow: 0 0 0 3px rgba(59, 91, 160, .12);
+}
+
+.session-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.session-filter-wrap {
+    position: relative;
+}
+
+.session-filter-button,
+.session-schedule-button {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.session-filter-button {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #334155;
+}
+
+.session-filter-button:hover {
+    background: #f8fafc;
+}
+
+.session-filter-count {
+    display: inline-flex;
+    min-width: 19px;
+    height: 19px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: #294b91;
+    color: #fff;
+    font-size: 11px;
+}
+
+.session-schedule-button {
+    border: 1px solid #294b91;
+    background: #294b91;
+    color: #fff;
+}
+
+.session-schedule-button:hover {
+    background: #203d78;
+}
+
+.session-schedule-button span {
+    font-size: 19px;
+    line-height: 1;
+}
+
+.session-filter-panel {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 260px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+}
+
+.session-filter-panel fieldset {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.session-filter-panel fieldset + fieldset {
+    margin-top: 17px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.session-filter-panel legend {
+    margin-bottom: 8px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.session-filter-panel label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #334155;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.session-filter-panel input {
+    accent-color: #294b91;
+}
+
+#session-clear-filters {
+    margin-top: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #294b91;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.session-active-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 20px 12px;
+    padding: 5px 8px 5px 12px;
+    border-radius: 30px;
+    background: #eff4ff;
+    color: #294b91;
+    font-size: 13px;
+}
+
+.session-active-filter button {
+    display: inline-flex;
+    width: 23px;
+    height: 23px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    font-size: 19px;
+    cursor: pointer;
+}
+
+.session-active-filter button:hover {
+    background: #dce7ff;
+}
+
+/* Scheduling panel */
+
+.session-scheduler {
+    margin: 0 20px 18px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 11px;
+    background: #f8fafc;
+}
+
+.session-scheduler-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.session-scheduler-heading h2 {
+    margin: 0;
+    color: #172554;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.session-scheduler-heading p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+#session-scheduler-close {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+#session-scheduler-close:hover {
+    background: #e2e8f0;
+}
+
+.session-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.session-form-grid label {
+    display: grid;
+    gap: 7px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.session-form-grid input,
+.session-form-grid select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #fff;
+    color: #172554;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.session-form-grid input:focus,
+.session-form-grid select:focus {
+    border-color: #647bb5;
+    outline: 2px solid rgba(59, 91, 160, .12);
+}
+
+.session-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.session-form-actions button {
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.session-cancel-button {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #475569;
+}
+
+.session-save-button {
+    border: 1px solid #294b91;
+    background: #294b91;
+    color: #fff;
+}
+
+/* Sessions table */
+
+.session-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.session-table {
+    width: 100%;
+    min-width: 820px;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.session-table thead {
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.session-table th {
+    padding: 13px 14px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.session-table th:first-child {
+    width: 55px;
+    padding-left: 20px;
+}
+
+.session-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.session-table tbody tr {
+    height: 62px;
+    transition: background .15s;
+}
+
+.session-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.session-table .session-title-cell {
+    color: #172554;
+    font-weight: 600;
+}
+
+.session-table .session-time-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.session-enter-cell {
+    padding-left: 20px !important;
+}
+
+.session-enter-button {
+    display: inline-flex;
+    width: 31px;
+    height: 31px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: #294b91;
+    color: #fff;
+    cursor: pointer;
+}
+
+.session-enter-button:disabled {
+    background: transparent;
+    color: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.session-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.session-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #94a3b8;
+}
+
+.status-live .session-status-dot {
+    background: #10b981;
+}
+
+.status-scheduled .session-status-dot {
+    background: #647bb5;
+}
+
+/* Empty state */
+
+.session-empty-state {
+    padding: 58px 20px;
+    border-top: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.session-empty-icon {
+    display: inline-flex;
+    width: 45px;
+    height: 45px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #94a3b8;
+    font-size: 22px;
+}
+
+.session-empty-state h2 {
+    margin: 13px 0 0;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.session-empty-state p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+/* Pagination */
+
+.session-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.session-pagination > button,
+.session-page-number {
+    min-width: 34px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    background: #fff;
+    color: #475569;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.session-pagination > button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+#session-page-numbers {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.session-page-number[aria-current="page"] {
+    border-color: #294b91;
+    background: #294b91;
+    color: #fff;
+}
+
+/* Accessibility utility */
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+    .session-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .session-search {
+        width: 100%;
+    }
+
+    .session-toolbar-actions {
+        justify-content: space-between;
+    }
+
+    .session-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .session-filter-panel {
+        right: auto;
+        left: 0;
+    }
+
+    .session-scheduler {
+        margin-right: 12px;
+        margin-left: 12px;
+        padding: 14px;
+    }
+}
+
+@media (max-width: 420px) {
+    .session-schedule-button,
+    .session-filter-button {
+        padding-right: 10px;
+        padding-left: 10px;
+        font-size: 12px;
+    }
+
+    .session-pagination {
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* Match the spacing and colour palette of the existing board pages */
+
+.session-manager-page {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+    padding: 32px 40px;
+    color: #1e2333;
+    background: transparent;
+}
+
+/* Page heading */
+.session-manager-heading h1 {
+    color: #0b2e5c;
+}
+
+.session-manager-heading p {
+    color: #64748b;
+}
+
+.session-count {
+    color: #1354c6;
+    background: #eff5ff;
+}
+
+/* Main card */
+.session-manager-card {
+    margin-top: 24px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+}
+
+/* Toolbar and search */
+.session-search input,
+.session-filter-button,
+.session-filter-panel,
+.session-form-grid input,
+.session-form-grid select {
+    border-color: #e2e8f0;
+    color: #0b2e5c;
+    background: #fff;
+}
+
+.session-search input:focus,
+.session-form-grid input:focus,
+.session-form-grid select:focus {
+    border-color: #2f70de;
+    outline: 2px solid rgba(47, 112, 222, 0.12);
+}
+
+.session-filter-button,
+.session-cancel-button {
+    color: #475569;
+}
+
+.session-filter-button:hover,
+.session-cancel-button:hover {
+    background: #f1f5f9;
+}
+
+/* Primary actions: use the existing board blue */
+.session-schedule-button,
+.session-save-button {
+    border-color: #1354c6;
+    color: #fff;
+    background: #1354c6;
+}
+
+.session-schedule-button:hover,
+.session-save-button:hover {
+    background: #0f47a8;
+}
+
+/* Filter panel and scheduler */
+.session-filter-panel,
+.session-scheduler {
+    border-color: #e2e8f0;
+    background: #fff;
+}
+
+.session-scheduler {
+    border-radius: 10px;
+}
+
+.session-scheduler h2 {
+    color: #0b2e5c;
+}
+
+.session-scheduler p,
+.session-filter-panel label {
+    color: #64748b;
+}
+
+/* Active board filter */
+.session-active-filter {
+    border-color: #bed5f8;
+    color: #1354c6;
+    background: #eff5ff;
+}
+
+/* Sessions table */
+.session-table {
+    color: #475569;
+}
+
+.session-table thead {
+    background: #f8fafc;
+}
+
+.session-table th {
+    color: #64748b;
+}
+
+.session-table td {
+    border-color: #e2e8f0;
+}
+
+.session-title-cell {
+    color: #0b2e5c;
+}
+
+/* Enter session button */
+.session-enter-button {
+    color: #1354c6;
+}
+
+.session-enter-button:hover:not(:disabled) {
+    color: #0f47a8;
+    background: #eff5ff;
+}
+
+.session-enter-button:disabled {
+    color: #94a3b8;
+}
+
+/* Status labels */
+.session-status.status-live {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.session-status.status-scheduled {
+    color: #1354c6;
+    background: #eff5ff;
+}
+
+.session-status.status-live .session-status-dot {
+    background: #10b981;
+}
+
+.session-status.status-scheduled .session-status-dot {
+    background: #2f70de;
+}
+
+/* Empty state and pagination */
+.session-empty-state h2 {
+    color: #0b2e5c;
+}
+
+.session-empty-state p {
+    color: #64748b;
+}
+
+.session-pagination button {
+    border-color: #e2e8f0;
+    color: #475569;
+    background: #fff;
+}
+
+.session-pagination button:hover:not(:disabled),
+.session-pagination button.is-active {
+    border-color: #1354c6;
+    color: #fff;
+    background: #1354c6;
+}
+
+.session-pagination button:disabled {
+    color: #94a3b8;
+    background: #f1f5f9;
+}
+
+/* Keep the same responsive page spacing as the other board pages */
+@media (max-width: 1023px) {
+    .session-manager-page {
+        padding: 28px;
+    }
+}
+
+@media (max-width: 640px) {
+    .session-manager-page {
+        padding: 24px 16px;
+    }
+}
+
+
+/* Enter arrow: no button background or highlighting */
+.session-enter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #1354c6;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.session-enter-button:hover,
+.session-enter-button:focus,
+.session-enter-button:active {
+    color: #0f47a8;
+    background: transparent;
+    box-shadow: none;
+}
+
+.session-enter-button:focus-visible {
+    outline: 2px solid #1354c6;
+    outline-offset: 3px;
+}
+
+/* No pagination: display the complete session list */
+.session-pagination {
+    display: none !important;
+}
+
+/* Allow the complete table to be viewed by scrolling */
+.session-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+.session-table {
+    min-width: 900px;
+}
+
+
+/* Scheduled: plain text, no bullet or background */
+.session-status.status-scheduled {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #1354c6;
+    background: transparent;
+}
+
+.session-status.status-scheduled .session-status-dot {
+    display: none;
+}
+
+/* Live now: coloured rounded background, no bullet */
+.session-status.status-live {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    color: #047857;
+    background: #d1fae5;
+}
+
+.session-status.status-live .session-status-dot {
+    display: none;
+}

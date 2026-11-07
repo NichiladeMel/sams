@@ -122,22 +122,9 @@
 
     var announcementForm = byId('announcement-form');
     var announcementPanel = byId('announcement-composer');
-    var announcementTrigger = byId('show-announcement-form');
     var announcementTitle = byId('announcement-title');
     var announcementBody = byId('announcement-body');
     var announcementCounter = byId('announcement-character-count');
-
-    showForm(
-        'show-announcement-form',
-        'announcement-composer',
-        'announcement-title'
-    );
-
-    hideForm(
-        'cancel-announcement',
-        'announcement-composer',
-        'show-announcement-form'
-    );
 
     function updateAnnouncementCounter() {
         if (announcementBody && announcementCounter) {

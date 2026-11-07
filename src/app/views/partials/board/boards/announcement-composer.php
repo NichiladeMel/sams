@@ -40,7 +40,7 @@
     </div>
 
     <div class="board-form-actions">
-        <button class="board-secondary-button" type="button" id="cancel-announcement">
+        <button class="board-secondary-button" data-announcement-cancel type="button" id="cancel-announcement">
             Cancel
         </button>
         <button class="board-primary-button" type="submit" id="submit-announcement">

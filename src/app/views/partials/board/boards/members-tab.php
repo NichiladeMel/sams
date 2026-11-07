@@ -1,6 +1,6 @@
 <div class="board-data-card">
     <div class="board-table-wrap">
-        <table class="board-table">
+        <table class="board-table board-members-table">
             <thead>
                 <tr>
                     <th scope="col">Member</th>

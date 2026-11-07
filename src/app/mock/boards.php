@@ -24,6 +24,8 @@ return [
             ['id' => 'a2', 'title' => 'Verification batch 2', 'date' => '2026-02-14', 'time' => '07:12', 'writer' => 'Mr. A. Fernando', 'status' => 'live', 'reviewed' => 37],
             ['id' => 'a3', 'title' => 'Verification batch 3', 'date' => '2026-02-17', 'time' => '09:00', 'writer' => 'Mrs. S. Perera', 'status' => 'scheduled', 'reviewed' => null],
             ['id' => 'a4', 'title' => 'Verification batch 4', 'date' => '2026-02-21', 'time' => '10:30', 'writer' => 'Mr. A. Fernando', 'status' => 'scheduled', 'reviewed' => null],
+            ['id' => 'a5', 'title' => 'Verification batch 5', 'date' => '2026-02-24', 'time' => '09:00', 'writer' => 'Mr. K. Nadarajah', 'status' => 'scheduled', 'reviewed' => null],
+            ['id' => 'a6', 'title' => 'Verification batch 6', 'date' => '2026-02-26', 'time' => '09:00', 'writer' => 'Mrs. S. Perera', 'status' => 'scheduled', 'reviewed' => null],
         ],
         'assigned' => 156,
         'reviewed' => 89,
@@ -43,6 +45,9 @@ return [
         'sessions' => [
             ['id' => 'b1', 'title' => 'Verification batch 1', 'date' => '2026-02-11', 'time' => '09:00', 'writer' => 'Mr. M. Rizwan', 'status' => 'completed', 'reviewed' => 42],
             ['id' => 'b2', 'title' => 'Verification batch 2', 'date' => '2026-02-19', 'time' => '09:00', 'writer' => 'Mrs. D. Wickramasinghe', 'status' => 'scheduled', 'reviewed' => null],
+            ['id' => 'b3', 'title' => 'Verification batch 3', 'date' => '2026-02-23', 'time' => '09:00', 'writer' => 'Mr. M. Rizwan', 'status' => 'scheduled', 'reviewed' => null],
+            ['id' => 'b4', 'title' => 'Verification batch 4', 'date' => '2026-02-25', 'time' => '10:30', 'writer' => 'Mrs. D. Wickramasinghe', 'status' => 'scheduled', 'reviewed' => null],
+            ['id' => 'b5', 'title' => 'Verification batch 5', 'date' => '2026-02-27', 'time' => '09:00', 'writer' => 'Mr. M. Rizwan', 'status' => 'scheduled', 'reviewed' => null],
         ],
         'assigned' => 98,
         'reviewed' => 42,

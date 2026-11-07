@@ -36,12 +36,12 @@
                 <table class="board-table board-sessions-table">
                     <thead>
                         <tr>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                             <th scope="col">Date</th>
                             <th scope="col">Session</th>
                             <th scope="col">Writer</th>
                             <th scope="col" class="numeric-cell">Reviewed</th>
                             <th scope="col">Status</th>
-                            <th scope="col"><span class="visually-hidden">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody id="sessions-table-body">
@@ -63,6 +63,18 @@
                             $formattedTime = (($hour % 12) ?: 12) . ':' . $minute . ' ' . ($hour >= 12 ? 'PM' : 'AM');
                             ?>
                             <tr data-session-row data-status="<?= e($status) ?>">
+                                <td class="board-session-enter-cell">
+                                    <?php if ($session['status'] === 'live'): ?>
+                                        <button
+                                            type="button"
+                                            class="board-session-enter-button"
+                                            aria-label="<?= e('Enter ' . $session['title']) ?>"
+                                            title="Enter session"
+                                        >
+                                            <?= renderBoardIcon('chevron-right') ?>
+                                        </button>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="session-date-cell">
                                     <strong><?= e($formattedDate) ?></strong>
                                     <span><?= e($formattedTime) ?></span>
@@ -75,13 +87,6 @@
                                         <span class="status-dot"></span>
                                         <?= e($statusLabels[$status] ?? ucfirst($status)) ?>
                                     </span>
-                                </td>
-                                <td>
-                                    <?php if ($status === 'live'): ?>
-                                        <a class="session-enter-link" href="/board/sessions">
-                                            Enter <?= renderBoardIcon('arrow-right', 'icon') ?>
-                                        </a>
-                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

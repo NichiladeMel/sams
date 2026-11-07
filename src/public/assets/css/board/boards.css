@@ -1037,3 +1037,281 @@
         transition: none;
     }
 }
+
+
+/* My Boards — Sessions and Members tables */
+
+.board-sessions-content .board-table-wrap,
+.board-data-card:has(.board-member-cell) .board-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 0;
+}
+
+.board-sessions-table,
+.board-members-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    text-align: left;
+    font-size: 13px;
+}
+
+/* Table header */
+.board-sessions-table thead,
+.board-members-table thead {
+    background: #f8fafc;
+}
+
+.board-sessions-table th,
+.board-members-table th {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    border-radius: 0 !important;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Table rows */
+.board-sessions-table td,
+.board-members-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #e2e8f0;
+    color: #475569;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.board-sessions-table tbody tr:last-child td,
+.board-members-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Subtle row hover */
+.board-sessions-table tbody tr:hover,
+.board-members-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+/* Important values */
+.board-sessions-table .session-title-cell,
+.board-members-table .board-member-name {
+    color: #0b2e5c;
+    font-weight: 600;
+}
+
+/* Session date and time */
+.board-sessions-table .session-date-cell strong {
+    color: #334155;
+}
+
+.board-sessions-table .session-date-cell span {
+    color: #94a3b8;
+}
+
+/* Match the status appearance used in Session Manager */
+
+/* Scheduled: plain text */
+.board-sessions-table .session-status-label.is-scheduled {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #1354c6;
+    background: transparent;
+}
+
+.board-sessions-table .session-status-label.is-scheduled .status-dot {
+    display: none;
+}
+
+/* Live now: rounded green label, no bullet */
+.board-sessions-table .session-status-label.is-live {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    color: #047857;
+    background: #d1fae5;
+}
+
+.board-sessions-table .session-status-label.is-live .status-dot {
+    display: none;
+}
+
+/* Completed: neutral text */
+.board-sessions-table .session-status-label.is-completed {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #64748b;
+    background: transparent;
+}
+
+.board-sessions-table .session-status-label.is-completed .status-dot {
+    display: none;
+}
+
+/* Responsive table scrolling */
+@media (max-width: 767px) {
+    .board-sessions-table {
+        min-width: 760px;
+    }
+
+    .board-members-table {
+        min-width: 420px;
+    }
+}
+
+
+/* Board Sessions — arrow-only Enter action */
+
+.board-sessions-table .board-session-enter-cell {
+    width: 48px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.board-sessions-table .board-session-enter-button,
+.board-sessions-table .board-session-enter-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #1354c6;
+    background: transparent;
+    box-shadow: none;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.board-sessions-table .board-session-enter-button:hover,
+.board-sessions-table .board-session-enter-link:hover {
+    color: #0f47a8;
+    background: transparent;
+    box-shadow: none;
+}
+
+.board-sessions-table .board-session-enter-button svg,
+.board-sessions-table .board-session-enter-link svg {
+    width: 18px;
+    height: 18px;
+}
+
+.board-sessions-table .board-session-enter-button:focus-visible,
+.board-sessions-table .board-session-enter-link:focus-visible {
+    outline: 2px solid #1354c6;
+    outline-offset: 3px;
+}
+
+/* Leftmost Enter Session column */
+.board-sessions-table th.board-session-enter-cell,
+.board-sessions-table td.board-session-enter-cell {
+    width: 48px;
+    min-width: 48px;
+    padding-left: 16px;
+    padding-right: 8px;
+    text-align: center;
+}
+
+
+/* Match the Session Manager's arrow column */
+
+.board-sessions-table th.board-session-enter-cell,
+.board-sessions-table td.board-session-enter-cell {
+    width: 48px;
+    min-width: 48px;
+    max-width: 48px;
+    padding: 16px 12px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Arrow-only action */
+.board-sessions-table .board-session-enter-button,
+.board-sessions-table .board-session-enter-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #1354c6;
+    background: transparent;
+    box-shadow: none;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.board-sessions-table .board-session-enter-button svg,
+.board-sessions-table .board-session-enter-link svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+/* No background highlighting */
+.board-sessions-table .board-session-enter-button:hover,
+.board-sessions-table .board-session-enter-link:hover {
+    color: #0f47a8;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Keep the session title aligned after the arrow column */
+.board-sessions-table th:nth-child(2),
+.board-sessions-table td:nth-child(2) {
+    padding-left: 12px;
+}
+
+
+/* Remove scrollbar from board tab navigation */
+
+.board-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+    height: auto;
+    max-height: none;
+}
+
+.board-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+/* Keep tab labels fully visible */
+.board-tabs a,
+.board-tabs button {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+
+/* Hide descriptive text directly beneath page headings */
+
+.board-page-heading > div > p,
+.session-manager-heading > div > p,
+.notifications-page-heading > div > p {
+    display: none;
+}
+
+/* Remove spacing left by hidden descriptions */
+.board-page-heading,
+.session-manager-heading,
+.notifications-page-heading {
+    margin-top: 0;
+}
+
+.board-page-heading h1,
+.session-manager-heading h1,
+.notifications-page-heading h1 {
+    margin-bottom: 0;
+}

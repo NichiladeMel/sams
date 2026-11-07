@@ -132,7 +132,7 @@ class BoardController {
         }
 
         $allowedTabs = ['announcements', 'sessions', 'members'];
-        $tab = (string) ($_GET['tab'] ?? 'announcements');
+        $tab = (string) ($_GET['tab'] ?? 'sessions');
         if (!in_array($tab, $allowedTabs, true)) {
             $tab = 'announcements';
         }
@@ -168,8 +168,15 @@ class BoardController {
             'tab'                 => $tab,
             'announcements'       => $announcements,
             'unreadAnnouncements' => $unreadAnnouncements,
-            'styles'              => ['/assets/css/board/boards.css'],
-            'scripts'             => ['/assets/js/board/boards.js'],
+            'styles' => [
+                '/assets/css/board/boards.css',
+                '/assets/css/board/notifications.css',
+                '/assets/css/board/board-announcements.css',
+            ],
+            'scripts' => [
+                '/assets/js/board/boards.js',
+                '/assets/js/board/board-announcements.js',
+            ],
         ] + $extra, 'board');
     }
 
@@ -192,8 +199,46 @@ class BoardController {
         ];
     }
 
-        public function sessions(array $params): void {
-        $this->comingSoon('Session Manager', '/board/sessions');
+    public function sessions(array $params): void {
+        $user = Auth::requireRole('board_member');
+
+        $boards = require __DIR__ . '/../../mock/boards.php';
+
+        $sessions = [];
+
+        foreach ($boards as $board) {
+            foreach ($board['sessions'] as $session) {
+                // The Session Manager page displays live and upcoming sessions.
+                if ($session['status'] === 'completed') {
+                    continue;
+                }
+
+                $sessions[] = array_merge($session, [
+                    'boardId'   => $board['id'],
+                    'boardName' => $board['name'],
+                ]);
+            }
+        }
+
+        // Live sessions first, followed by scheduled sessions in date order.
+        usort($sessions, static function (array $a, array $b): int {
+            if ($a['status'] !== $b['status']) {
+                return $a['status'] === 'live' ? -1 : 1;
+            }
+
+            return strcmp($a['date'] . $a['time'], $b['date'] . $b['time']);
+        });
+
+        View::render('board/sessions', [
+            'title'        => 'Session Manager',
+            'pageTitle'    => 'Session Manager',
+            'currentPath'  => '/board/sessions',
+            'officialUser' => $this->official($user),
+            'sessions'     => $sessions,
+            'boards'       => $boards,
+            'styles'       => ['/assets/css/board/sessions.css'],
+            'scripts'      => ['/assets/js/board/sessions.js'],
+        ], 'board');
     }
 
     public function notifications(array $params): void {
@@ -222,8 +267,14 @@ class BoardController {
             'currentPath'   => '/board/notifications',
             'officialUser'  => $this->official($user),
             'announcements' => $notifications,
-            'styles'        => ['/assets/css/board/boards.css'],
-            'scripts'       => ['/assets/js/board/boards.js'],
+            'styles'        => [
+                '/assets/css/board/boards.css',
+                '/assets/css/board/notifications.css',
+            ],
+            'scripts'       => [
+                '/assets/js/board/boards.js',
+                '/assets/js/board/notifications.js',
+            ],
         ], 'board');
     }
 
