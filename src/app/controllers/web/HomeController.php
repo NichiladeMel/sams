@@ -16,14 +16,17 @@ class HomeController {
         ]);
     }
 
-    public function schools(array $params): void {
-        View::render('public/coming-soon', [
-            'title'   => 'Schools | SAMS',
-            'heading' => 'Schools',
-            'styles'  => [
+    public function schools(array $params): void
+    {
+        View::render('public/schools', [
+            'title' => 'Schools | SAMS',
+            'styles' => [
                 '/assets/css/base/variables.css',
                 '/assets/css/base/reset.css',
                 '/assets/css/utilities/layout.css',
+                '/assets/css/components/buttons.css',
+                '/assets/css/pages/index.css',
+                '/assets/css/pages/schools.css',
             ],
         ]);
     }
