@@ -13,6 +13,7 @@ declare(strict_types=1);
   <link rel="stylesheet" href="/assets/css/base/reset.css">
   <link rel="stylesheet" href="/assets/css/applicant/layout.css">
   <link rel="stylesheet" href="/assets/css/applicant/dashboard.css">
+  <script src="/assets/js/applicant/navigation.js" defer></script>
   <script src="/assets/js/applicant/dashboard.js" defer></script>
 </head>
 <body class="applicant-app"
