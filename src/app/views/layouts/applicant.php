@@ -11,6 +11,7 @@ declare(strict_types=1);
   <title><?= e($pageTitle ?? 'Applicant') ?> | SAMS Applicant Portal</title>
   <link rel="stylesheet" href="/assets/css/base/variables.css">
   <link rel="stylesheet" href="/assets/css/base/reset.css">
+  <link rel="stylesheet" href="/assets/css/applicant/layout.css">
 </head>
 <body class="applicant-app"
       data-api-dashboard="/api/applicant/dashboard-v2"
