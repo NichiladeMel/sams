@@ -298,7 +298,7 @@
     target.append(profile,tabs,panels);target.setAttribute('aria-busy','false');
   }
   async function loadDetails() {
-    const id = new URLSearchParams(window.location.search).get('id');
+    const id = document.body.dataset.schoolId;
     if (!validId(id)) {
       $('schoolDetailsContent').replaceChildren(make('p','schools-empty','Invalid school ID. Return to Schools and select a school.'));
       $('schoolDetailsContent').setAttribute('aria-busy','false');
