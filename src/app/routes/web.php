@@ -8,6 +8,7 @@ return [
     ['GET', '/applicant/dashboard', 'ApplicantController', 'dashboard'],
     ['GET', '/applicant/children', 'ApplicantController', 'children'],
     ['GET', '/applicant/schools', 'ApplicantController', 'schools'],
+    ['GET', '/applicant/schools/{id}', 'ApplicantController', 'schoolDetails'],
     ['GET', '/applicant/children/add', 'ApplicantController', 'addChild'],
     ['GET', '/applicant/children/{id}/edit', 'ApplicantController', 'editChild'],
     ['GET', '/applicant/children/{id}', 'ApplicantController', 'childDetails'],

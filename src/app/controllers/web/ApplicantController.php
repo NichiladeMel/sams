@@ -9,6 +9,19 @@ final class ApplicantController
         $this->renderSchoolPage('applicant/schools', 'Schools', 'schools');
     }
 
+    public function schoolDetails(array $params): void
+    {
+        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+        if ($id === false || $id === null) {
+            http_response_code(404);
+            echo 'School not found.';
+            return;
+        }
+        $this->renderSchoolPage('applicant/school-details', 'School Details', 'school-details', (int) $id);
+    }
+
     private function renderSchoolPage(string $page, string $title, string $kind, ?int $id = null): void
     {
         Auth::requireRole('applicant');
