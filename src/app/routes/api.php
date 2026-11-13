@@ -1,5 +1,6 @@
 <?php
 return [
+    ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
     ['POST', '/api/auth/login', 'AuthApiController', 'login'],
     ['POST', '/api/auth/register', 'AuthApiController', 'register'],
     ['POST', '/api/auth/logout', 'AuthApiController', 'logout'],
