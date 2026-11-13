@@ -1,0 +1,97 @@
+/* SAMS Applicant Schools — approved 03/29 mockup adapted to real schema. */
+.applicant-app .dashboard-main {padding-top:23px;}
+.schools-heading{margin:0 4px 20px;}
+.schools-heading h1{font-size:clamp(27px,2.7vw,36px);line-height:1.2;letter-spacing:-.75px;color:#0b193b;font-weight:800;}
+.schools-heading p{color:#465979;font-size:15px;margin-top:4px;}
+.schools-hero{background:linear-gradient(110deg,#e4f1ff,#c5defb 65%,#a9d1fc);border:1px solid #b9d4f8;box-shadow:var(--ap-shadow);border-radius:13px;display:flex;align-items:center;gap:22px;min-height:113px;padding:20px 28px;overflow:hidden;}
+.schools-hero-icon{flex:0 0 64px;width:64px;height:64px;background:#fff;border-radius:14px;display:grid;place-items:center;color:#0863d4;}
+.schools-hero-icon .icon{width:35px;height:35px;}
+.schools-hero h2{font-size:24px;font-weight:800;color:#0b234a;}
+.schools-hero p{color:#26476e;margin-top:4px;font-size:14px;max-width:670px;}
+.schools-hero img{width:245px;max-height:105px;object-fit:contain;align-self:flex-end;margin-left:auto;margin-bottom:-23px;}
+.schools-filters{display:grid;grid-template-columns:minmax(220px,2.4fr) minmax(154px,1.05fr) minmax(154px,1.07fr) auto auto;gap:12px;align-items:center;margin:24px 0 25px;}
+.schools-input{position:relative;display:block;min-width:0;}
+.schools-input>svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#3e5c8a;width:21px;height:21px;pointer-events:none;}
+.schools-filters input,.schools-filters select{width:100%;min-width:0;height:47px;background:white;border:1px solid #ccdaed;border-radius:9px;color:#263c5c;font:inherit;font-size:14px;padding:10px 12px;}
+.schools-filters input{padding-left:45px;}
+.schools-filters input:focus,.schools-filters select:focus{outline:2px solid #7bb4f8;outline-offset:1px;}
+.schools-filters .btn{height:47px;padding:10px 17px;white-space:nowrap;}
+.schools-search-btn .icon{width:18px;height:18px;}
+.schools-error{background:#fff1ee;color:#862f24;border:1px solid #f2beb8;padding:15px;border-radius:10px;margin:15px 0;display:flex;justify-content:space-between;gap:12px;align-items:center;}
+.schools-error[hidden]{display:none;}
+.schools-toolbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:15px;}
+.schools-toolbar>p{color:#233e68;font-size:14px;font-weight:650;}
+.schools-switcher{display:flex;gap:6px;align-items:center;font-size:14px;color:#263c62;}
+.schools-switcher>span{margin-right:6px;font-weight:700;}
+.schools-mode{border:1px solid #cbd9ec;color:#263b5c;border-radius:9px;background:#fff;padding:9px 13px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:7px;min-height:41px;}
+.schools-mode .icon{width:17px;height:17px;}
+.schools-mode.is-active{background:#0963d9;border-color:#0963d9;color:#fff;}
+.schools-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;}
+.schools-card,.schools-list-item{border:1px solid #dce5f2;border-radius:13px;background:#fff;box-shadow:var(--ap-shadow);padding:20px;min-width:0;}
+.schools-card{display:flex;flex-direction:column;min-height:215px;}
+.schools-card-head{display:flex;gap:13px;align-items:flex-start;}
+.schools-card-icon{flex-shrink:0;width:56px;height:56px;border-radius:12px;display:grid;place-items:center;color:#0765cc;background:linear-gradient(140deg,#e2efff,#f0f6ff);}
+.schools-card-icon .icon{width:32px;height:32px;}
+.schools-card-title{font-weight:800;font-size:16px;line-height:1.34;color:#091b41;overflow-wrap:anywhere;}
+.schools-card-address{display:flex;align-items:flex-start;gap:6px;font-size:12.5px;color:#526a90;margin-top:6px;overflow-wrap:anywhere;}
+.schools-card-address .icon{width:15px;height:15px;margin-top:1px;}
+.schools-card-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+.schools-chip{display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:750;color:#1657a7;background:#eaf3ff;max-width:100%;overflow-wrap:anywhere;}
+.schools-chip.open{background:#e5f6ec;color:#087744;}
+.schools-chip.upcoming{background:#fff4db;color:#805707;}
+.schools-chip.closed{background:#eff3fa;color:#566985;}
+.schools-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #e4ebf5;margin-top:auto;padding-top:15px;color:#4c6180;font-size:12px;}
+.schools-detail-link{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;border:1px solid #c6dcf8;border-radius:9px;background:#f8fbff;color:#075dd0;padding:9px 12px;font-size:13px;font-weight:800;text-decoration:none;}
+.schools-detail-link:hover{background:#eaf4ff;}
+.schools-results.is-list{grid-template-columns:1fr;gap:11px;}
+.schools-list-item{display:flex;align-items:center;gap:16px;padding:14px 20px;}
+.schools-list-item .schools-card-icon{width:50px;height:50px;}
+.schools-list-item .schools-list-body{min-width:0;flex:1;}
+.schools-list-item .schools-card-meta{margin-top:7px;}
+.schools-empty{grid-column:1/-1;background:#fff;border:1px dashed #bbd0ed;border-radius:13px;color:#536c8f;text-align:center;padding:55px 22px;font-size:15px;}
+.schools-pagination{display:flex;justify-content:center;align-items:center;gap:11px;margin:24px 0;}
+.schools-pagination[hidden]{display:none;}
+.schools-page-number{display:inline-block;padding:9px 14px;border:1px solid #bad5f9;color:#0757b7;background:#eaf3ff;border-radius:9px;font-size:13px;font-weight:800;}
+.schools-pagination button:disabled{opacity:.48;cursor:not-allowed;}
+.schools-note{display:flex;align-items:start;gap:10px;margin:24px 2px 0;border:1px solid #cfdef4;background:#edf5ff;color:#345174;padding:14px 16px;border-radius:11px;font-size:12.5px;line-height:1.6;}
+.schools-note .icon{width:20px;height:20px;flex:none;color:#0862d2;}
+.schools-crumb{display:flex;gap:9px;color:#5d7090;align-items:center;font-size:13px;margin:0 4px 18px;}
+.schools-crumb a{font-weight:700;color:#0962ce;text-decoration:none;}
+.schools-profile{display:flex;align-items:center;gap:22px;padding:24px;margin-bottom:18px;border:1px solid #dce5f2;background:white;border-radius:14px;box-shadow:var(--ap-shadow);}
+.schools-profile-art{width:182px;height:125px;flex:0 0 182px;border-radius:13px;background:linear-gradient(145deg,#d7eaff,#ebf5ff);display:grid;place-items:center;}
+.schools-profile-art .icon{color:#0a63c5;width:78px;height:78px;stroke-width:1.2;}
+.schools-profile-main{flex:1;min-width:0;}
+.schools-profile-main h2{font-size:clamp(22px,2.3vw,31px);font-weight:800;color:#0a1940;line-height:1.23;overflow-wrap:anywhere;}
+.schools-profile-main>p{font-size:14px;color:#395473;margin-top:8px;overflow-wrap:anywhere;}
+.schools-profile-pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px;}
+.schools-tabs{display:flex;gap:7px;margin:0 0 17px;border-bottom:1px solid #d8e4f3;overflow-x:auto;}
+.schools-tab{display:inline-flex;align-items:center;gap:8px;padding:13px 17px;white-space:nowrap;border:0;border-bottom:3px solid transparent;background:none;color:#263d63;font-size:14px;font-weight:800;}
+.schools-tab[aria-selected="true"]{color:#075cce;border-bottom-color:#075cce;}
+.schools-tab .icon{width:19px;height:19px;}
+.schools-panel[hidden]{display:none;}
+.schools-detail-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(270px,1fr);gap:18px;align-items:start;}
+.schools-detail-col{display:grid;gap:17px;min-width:0;}
+.schools-panel-card{border:1px solid #dce6f3;border-radius:13px;box-shadow:var(--ap-shadow);background:#fff;padding:23px 25px;min-width:0;}
+.schools-panel-card h3{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#0a2049;margin-bottom:12px;}
+.schools-panel-card h3 .icon{width:23px;height:23px;color:#0661d0;}
+.schools-panel-card p{font-size:14px;color:#425978;line-height:1.6;overflow-wrap:anywhere;}
+.schools-info-list{display:grid;gap:0;}
+.schools-info-row{display:grid;grid-template-columns:minmax(115px,32%) minmax(0,1fr);gap:15px;padding:10px 12px;font-size:14px;line-height:1.5;}
+.schools-info-row:nth-child(odd){background:#f0f5fc;border-radius:7px;}
+.schools-info-row dt{font-weight:650;color:#344f75;}
+.schools-info-row dd{font-weight:730;overflow-wrap:anywhere;color:#102b57;}
+.schools-info-row dd a{color:#0a5ac5;text-decoration:underline;}
+.schools-rounds{display:grid;gap:12px;}
+.schools-round{border:1px solid #dfe7f3;border-radius:10px;padding:14px;background:#fbfdff;}
+.schools-round-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.schools-round-top strong{color:#0a254c;font-size:15px;}
+.schools-round-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px;font-size:13px;color:#435977;}
+.schools-round-info dt{color:#617698;font-size:12px;}
+.schools-round-info dd{font-weight:700;color:#172e53;}
+.schools-callout{border:1px solid #d1e3fc;background:#eef5ff;border-radius:10px;padding:12px 14px;margin-top:16px;font-size:13px;line-height:1.6;color:#244d85;}
+.schools-back{margin-top:22px;padding:12px 20px;}
+@media (max-width:1260px){.schools-results{grid-template-columns:repeat(2,minmax(0,1fr));}.schools-filters{grid-template-columns:minmax(240px,2fr) repeat(2,minmax(145px,1fr));}.schools-filters .btn{width:100%;}}
+@media (max-width:1050px){.schools-detail-grid{grid-template-columns:1fr;}}
+@media (max-width:720px){.schools-hero{padding:18px;}.schools-hero img{display:none;}.schools-results{grid-template-columns:1fr;}.schools-filters{grid-template-columns:1fr 1fr;}.schools-input{grid-column:1/-1;}.schools-toolbar{align-items:flex-start;}.schools-profile{flex-direction:column;align-items:stretch;}.schools-profile-art{width:100%;flex:0 0 110px;}.schools-profile-art .icon{width:65px;height:65px;}}
+@media (max-width:480px){.schools-filters{grid-template-columns:1fr;}.schools-filters .schools-input{grid-column:auto;}.schools-hero-icon{width:49px;height:49px;flex-basis:49px;}.schools-hero-icon .icon{width:26px;height:26px;}.schools-hero{gap:12px;}.schools-hero h2{font-size:20px;}.schools-toolbar{gap:10px;flex-wrap:wrap;}.schools-switcher{width:100%;justify-content:flex-end;}.schools-mode{min-height:38px;padding:7px 10px;}.schools-profile{padding:16px;}.schools-panel-card{padding:17px;}.schools-info-row{grid-template-columns:minmax(95px,33%) minmax(0,1fr);gap:6px;}.schools-round-info{grid-template-columns:1fr;}.schools-list-item{flex-wrap:wrap;}.schools-list-item .schools-detail-link{margin-left:auto;}}
+@media (prefers-reduced-motion:reduce){.schools-mode,.schools-detail-link{transition:none;}}
