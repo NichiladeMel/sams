@@ -24,6 +24,7 @@ declare(strict_types=1);
       data-applicant-view="<?= e($viewKind ?? 'dashboard') ?>"
       data-api-children="/api/applicant/children-v2"
       data-api-dashboard="/api/applicant/dashboard-v2"
+      data-api-institutions="/api/applicant/institutions-v2"
       data-api-logout="/api/auth/logout"
       data-login-url="/login">
   <a class="skip-link" href="#dashboard-main">Skip to main content</a>
