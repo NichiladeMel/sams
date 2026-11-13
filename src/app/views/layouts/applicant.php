@@ -12,6 +12,7 @@ declare(strict_types=1);
   <link rel="stylesheet" href="/assets/css/base/variables.css">
   <link rel="stylesheet" href="/assets/css/base/reset.css">
   <link rel="stylesheet" href="/assets/css/applicant/layout.css">
+  <link rel="stylesheet" href="/assets/css/applicant/dashboard.css">
 </head>
 <body class="applicant-app"
       data-api-dashboard="/api/applicant/dashboard-v2"
