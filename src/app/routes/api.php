@@ -2,6 +2,7 @@
 return [
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
     ['GET', '/api/applicant/children-v2', 'ApplicantChildApiController', 'children'],
+    ['GET', '/api/applicant/institutions-v2', 'ApplicantInstitutionApiController', 'institutions'],
     ['POST', '/api/applicant/children-v2', 'ApplicantChildApiController', 'manageChild'],
     ['POST', '/api/auth/login', 'AuthApiController', 'login'],
     ['POST', '/api/auth/register', 'AuthApiController', 'register'],
