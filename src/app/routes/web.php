@@ -7,6 +7,7 @@ return [
     ['GET', '/forgot-password', 'AuthController', 'showForgotPassword'],
     ['GET', '/applicant/dashboard', 'ApplicantController', 'dashboard'],
     ['GET', '/applicant/children', 'ApplicantController', 'children'],
+    ['GET', '/applicant/children/add', 'ApplicantController', 'addChild'],
     ['GET', '/board/dashboard', 'BoardController', 'dashboard'],
     ['GET', '/board/boards', 'BoardController', 'index'],
     ['GET', '/board/boards/{id}', 'BoardController', 'show'],
