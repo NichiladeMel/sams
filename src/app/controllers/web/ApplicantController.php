@@ -4,6 +4,25 @@ declare(strict_types=1);
 /** Applicant HTML pages. Database reads belong to the API model. */
 final class ApplicantController
 {
+    public function schools(array $params): void
+    {
+        $this->renderSchoolPage('applicant/schools', 'Schools', 'schools');
+    }
+
+    private function renderSchoolPage(string $page, string $title, string $kind, ?int $id = null): void
+    {
+        Auth::requireRole('applicant');
+
+        View::render($page, [
+            'pageTitle' => $title,
+            'viewKind' => $kind,
+            'schoolId' => $id,
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/schools.css'],
+            'scripts' => ['/assets/js/applicant/schools.js'],
+        ], 'applicant');
+    }
+
     public function children(array $params): void
     {
         $this->renderChildrenPage('applicant/children', 'My Children', 'children');
