@@ -12,11 +12,17 @@ declare(strict_types=1);
   <link rel="stylesheet" href="/assets/css/base/variables.css">
   <link rel="stylesheet" href="/assets/css/base/reset.css">
   <link rel="stylesheet" href="/assets/css/applicant/layout.css">
-  <link rel="stylesheet" href="/assets/css/applicant/dashboard.css">
+  <?php foreach ($styles ?? ['/assets/css/applicant/dashboard.css'] as $href): ?>
+  <link rel="stylesheet" href="<?= e($href) ?>">
+  <?php endforeach; ?>
   <script src="/assets/js/applicant/navigation.js" defer></script>
-  <script src="/assets/js/applicant/dashboard.js" defer></script>
+  <?php foreach ($scripts ?? ['/assets/js/applicant/dashboard.js'] as $src): ?>
+  <script src="<?= e($src) ?>" defer></script>
+  <?php endforeach; ?>
 </head>
 <body class="applicant-app"
+      data-applicant-view="<?= e($viewKind ?? 'dashboard') ?>"
+      data-api-children="/api/applicant/children-v2"
       data-api-dashboard="/api/applicant/dashboard-v2"
       data-api-logout="/api/auth/logout"
       data-login-url="/login">
@@ -32,6 +38,7 @@ declare(strict_types=1);
   </div>
   <div class="mobile-backdrop" id="sidebarBackdrop" hidden></div>
   <div class="toast-region" aria-live="polite" aria-atomic="true" id="toastRegion"></div>
+  <?php if (($viewKind ?? 'dashboard') === 'dashboard'): ?>
   <dialog id="applicationDialog" class="application-dialog" aria-labelledby="applicationDialogTitle">
     <div class="dialog-heading">
       <div><p class="eyebrow">APPLICATION OVERVIEW</p><h2 id="applicationDialogTitle">Application details</h2></div>
@@ -43,5 +50,6 @@ declare(strict_types=1);
     <p class="dialog-note">Full application editing is being migrated into MVC.</p>
     <div class="dialog-footer"><button type="button" class="btn btn-primary" data-close-dialog>Close</button></div>
   </dialog>
+  <?php endif; ?>
 </body>
 </html>

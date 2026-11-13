@@ -116,7 +116,7 @@
     }
     for (const child of children.slice(0, 4)) {
       const item = node('a', 'child-card');
-      item.href = `/applicant/child-details?id=${encodeURIComponent(child.id)}`;
+      item.href = `/applicant/children/${encodeURIComponent(child.id)}`;
       item.dataset.notReady = 'Child details';
       const symbol = node('span', 'child-icon');
       symbol.append(icon('user-round'));

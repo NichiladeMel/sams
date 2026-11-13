@@ -23,7 +23,7 @@ declare(strict_types=1);
   <article class="summary-card">
     <span class="summary-icon summary-icon-blue"><svg class="icon"><use href="<?= e($iconsHref) ?>users"></use></svg></span>
     <div class="summary-details"><h2>Registered Children</h2><strong id="countChildren" aria-live="polite">—</strong></div>
-    <a class="summary-link" href="/applicant/children" data-not-ready="My Children">Manage Children <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
+    <a class="summary-link" href="/applicant/children">Manage Children <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
   </article>
   <article class="summary-card">
     <span class="summary-icon summary-icon-green"><svg class="icon"><use href="<?= e($iconsHref) ?>file-text"></use></svg></span>
@@ -54,7 +54,7 @@ declare(strict_types=1);
     <section class="dashboard-panel children-panel" id="children-panel" aria-labelledby="childrenTitle">
       <div class="panel-header">
         <div class="panel-heading"><svg class="icon"><use href="<?= e($iconsHref) ?>users"></use></svg><h2 id="childrenTitle">My Children</h2></div>
-        <a class="btn btn-primary btn-add-child" href="/applicant/children/add" data-not-ready="Add Child">Add Child <svg class="icon"><use href="<?= e($iconsHref) ?>plus"></use></svg></a>
+        <a class="btn btn-primary btn-add-child" href="/applicant/children/add">Add Child <svg class="icon"><use href="<?= e($iconsHref) ?>plus"></use></svg></a>
       </div>
       <div id="childrenList" class="children-list" aria-live="polite"><div class="loading-state">Loading children…</div></div>
     </section>
