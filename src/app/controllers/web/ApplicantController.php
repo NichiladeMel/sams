@@ -19,6 +19,11 @@ final class ApplicantController
         $this->renderChildrenPage('applicant/child-form', 'Edit Child', 'child-edit');
     }
 
+    public function childDetails(array $params): void
+    {
+        $this->renderChildrenPage('applicant/child-details', 'Child Details', 'child-details');
+    }
+
     private function renderChildrenPage(string $view, string $title, string $kind): void
     {
         Auth::requireRole('applicant');
