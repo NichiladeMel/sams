@@ -61,6 +61,57 @@ final class ApplicantApplication
         return $applications;
     }
 
+    /** Read one application's summary, only if its child belongs to the logged-in applicant. */
+    public static function detailsForApplicant(int $applicantId, int $applicationId): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT a.application_id, a.created_at, a.submitted_at, a.updated_at,
+                    a.enrolled_institution_id, ar.admission_round_id,
+                    ar.applications_open_date, ar.applications_close_date,
+                    ar.is_admission_round_complete, at.title AS round_name,
+                    c.first_name, c.last_name, c.dob, c.gender, c.birth_certificate_no,
+                    r.code AS religion_code, r.label AS religion_label,
+                    EXISTS (SELECT 1 FROM enrollment e WHERE e.application_id = a.application_id) AS has_enrollment
+             FROM application a
+             INNER JOIN child c ON c.id = a.child_id AND c.is_deleted = FALSE
+             INNER JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+             INNER JOIN admission_round ar ON ar.admission_round_id = a.admission_round_id AND ar.is_deleted = FALSE
+             LEFT JOIN application_template at ON at.id = ar.application_template_id AND at.is_deleted = FALSE
+             LEFT JOIN religion r ON r.code = c.religion
+             WHERE a.application_id = :application_id AND a.is_deleted = FALSE
+             LIMIT 1'
+        );
+        $stmt->execute(['applicant_id' => $applicantId, 'application_id' => $applicationId]);
+        $info = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$info) return null;
+        $gender = $info['gender'] === 'M' ? 'Male' : ($info['gender'] === 'F' ? 'Female' : $info['gender']);
+        return [
+            'summary' => [
+                'application_id' => (int)$info['application_id'],
+                'admission_round_id' => (int)$info['admission_round_id'],
+                'round_name' => (string)($info['round_name'] ?? ''),
+                'status' => self::status($info),
+                'created_at' => $info['created_at'],
+                'submitted_at' => $info['submitted_at'],
+                'updated_at' => $info['updated_at'],
+                'applications_open_date' => $info['applications_open_date'],
+                'applications_close_date' => $info['applications_close_date'],
+            ],
+            'child' => [
+                'first_name' => $info['first_name'],
+                'last_name' => $info['last_name'],
+                'full_name' => trim($info['first_name'] . ' ' . $info['last_name']),
+                'dob' => $info['dob'], 'gender' => $gender,
+                'religion_code' => $info['religion_code'],
+                'religion' => $info['religion_label'],
+                'birth_certificate_no' => $info['birth_certificate_no'],
+            ],
+            'preferences' => [], 'categories' => [],
+            'responses' => ['data_fields' => [], 'document_fields' => []],
+        ];
+    }
+
     private static function status(array $row): string
     {
         if (!$row['submitted_at']) return 'Draft';
