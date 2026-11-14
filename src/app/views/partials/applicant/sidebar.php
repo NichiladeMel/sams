@@ -19,7 +19,7 @@ declare(strict_types=1);
     <div class="nav-separator"></div>
     <a class="nav-item<?= ($viewKind ?? 'dashboard') === 'profile' ? ' is-active' : '' ?>" href="/applicant/profile"<?= ($viewKind ?? 'dashboard') === 'profile' ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= e($iconsHref) ?>user-round"></use></svg><span>My Profile</span></a>
     <a class="nav-item<?= ($viewKind ?? 'dashboard') === 'settings' ? ' is-active' : '' ?>" href="/applicant/settings"<?= ($viewKind ?? 'dashboard') === 'settings' ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= e($iconsHref) ?>settings"></use></svg><span>Settings</span></a>
-    <a class="nav-item" href="/applicant/help" data-not-ready="Help"><svg class="icon"><use href="<?= e($iconsHref) ?>help-circle"></use></svg><span>Help &amp; Support</span></a>
+    <a class="nav-item<?= ($viewKind ?? 'dashboard') === 'help' ? ' is-active' : '' ?>" href="/applicant/help"<?= ($viewKind ?? 'dashboard') === 'help' ? ' aria-current="page"' : '' ?>><svg class="icon"><use href="<?= e($iconsHref) ?>help-circle"></use></svg><span>Help &amp; Support</span></a>
   </nav>
   <div class="sidebar-account">
     <div class="avatar avatar-side" id="sidebarAvatar" aria-hidden="true">PG</div>
