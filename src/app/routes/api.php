@@ -3,6 +3,7 @@ return [
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
     ['GET', '/api/applicant/applications-v2', 'ApplicantApplicationApiController', 'applications'],
     ['GET', '/api/applicant/application-create-v2', 'ApplicantApplicationCreateApiController', 'configuration'],
+    ['POST', '/api/applicant/application-create-v2', 'ApplicantApplicationCreateApiController', 'submit'],
     ['GET', '/api/applicant/applications-v2/{id}', 'ApplicantApplicationApiController', 'details'],
     ['GET', '/api/applicant/applications-v2/{id}/document', 'ApplicantDocumentApiController', 'view'],
     ['GET', '/api/applicant/children-v2', 'ApplicantChildApiController', 'children'],

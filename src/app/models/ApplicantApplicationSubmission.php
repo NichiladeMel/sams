@@ -7,6 +7,8 @@ require_once __DIR__ . '/../core/Database.php';
  * Application creation only. Shared Router/Auth/Database remain unchanged.
  * All submission SQL is intentionally contained in this PDO model.
  */
+final class ApplicantSubmissionError extends RuntimeException {}
+
 final class ApplicantApplicationSubmission
 {
     /** Prefer an open round, then an upcoming one, then the most recently closed. */
