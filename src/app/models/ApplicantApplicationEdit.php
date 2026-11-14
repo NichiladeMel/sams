@@ -275,4 +275,13 @@ private static function writePreferences(PDO $pdo, int $applicationId, array $id
         $insert->execute(['id' => $applicationId, 'school' => $schoolId, 'priority' => $index + 1, 'status' => 'pending']);
     }
 }
+
+/** All category updates are performed under the same transaction. */
+private static function writeCategories(PDO $pdo, int $applicationId, array $ids): void
+{
+    $pdo->prepare('DELETE FROM application_category WHERE application_id = :id')->execute(['id' => $applicationId]);
+    $insert = $pdo->prepare('INSERT INTO application_category (application_id, category_id)
+        VALUES (:application, :category)');
+    foreach ($ids as $categoryId) $insert->execute(['application' => $applicationId, 'category' => $categoryId]);
+}
 }
