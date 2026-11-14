@@ -137,6 +137,32 @@ final class ApplicantApplication
                 'description' => $row['description'], 'score' => $row['score'],
             ];
         }
+        $answers = $pdo->prepare(
+            'SELECT f.field_id, f.field_type, f.label, f.description, f.field_order,
+                    dr.value AS data_value, doc.file_path, doc.mime_type, doc.uploaded_at
+             FROM response res
+             INNER JOIN field f ON f.field_id = res.field_id AND f.is_deleted = FALSE
+             LEFT JOIN data_response dr ON dr.application_id = res.application_id AND dr.field_id = res.field_id
+             LEFT JOIN document_response doc ON doc.application_id = res.application_id AND doc.field_id = res.field_id
+             WHERE res.application_id = :id ORDER BY f.field_order, f.field_id'
+        );
+        $answers->execute(['id' => $applicationId]);
+        foreach ($answers->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            if ($row['field_type'] === 'data') {
+                $result['responses']['data_fields'][] = [
+                    'field_id' => (int)$row['field_id'], 'label' => $row['label'],
+                    'description' => $row['description'], 'value' => $row['data_value'],
+                ];
+            } elseif ($row['field_type'] === 'document') {
+                $hasFile = !empty($row['file_path']);
+                $result['responses']['document_fields'][] = [
+                    'field_id' => (int)$row['field_id'], 'label' => $row['label'],
+                    'description' => $row['description'], 'has_file' => $hasFile,
+                    'mime_type' => $hasFile ? $row['mime_type'] : null,
+                    'uploaded_at' => $hasFile ? $row['uploaded_at'] : null,
+                ];
+            }
+        }
         return $result;
     }
 
