@@ -19,6 +19,28 @@ final class ApplicantController
         ], 'applicant');
     }
 
+    public function applicationEdit(array $params): void
+    {
+        Auth::requireRole('applicant');
+        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || $id === null) {
+            http_response_code(404);
+            echo 'Application not found.';
+            return;
+        }
+        View::render('applicant/application-edit', [
+            'pageTitle' => 'Edit Application',
+            'viewKind' => 'application-edit',
+            'applicationId' => (int)$id,
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => [
+                '/assets/css/applicant/applications.css',
+                '/assets/css/applicant/application-edit.css',
+            ],
+            'scripts' => ['/assets/js/applicant/application-edit.js'],
+        ], 'applicant');
+    }
+
     public function applications(array $params): void
     {
         $this->renderApplicationsPage('applicant/applications', 'My Applications', 'applications');
