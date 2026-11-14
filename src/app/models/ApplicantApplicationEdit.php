@@ -307,4 +307,45 @@ private static function writeAnswers(PDO $pdo, int $applicationId, array $answer
         $upsert->execute(['id' => $applicationId, 'field' => $fieldId, 'value' => $value]);
     }
 }
+
+/** Files live outside public web root; DB holds private relative paths. */
+private static function writeDocuments(PDO $pdo, int $applicationId, array $uploads, array $fields,
+    array &$moved, array &$superseded): void
+{
+    $root = dirname(__DIR__, 2) . '/uploads/applications/' . $applicationId;
+    if ($uploads && !is_dir($root) && !mkdir($root, 0750, true) && !is_dir($root)) {
+        throw new RuntimeException('Unable to prepare private document storage.');
+    }
+    $current = $pdo->prepare('SELECT field_id, file_path FROM document_response
+        WHERE application_id = :id FOR UPDATE');
+    $current->execute(['id' => $applicationId]);
+    $old = [];
+    foreach ($current->fetchAll(PDO::FETCH_ASSOC) as $row) $old[(int)$row['field_id']] = (string)$row['file_path'];
+    // Any document deactivated by a category change must not stay attached as an active answer.
+    $remove = $pdo->prepare('DELETE FROM document_response WHERE application_id = :id AND field_id = :field');
+    foreach ($old as $fieldId => $path) {
+        if (!isset($fields[$fieldId]) || $fields[$fieldId]['type'] !== 'document') {
+            $remove->execute(['id' => $applicationId, 'field' => $fieldId]);
+            if ($path !== '') $superseded[$fieldId] = $path;
+        }
+    }
+    $parent = $pdo->prepare('INSERT INTO response (application_id, field_id) VALUES (:id, :field)
+        ON DUPLICATE KEY UPDATE field_id = field_id');
+    $upsert = $pdo->prepare('INSERT INTO document_response
+        (application_id, field_id, file_path, mime_type, uploaded_at)
+        VALUES (:id, :field, :path, :mime, NOW())
+        ON DUPLICATE KEY UPDATE file_path = VALUES(file_path), mime_type = VALUES(mime_type), uploaded_at = NOW()');
+    foreach ($uploads as $fieldId => $upload) {
+        $filename = 'field_' . $fieldId . '_' . bin2hex(random_bytes(16)) . '.' . $upload['extension'];
+        $target = $root . '/' . $filename;
+        if (!move_uploaded_file($upload['tmp'], $target)) {
+            throw new RuntimeException('Unable to store replacement document.');
+        }
+        $moved[] = $target;
+        $path = 'uploads/applications/' . $applicationId . '/' . $filename;
+        $parent->execute(['id' => $applicationId, 'field' => $fieldId]);
+        $upsert->execute(['id' => $applicationId, 'field' => $fieldId, 'path' => $path, 'mime' => $upload['mime']]);
+        if (!empty($old[$fieldId])) $superseded[$fieldId] = $old[$fieldId];
+    }
+}
 }
