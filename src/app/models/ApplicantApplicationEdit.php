@@ -175,4 +175,17 @@ private static function selections(PDO $pdo, array $row, array $preferences, arr
     }
     return $selectedForms;
 }
+
+/** Select only common forms and forms activated by selected categories. */
+private static function activeFields(array $config, array $selectedForms): array
+{
+    $fields = [];
+    foreach (array_merge($config['form_fields'], $config['document_fields']) as $field) {
+        $active = array_filter($field['forms'], static fn($form) => $form['is_common'] || isset($selectedForms[$form['id']]));
+        if (!$active) continue;
+        $field['required'] = count(array_filter($active, static fn($form) => $form['is_required'])) > 0;
+        $fields[$field['id']] = $field;
+    }
+    return $fields;
+}
 }
