@@ -6,6 +6,7 @@
   const applicationId = Number(document.body.dataset.applicationId);
   const endpoint = `/api/applicant/applications-v2/${encodeURIComponent(applicationId)}/edit`;
   const state = { config: null, schools: [], categories: [], csrf: '', saving: false };
+  const selected = { preferences: [], categories: [], details: {} };
   const elem = (tag, className = '', label) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -50,8 +51,55 @@
       }
     } catch (error) { showError(error.message); }
   }
+  function renderSchools() {
+    const c = state.config;
+    const target = $('editSchools'); target.replaceChildren();
+    const query = $('editSchoolSearch').value.trim().toLowerCase();
+    $('editSchoolLimit').textContent = `Select up to ${c.max_school_preferences} schools in priority order.`;
+    for (const school of c.schools.filter(s => `${s.name} ${s.address || ''}`.toLowerCase().includes(query))) {
+      const label = elem('label', 'edit-choice');
+      const checkbox = elem('input'); checkbox.type = 'checkbox';
+      checkbox.checked = selected.preferences.includes(Number(school.id));
+      checkbox.disabled = !checkbox.checked && selected.preferences.length >= Number(c.max_school_preferences);
+      checkbox.addEventListener('change', () => {
+        const id = Number(school.id);
+        if (checkbox.checked) {
+          if (selected.preferences.length < Number(c.max_school_preferences)) selected.preferences.push(id);
+        } else selected.preferences = selected.preferences.filter(item => item !== id);
+        renderSchools(); renderRanks();
+      });
+      const text = elem('span'); text.append(elem('strong', '', school.name));
+      if (school.address) text.append(elem('small', '', school.address));
+      label.append(checkbox, text); target.append(label);
+    }
+    if (!target.childNodes.length) target.append(elem('p', 'apps-muted', 'No matching schools.'));
+  }
+  function renderRanks() {
+    const target = $('editRanks'); target.replaceChildren();
+    for (const [index, id] of selected.preferences.entries()) {
+      const row = elem('div', 'edit-rank');
+      row.append(elem('strong', '', `${index + 1}. ${state.config.schools.find(s => Number(s.id) === id)?.name || 'School'}`));
+      const actions = elem('span');
+      for (const direction of [-1, 1]) {
+        const button = elem('button', '', direction === -1 ? '↑' : '↓');
+        button.type = 'button'; button.disabled = index + direction < 0 || index + direction >= selected.preferences.length;
+        button.addEventListener('click', () => {
+          [selected.preferences[index], selected.preferences[index + direction]] =
+            [selected.preferences[index + direction], selected.preferences[index]];
+          renderRanks();
+        });
+        actions.append(button);
+      }
+      row.append(actions); target.append(row);
+    }
+  }
   function render() {
-    // Each panel is implemented in a focused commit below.
+    selected.preferences = (state.config.selected.preferences || []).map(Number);
+    selected.categories = (state.config.selected.categories || []).map(Number);
+    selected.details = {...state.config.selected.details};
+    $('editChild').replaceChildren(elem('div', '', `Child: ${state.config.child_name}`));
+    $('editSchoolSearch').addEventListener('input', renderSchools);
+    renderSchools(); renderRanks();
   }
   load();
 })();
