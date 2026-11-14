@@ -39,6 +39,17 @@ final class ApplicantController
         $this->renderAppealPage('applicant/appeal-details', 'Appeal Details', 'appeal-details', (int)$id);
     }
 
+    public function settings(array $params): void
+    {
+        Auth::requireRole('applicant');
+        View::render('applicant/settings', [
+            'pageTitle' => 'Account Settings', 'viewKind' => 'settings',
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/profile-settings.css'],
+            'scripts' => ['/assets/js/applicant/settings.js'],
+        ], 'applicant');
+    }
+
     public function profile(array $params): void
     {
         Auth::requireRole('applicant');
