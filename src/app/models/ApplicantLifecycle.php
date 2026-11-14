@@ -114,4 +114,36 @@ SQL;
         }, $query->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    /** Soft-delete only after repeating ownership and eligibility checks under row lock. */
+    public static function withdraw(int $applicantId, int $applicationId): array
+    {
+        $pdo = Database::connect();
+        try {
+            $pdo->beginTransaction();
+            $row = self::owned($pdo, $applicantId, $applicationId, true);
+            if ($row === null) {
+                throw new ApplicantLifecycleError('Application not found.', 404);
+            }
+            $permission = self::permissionFromFacts($row);
+            if (!$permission['can_withdraw']) {
+                throw new ApplicantLifecycleError($permission['withdraw_reason'] ?? 'Withdrawal is not permitted.', 409);
+            }
+            $update = $pdo->prepare('UPDATE application
+                SET is_deleted = TRUE, deleted_at = NOW(), updated_at = NOW()
+                WHERE application_id = :id AND is_deleted = FALSE');
+            $update->execute(['id' => $applicationId]);
+            if ($update->rowCount() !== 1) {
+                throw new RuntimeException('The application changed during withdrawal.');
+            }
+            $pdo->commit();
+            return ['application_id' => $applicationId, 'withdrawn' => true];
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
 }
+
+/** HTTP-safe business error; constructor order matches PHP's (message, code). */
+final class ApplicantLifecycleError extends RuntimeException {}
