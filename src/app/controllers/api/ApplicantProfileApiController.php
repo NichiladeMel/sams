@@ -21,6 +21,25 @@ final class ApplicantProfileApiController
         }
     }
 
+    public function save(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        try {
+            if (!$this->validCsrf('profile')) { Response::json(403, false, null, 'Invalid CSRF token. Reload profile.'); return; }
+            $body = json_decode(file_get_contents('php://input'), true);
+            if (!is_array($body)) { Response::json(400, false, null, 'Invalid JSON body.'); return; }
+            $record = ApplicantProfile::update((int)$user['sub'], $body);
+            if ($record === null) { Response::json(404, false, null, 'Account not found.'); return; }
+            Response::json(200, true, $record, 'Profile updated. Changed contacts require re-verification.');
+        } catch (InvalidArgumentException $exception) {
+            Response::json(422, false, null, $exception->getMessage());
+        } catch (Throwable $exception) {
+            error_log('Applicant profile update: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to update profile.');
+        }
+    }
+
     private function csrfToken(string $purpose): string
     {
         $secret = getenv('JWT_SECRET');
