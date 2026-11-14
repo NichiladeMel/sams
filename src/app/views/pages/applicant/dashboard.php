@@ -28,7 +28,7 @@ declare(strict_types=1);
   <article class="summary-card">
     <span class="summary-icon summary-icon-green"><svg class="icon"><use href="<?= e($iconsHref) ?>file-text"></use></svg></span>
     <div class="summary-details"><h2>My Applications</h2><strong id="countApplications" aria-live="polite">—</strong></div>
-    <a class="summary-link" href="/applicant/applications" data-not-ready="Applications">View Applications <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
+    <a class="summary-link" href="/applicant/applications">View Applications <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
   </article>
   <article class="summary-card">
     <span class="summary-icon summary-icon-amber"><svg class="icon"><use href="<?= e($iconsHref) ?>alert-triangle"></use></svg></span>
@@ -42,7 +42,7 @@ declare(strict_types=1);
     <section class="dashboard-panel applications-panel" id="applications-panel" aria-labelledby="applicationsTitle">
       <div class="panel-header">
         <div class="panel-heading"><svg class="icon"><use href="<?= e($iconsHref) ?>file-text"></use></svg><h2 id="applicationsTitle">My Applications</h2></div>
-        <a class="panel-link" id="viewAllApplications" href="/applicant/applications" data-not-ready="Applications"><span id="viewAllApplicationsLabel">View All Applications</span> <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
+        <a class="panel-link" id="viewAllApplications" href="/applicant/applications"><span id="viewAllApplicationsLabel">View All Applications</span> <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
       </div>
       <div class="applications-table-scroll">
         <table class="applications-table">
@@ -77,7 +77,7 @@ declare(strict_types=1);
     <section class="dashboard-panel notifications-panel" id="notifications-panel" aria-labelledby="notificationsTitle">
       <div class="panel-header">
         <div class="panel-heading"><svg class="icon"><use href="<?= e($iconsHref) ?>bell"></use></svg><h2 id="notificationsTitle">Recent Notifications</h2></div>
-        <a class="panel-link" id="viewAllNotifications" href="#notifications-panel"><span id="viewAllNotificationsLabel">View All</span> <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
+        <a class="panel-link" id="viewAllNotifications" href="/applicant/notifications"><span id="viewAllNotificationsLabel">View All</span> <svg class="icon"><use href="<?= e($iconsHref) ?>arrow-right"></use></svg></a>
       </div>
       <div id="notificationsList" class="notifications-list" aria-live="polite"><div class="loading-state">Loading notifications…</div></div>
     </section>
