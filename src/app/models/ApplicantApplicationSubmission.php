@@ -394,6 +394,12 @@ final class ApplicantApplicationSubmission
         return ['form_fields' => $data, 'document_fields' => $documents];
     }
 
+    /** Share validated dynamic field definitions with the edit screen. */
+    public static function templateFields(PDO $pdo, int $templateId): array
+    {
+        return self::fieldsForTemplate($pdo, $templateId);
+    }
+
     /** Read-only creation configuration; submission eligibility remains server-enforced. */
     public static function configurationForApplicant(int $applicantId): ?array
     {

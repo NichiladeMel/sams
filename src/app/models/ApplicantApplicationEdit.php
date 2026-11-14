@@ -102,4 +102,10 @@ private static function categories(PDO $pdo, int $templateId): array
     unset($row);
     return $rows;
 }
+
+/** Reuse the creation wizard's form-field and document rules. */
+private static function fieldConfiguration(PDO $pdo, int $templateId): array
+{
+    return ApplicantApplicationSubmission::templateFields($pdo, $templateId);
+}
 }
