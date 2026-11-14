@@ -227,4 +227,41 @@ private static function validateAnswers(array $answers, array $fields): void
         }
     }
 }
+
+/** Accept only actual uploaded files and MIME types permitted by the active field. */
+private static function validateUploads(array $files, array $fields, array $existing): array
+{
+    $types = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
+    $uploads = [];
+    foreach ($files as $key => $file) {
+        if (!preg_match('/^document_([1-9][0-9]*)$/D', (string)$key, $match)) {
+            throw new ApplicantSubmissionError(422, 'Unexpected document input.');
+        }
+        $id = (int)$match[1];
+        if (!isset($fields[$id]) || $fields[$id]['type'] !== 'document' || !is_array($file)
+            || is_array($file['tmp_name'] ?? null)) {
+            throw new ApplicantSubmissionError(422, 'Document field is not active.');
+        }
+        $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) continue;
+        if ($error !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+            || !is_int($file['size'] ?? null) || $file['size'] < 1 || $file['size'] > 5242880
+            || !is_uploaded_file($file['tmp_name'])) {
+            throw new ApplicantSubmissionError(422, 'Document invalid or exceeds the 5 MB limit.');
+        }
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+        $ext = $types[$mime] ?? null;
+        if (!$ext || !in_array($ext, $fields[$id]['allowed_extensions'], true)) {
+            throw new ApplicantSubmissionError(422, 'Document format is not permitted for this field.');
+        }
+        $uploads[$id] = ['tmp' => $file['tmp_name'], 'mime' => $mime, 'extension' => $ext];
+    }
+    foreach ($fields as $id => $field) {
+        if ($field['type'] === 'document' && $field['required']
+            && !isset($uploads[$id]) && !isset($existing[$id])) {
+            throw new ApplicantSubmissionError(422, 'Required document missing: ' . $field['label']);
+        }
+    }
+    return $uploads;
+}
 }
