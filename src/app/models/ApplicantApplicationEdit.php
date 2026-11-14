@@ -154,4 +154,25 @@ public static function read(int $applicantId, int $applicationId): ?array
         'selected' => self::selected($pdo, $applicationId),
     ];
 }
+
+/** Validate school/category selections against this exact round/template. */
+private static function selections(PDO $pdo, array $row, array $preferences, array $categories): array
+{
+    $max = (int)$row['max_school_preferences'];
+    if (!$preferences || $max < 1 || count($preferences) > $max || !$categories) {
+        throw new ApplicantSubmissionError(422, 'Choose schools and categories within the round limits.');
+    }
+    $allowedSchools = array_fill_keys(array_column(self::schools($pdo, (int)$row['admission_round_id']), 'id'), true);
+    foreach ($preferences as $schoolId) {
+        if (!isset($allowedSchools[$schoolId])) throw new ApplicantSubmissionError(422, 'A school does not belong to this round.');
+    }
+    $allCategories = self::categories($pdo, (int)$row['application_template_id']);
+    $allowed = array_column($allCategories, null, 'id');
+    $selectedForms = [];
+    foreach ($categories as $categoryId) {
+        if (!isset($allowed[$categoryId])) throw new ApplicantSubmissionError(422, 'Invalid admission category.');
+        $selectedForms[$allowed[$categoryId]['form_id']] = true;
+    }
+    return $selectedForms;
+}
 }
