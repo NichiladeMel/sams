@@ -149,6 +149,12 @@ final class ApplicantChildApiController
             Response::json(422, false, null, 'Please fill all required fields.');
             return null;
         }
+        foreach (['first_name', 'last_name', 'birth_certificate_no'] as $key) {
+            if (preg_match('//u', $fields[$key]) !== 1) {
+                Response::json(422, false, null, 'Child details must use valid UTF-8 text.');
+                return null;
+            }
+        }
         if (strlen($fields['first_name']) > 25 || strlen($fields['last_name']) > 30) {
             Response::json(422, false, null, 'Child name is longer than the database allows.');
             return null;
