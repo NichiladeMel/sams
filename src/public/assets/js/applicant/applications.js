@@ -166,11 +166,28 @@
     record.append(make('p', '', summary.submitted_at ? `Submitted ${dateText(summary.submitted_at)}.` : 'Not submitted.'));
     timeline.append(record);
   }
+  async function refreshEditPermission(id) {
+    const link = $('appsEditLink');
+    const reason = $('appsEditReason');
+    if (!link || !reason) return;
+    try {
+      const response = await fetch(`${apiDetail}${encodeURIComponent(id)}/edit`, {
+        credentials: 'same-origin', cache: 'no-store', headers: {Accept: 'application/json'}
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || 'Editing unavailable.');
+      link.hidden = !result.data.permissions.can_edit_full;
+      link.href = `/applicant/applications/${encodeURIComponent(id)}/edit`;
+      reason.textContent = result.data.permissions.can_edit_full
+        ? `Edit before ${result.data.permissions.editable_until} (server time).`
+        : result.data.permissions.reason || 'Editing unavailable.';
+    } catch (error) { link.hidden = true; reason.textContent = error.message; }
+  }
   async function loadDetails() {
     showError('');
     const id = Number(body.dataset.applicationId);
     if (!Number.isSafeInteger(id) || id <= 0) { showError('Invalid application ID.'); return; }
-    try { renderDetails(await request(apiDetail + encodeURIComponent(id)), id); }
+    try { renderDetails(await request(apiDetail + encodeURIComponent(id)), id); refreshEditPermission(id); }
     catch (error) { showError(error.message); }
   }
   if (view === 'application-details') {

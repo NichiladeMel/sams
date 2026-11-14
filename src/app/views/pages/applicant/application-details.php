@@ -18,7 +18,9 @@ $icons = e($iconsHref);
 </div></div>
 <section class="apps-card apps-section" id="appsManageSection" aria-label="Application actions">
   <h2>Application actions</h2>
-  <p class="apps-muted">Application editing and withdrawal controls will be enabled after their MVC migration. You can print a summary now.</p>
+  <p id="appsEditReason" class="apps-muted" role="status">Checking whether full editing is permitted.</p>
+  <a id="appsEditLink" class="btn btn-outline" href="#" hidden>Edit Application</a>
+  <p class="apps-muted">Withdrawal controls will be enabled after their MVC migration.</p>
   <button type="button" class="btn btn-outline" id="appsPrintSummary">Print application summary</button>
 </section>
 <div class="apps-bottom-nav"><a class="btn btn-outline" href="/applicant/applications">← Back to My Applications</a></div>
