@@ -46,4 +46,23 @@ SQL);
         return $rows;
     }
 
+
+    /** Direct detail read prevents leaking another applicant's appeal. */
+    public static function detailsForApplicant(int $applicantId, int $appealId): ?array
+    {
+        $statement = Database::connect()->prepare(<<<'SQL'
+    SELECT a.appeal_id, a.list_id, a.type, a.status, a.body, l.list_name
+    FROM appeal a
+    JOIN list l ON l.list_id = a.list_id AND l.is_deleted = FALSE
+    WHERE a.appeal_id = :appeal_id AND a.applicant_id = :applicant_id
+    LIMIT 1
+    SQL);
+        $statement->execute(['appeal_id' => $appealId, 'applicant_id' => $applicantId]);
+        $row = $statement->fetch(PDO::FETCH_ASSOC);
+        if ($row === false) return null;
+        $row['appeal_id'] = (int)$row['appeal_id'];
+        $row['list_id'] = (int)$row['list_id'];
+        return $row;
+    }
+
 }
