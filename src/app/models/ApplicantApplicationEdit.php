@@ -370,4 +370,43 @@ private static function cleanupOldFiles(PDO $pdo, int $applicationId, array $pat
         if (!@unlink($absolute)) error_log('Unable to clean superseded Applicant document.');
     }
 }
+
+/** Lock, recheck permissions, validate, then atomically update selected application records. */
+public static function save(int $applicantId, int $applicationId, array $preferences, array $categories,
+    array $details, array $files): void
+{
+    $pdo = Database::connect();
+    $moved = []; $superseded = [];
+    $pdo->beginTransaction();
+    try {
+        $row = self::owned($pdo, $applicantId, $applicationId, true);
+        if (!$row) throw new ApplicantSubmissionError(404, 'Application not found.');
+        $permission = self::permission($row);
+        if (!$permission['can_edit_full']) {
+            throw new ApplicantSubmissionError(409, $permission['reason'] ?? 'Application editing is not available.');
+        }
+        $selectedForms = self::selections($pdo, $row, $preferences, $categories);
+        $config = self::fieldConfiguration($pdo, (int)$row['application_template_id']);
+        $fields = self::activeFields($config, $selectedForms);
+        self::validateAnswers($details, $fields);
+        $current = self::selected($pdo, $applicationId);
+        $uploads = self::validateUploads($files, $fields, $current['documents']);
+        self::writePreferences($pdo, $applicationId, $preferences);
+        self::writeCategories($pdo, $applicationId, $categories);
+        self::writeAnswers($pdo, $applicationId, $details, $fields);
+        self::writeDocuments($pdo, $applicationId, $uploads, $fields, $moved, $superseded);
+        $pdo->prepare('UPDATE application SET updated_at = NOW() WHERE application_id = :id')
+            ->execute(['id' => $applicationId]);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        foreach ($moved as $path) if (is_file($path)) @unlink($path);
+        throw $exception;
+    }
+    try {
+        self::cleanupOldFiles($pdo, $applicationId, $superseded);
+    } catch (Throwable $exception) {
+        error_log('Applicant old document cleanup: ' . $exception->getMessage());
+    }
+}
 }
