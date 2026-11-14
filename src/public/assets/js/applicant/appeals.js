@@ -15,6 +15,7 @@
   const eligibleEndpoint = root.dataset.apiAppealLists || '/api/applicant/appeal-lists-v2';
   const meEndpoint = root.dataset.apiMe || '/api/applicant/me';
   const loginUrl = root.dataset.loginUrl || '/login';
+  let appealCsrf = ''; // Populated only by authenticated eligible-lists GET.
   const listPage = '/applicant/appeals';
   const detailUrl = id => `/applicant/appeals/${encodeURIComponent(String(id))}`;
   const PAGE_SIZE = 7;
@@ -42,7 +43,7 @@
     try {
       response = await fetch(url, {
         method, body, credentials: 'same-origin', cache: 'no-store',
-        headers: {Accept: 'application/json', ...(method !== 'GET' ? window.SAMSApplicantSecurity.headers() : {})}
+        headers: {Accept: 'application/json', ...(method !== 'GET' ? {'X-CSRF-Token': appealCsrf} : {})}
       });
     } catch {
       throw new Error('Unable to connect to SAMS. Check the connection and try again.');
@@ -59,6 +60,9 @@
     catch { throw new Error('SAMS returned an invalid response.'); }
     if (!response.ok || result?.success !== true) {
       throw new Error(present(result?.message, `Request failed (HTTP ${response.status}).`));
+    }
+    if (url === eligibleEndpoint && method === 'GET') {
+      appealCsrf = response.headers.get('X-CSRF-Token') || '';
     }
     return result.data;
   }
@@ -259,6 +263,7 @@
           const option = make('option', '', present(item.list_name, `Admission List ${item.list_id}`));
           option.value = String(item.list_id); listControl.append(option);
         }
+        if (!appealCsrf) throw new Error('Appeal security token missing. Reload the form.');
         if (!state.lists.length) {
           fail('You have no eligible admission lists at present. Appeals can only be submitted for lists linked to your applications.');
         } else state.loaded = true;
