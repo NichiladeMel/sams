@@ -264,4 +264,15 @@ private static function validateUploads(array $files, array $fields, array $exis
     }
     return $uploads;
 }
+
+/** Replace only Applicant-owned preferences, preserving strict priority order. */
+private static function writePreferences(PDO $pdo, int $applicationId, array $ids): void
+{
+    $pdo->prepare('DELETE FROM institution_preference WHERE application_id = :id')->execute(['id' => $applicationId]);
+    $insert = $pdo->prepare('INSERT INTO institution_preference
+        (application_id, institution_id, preference_number, status) VALUES (:id, :school, :priority, :status)');
+    foreach ($ids as $index => $schoolId) {
+        $insert->execute(['id' => $applicationId, 'school' => $schoolId, 'priority' => $index + 1, 'status' => 'pending']);
+    }
+}
 }
