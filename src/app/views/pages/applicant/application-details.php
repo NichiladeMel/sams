@@ -16,6 +16,14 @@ $icons = e($iconsHref);
 <section class="apps-card apps-section" aria-labelledby="appsTimelineTitle"><h2 id="appsTimelineTitle">Recorded Progress</h2><div id="appsTimeline" class="apps-timeline">Loading…</div><p class="apps-muted">Verification and assessment stages are shown only when supported by an official status record.</p></section>
 <section class="apps-card apps-section" aria-labelledby="appsDocsTitle"><h2 id="appsDocsTitle">Submitted Documents</h2><div id="appsDetailDocuments" class="apps-detail-list">Loading…</div></section>
 </div></div>
+<section class="apps-card apps-section" id="appsLifecycle" aria-labelledby="appsLifecycleTitle">
+  <h2 id="appsLifecycleTitle">Recorded Admission Progress</h2>
+  <p id="appsLifecycleNotice" class="apps-muted">Loading recorded stages. These do not imply an official offer.</p>
+  <ol id="appsLifecycleStages" class="apps-lifecycle-stages" aria-label="Recorded stages"></ol>
+  <h3 class="apps-lifecycle-subtitle">School preference records</h3>
+  <div id="appsLifecyclePreferences" class="apps-detail-list"></div>
+  <p id="appsLifecycleError" role="alert" hidden></p>
+</section>
 <section class="apps-card apps-section" id="appsManageSection" aria-label="Application actions">
   <h2>Application actions</h2>
   <p id="appsEditReason" class="apps-muted" role="status">Checking whether full editing is permitted.</p>
