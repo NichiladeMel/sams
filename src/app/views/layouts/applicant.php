@@ -26,6 +26,7 @@ declare(strict_types=1);
       data-api-dashboard="/api/applicant/dashboard-v2"
       data-api-institutions="/api/applicant/institutions-v2"
       data-application-id="<?= e($applicationId ?? '') ?>"
+      data-appeal-id="<?= e($appealId ?? '') ?>"
       data-school-id="<?= e($schoolId ?? '') ?>"
       data-api-logout="/api/auth/logout"
       data-login-url="/login">

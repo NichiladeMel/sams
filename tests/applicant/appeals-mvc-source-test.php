@@ -24,4 +24,6 @@ ensure(str_contains($controller, "requireApiRole(['applicant'])"), 'API role gua
 ensure(str_contains($controller, 'hash_equals(') && str_contains($controller, 'HTTP_X_CSRF_TOKEN'), 'CSRF enforcement');
 ensure(str_contains($js, 'textContent') && !str_contains($js, 'innerHTML'), 'XSS-safe DOM rendering');
 ensure(!str_contains($js, '/frontend-new/'), 'Canonical MVC links');
+$layout = file_get_contents($root . '/src/app/views/layouts/applicant.php');
+ensure(str_contains($layout, 'data-appeal-id'), 'Appeal details ID rendered by Applicant layout');
 echo "PASS: Applicant Appeals MVC source contracts\n";
