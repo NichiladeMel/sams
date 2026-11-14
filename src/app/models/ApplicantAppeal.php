@@ -81,6 +81,9 @@ SQL);
         if (!is_string($body)) {
             throw new ApplicantAppealError('Provide an appeal reason.', 422);
         }
+        if (preg_match('//u', $body) !== 1) {
+            throw new ApplicantAppealError('Appeal reason must use valid UTF-8 text.', 422);
+        }
         $body = trim($body);
         // strlen checks UTF-8 bytes; the database TEXT and API currently cap at 5000 bytes.
         if ($body === '' || strlen($body) > 5000) {
