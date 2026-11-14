@@ -348,4 +348,26 @@ private static function writeDocuments(PDO $pdo, int $applicationId, array $uplo
         if (!empty($old[$fieldId])) $superseded[$fieldId] = $old[$fieldId];
     }
 }
+
+/** Delete only unreferenced generated files after DB commit, never the old file before commit. */
+private static function cleanupOldFiles(PDO $pdo, int $applicationId, array $paths): void
+{
+    if (!$paths) return;
+    $directory = dirname(__DIR__, 2) . '/uploads/applications/' . $applicationId;
+    $realDirectory = realpath($directory);
+    if ($realDirectory === false) return;
+    $stillUsed = $pdo->prepare('SELECT 1 FROM document_response WHERE file_path = :path LIMIT 1');
+    foreach ($paths as $fieldId => $path) {
+        $prefix = 'uploads/applications/' . $applicationId . '/';
+        if (!str_starts_with($path, $prefix)) continue;
+        $filename = substr($path, strlen($prefix));
+        if (!preg_match('/^field_([1-9][0-9]*)_[a-f0-9]{32}\.(pdf|jpg|png)$/D', $filename, $matches)
+            || (int)$matches[1] !== (int)$fieldId) continue;
+        $stillUsed->execute(['path' => $path]);
+        if ($stillUsed->fetchColumn() !== false) continue;
+        $absolute = $directory . '/' . $filename;
+        if (is_link($absolute) || !is_file($absolute) || dirname(realpath($absolute)) !== $realDirectory) continue;
+        if (!@unlink($absolute)) error_log('Unable to clean superseded Applicant document.');
+    }
+}
 }
