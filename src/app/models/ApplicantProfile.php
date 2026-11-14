@@ -53,6 +53,17 @@ final class ApplicantProfile
             $query->execute(['name' => $name, 'phone' => $phone, 'email' => $email,
                 'address' => $address, 'changed_email' => (int)$changedEmail,
                 'changed_phone' => (int)$changedPhone, 'id' => $applicantId]);
+            // Resetting the verified timestamp alone is insufficient: an OTP issued
+            // for the previous contact must not be usable for the replacement one.
+            if ($changedEmail || $changedPhone) {
+                $expire = $pdo->prepare('UPDATE applicant_contact_verification
+                    SET expires_at = DATE_SUB(NOW(), INTERVAL 1 SECOND)
+                    WHERE applicant_id = :id AND contact_type = :type
+                      AND verified_at IS NULL AND expires_at > NOW()');
+                foreach (['email' => $changedEmail, 'phone' => $changedPhone] as $type => $changed) {
+                    if ($changed) $expire->execute(['id' => $applicantId, 'type' => $type]);
+                }
+            }
             $pdo->commit();
             return self::find($applicantId);
         } catch (Throwable $exception) {
