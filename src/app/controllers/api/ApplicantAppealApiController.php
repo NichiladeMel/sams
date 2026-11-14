@@ -68,4 +68,32 @@ final class ApplicantAppealApiController
         }
     }
 
+
+    /** Only the signed-in applicant may create a pending appeal. */
+    public function submit(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        $token = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+        try {
+            if (!is_string($token) || !hash_equals($this->csrfToken(), $token)) {
+                Response::json(403, false, null, 'Invalid CSRF token. Reload this form.');
+                return;
+            }
+            if (!empty($_FILES)) {
+                throw new ApplicantAppealError('Appeal document uploads are not supported.', 422);
+            }
+            [$listId, $type, $body] = ApplicantAppeal::validateSubmission(
+                $_POST['list_id'] ?? null, $_POST['type'] ?? null, $_POST['body'] ?? null
+            );
+            $appealId = ApplicantAppeal::submit((int)$user['sub'], $listId, $type, $body);
+            Response::json(201, true, ['appeal_id' => $appealId], 'Appeal submitted successfully.');
+        } catch (ApplicantAppealError $exception) {
+            Response::json($exception->getCode(), false, null, $exception->getMessage());
+        } catch (Throwable $exception) {
+            error_log('Applicant appeal submission: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to submit appeal.');
+        }
+    }
+
 }
