@@ -1,0 +1,17 @@
+:is(.session-table,.board-sessions-table) tbody tr[data-session-row]{cursor:pointer}
+:is(.session-table,.board-sessions-table) tr[data-session-row]:hover td{background:#f1f5fd}
+#session-review-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(410px,100%);height:100%;max-height:none;max-width:none;border:0;border-left:1px solid #e2e8f0;background:#fff;color:#172554;padding:24px;overflow:auto;box-shadow:-12px 0 32px #17255420}
+#session-review-drawer::backdrop{background:#17255436}
+#session-review-drawer h2{margin:8px 0 10px;font-size:23px}
+.session-drawer-header,.session-drawer-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.session-drawer-actions{justify-content:flex-start;border-top:1px solid #e2e8f0;padding-top:16px}
+#session-review-drawer dl{display:grid;gap:14px;margin:22px 0}
+#session-review-drawer dt,.session-drawer-header span{color:#475569;font-size:13px}
+#session-review-drawer dd{margin:2px 0 0;font-weight:600}
+#session-review-drawer form{margin-top:16px}
+#session-review-drawer form label{display:grid;gap:4px;margin-bottom:10px}
+#session-review-drawer input,#session-review-drawer select{border:1px solid #cbd5e1;border-radius:8px;padding:8px}
+#session-review-drawer :is(.session-save-button,.board-primary-button){padding:8px 14px;border-radius:8px}
+#session-review-drawer [data-close]{background:transparent;border:0;color:#172554}
+#session-review-drawer .session-drawer-end{color:#a62936;background:#fef2f2;border-color:#fecaca}
+#session-review-drawer .session-drawer-end:hover{background:#fee2e2}

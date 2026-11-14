@@ -135,15 +135,18 @@ INSERT INTO evaluation_level (evaluation_level_id, admission_round_id, name, int
 (2, 1, 'Interview',             'M',  'In-person interview and scoring stage.',                        FALSE, '2025-08-27 09:05:00', '2025-08-27 09:05:00', NULL);
 
 -- ---------- session ----------
-INSERT INTO session (session_id, opened_at, signed_off_at, opened_by, signed_off_by, board_id, evaluation_level_id) VALUES
-(1, '2025-10-01 09:00:00', NULL, 4, NULL, 1, 1),
-(2, '2025-10-05 09:00:00', NULL, 3, NULL, 1, 2);
+-- Board A (president = member 3). Session 1 is completed but not yet signed off, session 2 is live, session 3 is scheduled.
+INSERT INTO session (session_id, title, scheduled_for, scheduled_by, opened_at, ended_at, signed_off_at, opened_by, signed_off_by, board_id, evaluation_level_id) VALUES
+(1, 'Verification batch 1', '2025-10-01 09:00:00', 3, '2025-10-01 09:05:00', '2025-10-01 12:30:00', NULL, 3, NULL, 1, 1),
+(2, 'Interview batch 1',    '2025-10-05 09:00:00', 3, '2025-10-05 09:00:00', NULL,                  NULL, 3, NULL, 1, 2),
+(3, 'Interview batch 2',    '2025-10-12 09:00:00', 3, NULL,                  NULL,                  NULL, NULL, NULL, 1, 2);
 
 -- ---------- session_writers ----------
 INSERT INTO session_writers (session_id, board_member_id) VALUES
 (1, 4),
 (1, 3),
-(2, 3);
+(2, 3),
+(3, 4);
 
 -- ---------- review_board_assignment ----------
 INSERT INTO review_board_assignment (board_id, evaluation_level_id) VALUES
@@ -230,7 +233,7 @@ INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
 
 -- ---------- session_verifies_field ----------
 INSERT INTO session_verifies_field (session_id, application_id, field_id, verification, note, note_visibility) VALUES
-(1, 1, 3, 'approved', 'Certificate matches submitted details.', 'internal');
+(1, 1, 3, 'verified', 'Certificate matches submitted details.', 'internal');
 
 -- ---------- institution_preference ----------
 INSERT INTO institution_preference (application_id, institution_id, preference_number, score, status) VALUES

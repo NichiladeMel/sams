@@ -1,0 +1,9 @@
+.review-kanban { display:grid; grid-template-columns:repeat(3,minmax(220px,1fr)); gap:12px; align-items:start; overflow-x:auto; padding-bottom:8px; }
+.review-lane { --lane:#f9eac7; --lane-text:#654812; min-width:0; border:1px solid #e2e8f0; border-radius:14px; background:#fff; overflow:hidden; }
+.review-lane:nth-child(2) { --lane:#dceafd; --lane-text:#234b7c; }
+.review-lane:nth-child(3) { --lane:#d8efe4; --lane-text:#225b47; }
+.review-lane header { border-top:6px solid var(--lane); display:flex; justify-content:center; }
+.review-lane h2 { position:relative; isolation:isolate; color:var(--lane-text); display:flex; align-items:center; gap:8px; margin:0; padding:3px 23px 7px; font-size:14px; }
+.review-lane h2::before { content:""; position:absolute; inset:-1px 0 0; z-index:-1; background:var(--lane); clip-path:shape(from 0 0, line to 100% 0, curve to calc(100% - 13px) 65% with calc(100% - 8px) 0 / calc(100% - 9px) 43%, curve to calc(100% - 23px) 100% with calc(100% - 16px) 90% / calc(100% - 18px) 100%, line to 23px 100%, curve to 13px 65% with 18px 100% / 16px 90%, curve to 0 0 with 9px 43% / 8px 0, close); }
+@supports not (clip-path:shape(from 0 0, line to 100% 0, close)) { .review-lane h2::before { clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,18px 100%); } }
+.review-lane h2 span { background:#ffffff9c; border-radius:999px; min-width:22px; text-align:center; padding:1px 6px; }

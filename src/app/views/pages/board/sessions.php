@@ -311,3 +311,4 @@ $formatSessionTime = static function (string $time): string {
 
     </section>
 </main>
+<?php require __DIR__ . '/../../partials/board/session-details-drawer.php'; ?>

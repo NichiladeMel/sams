@@ -310,6 +310,9 @@
         var row = document.createElement('tr');
         row.setAttribute('data-session-row', '');
         row.setAttribute('data-status', 'scheduled');
+        row.dataset.date = values.date;
+        row.dataset.time = values.time;
+        row.appendChild(createElement('td', 'board-session-enter-cell'));
 
         var dateCell = createElement('td', 'session-date-cell');
         dateCell.appendChild(createElement('strong', '', formatSessionDate(values.date)));
@@ -326,7 +329,6 @@
         status.appendChild(document.createTextNode('Scheduled'));
         statusCell.appendChild(status);
         row.appendChild(statusCell);
-        row.appendChild(document.createElement('td'));
 
         var firstScheduled = tbody.querySelector('[data-status="scheduled"]');
 
@@ -398,3 +400,16 @@
     filterMembers();
     filterAnnouncements();
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+    const button = document.getElementById('complete-verification-round');
+    if (!button) return;
+    const feedback = document.getElementById('verification-round-feedback');
+    button.addEventListener('click', () => {
+        if (!window.confirm('Confirm that verification is complete and notify the institution admin?')) return;
+        button.disabled = true;
+        button.textContent = 'Round complete';
+        feedback.hidden = false;
+        feedback.textContent = 'Institution admin notification simulated.';
+    });
+});

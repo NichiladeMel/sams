@@ -1,7 +1,7 @@
 <?php require_once __DIR__ . '/../icons.php'; ?>
 
 <div class="board-sessions-content">
-    <?php require __DIR__ . '/board-stats.php'; ?>
+    <?php require __DIR__ . '/verification-summary.php'; ?>
 
     <section class="board-data-card">
         <div class="board-toolbar board-sessions-toolbar">
@@ -44,7 +44,7 @@
                             <th scope="col">Status</th>
                         </tr>
                     </thead>
-                    <tbody id="sessions-table-body">
+                    <tbody id="sessions-table-body" data-board-id="<?= e($board['id']) ?>">
                         <?php foreach ($sessions as $session): ?>
                             <?php
                             $status = $session['status'];
@@ -62,7 +62,7 @@
                             $minute = $timeParts[1] ?? '00';
                             $formattedTime = (($hour % 12) ?: 12) . ':' . $minute . ' ' . ($hour >= 12 ? 'PM' : 'AM');
                             ?>
-                            <tr data-session-row data-status="<?= e($status) ?>">
+                            <tr data-session-row data-session-id="<?= e($session['id']) ?>" data-status="<?= e($status) ?>">
                                 <td class="board-session-enter-cell">
                                     <?php if ($session['status'] === 'live'): ?>
                                         <button
@@ -96,3 +96,5 @@
         <?php endif; ?>
     </section>
 </div>
+
+<?php require __DIR__ . '/../session-details-drawer.php'; ?>

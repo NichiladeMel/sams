@@ -168,14 +168,21 @@ class BoardController {
             'tab'                 => $tab,
             'announcements'       => $announcements,
             'unreadAnnouncements' => $unreadAnnouncements,
+            'sessionDrawerBoards' => $tab === 'sessions' && $board ? [$board] : [],
             'styles' => [
                 '/assets/css/board/boards.css',
                 '/assets/css/board/notifications.css',
                 '/assets/css/board/board-announcements.css',
+                ...($tab === 'sessions' ? [
+                    '/assets/css/board/review-lanes.css',
+                    '/assets/css/board/verification-summary.css',
+                    '/assets/css/board/session-details-drawer.css',
+                ] : []),
             ],
             'scripts' => [
                 '/assets/js/board/boards.js',
                 '/assets/js/board/board-announcements.js',
+                ...($tab === 'sessions' ? ['/assets/js/board/session-details-drawer.js'] : []),
             ],
         ] + $extra, 'board');
     }
@@ -236,8 +243,48 @@ class BoardController {
             'officialUser' => $this->official($user),
             'sessions'     => $sessions,
             'boards'       => $boards,
-            'styles'       => ['/assets/css/board/sessions.css'],
-            'scripts'      => ['/assets/js/board/sessions.js'],
+            'sessionDrawerBoards' => $boards,
+            'styles' => [
+                '/assets/css/board/sessions.css',
+                '/assets/css/board/session-details-drawer.css',
+            ],
+            'scripts' => [
+                '/assets/js/board/sessions.js',
+                '/assets/js/board/session-details-drawer.js',
+            ],
+        ], 'board');
+    }
+
+    public function sessionWorkspace(array $params): void {
+        $user = Auth::requireRole('board_member');
+        $boards = require __DIR__ . '/../../mock/boards.php';
+        $boardId = $_GET['board'] ?? '';
+        $sessionName = $_GET['session'] ?? '';
+        $board = array_column($boards, null, 'id')[is_string($boardId) ? $boardId : ''] ?? null;
+
+        if ($board === null || !is_string($sessionName) || trim($sessionName) === '') {
+            http_response_code(404);
+            echo 'Session not found';
+            return;
+        }
+
+        View::render('board/session-workspace', [
+            'title' => $sessionName,
+            'currentPath' => '/board/boards',
+            'breadcrumbs' => [
+                ['label' => 'My Boards', 'url' => '/board/boards'],
+                ['label' => $board['name'], 'url' => '/board/boards/' . rawurlencode($boardId) . '?tab=sessions'],
+                ['label' => $sessionName],
+            ],
+            'officialUser' => $this->official($user),
+            'board' => $board,
+            'sessionName' => $sessionName,
+            'styles' => [
+                '/assets/css/board/boards.css',
+                '/assets/css/board/review-lanes.css',
+                '/assets/css/board/session-workspace.css',
+            ],
+            'scripts' => ['/assets/js/board/session-workspace.js'],
         ], 'board');
     }
 
