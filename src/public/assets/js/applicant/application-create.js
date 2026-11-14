@@ -61,9 +61,51 @@
       const link = element('a', 'btn btn-outline', 'Add Child'); link.href = '/applicant/children/add'; panel.append(link);
     } else panel.append(options);
   }
+  function activeForms(field) {
+    const categoryForms = new Set(state.config.categories
+      .filter(category => state.categories.includes(Number(category.id)))
+      .map(category => Number(category.form_id)));
+    return (field.forms || []).filter(form => form.is_common || categoryForms.has(Number(form.id)));
+  }
+  function requiredField(field) { return activeForms(field).some(form => form.is_required); }
+  function answersStep(panel) {
+    panel.append(element('h3', '', 'Application answers'));
+    panel.append(element('p', '', 'Complete the admission template fields. Fields for selected categories are shown when relevant.'));
+    const available = state.config.form_fields.filter(field =>
+      field.forms.some(form => form.is_common) || state.config.categories.some(cat => Number(cat.form_id) === Number(field.forms[0]?.id)));
+    if (!available.length) panel.append(element('p', 'create-empty', 'This admission round has no additional data questions.'));
+    for (const field of available) {
+      const wrapper = element('div', 'create-field');
+      const id = `createAnswer${field.id}`;
+      const label = element('label', '', `${field.label}${requiredField(field) ? ' *' : ''}`); label.htmlFor = id;
+      const isSelect = field.data_type === 'select' && field.options.length > 0;
+      const control = element(isSelect ? 'select' : field.data_type === 'text' ? 'textarea' : 'input');
+      control.id = id; control.name = `field_${field.id}`;
+      if (isSelect) {
+        const blank = element('option', '', 'Select an answer'); blank.value = ''; control.append(blank);
+        field.options.forEach(option => { const entry = element('option', '', option); entry.value = option; control.append(entry); });
+      } else if (control.tagName === 'INPUT') {
+        control.type = ['number', 'date', 'email'].includes(field.data_type) ? field.data_type : 'text';
+      }
+      if (field.description) wrapper.append(element('small', '', field.description));
+      if (field.constraints?.match(/max:(\d+)/)) {
+        const limit = Number(field.constraints.match(/max:(\d+)/)[1]);
+        if (limit > 0 && limit <= 500 && control.tagName !== 'SELECT') control.maxLength = limit;
+      }
+      control.value = state.details[field.id] || '';
+      control.addEventListener('input', () => { state.details[field.id] = control.value; });
+      wrapper.prepend(label); wrapper.append(control); panel.append(wrapper);
+    }
+  }
   function validateStep() {
     if (state.step === 0 && !state.config.children.some(child => String(child.id) === state.childId && child.eligible)) {
       return 'Select an eligible child to continue.';
+    }
+    if (state.step === 1) {
+      for (const field of state.config.form_fields) {
+        if (requiredField(field) && !String(state.details[field.id] || '').trim()) return `Complete ${field.label}.`;
+        if (String(state.details[field.id] || '').length > 500) return `${field.label} exceeds 500 characters.`;
+      }
     }
     return '';
   }
@@ -82,6 +124,7 @@
     });
     const panel = $('createStep'); panel.replaceChildren();
     if (state.step === 0) childStep(panel);
+    if (state.step === 1) answersStep(panel);
     $('createBack').textContent = state.step === 0 ? 'Cancel' : 'Back';
     $('createContinue').textContent = state.step === 4 ? 'Submit Application' : 'Continue';
     $('createContinue').disabled = state.posting || (state.step === 4 && !round.submission_open);
