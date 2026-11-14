@@ -374,6 +374,8 @@ document.addEventListener('DOMContentLoaded', () => {
         row.dataset.boardId = boardId;
         row.dataset.status = 'scheduled';
         row.dataset.sortDate = `${date}${time}`;
+        row.dataset.date = date;
+        row.dataset.time = time;
         row.dataset.search = `${title} ${boardName} ${writer}`.toLowerCase();
 
         const cells = [
@@ -423,16 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
     });
 
-    // Initialize
-    rows.forEach((row) => {
-        const dateCell = row.children[3];
-        const timeCell = row.children[4];
-
-        if (dateCell && timeCell) {
-            row.dataset.sortDate =
-                `${dateCell.textContent.trim()} ${timeCell.textContent.trim()}`;
-        }
-    });
+    // Keep the ISO date and time provided by the view for sorting.
 
     populateWriters();
     render();

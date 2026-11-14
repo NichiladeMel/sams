@@ -9,6 +9,7 @@ return [
     ['GET', '/board/boards', 'BoardController', 'index'],
     ['GET', '/board/boards/{id}', 'BoardController', 'show'],
     ['GET', '/board/sessions', 'BoardController', 'sessions'],
+    ['GET', '/board/session-workspace', 'BoardController', 'sessionWorkspace'],
     ['GET', '/board/notifications', 'BoardController', 'notifications'],
     ['GET', '/board/settings', 'BoardController', 'settings'],
     ['GET', '/board/help', 'BoardController', 'help'],

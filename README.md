@@ -31,7 +31,7 @@ cd sams
 cd docker
 docker compose up -d --build
 ```
-This starts two containers: `sams_php` (PHP 8.2 + Apache, served on port **8080**) and `sams_mysql` (MySQL 8.4, on port **3306**). The empty `sams` database is created automatically.
+This starts two containers: `sams_php` (PHP 8.2 + Apache, served on port **8080**) and `sams_mysql` (MySQL 8.4, on port **3306**). The empty `sams` database is created automatically. Earlier project documents said MariaDB 10.11; the team has not yet decided between MariaDB and MySQL (see `docs/backend_convensions.md` section 13), so write SQL that runs on both.
 
 **3. Set up the database**
 - Open DBeaver and create a new MySQL connection:
@@ -62,7 +62,7 @@ Run these from the `docker/` folder:
 Code changes under `src/` show up immediately. You do not need to restart anything.
 
 ### Test accounts
-Accounts in `seed.sql` may not have passwords you know. For local development only, give an account a known password:
+`seed.sql` creates five official accounts (two admins, three board members). Their passwords are listed in a comment under the `official_user` insert, for example `MaliniPass123` for Malini Gunawardena (NIC `198533344556`), the president of Board A. These are for local development only. Applicant accounts have no password comment, so to give any account a password you know:
 ```bash
 docker exec sams_php php -r 'echo password_hash("YourPassword1", PASSWORD_BCRYPT, ["cost" => 12]);'
 ```
@@ -76,6 +76,7 @@ Copy the output into that account's `password_hash` column in DBeaver. Use test 
 | Page shows a PHP `Parse error` | A syntax error in a file you just edited. Run `docker exec sams_php php -l /var/www/sams/<path to file>` |
 | Everything returns `404` | Check that `src/public/index.php` and `src/public/.htaccess` exist |
 | Git Bash rewrites `/var/www/...` paths | Put `MSYS_NO_PATHCONV=1` in front of the `docker exec` command |
+| `curl` complains about `-X` or `-H`, or mentions `Invoke-WebRequest` | You are in PowerShell, where `curl` is an alias for something else. Use Git Bash |
 | Cannot connect to the database from DBeaver | Check `docker ps` shows `sams_mysql` as running, and that nothing else is using port 3306 |
 
 ---
@@ -130,13 +131,14 @@ sams/
 │   │   │   ├── web/        ← Return HTML (one controller per role, e.g. BoardController)
 │   │   │   └── api/        ← Return JSON (e.g. AuthApiController)
 │   │   ├── models/         ← All SQL lives here
+│   │   ├── mock/           ← TEMPORARY mock data for the board pages, deleted as models replace it
 │   │   └── views/
 │   │       ├── layouts/    ← One page shell per role (board.php)
 │   │       ├── partials/   ← Reusable pieces, one folder per role
 │   │       └── pages/      ← The pages themselves, one folder per role
 │   │
 │   ├── api/                ← LEGACY: the old API router. Do not add to it
-│   └── frontend/, frontend-new/  ← LEGACY: old pages, kept as a reference until migrated
+│   └── (frontend/ and frontend-new/ were removed on dev; they still exist on main until dev is merged)
 │
 ├── tests/                  ← PHPUnit test files
 ├── NOTES.md                ← Team decisions and meeting notes
@@ -193,7 +195,7 @@ sams/
 8. **Check the role on every guarded route**, and check ownership where it matters. Being logged in is not enough
 9. **Escape every value you print in a view** with `e()`
 10. **Never commit secrets.** No passwords, JWT secrets or cookie files in git. Keep cookie jars in `/tmp`, not in the repo
-11. **Do not edit the legacy folders** (`src/api/`, `src/frontend/`, `src/frontend-new/`) except to delete a block you have just migrated
+11. **Do not edit the legacy folders** (`src/api/`, and `src/frontend/`, `src/frontend-new/` while they still exist on `main`) except to delete a block you have just migrated
 
 ---
 
@@ -246,7 +248,8 @@ The project is being moved from the old structure (`src/api/` and `src/frontend*
 |---|---|
 | Auth API: register, login, logout, me, update-profile, change-password | Moved to `app/` |
 | Login, register and forgot-password pages | Moved |
-| Board member dashboard and My Boards pages | Moved, but dashboard data is still mock data |
-| Board detail, sessions, notifications, settings | Placeholders only |
-| Applicant, institution admin, platform admin pages | Not moved (still in `src/frontend/`) |
+| Board member pages: dashboard, My Boards, board detail, sessions, session workspace, notifications | Built and routed, but every page shows mock data (`app/mock/` and arrays inside `BoardController`). Real data replaces it one CRUD at a time |
+| Board member settings and help | Placeholders only |
+| Board member and board president backend (sessions, verification, sign-off) | Not started |
+| Applicant, institution admin, platform admin pages | Not moved into `app/` on this branch. `views/pages/platform-admin/` holds a dashboard view with no route yet. Check each owner's feature branch |
 | Applicant, MIS consumer, webhook, enrollment, public API routes | Not moved (still served by `src/api/`) |
