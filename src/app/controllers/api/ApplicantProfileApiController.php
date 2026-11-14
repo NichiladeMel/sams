@@ -40,6 +40,25 @@ final class ApplicantProfileApiController
         }
     }
 
+    /** GET CSRF bootstrap for password changes; never exposes a stored hash. */
+    public function passwordConfiguration(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        try {
+            if (ApplicantProfile::find((int)$user['sub']) === null) {
+                Response::json(404, false, null, 'Account not found.'); return;
+            }
+            header('X-CSRF-Token: ' . $this->csrfToken('password'));
+            Response::json(200, true, ['available' => true,
+                'warning' => 'Changing your password signs out this browser. Other issued sessions may remain valid.'],
+                'Password change configuration retrieved.');
+        } catch (Throwable $exception) {
+            error_log('Applicant password configuration: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to load password settings.');
+        }
+    }
+
     private function csrfToken(string $purpose): string
     {
         $secret = getenv('JWT_SECRET');
