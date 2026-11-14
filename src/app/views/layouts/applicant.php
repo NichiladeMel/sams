@@ -42,18 +42,6 @@ declare(strict_types=1);
   </div>
   <div class="mobile-backdrop" id="sidebarBackdrop" hidden></div>
   <div class="toast-region" aria-live="polite" aria-atomic="true" id="toastRegion"></div>
-  <?php if (($viewKind ?? 'dashboard') === 'dashboard'): ?>
-  <dialog id="applicationDialog" class="application-dialog" aria-labelledby="applicationDialogTitle">
-    <div class="dialog-heading">
-      <div><p class="eyebrow">APPLICATION OVERVIEW</p><h2 id="applicationDialogTitle">Application details</h2></div>
-      <button class="icon-button" type="button" data-close-dialog aria-label="Close application details">
-        <svg class="icon"><use href="<?= e($iconsHref) ?>x"></use></svg>
-      </button>
-    </div>
-    <dl id="applicationDialogDetails" class="dialog-detail-list"></dl>
-    <p class="dialog-note">Full application editing is being migrated into MVC.</p>
-    <div class="dialog-footer"><button type="button" class="btn btn-primary" data-close-dialog>Close</button></div>
-  </dialog>
-  <?php endif; ?>
+
 </body>
 </html>
