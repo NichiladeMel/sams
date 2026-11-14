@@ -158,6 +158,50 @@
       panel.append(wrapper);
     }
   }
+  function reviewStep(panel) {
+    panel.append(element('h3', '', 'Review your application'));
+    const review = element('div', 'create-review');
+    const child = state.config.children.find(item => String(item.id) === state.childId);
+    const sections = [
+      ['Child', [child ? `${child.first_name} ${child.last_name}` : 'Not selected']],
+      ['Schools', state.preferences.map((id, index) => `${index + 1}. ${state.config.schools.find(item => item.id === id)?.name || id}`)],
+      ['Categories', state.categories.map(id => state.config.categories.find(item => item.id === id)?.name || String(id))],
+      ['Answers', state.config.form_fields.filter(field => activeForms(field).length).map(field => `${field.label}: ${state.details[field.id] || 'Not provided'}`)],
+      ['Documents', state.config.document_fields.filter(field => activeForms(field).length).map(field => `${field.label}: ${state.documents[field.id]?.name || 'Not provided'}`)],
+    ];
+    for (const [heading, lines] of sections) {
+      const section = element('section'); section.append(element('h4', '', heading));
+      for (const line of lines) section.append(element('p', '', line));
+      review.append(section);
+    }
+    panel.append(review);
+    const declaration = element('label', 'create-option');
+    const box = element('input'); box.type = 'checkbox'; box.checked = Boolean(state.declaration);
+    box.addEventListener('change', () => { state.declaration = box.checked; });
+    declaration.append(box, element('span', '', 'I confirm the application details and uploaded documents are accurate.'));
+    panel.append(declaration);
+    panel.append(element('p', 'create-note', 'Submitting creates an official record. Changes may be restricted afterward.'));
+  }
+  async function submit() {
+    if (state.posting || !state.config.round_config.submission_open) { error('This admission round is not open for submission.'); return; }
+    if (!state.csrf) { error('Security token is missing. Reload and try again.'); return; }
+    state.posting = true; render(); error('');
+    const form = new FormData();
+    form.set('round_id', String(state.config.round_config.admission_round_id));
+    form.set('child_id', state.childId);
+    form.set('preferences', JSON.stringify(state.preferences));
+    form.set('categories', JSON.stringify(state.categories));
+    const details = Object.fromEntries(state.config.form_fields
+      .filter(field => activeForms(field).length && Object.prototype.hasOwnProperty.call(state.details, field.id))
+      .map(field => [field.id, state.details[field.id]]));
+    form.set('details', JSON.stringify(details));
+    for (const doc of state.config.document_fields) if (activeForms(doc).length && state.documents[doc.id]) form.set(`document_${doc.id}`, state.documents[doc.id]);
+    try {
+      const {data} = await request({ method: 'POST', headers: { 'X-CSRF-Token': state.csrf }, body: form });
+      if (!Number.isSafeInteger(Number(data?.application_id)) || Number(data.application_id) <= 0) throw new Error('Submission was recorded but its identifier was not returned. Check My Applications before retrying.');
+      location.assign(`/applicant/applications/${encodeURIComponent(data.application_id)}`);
+    } catch (err) { error(err.message); state.posting = false; render(); }
+  }
   function validateStep() {
     if (state.step === 0 && !state.config.children.some(child => String(child.id) === state.childId && child.eligible)) {
       return 'Select an eligible child to continue.';
@@ -179,6 +223,7 @@
         if (activeForms(doc).length && state.documents[doc.id]?.size > 5 * 1024 * 1024) return `${doc.label} exceeds 5 MB.`;
       }
     }
+    if (state.step === 4 && !state.declaration) return 'Confirm the declaration before submitting.';
     return '';
   }
   function render() {
@@ -199,6 +244,7 @@
     if (state.step === 1) answersStep(panel);
     if (state.step === 2) schoolsStep(panel);
     if (state.step === 3) categoriesStep(panel);
+    if (state.step === 4) reviewStep(panel);
     $('createBack').textContent = state.step === 0 ? 'Cancel' : 'Back';
     $('createContinue').textContent = state.step === 4 ? 'Submit Application' : 'Continue';
     $('createContinue').disabled = state.posting || (state.step === 4 && !round.submission_open);
@@ -208,6 +254,7 @@
     if (delta < 0 && state.step === 0) { location.assign('/applicant/applications'); return; }
     if (delta > 0) {
       const issue = validateStep(); if (issue) { error(issue); return; }
+      if (state.step === 4) { submit(); return; }
     }
     error('');
     state.step = Math.max(0, Math.min(4, state.step + delta));
