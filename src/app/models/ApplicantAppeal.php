@@ -89,4 +89,40 @@ SQL);
         return [(int)$listId, $types[$type], $body];
     }
 
+
+    /** Recheck list membership inside a transaction before inserting any appeal. */
+    public static function submit(int $applicantId, int $listId, string $type, string $body): int
+    {
+        $pdo = Database::connect();
+        try {
+            $pdo->beginTransaction();
+            $check = $pdo->prepare(<<<'SQL'
+    SELECT l.list_id
+    FROM list l
+    JOIN enlisted_applications ea ON ea.list_id = l.list_id
+    JOIN application app ON app.application_id = ea.application_id AND app.is_deleted = FALSE
+    JOIN child c ON c.id = app.child_id AND c.is_deleted = FALSE
+    JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+    WHERE l.list_id = :list_id AND l.is_deleted = FALSE
+    LIMIT 1 FOR UPDATE
+    SQL);
+            $check->execute(['applicant_id' => $applicantId, 'list_id' => $listId]);
+            if ($check->fetchColumn() === false) {
+                throw new ApplicantAppealError('You are not eligible to appeal this admission list.', 403);
+            }
+            $insert = $pdo->prepare('INSERT INTO appeal (applicant_id, list_id, type, status, body)
+                VALUES (:applicant_id, :list_id, :type, :status, :body)');
+            $insert->execute([
+                'applicant_id' => $applicantId, 'list_id' => $listId,
+                'type' => $type, 'status' => 'pending', 'body' => $body,
+            ]);
+            $appealId = (int)$pdo->lastInsertId();
+            $pdo->commit();
+            return $appealId;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
 }
