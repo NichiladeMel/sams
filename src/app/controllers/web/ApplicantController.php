@@ -4,6 +4,21 @@ declare(strict_types=1);
 /** Applicant HTML pages. Database reads belong to the API model. */
 final class ApplicantController
 {
+    public function applicationCreate(array $params): void
+    {
+        Auth::requireRole('applicant');
+        View::render('applicant/application-create', [
+            'pageTitle' => 'New Application',
+            'viewKind' => 'application-create',
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => [
+                '/assets/css/applicant/applications.css',
+                '/assets/css/applicant/application-create.css',
+            ],
+            'scripts' => ['/assets/js/applicant/application-create.js'],
+        ], 'applicant');
+    }
+
     public function applications(array $params): void
     {
         $this->renderApplicationsPage('applicant/applications', 'My Applications', 'applications');
