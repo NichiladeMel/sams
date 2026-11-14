@@ -109,6 +109,20 @@ final class ApplicantApplicationSubmission
                     $limit = min($limit, (int)$match[1]);
                 }
                 if (strlen($value) > $limit) throw new ApplicantSubmissionError(422, 'An application answer exceeds its allowed length.');
+                if ($value !== '' && $fields[$id]['data_type'] === 'email'
+                    && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+                    throw new ApplicantSubmissionError(422, 'An email answer is invalid.');
+                }
+                if ($value !== '' && $fields[$id]['data_type'] === 'number'
+                    && filter_var($value, FILTER_VALIDATE_FLOAT) === false) {
+                    throw new ApplicantSubmissionError(422, 'A numeric answer is invalid.');
+                }
+                if ($value !== '' && $fields[$id]['data_type'] === 'date') {
+                    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+                    if (!$date || $date->format('Y-m-d') !== $value) {
+                        throw new ApplicantSubmissionError(422, 'An application date is invalid.');
+                    }
+                }
                 if ($fields[$id]['data_type'] === 'select' && $value !== ''
                     && $fields[$id]['options'] && !in_array($value, $fields[$id]['options'], true)) {
                     throw new ApplicantSubmissionError(422, 'An application choice is not valid.');
