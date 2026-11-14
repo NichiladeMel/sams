@@ -1,0 +1,21 @@
+/* Applicant lifecycle supplements the existing Application Details styling. */
+.apps-lifecycle-stages { list-style:none; padding:0; margin:16px 0 18px; display:grid; gap:11px; }
+.apps-lifecycle-stages li { display:flex; gap:12px; padding:12px 14px; border:1px solid #dce6f2; border-radius:10px; align-items:flex-start; }
+.apps-lifecycle-stages li::before { content:'○'; color:#8595ae; font-size:20px; line-height:1.1; }
+.apps-lifecycle-stages li.is-recorded { border-color:#b7d8f5; background:#f3f8ff; }
+.apps-lifecycle-stages li.is-recorded::before { content:'✓'; color:#0d6c44; font-weight:900; }
+.apps-lifecycle-stages strong { display:block; font-size:14px; color:#162d52; }
+.apps-lifecycle-stages small { color:#566b86; display:block; margin-top:4px; }
+.apps-lifecycle-subtitle { margin:20px 0 10px; font-size:16px; color:#162d52; }
+.apps-withdraw-button { border:1px solid #b91c1c; color:#991b1b; background:#fff6f6; margin-top:9px; }
+.apps-withdraw-button:disabled { opacity:.5; cursor:not-allowed; }
+.apps-withdraw-dialog { max-width:min(460px,calc(100vw - 36px)); border:1px solid #cad8e9; border-radius:12px; padding:24px; color:#162d52; box-shadow:0 15px 45px #1c315133; }
+.apps-withdraw-dialog::backdrop { background:#12243e8c; }
+.apps-withdraw-dialog h3 { font-size:19px; margin-bottom:12px; }
+.apps-withdraw-dialog p { margin:9px 0; line-height:1.6; }
+.apps-dialog-actions { margin-top:21px; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; }
+#appsLifecycleError { color:#b91c1c; margin:10px 0; }
+@media(max-width:580px) { .apps-dialog-actions .btn { flex:1 1 100%; } }
+@media print { #appsWithdrawDialog, #appsWithdrawButton, #appsWithdrawReason { display:none !important; } }
+/* Page button styles must not override the native hidden state. */
+#appsWithdrawButton[hidden], #appsLifecycleError[hidden] { display:none !important; }

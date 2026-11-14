@@ -197,7 +197,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (loginType === 'applicant') {
                     window.location.href =
-                        '/frontend/pages/applicant/Dashboard/dashboard.html';
+                        '/applicant/dashboard';
 
                     return;
                 }
