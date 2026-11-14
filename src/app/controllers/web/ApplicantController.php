@@ -65,8 +65,12 @@ final class ApplicantController
             'viewKind' => $kind,
             'applicationId' => $id,
             'iconsHref' => '/assets/images/applicant/icons.svg#',
-            'styles' => ['/assets/css/applicant/applications.css'],
-            'scripts' => ['/assets/js/applicant/applications.js'],
+            'styles' => $kind === 'application-details'
+                ? ['/assets/css/applicant/applications.css', '/assets/css/applicant/application-lifecycle.css']
+                : ['/assets/css/applicant/applications.css'],
+            'scripts' => $kind === 'application-details'
+                ? ['/assets/js/applicant/applications.js', '/assets/js/applicant/application-lifecycle.js']
+                : ['/assets/js/applicant/applications.js'],
         ], 'applicant');
     }
 
