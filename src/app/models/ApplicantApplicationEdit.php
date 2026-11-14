@@ -188,4 +188,43 @@ private static function activeFields(array $config, array $selectedForms): array
     }
     return $fields;
 }
+
+/** Server validates each answer using the field type and template options. */
+private static function validateAnswers(array $answers, array $fields): void
+{
+    foreach ($answers as $id => $value) {
+        if (!isset($fields[$id]) || $fields[$id]['type'] !== 'data') {
+            throw new ApplicantSubmissionError(422, 'An answer does not belong to the selected form.');
+        }
+        $field = $fields[$id];
+        $limit = 500;
+        if (preg_match('/(?:^|,)max:(\d+)(?:,|$)/', $field['constraints'], $matches)) {
+            $limit = min(500, (int)$matches[1]);
+        }
+        if (strlen($value) > $limit) throw new ApplicantSubmissionError(422, 'An answer exceeds its maximum length.');
+        if ($value === '') continue;
+        switch ($field['data_type']) {
+            case 'email':
+                if (!filter_var($value, FILTER_VALIDATE_EMAIL)) throw new ApplicantSubmissionError(422, 'Invalid email answer.');
+                break;
+            case 'number':
+                if (filter_var($value, FILTER_VALIDATE_FLOAT) === false) throw new ApplicantSubmissionError(422, 'Invalid numeric answer.');
+                break;
+            case 'date':
+                $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+                if (!$date || $date->format('Y-m-d') !== $value) throw new ApplicantSubmissionError(422, 'Invalid date answer.');
+                break;
+            case 'select':
+                if ($field['options'] && !in_array($value, $field['options'], true)) {
+                    throw new ApplicantSubmissionError(422, 'Invalid selection answer.');
+                }
+                break;
+        }
+    }
+    foreach ($fields as $id => $field) {
+        if ($field['type'] === 'data' && $field['required'] && trim($answers[$id] ?? '') === '') {
+            throw new ApplicantSubmissionError(422, 'Required answer missing: ' . $field['label']);
+        }
+    }
+}
 }
