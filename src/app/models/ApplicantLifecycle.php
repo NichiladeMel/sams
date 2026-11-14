@@ -90,9 +90,28 @@ SQL;
             'round_id' => (int)$row['admission_round_id'],
             'round_complete' => (int)$row['is_admission_round_complete'] === 1,
             'stages' => self::recordedStages($row),
+            'preferences' => self::preferences($pdo, $applicationId),
             'permissions' => self::permissionFromFacts($row),
             'notice' => 'Recorded stages are not an offer, acceptance, publication, or final admission decision.',
         ];
+    }
+
+    /** Raw preference statuses are informational, never treated as an offer response. */
+    private static function preferences(PDO $pdo, int $applicationId): array
+    {
+        $query = $pdo->prepare('SELECT p.institution_id, p.preference_number, p.status, i.name AS institution_name
+            FROM institution_preference p
+            INNER JOIN institution i ON i.institution_id = p.institution_id AND i.is_deleted = FALSE
+            WHERE p.application_id = :id ORDER BY p.preference_number, p.institution_id');
+        $query->execute(['id' => $applicationId]);
+        return array_map(static function (array $record): array {
+            return [
+                'institution_id' => (int)$record['institution_id'],
+                'preference_number' => (int)$record['preference_number'],
+                'institution_name' => $record['institution_name'],
+                'recorded_status' => $record['status'],
+            ];
+        }, $query->fetchAll(PDO::FETCH_ASSOC));
     }
 
 }
