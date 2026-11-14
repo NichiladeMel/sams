@@ -98,9 +98,8 @@
       tr.append(node('td', 'muted-cell', formattedDate(application.updated_at || application.last_updated || application.created_at || application.submitted_at, true)));
       const actions = node('td');
       const view = node('a', 'btn btn-outline application-action', 'View');
-      view.href = `/applicant/application-details?id=${encodeURIComponent(id)}`;
+      view.href = `/applicant/applications/${encodeURIComponent(id)}`;
       view.setAttribute('aria-label', `View application ${id}`);
-      view.dataset.notReady = 'Application details';
       actions.append(view);
       tr.append(actions);
       body.append(tr);
@@ -117,7 +116,6 @@
     for (const child of children.slice(0, 4)) {
       const item = node('a', 'child-card');
       item.href = `/applicant/children/${encodeURIComponent(child.id)}`;
-      item.dataset.notReady = 'Child details';
       const symbol = node('span', 'child-icon');
       symbol.append(icon('user-round'));
       const copy = node('span', 'child-card-copy');
