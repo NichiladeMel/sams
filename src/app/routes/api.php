@@ -1,5 +1,6 @@
 <?php
 return [
+    ['GET', '/api/applicant/notifications-v2', 'ApplicantNotificationApiController', 'index'],
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
     ['GET', '/api/applicant/appeals-v2', 'ApplicantAppealApiController', 'index'],
     ['GET', '/api/applicant/appeal-lists-v2', 'ApplicantAppealApiController', 'eligibleLists'],
