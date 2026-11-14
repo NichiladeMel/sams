@@ -147,6 +147,19 @@
     const fields = data.responses?.data_fields || [];
     if (!fields.length) answers.append(make('p', 'apps-muted', 'No answers recorded.'));
     fields.forEach((answer) => field(answers, answer.label, answer.value));
+    const documents = $('appsDetailDocuments'); documents.replaceChildren();
+    const documentFields = data.responses?.document_fields || [];
+    if (!documentFields.length) documents.append(make('p', 'apps-muted', 'No document fields recorded.'));
+    for (const documentField of documentFields) {
+      const box = make('div', 'apps-detail-item');
+      box.append(make('strong', '', text(documentField.label, 'Document')));
+      if (documentField.has_file) {
+        const link = make('a', 'btn btn-outline', 'View file');
+        link.href = `${apiDetail}${encodeURIComponent(id)}/document?field_id=${encodeURIComponent(documentField.field_id)}`;
+        link.target = '_blank'; link.rel = 'noopener noreferrer'; box.append(link);
+      } else box.append(make('span', 'apps-muted', 'No file uploaded'));
+      documents.append(box);
+    }
     const timeline = $('appsTimeline'); timeline.replaceChildren();
     const record = make('div', 'apps-progress-record');
     record.append(statusBadge(summary.status));
