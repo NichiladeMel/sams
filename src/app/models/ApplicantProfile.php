@@ -4,6 +4,33 @@ require_once __DIR__ . '/../core/Database.php';
 /** Applicant account data: personal fields only; no shared official-user mutations. */
 final class ApplicantProfile
 {
+    /** Mirrors Applicant registration constraints, not user-controllable identity status. */
+    public static function validateUpdate(array $input): array
+    {
+        $name = $input['full_name'] ?? null;
+        $address = $input['address'] ?? null;
+        $email = $input['email'] ?? '';
+        $phone = $input['phone'] ?? '';
+        if (!is_string($name) || !is_string($address) || !is_string($email) || !is_string($phone)) {
+            throw new InvalidArgumentException('Invalid profile field types.');
+        }
+        $name = trim($name); $address = trim($address);
+        $phone = trim($phone); $email = trim($email);
+        if ($name === '' || strlen($name) > 150 || $address === '' || strlen($address) > 255) {
+            throw new InvalidArgumentException('Full name and address are required and must fit database limits.');
+        }
+        if ($phone !== '' && !preg_match('/^07[0-9]{8}$/D', $phone)) {
+            throw new InvalidArgumentException('Enter a valid 10-digit Sri Lankan mobile number.');
+        }
+        if ($email !== '' && (strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+            throw new InvalidArgumentException('Enter a valid email address (up to 150 bytes).');
+        }
+        if ($phone === '' && $email === '') {
+            throw new InvalidArgumentException('Provide at least one contact method.');
+        }
+        return [$name, $phone !== '' ? $phone : null, $email !== '' ? $email : null, $address];
+    }
+
     public static function find(int $applicantId): ?array
     {
         $pdo = Database::connect();
