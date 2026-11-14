@@ -76,7 +76,8 @@ SQL;
         $search = $query['search'] ?? '';
         if ($page === false || !is_string($category) || !in_array($category, ['all','applications','admissions','appeals','other'], true)
             || !is_string($period) || !in_array($period, ['all','7','30','year'], true)
-            || !is_string($search) || strlen($search) > 100) {
+            || !is_string($search) || strlen($search) > 100
+            || preg_match('//u', $search) !== 1) {
             throw new InvalidArgumentException('Invalid notification filters.');
         }
         return [(int)$page, $category, $period, trim($search)];
