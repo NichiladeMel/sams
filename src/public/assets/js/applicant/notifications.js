@@ -47,9 +47,11 @@
       const body = await response.json();
       if (!response.ok || body?.success !== true) throw new Error(body?.message || `Request failed (HTTP ${response.status})`);
       if (!Array.isArray(body.data?.items)) throw new Error('Unexpected notifications response.');
+      // A newer filter/page request may have started while JSON was parsing.
+      if (controller.signal.aborted || state.controller !== controller) return;
       render(body.data);
     } catch (error) {
-      if (error.name === 'AbortError') return;
+      if (error.name === 'AbortError' || state.controller !== controller) return;
       $('ap09Error').textContent = error.message || 'Unable to load notifications.'; $('ap09Error').hidden = false;
     }
   }
