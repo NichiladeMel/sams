@@ -33,7 +33,7 @@
 .applications-panel { min-height: 249px; }
 .applications-table-scroll { width: 100%; overflow-x: auto; border: 1px solid #e2e8f3; border-radius: 11px; }
 .applications-table { width: 100%; text-align: left; border-collapse: collapse; font-size: 12.9px; }
-.applications-table th { padding: 12px 10px; white-space: nowrap; background: #f2f5fa; color: #334664; font-size: 12.2px; font-weight: 740; border-bottom: 1px solid #e3eaf3; }
+.applications-table th { position: relative; padding: 12px 10px; white-space: nowrap; background: #f2f5fa; color: #334664; font-size: 12.2px; font-weight: 740; border-bottom: 1px solid #e3eaf3; }
 .applications-table td { padding: 12px 10px; white-space: nowrap; border-top: 1px solid #e7edf5; font-size: 12.4px; font-weight: 540; color: #15264d; }
 .applications-table th:first-child, .applications-table td:first-child { padding-left: 12px; }
 .applications-table .application-identifier { color: #075dc9; font-weight: 800; }
