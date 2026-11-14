@@ -130,6 +130,34 @@
     if (!state.config.schools.length) panel.append(element('p', 'create-empty', 'No participating schools for this round.'));
     panel.append(options, selected);
   }
+  function categoriesStep(panel) {
+    panel.append(element('h3', '', 'Categories and documents'));
+    panel.append(element('p', '', 'Select your admission category and upload the documents required by the selected forms.'));
+    const choices = element('div', 'create-options');
+    for (const category of state.config.categories) {
+      const label = element('label', 'create-option');
+      const input = element('input'); input.type = 'checkbox'; input.value = String(category.id);
+      input.checked = state.categories.includes(category.id);
+      input.addEventListener('change', () => {
+        if (input.checked) state.categories.push(category.id);
+        else state.categories = state.categories.filter(id => id !== category.id);
+        render();
+      });
+      label.append(input, element('span', '', category.name)); choices.append(label);
+    }
+    panel.append(choices);
+    for (const doc of state.config.document_fields) {
+      if (!activeForms(doc).length) continue;
+      const wrapper = element('div', 'create-field');
+      const label = element('label', '', `${doc.label}${requiredField(doc) ? ' *' : ''}`);
+      const fileInput = element('input'); fileInput.type = 'file'; fileInput.accept = doc.accepted_types || '.pdf,.jpg,.png';
+      fileInput.id = `createDocument${doc.id}`; label.htmlFor = fileInput.id;
+      fileInput.addEventListener('change', () => { if (fileInput.files?.[0]) state.documents[doc.id] = fileInput.files[0]; else delete state.documents[doc.id]; });
+      wrapper.append(label, fileInput);
+      if (state.documents[doc.id]) wrapper.append(element('small', '', `Selected: ${state.documents[doc.id].name}`));
+      panel.append(wrapper);
+    }
+  }
   function validateStep() {
     if (state.step === 0 && !state.config.children.some(child => String(child.id) === state.childId && child.eligible)) {
       return 'Select an eligible child to continue.';
@@ -143,6 +171,13 @@
     if (state.step === 2) {
       if (!state.preferences.length) return 'Choose at least one school.';
       if (state.preferences.length > Number(state.config.round_config.max_school_preferences)) return 'Too many schools selected.';
+    }
+    if (state.step === 3) {
+      if (!state.categories.length) return 'Choose at least one admission category.';
+      for (const doc of state.config.document_fields) {
+        if (requiredField(doc) && !state.documents[doc.id]) return `Upload ${doc.label}.`;
+        if (activeForms(doc).length && state.documents[doc.id]?.size > 5 * 1024 * 1024) return `${doc.label} exceeds 5 MB.`;
+      }
     }
     return '';
   }
@@ -163,6 +198,7 @@
     if (state.step === 0) childStep(panel);
     if (state.step === 1) answersStep(panel);
     if (state.step === 2) schoolsStep(panel);
+    if (state.step === 3) categoriesStep(panel);
     $('createBack').textContent = state.step === 0 ? 'Cancel' : 'Back';
     $('createContinue').textContent = state.step === 4 ? 'Submit Application' : 'Continue';
     $('createContinue').disabled = state.posting || (state.step === 4 && !round.submission_open);
