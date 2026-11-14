@@ -6,6 +6,8 @@ return [
     ['POST', '/api/applicant/application-create-v2', 'ApplicantApplicationCreateApiController', 'submit'],
     ['GET', '/api/applicant/applications-v2/{id}', 'ApplicantApplicationApiController', 'details'],
     ['GET', '/api/applicant/applications-v2/{id}/document', 'ApplicantDocumentApiController', 'view'],
+    ['GET', '/api/applicant/applications-v2/{id}/lifecycle', 'ApplicantLifecycleApiController', 'show'],
+    ['POST', '/api/applicant/applications-v2/{id}/withdraw', 'ApplicantLifecycleApiController', 'withdraw'],
     ['GET', '/api/applicant/applications-v2/{id}/edit', 'ApplicantApplicationEditApiController', 'configuration'],
     ['POST', '/api/applicant/applications-v2/{id}/edit', 'ApplicantApplicationEditApiController', 'save'],
     ['GET', '/api/applicant/children-v2', 'ApplicantChildApiController', 'children'],
