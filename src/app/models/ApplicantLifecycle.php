@@ -34,4 +34,36 @@ SQL;
         $row = $query->fetch(PDO::FETCH_ASSOC);
         return $row === false ? null : $row;
     }
+    /** Pure permission policy; the same rules are re-evaluated under lock on POST. */
+    public static function permissionFromFacts(array $row): array
+    {
+        $reason = null;
+        if (empty($row['submitted_at'])) {
+            $reason = 'The application has not been submitted.';
+        } elseif ((int)$row['round_open'] !== 1 || (int)$row['is_admission_round_complete'] !== 0) {
+            $reason = 'The admission round is no longer open.';
+        } elseif ($row['enrolled_institution_id'] !== null || (int)$row['has_enrollment'] === 1) {
+            $reason = 'Enrollment has already been recorded.';
+        } elseif ((int)$row['is_marked_fraud'] === 1) {
+            $reason = 'An application integrity restriction is active.';
+        } else {
+            foreach (['has_board_allocation', 'has_verification', 'has_final_verification',
+                      'has_category_scores', 'has_preference_decisions', 'has_list_entry'] as $key) {
+                if ((int)$row[$key] !== 0) {
+                    $reason = 'The application has entered official processing or results.';
+                    break;
+                }
+            }
+        }
+        return [
+            'can_withdraw' => $reason === null,
+            'withdraw_reason' => $reason,
+            'round_closes_on' => $row['applications_close_date'],
+            // No approved offer-response state or reconsideration workflow in current DB contract.
+            'can_accept_offer' => false,
+            'can_decline_offer' => false,
+            'can_request_reconsideration' => false,
+        ];
+    }
+
 }
