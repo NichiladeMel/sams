@@ -4,6 +4,25 @@ declare(strict_types=1);
 /** Applicant HTML pages. Database reads belong to the API model. */
 final class ApplicantController
 {
+    /** Applicant-owned appeal overview. */
+    public function appeals(array $params): void
+    {
+        $this->renderAppealPage('applicant/appeals', 'Appeals & Objections', 'appeals');
+    }
+
+    private function renderAppealPage(string $view, string $title, string $kind, ?int $id = null): void
+    {
+        Auth::requireRole('applicant');
+        View::render($view, [
+            'pageTitle' => $title,
+            'viewKind' => $kind,
+            'appealId' => $id,
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/appeals.css'],
+            'scripts' => ['/assets/js/applicant/appeals.js'],
+        ], 'applicant');
+    }
+
     public function applicationCreate(array $params): void
     {
         Auth::requireRole('applicant');
