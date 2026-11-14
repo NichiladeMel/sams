@@ -1,6 +1,7 @@
 <?php
 return [
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
+    ['GET', '/api/applicant/applications-v2', 'ApplicantApplicationApiController', 'applications'],
     ['GET', '/api/applicant/children-v2', 'ApplicantChildApiController', 'children'],
     ['GET', '/api/applicant/institutions-v2', 'ApplicantInstitutionApiController', 'institutions'],
     ['POST', '/api/applicant/children-v2', 'ApplicantChildApiController', 'manageChild'],
