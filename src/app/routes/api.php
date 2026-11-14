@@ -1,6 +1,10 @@
 <?php
 return [
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
+    ['GET', '/api/applicant/appeals-v2', 'ApplicantAppealApiController', 'index'],
+    ['GET', '/api/applicant/appeal-lists-v2', 'ApplicantAppealApiController', 'eligibleLists'],
+    ['POST', '/api/applicant/appeals-v2', 'ApplicantAppealApiController', 'submit'],
+    ['GET', '/api/applicant/appeals-v2/{id}', 'ApplicantAppealApiController', 'details'],
     ['GET', '/api/applicant/applications-v2', 'ApplicantApplicationApiController', 'applications'],
     ['GET', '/api/applicant/application-create-v2', 'ApplicantApplicationCreateApiController', 'configuration'],
     ['POST', '/api/applicant/application-create-v2', 'ApplicantApplicationCreateApiController', 'submit'],
