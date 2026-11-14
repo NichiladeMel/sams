@@ -39,6 +39,18 @@ final class ApplicantController
         $this->renderAppealPage('applicant/appeal-details', 'Appeal Details', 'appeal-details', (int)$id);
     }
 
+    /** Read-only Applicant help, with no unsupported support-ticket endpoint. */
+    public function help(array $params): void
+    {
+        Auth::requireRole('applicant');
+        View::render('applicant/help', [
+            'pageTitle' => 'Help & Support', 'viewKind' => 'help',
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/help.css'],
+            'scripts' => ['/assets/js/applicant/help.js'],
+        ], 'applicant');
+    }
+
     public function settings(array $params): void
     {
         Auth::requireRole('applicant');
