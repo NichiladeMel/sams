@@ -166,6 +166,23 @@ final class ApplicantApplication
         return $result;
     }
 
+    /** Return a private document path only for a file linked to this applicant's application. */
+    public static function documentForApplicant(int $applicantId, int $applicationId, int $fieldId): ?array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT dr.file_path, dr.mime_type, f.label
+             FROM document_response dr
+             INNER JOIN field f ON f.field_id = dr.field_id AND f.field_type = \'document\' AND f.is_deleted = FALSE
+             INNER JOIN application a ON a.application_id = dr.application_id AND a.is_deleted = FALSE
+             INNER JOIN child c ON c.id = a.child_id AND c.is_deleted = FALSE
+             INNER JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+             WHERE dr.application_id = :application_id AND dr.field_id = :field_id LIMIT 1'
+        );
+        $stmt->execute(['applicant_id' => $applicantId, 'application_id' => $applicationId, 'field_id' => $fieldId]);
+        $file = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $file ?: null;
+    }
+
     private static function status(array $row): string
     {
         if (!$row['submitted_at']) return 'Draft';
