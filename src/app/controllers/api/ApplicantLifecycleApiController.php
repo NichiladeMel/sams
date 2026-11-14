@@ -45,4 +45,30 @@ final class ApplicantLifecycleApiController
         }
         return hash_hmac('sha256', 'applicant-withdraw:' . $cookie, $secret);
     }
+    /** Withdraw action is independent of 24-hour full-edit permission. */
+    public function withdraw(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        $id = $this->positiveId($params['id'] ?? null);
+        if ($id === null) {
+            Response::json(400, false, null, 'Invalid application ID.');
+            return;
+        }
+        try {
+            $provided = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+            if (!is_string($provided) || !hash_equals($this->csrfToken(), $provided)) {
+                Response::json(403, false, null, 'Invalid CSRF token. Refresh application details.');
+                return;
+            }
+            $result = ApplicantLifecycle::withdraw((int)$user['sub'], $id);
+            Response::json(200, true, $result, 'Application withdrawn successfully.');
+        } catch (ApplicantLifecycleError $exception) {
+            Response::json($exception->getCode(), false, null, $exception->getMessage());
+        } catch (Throwable $exception) {
+            error_log('Applicant withdrawal: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to withdraw application.');
+        }
+    }
+
 }
