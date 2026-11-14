@@ -28,7 +28,17 @@ $icons = e($iconsHref);
   <h2>Application actions</h2>
   <p id="appsEditReason" class="apps-muted" role="status">Checking whether full editing is permitted.</p>
   <a id="appsEditLink" class="btn btn-outline" href="#" hidden>Edit Application</a>
-  <p class="apps-muted">Withdrawal controls will be enabled after their MVC migration.</p>
+  <p id="appsWithdrawReason" class="apps-muted" role="status">Checking withdrawal availability.</p>
+  <button type="button" id="appsWithdrawButton" class="btn btn-outline apps-withdraw-button" hidden disabled>Withdraw Application</button>
+  <dialog id="appsWithdrawDialog" aria-labelledby="appsWithdrawTitle" class="apps-withdraw-dialog">
+    <h3 id="appsWithdrawTitle">Withdraw this application?</h3>
+    <p>This removes the application from your active list. Historical records are retained for audit.</p>
+    <p>This action cannot be undone through the Applicant portal.</p>
+    <div class="apps-dialog-actions">
+      <button type="button" class="btn btn-outline" id="appsWithdrawCancel">Cancel</button>
+      <button type="button" class="btn apps-withdraw-button" id="appsWithdrawConfirm">Confirm Withdrawal</button>
+    </div>
+  </dialog>
   <button type="button" class="btn btn-outline" id="appsPrintSummary">Print application summary</button>
 </section>
 <div class="apps-bottom-nav"><a class="btn btn-outline" href="/applicant/applications">← Back to My Applications</a></div>
