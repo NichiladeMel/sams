@@ -43,10 +43,20 @@
     const kind = /enrolled|completed/i.test(label) ? 'good' : /draft/i.test(label) ? 'pending' : 'neutral';
     return make('span', `apps-status apps-status-${kind}`, label);
   }
+  function filtered() {
+    const query = $('appsSearch').value.trim().toLowerCase();
+    const child = $('appsChild').value;
+    const status = $('appsStatus').value;
+    return applications.filter((app) => {
+      const schools = Array.isArray(app.preferences) ? app.preferences.join(' ') : '';
+      const searchable = [`APP-${app.application_id}`, app.child_name, app.round_name, schools].join(' ').toLowerCase();
+      return (!query || searchable.includes(query)) && (!child || child === app.child_name) && (!status || status === app.status);
+    });
+  }
   function renderList() {
     const table = $('appsRows'); if (!table) return;
     table.replaceChildren();
-    for (const application of applications) {
+    for (const application of filtered()) {
       const row = make('tr');
       const id = make('td');
       const link = make('a', 'apps-id-link', `APP-${application.application_id}`);
@@ -75,11 +85,26 @@
       const data = await request(apiList);
       if (!Array.isArray(data)) throw new Error('Unexpected applications list.');
       applications = data;
+      for (const [id, property, label] of [['appsChild', 'child_name', 'All Children'], ['appsStatus', 'status', 'All Statuses']]) {
+        const select = $(id);
+        select.replaceChildren();
+        const initial = make('option', '', label); initial.value = ''; select.append(initial);
+        [...new Set(data.map((entry) => entry[property]).filter(Boolean))].sort().forEach((value) => {
+          const option = make('option', '', value); option.value = value; select.append(option);
+        });
+      }
       renderList();
     } catch (error) { showError(error.message); }
   }
   if (view === 'applications') {
     $('appsRetry').addEventListener('click', loadList);
+    for (const name of ['appsSearch', 'appsChild', 'appsStatus']) {
+      $(name).addEventListener(name === 'appsSearch' ? 'input' : 'change', () => { currentPage = 1; renderList(); });
+    }
+    $('appsReset').addEventListener('click', () => {
+      $('appsSearch').value = ''; $('appsChild').value = ''; $('appsStatus').value = '';
+      currentPage = 1; renderList();
+    });
     loadList();
   }
 })();
