@@ -28,6 +28,17 @@ final class ApplicantController
         $this->renderAppealPage('applicant/appeal-create', 'Submit Appeal', 'appeal-create');
     }
 
+    public function appealDetails(array $params): void
+    {
+        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || $id === null) {
+            http_response_code(404);
+            echo 'Appeal not found.';
+            return;
+        }
+        $this->renderAppealPage('applicant/appeal-details', 'Appeal Details', 'appeal-details', (int)$id);
+    }
+
     public function applicationCreate(array $params): void
     {
         Auth::requireRole('applicant');
