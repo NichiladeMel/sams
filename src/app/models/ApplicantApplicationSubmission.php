@@ -7,7 +7,13 @@ require_once __DIR__ . '/../core/Database.php';
  * Application creation only. Shared Router/Auth/Database remain unchanged.
  * All submission SQL is intentionally contained in this PDO model.
  */
-final class ApplicantSubmissionError extends RuntimeException {}
+final class ApplicantSubmissionError extends RuntimeException
+{
+    public function __construct(int $httpStatus, string $message)
+    {
+        parent::__construct($message, $httpStatus);
+    }
+}
 
 final class ApplicantApplicationSubmission
 {
@@ -37,12 +43,12 @@ final class ApplicantApplicationSubmission
         $childQuery = $pdo->prepare(
             'SELECT c.id, c.dob, ac.applicant_id
              FROM child c
-             LEFT JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+             INNER JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
              WHERE c.id = :child_id AND c.is_deleted = FALSE FOR UPDATE'
         );
         $childQuery->execute(['applicant_id' => $applicantId, 'child_id' => $childId]);
         $child = $childQuery->fetch(PDO::FETCH_ASSOC);
-        if (!$child || $child['applicant_id'] === null) {
+        if (!$child) {
             throw new ApplicantSubmissionError(403, 'This child is not linked to your Applicant account.');
         }
         if (($round['cutoff_dob_lower'] && $child['dob'] < $round['cutoff_dob_lower'])
