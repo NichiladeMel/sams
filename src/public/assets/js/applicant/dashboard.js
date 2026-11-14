@@ -141,14 +141,14 @@
       copy.append(node('strong', '', asText(action.title || action.action || action.type, 'Action required')));
       copy.append(node('p', '', asText(action.message || action.description || action.child_name, 'Review the details of this application.')));
       item.append(bullet, copy);
-      const btn = node('button', 'btn btn-primary', 'Review');
-      btn.type = 'button';
+      // A dashboard action is only a preview; route to the owned application.
+      // If its ID is not in this applicant's response, show the safe list route.
       const id = action.application_id;
-      if (id !== undefined && id !== null && applicationsById.has(String(id))) {
-        btn.dataset.notReady = 'Application details';
-      } else {
-        btn.dataset.notReady = 'Action management';
-      }
+      const ownedId = id !== undefined && id !== null && applicationsById.has(String(id));
+      const btn = node('a', 'btn btn-primary', ownedId ? 'Review application' : 'View applications');
+      btn.href = ownedId
+        ? `/applicant/applications/${encodeURIComponent(String(id))}`
+        : '/applicant/applications';
       item.append(btn);
       list.append(item);
     }
