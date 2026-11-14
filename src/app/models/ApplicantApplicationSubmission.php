@@ -61,6 +61,113 @@ final class ApplicantApplicationSubmission
         return $round;
     }
 
+    /** Validate selected schools, categories, form answers and perform an atomic submission. */
+    public static function submit(
+        int $applicantId, int $roundId, int $childId,
+        array $preferences, array $categories, array $details, array $files
+    ): int {
+        $pdo = Database::connect();
+        $moved = [];
+        $pdo->beginTransaction();
+        try {
+            $round = self::lockedEligibility($pdo, $applicantId, $roundId, $childId);
+            if (count($preferences) > (int)$round['max_school_preferences'] || (int)$round['max_school_preferences'] < 1) {
+                throw new ApplicantSubmissionError(422, 'Too many school preferences for this round.');
+            }
+            $schools = array_column(self::schoolsForRound($pdo, $roundId), 'id');
+            foreach ($preferences as $id) {
+                if (!in_array($id, $schools, true)) throw new ApplicantSubmissionError(422, 'A selected school is not participating in the round.');
+            }
+            $templateId = (int)$round['application_template_id'];
+            $validCategories = self::categoriesForTemplate($pdo, $templateId);
+            $categoriesById = array_column($validCategories, null, 'id');
+            $selectedForms = [];
+            foreach ($categories as $id) {
+                if (!isset($categoriesById[$id])) throw new ApplicantSubmissionError(422, 'Invalid admission category.');
+                $selectedForms[$categoriesById[$id]['form_id']] = true;
+            }
+            $config = self::fieldsForTemplate($pdo, $templateId);
+            $fields = [];
+            foreach (array_merge($config['form_fields'], $config['document_fields']) as $field) {
+                $activeForms = array_filter($field['forms'], static fn($form) => $form['is_common'] || isset($selectedForms[$form['id']]));
+                if (!$activeForms) continue;
+                $field['required'] = count(array_filter($activeForms, static fn($form) => $form['is_required'])) > 0;
+                $fields[$field['id']] = $field;
+            }
+            foreach ($details as $id => $value) {
+                if (!isset($fields[$id]) || $fields[$id]['type'] !== 'data') {
+                    throw new ApplicantSubmissionError(422, 'An application answer does not belong to the selected template.');
+                }
+                $limit = 500;
+                if (preg_match('/(?:^|,)max:(\d+)(?:,|$)/', $fields[$id]['constraints'], $match)) {
+                    $limit = min($limit, (int)$match[1]);
+                }
+                if (strlen($value) > $limit) throw new ApplicantSubmissionError(422, 'An application answer exceeds its allowed length.');
+                if ($fields[$id]['data_type'] === 'select' && $value !== ''
+                    && $fields[$id]['options'] && !in_array($value, $fields[$id]['options'], true)) {
+                    throw new ApplicantSubmissionError(422, 'An application choice is not valid.');
+                }
+            }
+            foreach ($fields as $id => $field) {
+                if ($field['type'] === 'data' && $field['required'] && trim($details[$id] ?? '') === '') {
+                    throw new ApplicantSubmissionError(422, 'Required answer missing: ' . $field['label']);
+                }
+            }
+            $uploads = self::validateUploads($files, $fields);
+
+            $insert = $pdo->prepare(
+                'INSERT INTO application (child_id, admission_round_id, is_marked_fraud,
+                  is_deleted, created_at, submitted_at, updated_at)
+                 VALUES (:child_id, :round_id, FALSE, FALSE, NOW(), NOW(), NOW())'
+            );
+            $insert->execute(['child_id' => $childId, 'round_id' => $roundId]);
+            $applicationId = (int)$pdo->lastInsertId();
+
+            $pref = $pdo->prepare(
+                'INSERT INTO institution_preference
+                  (application_id, institution_id, preference_number, status)
+                 VALUES (:application_id, :institution_id, :position, \'pending\')'
+            );
+            foreach ($preferences as $index => $schoolId) {
+                $pref->execute(['application_id' => $applicationId, 'institution_id' => $schoolId, 'position' => $index + 1]);
+            }
+            $cat = $pdo->prepare('INSERT INTO application_category (application_id, category_id) VALUES (:app_id, :category_id)');
+            foreach ($categories as $id) $cat->execute(['app_id' => $applicationId, 'category_id' => $id]);
+
+            $response = $pdo->prepare('INSERT INTO response (application_id, field_id) VALUES (:app_id, :field_id)');
+            $valueInsert = $pdo->prepare('INSERT INTO data_response (application_id, field_id, value) VALUES (:app_id, :field_id, :value)');
+            foreach ($details as $id => $value) {
+                if ($value === '') continue;
+                $response->execute(['app_id' => $applicationId, 'field_id' => $id]);
+                $valueInsert->execute(['app_id' => $applicationId, 'field_id' => $id, 'value' => $value]);
+            }
+            self::storeUploads($pdo, $applicationId, $uploads, $response, $moved);
+            $pdo->commit();
+            return $applicationId;
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            foreach ($moved as $file) if (is_file($file)) @unlink($file);
+            throw $exception;
+        }
+    }
+
+    /** Replaced with strict MIME and upload validation in the following commit. */
+    private static function validateUploads(array $files, array $fields): array
+    {
+        if ($files) throw new ApplicantSubmissionError(422, 'Document validation is not available yet.');
+        foreach ($fields as $field) {
+            if ($field['type'] === 'document' && $field['required']) {
+                throw new ApplicantSubmissionError(422, 'Required documents must be uploaded.');
+            }
+        }
+        return [];
+    }
+
+    private static function storeUploads(PDO $pdo, int $applicationId, array $uploads, PDOStatement $response, array &$moved): void
+    {
+        // No uploads until the document validation and storage implementation is committed.
+    }
+
     /** Prefer an open round, then an upcoming one, then the most recently closed. */
     private static function currentRound(PDO $pdo): ?array
     {
