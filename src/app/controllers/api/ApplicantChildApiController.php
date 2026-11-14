@@ -156,6 +156,12 @@ final class ApplicantChildApiController
             Response::json(422, false, null, 'Invalid date of birth.');
             return null;
         }
+        // Browser max-date is a UX hint, not a security boundary.
+        // Validate direct API requests against the same no-future-date rule.
+        if ($date > new DateTimeImmutable('today')) {
+            Response::json(422, false, null, 'Date of birth cannot be in the future.');
+            return null;
+        }
         return $fields;
     }
 }
