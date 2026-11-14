@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+
+require_once __DIR__ . '/../core/Database.php';
+
+/**
+ * Application creation only. Shared Router/Auth/Database remain unchanged.
+ * All submission SQL is intentionally contained in this PDO model.
+ */
+final class ApplicantApplicationSubmission
+{
+    /** Prefer an open round, then an upcoming one, then the most recently closed. */
+    private static function currentRound(PDO $pdo): ?array
+    {
+        $stmt = $pdo->query(
+            'SELECT ar.admission_round_id, ar.max_school_preferences,
+                    ar.cutoff_dob_lower, ar.cutoff_dob_upper,
+                    ar.applications_open_date, ar.applications_close_date,
+                    ar.application_template_id, at.title AS name,
+                    CASE WHEN CURRENT_DATE BETWEEN ar.applications_open_date AND ar.applications_close_date
+                              THEN 1 ELSE 0 END AS submission_open
+             FROM admission_round ar
+             INNER JOIN application_template at ON at.id = ar.application_template_id
+             WHERE ar.is_deleted = FALSE AND at.is_deleted = FALSE
+               AND ar.is_admission_round_complete = FALSE
+             ORDER BY CASE
+                 WHEN CURRENT_DATE BETWEEN ar.applications_open_date AND ar.applications_close_date THEN 0
+                 WHEN ar.applications_open_date > CURRENT_DATE THEN 1 ELSE 2 END,
+                 CASE WHEN ar.applications_open_date > CURRENT_DATE THEN ar.applications_open_date END ASC,
+                 ar.applications_open_date DESC
+             LIMIT 1'
+        );
+        $round = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $round ?: null;
+    }
+
+    private static function publicRound(array $round): array
+    {
+        return [
+            'admission_round_id' => (int)$round['admission_round_id'],
+            'name' => (string)$round['name'],
+            'max_school_preferences' => (int)$round['max_school_preferences'],
+            'cutoff_dob_lower' => $round['cutoff_dob_lower'],
+            'cutoff_dob_upper' => $round['cutoff_dob_upper'],
+            'applications_open_date' => $round['applications_open_date'],
+            'applications_close_date' => $round['applications_close_date'],
+            'submission_open' => (bool)$round['submission_open'],
+        ];
+    }
+}
