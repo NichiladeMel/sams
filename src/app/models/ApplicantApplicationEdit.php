@@ -134,4 +134,24 @@ private static function selected(PDO $pdo, int $applicationId): array
         'details' => $values, 'documents' => $files,
     ];
 }
+
+/** Never reveal configuration for an application the caller does not own. */
+public static function read(int $applicantId, int $applicationId): ?array
+{
+    $pdo = Database::connect();
+    $row = self::owned($pdo, $applicantId, $applicationId);
+    if (!$row) return null;
+    return [
+        'application_id' => (int)$row['application_id'],
+        'child_name' => trim($row['first_name'] . ' ' . $row['last_name']),
+        'child_dob' => $row['dob'],
+        'round_name' => $row['round_name'],
+        'max_school_preferences' => (int)$row['max_school_preferences'],
+        'permissions' => self::permission($row),
+        'schools' => self::schools($pdo, (int)$row['admission_round_id']),
+        'categories' => self::categories($pdo, (int)$row['application_template_id']),
+        'fields' => self::fieldConfiguration($pdo, (int)$row['application_template_id']),
+        'selected' => self::selected($pdo, $applicationId),
+    ];
+}
 }
