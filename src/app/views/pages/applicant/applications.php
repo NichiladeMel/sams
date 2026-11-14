@@ -2,7 +2,7 @@
 declare(strict_types=1);
 $icons = e($iconsHref);
 ?>
-<header class="apps-heading"><div><h1>My Applications</h1><p>View and manage your child's admission applications.</p></div><span class="apps-muted">New application submission will be available after the next migration batch.</span></header>
+<header class="apps-heading"><div><h1>My Applications</h1><p>View and manage your child's admission applications.</p></div><a class="btn btn-primary" href="/applicant/applications/create">New Application</a></header>
 <div id="appsError" class="apps-error" role="alert" hidden><p id="appsErrorText"></p><button id="appsRetry" class="btn btn-outline" type="button">Try again</button></div>
 <section class="apps-overview" aria-label="Applications overview"><span class="apps-overview-icon"><svg class="icon"><use href="<?= $icons ?>file-text"></use></svg></span><div><h2>Applications Overview</h2><p>Track the status of submitted applications and take action when required.</p></div><img src="/assets/images/applicant/school-illustration.svg" width="280" height="100" alt="" aria-hidden="true"></section>
 <section class="apps-filter-bar" aria-label="Filter applications">
@@ -12,4 +12,4 @@ $icons = e($iconsHref);
 <button class="btn btn-outline" id="appsReset" type="button">Reset</button>
 </section>
 <section class="apps-card" aria-labelledby="appsTableTitle"><h2 class="sr-only" id="appsTableTitle">Applications list</h2><div class="apps-table-scroll"><table class="apps-table"><thead><tr><th>Application No.</th><th>Child</th><th>Admission Round</th><th>Preferred School (1st)</th><th>Status</th><th>Last Updated</th><th>Action</th></tr></thead><tbody id="appsRows"><tr><td colspan="7">Loading applications…</td></tr></tbody></table></div><footer class="apps-table-footer"><p id="appsCount" aria-live="polite">Loading…</p><div class="apps-paging"><button type="button" class="btn btn-outline" id="appsPrevious">Previous</button><span id="appsPage" aria-live="polite">1</span><button type="button" class="btn btn-outline" id="appsNext">Next</button></div></footer></section>
-<aside class="apps-info-note"><svg class="icon"><use href="<?= $icons ?>info"></use></svg><p><strong>Note</strong> Application details reflect saved records. Submission and editing controls are being migrated separately.</p></aside>
+<aside class="apps-info-note"><svg class="icon"><use href="<?= $icons ?>info"></use></svg><p><strong>Note</strong> Application details reflect saved records. Editing and withdrawal controls will be migrated separately.</p></aside>
