@@ -17,3 +17,5 @@
 #appsLifecycleError { color:#b91c1c; margin:10px 0; }
 @media(max-width:580px) { .apps-dialog-actions .btn { flex:1 1 100%; } }
 @media print { #appsWithdrawDialog, #appsWithdrawButton, #appsWithdrawReason { display:none !important; } }
+/* Page button styles must not override the native hidden state. */
+#appsWithdrawButton[hidden], #appsLifecycleError[hidden] { display:none !important; }
