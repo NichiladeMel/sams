@@ -59,6 +59,40 @@ final class ApplicantProfileApiController
         }
     }
 
+    public function changePassword(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        try {
+            if (!$this->validCsrf('password')) {
+                Response::json(403, false, null, 'Invalid CSRF token. Reload account settings.'); return;
+            }
+            $body = json_decode(file_get_contents('php://input'), true);
+            if (!is_array($body)) { Response::json(400, false, null, 'Invalid JSON body.'); return; }
+            require_once __DIR__ . '/../../models/ApplicantPassword.php';
+            $current = $body['current_password'] ?? null;
+            $next = $body['new_password'] ?? null;
+            $confirm = $body['confirm_password'] ?? null;
+            if (!is_string($current) || !is_string($next) || !is_string($confirm)) {
+                Response::json(422, false, null, 'Invalid password field types.'); return;
+            }
+            if (!ApplicantPassword::change((int)$user['sub'], $current, $next, $confirm)) {
+                Response::json(403, false, null, 'Current password is incorrect or account unavailable.'); return;
+            }
+            // Only clears THIS browser's cookie. Auth::user() still accepts previously issued JWTs.
+            $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+            setcookie('auth_token', '', ['expires' => time() - 3600, 'path' => '/',
+                'httponly' => true, 'secure' => $secure, 'samesite' => 'Lax']);
+            Response::json(200, true, ['sign_in_required' => true, 'other_sessions_revoked' => false],
+                'Password changed. Sign in again. Other sessions may remain active.');
+        } catch (InvalidArgumentException $exception) {
+            Response::json(422, false, null, $exception->getMessage());
+        } catch (Throwable $exception) {
+            error_log('Applicant password change: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to update password.');
+        }
+    }
+
     private function csrfToken(string $purpose): string
     {
         $secret = getenv('JWT_SECRET');
