@@ -1,5 +1,7 @@
 <?php
 return [
+    ['GET', '/api/applicant/password-v2', 'ApplicantProfileApiController', 'passwordConfiguration'],
+    ['POST', '/api/applicant/password-v2', 'ApplicantProfileApiController', 'changePassword'],
     ['GET', '/api/applicant/profile-v2', 'ApplicantProfileApiController', 'show'],
     ['POST', '/api/applicant/profile-v2', 'ApplicantProfileApiController', 'save'],
     ['GET', '/api/applicant/notifications-v2', 'ApplicantNotificationApiController', 'index'],
