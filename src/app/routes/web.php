@@ -9,6 +9,7 @@ return [
     ['GET', '/applicant/applications', 'ApplicantController', 'applications'],
     ['GET', '/applicant/applications/create', 'ApplicantController', 'applicationCreate'],
     ['GET', '/applicant/applications/{id}', 'ApplicantController', 'applicationDetails'],
+    ['GET', '/applicant/applications/{id}/edit', 'ApplicantController', 'applicationEdit'],
     ['GET', '/applicant/children', 'ApplicantController', 'children'],
     ['GET', '/applicant/schools', 'ApplicantController', 'schools'],
     ['GET', '/applicant/schools/{id}', 'ApplicantController', 'schoolDetails'],
