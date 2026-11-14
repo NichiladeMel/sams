@@ -127,6 +127,12 @@ final class ApplicantChildApiController
     {
         $gender = ['Male' => 'M', 'Female' => 'F', 'M' => 'M', 'F' => 'F'][$this->field('gender')] ?? '';
         $relationship = ['Mother' => 'M', 'Father' => 'F', 'Guardian' => 'G', 'M' => 'M', 'F' => 'F', 'G' => 'G'][$this->field('relationship')] ?? '';
+        // An unchecked HTML checkbox is absent; any other unexpected value is invalid.
+        $primaryFlag = $_POST['is_primary_guardian'] ?? '0';
+        if (!is_string($primaryFlag) || !in_array($primaryFlag, ['0', '1'], true)) {
+            Response::json(422, false, null, 'Invalid primary guardian value.');
+            return null;
+        }
         $fields = [
             'first_name' => $this->field('first_name'),
             'last_name' => $this->field('last_name'),
@@ -135,7 +141,7 @@ final class ApplicantChildApiController
             'religion' => $this->field('religion'),
             'birth_certificate_no' => $this->field('birth_certificate_no'),
             'relationship' => $relationship,
-            'is_primary_guardian' => $this->field('is_primary_guardian') === '1' ? 1 : 0,
+            'is_primary_guardian' => $primaryFlag === '1' ? 1 : 0,
         ];
         if ($fields['first_name'] === '' || $fields['last_name'] === '' || $fields['dob'] === ''
             || $gender === '' || $relationship === '' || $fields['birth_certificate_no'] === ''
