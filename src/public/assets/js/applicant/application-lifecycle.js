@@ -68,5 +68,25 @@
       reason.textContent = 'Withdrawal availability could not be confirmed.';
     }
   }
+  action.addEventListener('click', () => {
+    if (!isAllowed || !token || action.disabled) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+  });
+  $('appsWithdrawCancel').addEventListener('click', () => dialog.close());
+  confirm.addEventListener('click', async () => {
+    if (!isAllowed || !token || confirm.disabled) return;
+    confirm.disabled = true; action.disabled = true;
+    try {
+      await request(`${path}/withdraw`, { method: 'POST', headers: { 'X-CSRF-Token': token } });
+      dialog.close();
+      window.location.assign('/applicant/applications');
+    } catch (caught) {
+      dialog.close();
+      error.textContent = caught.message;
+      error.hidden = false;
+      reason.textContent = 'Withdrawal was not completed. Refresh eligibility before retrying.';
+      action.hidden = true; isAllowed = false; token = '';
+    } finally { confirm.disabled = false; }
+  });
   void load();
 })();
