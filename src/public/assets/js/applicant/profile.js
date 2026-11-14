@@ -4,6 +4,7 @@
   if (document.body.dataset.applicantView !== 'profile') return;
   const $ = id => document.getElementById(id);
   let csrf = ''; let current = null;
+  $('ap09EditToggle').disabled = true;
   const val = v => v === null || v === undefined || String(v).trim() === '' ? 'Not recorded' : String(v);
   const row = (label, value) => { const d = document.createElement('div');
     const dt = document.createElement('dt');dt.textContent = label; const dd = document.createElement('dd');dd.textContent = val(value);
@@ -26,10 +27,18 @@
       csrf = response.headers.get('X-CSRF-Token') || '';
       if (!csrf || !body.data) throw new Error('Incomplete profile response.');
       show(body.data);
-    } catch(error) { $('ap09ProfileError').textContent = error.message; $('ap09ProfileError').hidden = false; }
+      $('ap09EditToggle').disabled = false;
+    } catch(error) {
+      $('ap09ProfileError').textContent = error.message;
+      $('ap09ProfileError').hidden = false;
+    }
     finally { $('ap09ProfileLoading').hidden = true; }
   }
-  $('ap09EditToggle').addEventListener('click',()=>{$('ap09EditPanel').hidden = false; $('ap09EditStatus').textContent='';});
+  $('ap09EditToggle').addEventListener('click',()=>{
+    if (!current || !csrf) return;
+    $('ap09EditPanel').hidden = false;
+    $('ap09EditStatus').textContent='';
+  });
   $('ap09EditCancel').addEventListener('click',()=>{$('ap09EditPanel').hidden = true; if (current) show(current);});
   $('ap09EditForm').addEventListener('submit',async event=>{
     event.preventDefault(); const save = $('ap09Save'); if (save.disabled || !csrf) return;
