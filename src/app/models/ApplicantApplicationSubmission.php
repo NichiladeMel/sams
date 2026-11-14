@@ -101,6 +101,87 @@ final class ApplicantApplicationSubmission
         return $rows;
     }
 
+    /** Field configuration carries all associated forms, required flags and select options. */
+    private static function fieldsForTemplate(PDO $pdo, int $templateId): array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT f.field_id AS id, f.label, f.field_type, f.description,
+                    f.field_order, frm.form_id, frm.is_common, frm.is_required,
+                    df.data_type, df.data_constraints, doc.document_type
+             FROM form frm
+             INNER JOIN form_field ff ON ff.form_id = frm.form_id
+             INNER JOIN field f ON f.field_id = ff.field_id
+             LEFT JOIN data_field df ON df.field_id = f.field_id AND f.field_type = \'data\'
+             LEFT JOIN document_field doc ON doc.field_id = f.field_id AND f.field_type = \'document\'
+             WHERE frm.application_template_id = :template_id
+               AND frm.is_deleted = FALSE AND f.is_deleted = FALSE
+             ORDER BY f.field_order, f.field_id, frm.form_id'
+        );
+        $stmt->execute(['template_id' => $templateId]);
+        $fields = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $id = (int)$row['id'];
+            if (!isset($fields[$id])) {
+                $allowedExtensions = array_values(array_intersect(
+                    ['pdf', 'jpg', 'png'],
+                    array_map('strtolower', array_map('trim', explode(',', (string)($row['document_type'] ?? ''))))
+                ));
+                $fields[$id] = [
+                    'id' => $id, 'label' => (string)$row['label'],
+                    'description' => (string)($row['description'] ?? ''),
+                    'type' => (string)$row['field_type'],
+                    'data_type' => (string)($row['data_type'] ?? 'text'),
+                    'constraints' => (string)($row['data_constraints'] ?? ''),
+                    'accepted_types' => implode(',', array_map(static fn($x) => '.' . $x, $allowedExtensions)),
+                    'allowed_extensions' => $allowedExtensions,
+                    'forms' => [], 'options' => [],
+                ];
+            }
+            $fields[$id]['forms'][] = [
+                'id' => (int)$row['form_id'],
+                'is_common' => (bool)$row['is_common'],
+                'is_required' => (bool)$row['is_required'],
+            ];
+        }
+        $options = $pdo->prepare(
+            'SELECT o.field_id, o.text FROM options o
+             INNER JOIN field f ON f.field_id = o.field_id
+             INNER JOIN form_field ff ON ff.field_id = f.field_id
+             INNER JOIN form frm ON frm.form_id = ff.form_id
+             WHERE frm.application_template_id = :template_id
+               AND frm.is_deleted = FALSE AND f.is_deleted = FALSE
+             GROUP BY o.option_id, o.field_id, o.text, o.display_order
+             ORDER BY o.field_id, o.display_order, o.option_id'
+        );
+        $options->execute(['template_id' => $templateId]);
+        foreach ($options->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $id = (int)$row['field_id'];
+            if (isset($fields[$id])) $fields[$id]['options'][] = (string)$row['text'];
+        }
+        $data = []; $documents = [];
+        foreach ($fields as $field) {
+            if ($field['type'] === 'data') $data[] = $field;
+            if ($field['type'] === 'document') $documents[] = $field;
+        }
+        return ['form_fields' => $data, 'document_fields' => $documents];
+    }
+
+    /** Read-only creation configuration; submission eligibility remains server-enforced. */
+    public static function configurationForApplicant(int $applicantId): ?array
+    {
+        $pdo = Database::connect();
+        $round = self::currentRound($pdo);
+        if ($round === null) return null;
+        $roundId = (int)$round['admission_round_id'];
+        $templateId = (int)$round['application_template_id'];
+        return array_merge([
+            'round_config' => self::publicRound($round),
+            'children' => self::ownedChildren($pdo, $applicantId, $round),
+            'schools' => self::schoolsForRound($pdo, $roundId),
+            'categories' => self::categoriesForTemplate($pdo, $templateId),
+        ], self::fieldsForTemplate($pdo, $templateId));
+    }
+
     private static function publicRound(array $round): array
     {
         return [
