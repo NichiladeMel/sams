@@ -39,6 +39,25 @@ final class ApplicantApplication
                 'preferences' => [],
             ];
         }
+        if (!$applications) return [];
+        $ids = array_column($applications, 'application_id');
+        $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+        $preferred = $pdo->prepare(
+            "SELECT ip.application_id, i.name
+             FROM institution_preference ip
+             INNER JOIN institution i ON i.institution_id = ip.institution_id AND i.is_deleted = FALSE
+             WHERE ip.application_id IN ($placeholders)
+             ORDER BY ip.application_id, ip.preference_number"
+        );
+        $preferred->execute($ids);
+        $namesById = [];
+        foreach ($preferred->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $namesById[(int)$row['application_id']][] = (string)$row['name'];
+        }
+        foreach ($applications as &$application) {
+            $application['preferences'] = $namesById[$application['application_id']] ?? [];
+        }
+        unset($application);
         return $applications;
     }
 
