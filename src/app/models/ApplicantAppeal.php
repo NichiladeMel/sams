@@ -1,0 +1,28 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../core/Database.php';
+
+/** Applicant-specific, legacy-schema-compatible appeals data access. */
+final class ApplicantAppeal
+{
+    /** Retrieve existing appeal records for the signed-in applicant only. */
+    public static function listForApplicant(int $applicantId): array
+    {
+        $pdo = Database::connect();
+        $statement = $pdo->prepare(<<<'SQL'
+SELECT a.appeal_id, a.list_id, a.type, a.status, a.body, l.list_name
+FROM appeal a
+JOIN list l ON l.list_id = a.list_id AND l.is_deleted = FALSE
+WHERE a.applicant_id = :applicant_id
+ORDER BY a.appeal_id DESC
+SQL);
+        $statement->execute(['applicant_id' => $applicantId]);
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$row) {
+            $row['appeal_id'] = (int)$row['appeal_id'];
+            $row['list_id'] = (int)$row['list_id'];
+        }
+        unset($row);
+        return $rows;
+    }
+}
