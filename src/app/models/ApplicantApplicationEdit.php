@@ -71,4 +71,18 @@ private static function permission(array $row): array
         'editable_until' => $row['editable_until'],
     ];
 }
+
+/** Participating, active schools only. */
+private static function schools(PDO $pdo, int $roundId): array
+{
+    $query = $pdo->prepare('SELECT DISTINCT i.institution_id AS id, i.name, i.address
+        FROM institution i INNER JOIN institution_admission_round iar
+            ON iar.institution_id = i.institution_id
+        WHERE iar.admission_round_id = :round_id AND iar.is_deleted = FALSE AND i.is_deleted = FALSE
+        ORDER BY i.name, i.institution_id');
+    $query->execute(['round_id' => $roundId]);
+    return array_map(static function (array $row): array {
+        $row['id'] = (int)$row['id']; return $row;
+    }, $query->fetchAll(PDO::FETCH_ASSOC));
+}
 }
