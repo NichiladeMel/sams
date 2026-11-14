@@ -108,4 +108,30 @@ private static function fieldConfiguration(PDO $pdo, int $templateId): array
 {
     return ApplicantApplicationSubmission::templateFields($pdo, $templateId);
 }
+
+/** Return ordered school preferences, selected categories, recorded answers and file metadata. */
+private static function selected(PDO $pdo, int $applicationId): array
+{
+    $prefs = $pdo->prepare('SELECT institution_id FROM institution_preference WHERE application_id = :id ORDER BY preference_number, institution_id');
+    $prefs->execute(['id' => $applicationId]);
+    $categories = $pdo->prepare('SELECT category_id FROM application_category WHERE application_id = :id ORDER BY category_id');
+    $categories->execute(['id' => $applicationId]);
+    $answers = $pdo->prepare('SELECT field_id, value FROM data_response WHERE application_id = :id');
+    $answers->execute(['id' => $applicationId]);
+    $documents = $pdo->prepare('SELECT field_id, mime_type, uploaded_at FROM document_response
+        WHERE application_id = :id AND file_path IS NOT NULL AND LENGTH(file_path) > 0');
+    $documents->execute(['id' => $applicationId]);
+    $values = []; $files = [];
+    foreach ($answers->fetchAll(PDO::FETCH_ASSOC) as $row) $values[(int)$row['field_id']] = (string)($row['value'] ?? '');
+    foreach ($documents->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $files[(int)$row['field_id']] = [
+            'has_file' => true, 'mime_type' => $row['mime_type'], 'uploaded_at' => $row['uploaded_at'],
+        ];
+    }
+    return [
+        'preferences' => array_map('intval', $prefs->fetchAll(PDO::FETCH_COLUMN)),
+        'categories' => array_map('intval', $categories->fetchAll(PDO::FETCH_COLUMN)),
+        'details' => $values, 'documents' => $files,
+    ];
+}
 }
