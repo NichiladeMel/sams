@@ -1,0 +1,16 @@
+/* Applicant full edit: uses the shared shell, buttons and applications cards. */
+.edit-section { border-top: 1px solid #dfe6ef; padding-top: 1.35rem; margin-top: 1.35rem; }
+.edit-section h3 { font-size: 1.1rem; margin: 0 0 .6rem; }
+.edit-checklist, .edit-fields, .edit-ranks { display: grid; gap: .75rem; margin: .85rem 0 1.2rem; }
+.edit-choice { display: flex; gap: .7rem; align-items: flex-start; padding: .75rem; border: 1px solid #dce5ed; border-radius: .55rem; }
+.edit-choice:has(input:checked) { background: #f2f7ff; border-color: #427db5; }
+.edit-choice small { display: block; color: #64758a; }
+.edit-field { display: grid; gap: .4rem; font-weight: 600; }
+.edit-field input, .edit-field select, .edit-field textarea, .edit-search { display: block; width: 100%; border: 1px solid #adbed2; border-radius: .5rem; padding: .65rem; background: white; color: #1b2d43; font-weight: 400; }
+.edit-field textarea { min-height: 90px; }
+.edit-rank { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: .7rem; border: 1px solid #dce5ed; border-radius: .5rem; gap: .65rem; }
+.edit-rank button { padding: .3rem .7rem; margin-left: .35rem; border: 1px solid #a9bfd6; border-radius: .4rem; background: white; }
+.edit-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: .75rem; margin-top: 1.6rem; }
+#editError { margin: .8rem 0; padding: 1rem; border-radius: .6rem; background: #fce9e9; color: #8f1822; }
+#editError[hidden] { display: none; }
+@media (max-width: 540px) { .edit-actions { flex-direction: column-reverse; } .edit-actions > * { width: 100%; text-align: center; } }
