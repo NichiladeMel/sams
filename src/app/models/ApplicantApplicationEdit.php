@@ -16,6 +16,8 @@ SELECT a.application_id, a.child_id, a.submitted_at, a.updated_at, a.is_marked_f
        ar.is_admission_round_complete, at.title AS round_name,
        c.first_name, c.last_name, c.dob,
        DATE_ADD(a.submitted_at, INTERVAL 24 HOUR) AS editable_until,
+       (NOW() >= a.submitted_at AND NOW() < DATE_ADD(a.submitted_at, INTERVAL 24 HOUR)) AS within_edit_window,
+       (CURRENT_DATE BETWEEN ar.applications_open_date AND ar.applications_close_date) AS round_open,
        EXISTS(SELECT 1 FROM enrollment e WHERE e.application_id = a.application_id) AS has_enrollment,
        EXISTS(SELECT 1 FROM enlisted_applications ea WHERE ea.application_id = a.application_id) AS has_list_entry,
        EXISTS(SELECT 1 FROM application_board_allocation ba WHERE ba.application_id = a.application_id) AS has_board_allocation,
@@ -45,12 +47,9 @@ private static function permission(array $row): array
     $reason = null;
     if (empty($row['submitted_at'])) {
         $reason = 'The application is not submitted.';
-    } elseif (strtotime($row['submitted_at']) > time() + 60) {
-        $reason = 'The recorded submission timestamp is invalid.';
-    } elseif (time() >= strtotime($row['submitted_at'] . ' +24 hours')) {
+    } elseif ((int)$row['within_edit_window'] !== 1) {
         $reason = 'The 24-hour application editing period has expired.';
-    } elseif (date('Y-m-d') < $row['applications_open_date'] || date('Y-m-d') > $row['applications_close_date']
-        || (int)$row['is_admission_round_complete'] === 1) {
+    } elseif ((int)$row['round_open'] !== 1 || (int)$row['is_admission_round_complete'] === 1) {
         $reason = 'The admission round is closed.';
     } elseif ($row['enrolled_institution_id'] !== null || (int)$row['has_enrollment'] === 1) {
         $reason = 'An enrollment has already been recorded.';
