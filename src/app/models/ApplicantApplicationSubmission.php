@@ -151,21 +151,70 @@ final class ApplicantApplicationSubmission
         }
     }
 
-    /** Replaced with strict MIME and upload validation in the following commit. */
+    /** Validate a document upload against its selected, active template field. */
     private static function validateUploads(array $files, array $fields): array
     {
-        if ($files) throw new ApplicantSubmissionError(422, 'Document validation is not available yet.');
-        foreach ($fields as $field) {
-            if ($field['type'] === 'document' && $field['required']) {
-                throw new ApplicantSubmissionError(422, 'Required documents must be uploaded.');
+        $mimeExtensions = [
+            'application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png',
+        ];
+        $uploads = [];
+        foreach ($files as $key => $file) {
+            if (!preg_match('/^document_([1-9][0-9]*)$/D', (string)$key, $match)) {
+                throw new ApplicantSubmissionError(422, 'Unexpected document field.');
+            }
+            $id = (int)$match[1];
+            if (!isset($fields[$id]) || $fields[$id]['type'] !== 'document' || !is_array($file)) {
+                throw new ApplicantSubmissionError(422, 'Document field is not part of your selected application form.');
+            }
+            $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+            if ($error === UPLOAD_ERR_NO_FILE) continue;
+            if ($error !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null)
+                || !is_int($file['size'] ?? null)
+                || $file['size'] < 1 || $file['size'] > 5 * 1024 * 1024
+                || !is_uploaded_file($file['tmp_name'])) {
+                throw new ApplicantSubmissionError(422, 'Document upload failed or exceeds the 5 MB limit.');
+            }
+            $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+            $extension = $mimeExtensions[$mime] ?? null;
+            if (!$extension || !in_array($extension, $fields[$id]['allowed_extensions'], true)) {
+                throw new ApplicantSubmissionError(422, 'Upload a permitted PDF, JPEG or PNG document.');
+            }
+            $uploads[$id] = ['tmp' => $file['tmp_name'], 'mime' => $mime, 'extension' => $extension];
+        }
+        foreach ($fields as $id => $field) {
+            if ($field['type'] === 'document' && $field['required'] && !isset($uploads[$id])) {
+                throw new ApplicantSubmissionError(422, 'Required document missing: ' . $field['label']);
             }
         }
-        return [];
+        return $uploads;
     }
 
+    /** Files are private (outside src/public). Database paths match the authenticated viewer. */
     private static function storeUploads(PDO $pdo, int $applicationId, array $uploads, PDOStatement $response, array &$moved): void
     {
-        // No uploads until the document validation and storage implementation is committed.
+        if (!$uploads) return;
+        $root = dirname(__DIR__, 2) . '/uploads/applications/' . $applicationId;
+        if (!is_dir($root) && !mkdir($root, 0750, true) && !is_dir($root)) {
+            throw new RuntimeException('Private application upload folder is unavailable.');
+        }
+        $document = $pdo->prepare(
+            'INSERT INTO document_response (application_id, field_id, file_path, mime_type, uploaded_at)
+             VALUES (:app_id, :field_id, :file_path, :mime, NOW())'
+        );
+        foreach ($uploads as $fieldId => $upload) {
+            $filename = 'field_' . $fieldId . '_' . bin2hex(random_bytes(16)) . '.' . $upload['extension'];
+            $target = $root . '/' . $filename;
+            if (!move_uploaded_file($upload['tmp'], $target)) {
+                throw new RuntimeException('Unable to store uploaded document.');
+            }
+            $moved[] = $target; // Transaction rollback also removes any files already moved.
+            $response->execute(['app_id' => $applicationId, 'field_id' => $fieldId]);
+            $document->execute([
+                'app_id' => $applicationId, 'field_id' => $fieldId,
+                'file_path' => 'uploads/applications/' . $applicationId . '/' . $filename,
+                'mime' => $upload['mime'],
+            ]);
+        }
     }
 
     /** Prefer an open round, then an upcoming one, then the most recently closed. */
