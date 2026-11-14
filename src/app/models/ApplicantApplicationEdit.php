@@ -1,0 +1,41 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/ApplicantApplicationSubmission.php';
+
+/** Full submitted-application editing; keeps SQL outside web and API controllers. */
+final class ApplicantApplicationEdit
+{
+    /** Application edits must be owned through its actual linked child, never a posted child ID. */
+    private static function owned(PDO $pdo, int $applicantId, int $applicationId, bool $lock = false): ?array
+    {
+        $sql = <<<'SQL'
+SELECT a.application_id, a.child_id, a.submitted_at, a.updated_at, a.is_marked_fraud,
+       a.enrolled_institution_id, ar.admission_round_id, ar.application_template_id,
+       ar.max_school_preferences, ar.applications_open_date, ar.applications_close_date,
+       ar.is_admission_round_complete, at.title AS round_name,
+       c.first_name, c.last_name, c.dob,
+       DATE_ADD(a.submitted_at, INTERVAL 24 HOUR) AS editable_until,
+       EXISTS(SELECT 1 FROM enrollment e WHERE e.application_id = a.application_id) AS has_enrollment,
+       EXISTS(SELECT 1 FROM enlisted_applications ea WHERE ea.application_id = a.application_id) AS has_list_entry,
+       EXISTS(SELECT 1 FROM application_board_allocation ba WHERE ba.application_id = a.application_id) AS has_board_allocation,
+       EXISTS(SELECT 1 FROM session_verifies_field sv WHERE sv.application_id = a.application_id) AS has_verification,
+       EXISTS(SELECT 1 FROM response r WHERE r.application_id = a.application_id AND r.final_verification IS NOT NULL) AS has_final_verification,
+       EXISTS(SELECT 1 FROM application_category cat WHERE cat.application_id = a.application_id AND cat.score IS NOT NULL) AS has_category_scores,
+       EXISTS(SELECT 1 FROM institution_preference p WHERE p.application_id = a.application_id AND
+                (p.score IS NOT NULL OR (p.status IS NOT NULL AND p.status NOT IN ('pending', '')))) AS has_preference_decisions
+FROM application a
+INNER JOIN child c ON c.id = a.child_id AND c.is_deleted = FALSE
+INNER JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+INNER JOIN admission_round ar ON ar.admission_round_id = a.admission_round_id AND ar.is_deleted = FALSE
+INNER JOIN application_template at ON at.id = ar.application_template_id AND at.is_deleted = FALSE
+WHERE a.application_id = :application_id AND a.is_deleted = FALSE
+LIMIT 1
+SQL;
+        if ($lock) $sql .= ' FOR UPDATE';
+        $query = $pdo->prepare($sql);
+        $query->execute(['applicant_id' => $applicantId, 'application_id' => $applicationId]);
+        $row = $query->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+}
