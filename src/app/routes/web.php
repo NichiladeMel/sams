@@ -5,6 +5,7 @@ return [
     ['GET', '/login', 'AuthController', 'showLogin'],
     ['GET', '/register', 'AuthController', 'showRegister'],
     ['GET', '/forgot-password', 'AuthController', 'showForgotPassword'],
+    ['GET', '/applicant/notifications', 'ApplicantController', 'notifications'],
     ['GET', '/applicant/dashboard', 'ApplicantController', 'dashboard'],
     ['GET', '/applicant/appeals', 'ApplicantController', 'appeals'],
     ['GET', '/applicant/appeals/create', 'ApplicantController', 'appealCreate'],

@@ -39,6 +39,18 @@ final class ApplicantController
         $this->renderAppealPage('applicant/appeal-details', 'Appeal Details', 'appeal-details', (int)$id);
     }
 
+    /** Read-only Applicant notification center. */
+    public function notifications(array $params): void
+    {
+        Auth::requireRole('applicant');
+        View::render('applicant/notifications', [
+            'pageTitle' => 'Notifications', 'viewKind' => 'notifications',
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/notifications.css'],
+            'scripts' => ['/assets/js/applicant/notifications.js'],
+        ], 'applicant');
+    }
+
     public function applicationCreate(array $params): void
     {
         Auth::requireRole('applicant');
