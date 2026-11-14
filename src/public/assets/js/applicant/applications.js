@@ -102,6 +102,69 @@
       renderList();
     } catch (error) { showError(error.message); }
   }
+  const dateText = (date) => {
+    if (!date) return '—';
+    const match = String(date).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!match) return String(date);
+    return `${match[3]}/${match[2]}/${match[1]}`;
+  };
+  function field(target, label, value) {
+    const div = make('div');
+    div.append(make('dt', '', label), make('dd', '', text(value)));
+    target.append(div);
+  }
+  function renderDetails(data, id) {
+    if (!data?.summary || !data?.child || !Array.isArray(data.preferences)) throw new Error('Incomplete details from server.');
+    const summary = data.summary;
+    $('appsDetailId').textContent = `APP-${id}`;
+    $('appsDetailDate').textContent = dateText(summary.submitted_at);
+    $('appsDetailStatus').textContent = text(summary.status);
+    $('appsDetailStatusHelp').textContent = summary.submitted_at ? 'This application has been submitted.' : 'This application is still a draft.';
+    const overview = $('appsDetailSummary'); overview.replaceChildren();
+    field(overview, 'Application Number', `APP-${id}`);
+    field(overview, 'Child', data.child.full_name);
+    field(overview, 'Date of Birth', dateText(data.child.dob));
+    field(overview, 'Gender', data.child.gender);
+    field(overview, 'Admission Round', summary.round_name);
+    field(overview, 'Status', summary.status);
+    field(overview, 'Created On', dateText(summary.created_at));
+    field(overview, 'Submitted On', dateText(summary.submitted_at));
+    for (const [containerId, entries, isSchool] of [
+      ['appsDetailPreferences', data.preferences, true],
+      ['appsDetailCategories', data.categories || [], false]
+    ]) {
+      const container = $(containerId); container.replaceChildren();
+      if (!entries.length) { container.append(make('p', 'apps-muted', 'No records.')); continue; }
+      entries.forEach((entry, index) => {
+        const card = make('div', 'apps-detail-item');
+        card.append(make('strong', '', isSchool ? `${index + 1}. ${text(entry.institution_name)}` : text(entry.name)));
+        if (isSchool && entry.status) card.append(make('span', 'apps-muted', entry.status));
+        if (!isSchool && entry.description) card.append(make('span', 'apps-muted', entry.description));
+        container.append(card);
+      });
+    }
+    const answers = $('appsDetailResponses'); answers.replaceChildren();
+    const fields = data.responses?.data_fields || [];
+    if (!fields.length) answers.append(make('p', 'apps-muted', 'No answers recorded.'));
+    fields.forEach((answer) => field(answers, answer.label, answer.value));
+    const timeline = $('appsTimeline'); timeline.replaceChildren();
+    const record = make('div', 'apps-progress-record');
+    record.append(statusBadge(summary.status));
+    record.append(make('p', '', summary.submitted_at ? `Submitted ${dateText(summary.submitted_at)}.` : 'Not submitted.'));
+    timeline.append(record);
+  }
+  async function loadDetails() {
+    showError('');
+    const id = Number(body.dataset.applicationId);
+    if (!Number.isSafeInteger(id) || id <= 0) { showError('Invalid application ID.'); return; }
+    try { renderDetails(await request(apiDetail + encodeURIComponent(id)), id); }
+    catch (error) { showError(error.message); }
+  }
+  if (view === 'application-details') {
+    $('appsRetry').addEventListener('click', loadDetails);
+    $('appsPrintSummary').addEventListener('click', () => window.print());
+    loadDetails();
+  }
   if (view === 'applications') {
     $('appsRetry').addEventListener('click', loadList);
     for (const name of ['appsSearch', 'appsChild', 'appsStatus']) {
