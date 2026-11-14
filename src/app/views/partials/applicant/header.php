@@ -19,7 +19,7 @@ declare(strict_types=1);
       </button>
       <div id="accountMenu" class="account-menu" hidden>
         <div class="account-menu-header"><strong id="topbarAccountName">Parent / Guardian</strong><span>Applicant account</span></div>
-        <button type="button" id="accountProfileButton" data-not-ready="Profile"><svg class="icon"><use href="<?= e($iconsHref) ?>user-round"></use></svg>My Profile</button>
+        <a href="/applicant/profile" id="accountProfileButton"><svg class="icon"><use href="<?= e($iconsHref) ?>user-round"></use></svg>My Profile</a>
         <button type="button" id="logoutButton"><svg class="icon"><use href="<?= e($iconsHref) ?>log-out"></use></svg>Sign out</button>
       </div>
     </div>
