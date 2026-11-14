@@ -71,8 +71,9 @@
   function answersStep(panel) {
     panel.append(element('h3', '', 'Application answers'));
     panel.append(element('p', '', 'Complete the admission template fields. Fields for selected categories are shown when relevant.'));
-    const available = state.config.form_fields.filter(field =>
-      field.forms.some(form => form.is_common) || state.config.categories.some(cat => Number(cat.form_id) === Number(field.forms[0]?.id)));
+    // Show all template questions; the server determines which are mandatory
+    // after the applicant selects categories later in the wizard.
+    const available = state.config.form_fields;
     if (!available.length) panel.append(element('p', 'create-empty', 'This admission round has no additional data questions.'));
     for (const field of available) {
       const wrapper = element('div', 'create-field');
@@ -223,7 +224,14 @@
         if (activeForms(doc).length && state.documents[doc.id]?.size > 5 * 1024 * 1024) return `${doc.label} exceeds 5 MB.`;
       }
     }
-    if (state.step === 4 && !state.declaration) return 'Confirm the declaration before submitting.';
+    if (state.step === 4) {
+      for (const field of state.config.form_fields) {
+        if (requiredField(field) && !String(state.details[field.id] || '').trim()) {
+          return `A selected category requires ${field.label}. Return to Answers to complete it.`;
+        }
+      }
+      if (!state.declaration) return 'Confirm the declaration before submitting.';
+    }
     return '';
   }
   function render() {
