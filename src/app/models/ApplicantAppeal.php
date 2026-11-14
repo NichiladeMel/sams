@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/ApplicantAppealError.php';
 
 /** Applicant-specific, legacy-schema-compatible appeals data access. */
 final class ApplicantAppeal
@@ -63,6 +64,29 @@ SQL);
         $row['appeal_id'] = (int)$row['appeal_id'];
         $row['list_id'] = (int)$row['list_id'];
         return $row;
+    }
+
+
+    /** Canonical request values exactly match the legacy API's three types. */
+    public static function validateSubmission(mixed $listId, mixed $type, mixed $body): array
+    {
+        if (!is_string($listId) || !ctype_digit($listId)
+            || (int)$listId < 1 || (int)$listId > 2147483647) {
+            throw new ApplicantAppealError('Choose an eligible admission list.', 422);
+        }
+        $types = ['Ranking' => 'ranking', 'Information' => 'information', 'Other' => 'other'];
+        if (!is_string($type) || !array_key_exists($type, $types)) {
+            throw new ApplicantAppealError('Invalid appeal type.', 422);
+        }
+        if (!is_string($body)) {
+            throw new ApplicantAppealError('Provide an appeal reason.', 422);
+        }
+        $body = trim($body);
+        // strlen checks UTF-8 bytes; the database TEXT and API currently cap at 5000 bytes.
+        if ($body === '' || strlen($body) > 5000) {
+            throw new ApplicantAppealError('Appeal reason is required and must be at most 5000 UTF-8 bytes.', 422);
+        }
+        return [(int)$listId, $types[$type], $body];
     }
 
 }
