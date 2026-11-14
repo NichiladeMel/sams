@@ -66,4 +66,33 @@ SQL;
         ];
     }
 
+    /** Only expose stages supported by existing rows, without guessing official decisions. */
+    private static function recordedStages(array $row): array
+    {
+        return [
+            ['key' => 'submission', 'label' => 'Application submitted', 'recorded' => !empty($row['submitted_at']), 'timestamp' => $row['submitted_at']],
+            ['key' => 'allocation', 'label' => 'Board allocation recorded', 'recorded' => (int)$row['has_board_allocation'] === 1, 'timestamp' => null],
+            ['key' => 'verification', 'label' => 'Verification activity recorded', 'recorded' => (int)$row['has_verification'] === 1 || (int)$row['has_final_verification'] === 1, 'timestamp' => null],
+            ['key' => 'assessment', 'label' => 'Assessment data recorded', 'recorded' => (int)$row['has_category_scores'] === 1 || (int)$row['has_preference_decisions'] === 1, 'timestamp' => null],
+            ['key' => 'list', 'label' => 'Admission list entry recorded', 'recorded' => (int)$row['has_list_entry'] === 1, 'timestamp' => null],
+            ['key' => 'enrollment', 'label' => 'Enrollment recorded', 'recorded' => $row['enrolled_institution_id'] !== null || (int)$row['has_enrollment'] === 1, 'timestamp' => null],
+        ];
+    }
+
+    /** Applicant-visible lifecycle summary; deleted/foreign applications return null. */
+    public static function read(int $applicantId, int $applicationId): ?array
+    {
+        $pdo = Database::connect();
+        $row = self::owned($pdo, $applicantId, $applicationId);
+        if ($row === null) return null;
+        return [
+            'application_id' => (int)$row['application_id'],
+            'round_id' => (int)$row['admission_round_id'],
+            'round_complete' => (int)$row['is_admission_round_complete'] === 1,
+            'stages' => self::recordedStages($row),
+            'permissions' => self::permissionFromFacts($row),
+            'notice' => 'Recorded stages are not an offer, acceptance, publication, or final admission decision.',
+        ];
+    }
+
 }
