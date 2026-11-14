@@ -86,7 +86,7 @@ final class ApplicantApplication
         $info = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$info) return null;
         $gender = $info['gender'] === 'M' ? 'Male' : ($info['gender'] === 'F' ? 'Female' : $info['gender']);
-        return [
+        $result = [
             'summary' => [
                 'application_id' => (int)$info['application_id'],
                 'admission_round_id' => (int)$info['admission_round_id'],
@@ -110,6 +110,34 @@ final class ApplicantApplication
             'preferences' => [], 'categories' => [],
             'responses' => ['data_fields' => [], 'document_fields' => []],
         ];
+        $prefs = $pdo->prepare(
+            'SELECT ip.institution_id, ip.preference_number, ip.status, i.name AS institution_name
+             FROM institution_preference ip
+             INNER JOIN institution i ON i.institution_id = ip.institution_id AND i.is_deleted = FALSE
+             WHERE ip.application_id = :id ORDER BY ip.preference_number ASC'
+        );
+        $prefs->execute(['id' => $applicationId]);
+        foreach ($prefs->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $result['preferences'][] = [
+                'institution_id' => (int)$row['institution_id'],
+                'preference_number' => (int)$row['preference_number'],
+                'institution_name' => $row['institution_name'], 'status' => $row['status'],
+            ];
+        }
+        $categories = $pdo->prepare(
+            'SELECT c.id AS category_id, c.name, c.description, ac.score
+             FROM application_category ac
+             INNER JOIN category c ON c.id = ac.category_id AND c.is_deleted = FALSE
+             WHERE ac.application_id = :id ORDER BY c.id ASC'
+        );
+        $categories->execute(['id' => $applicationId]);
+        foreach ($categories->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $result['categories'][] = [
+                'category_id' => (int)$row['category_id'], 'name' => $row['name'],
+                'description' => $row['description'], 'score' => $row['score'],
+            ];
+        }
+        return $result;
     }
 
     private static function status(array $row): string
