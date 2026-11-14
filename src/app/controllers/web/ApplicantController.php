@@ -39,6 +39,17 @@ final class ApplicantController
         $this->renderAppealPage('applicant/appeal-details', 'Appeal Details', 'appeal-details', (int)$id);
     }
 
+    public function profile(array $params): void
+    {
+        Auth::requireRole('applicant');
+        View::render('applicant/profile', [
+            'pageTitle' => 'My Profile', 'viewKind' => 'profile',
+            'iconsHref' => '/assets/images/applicant/icons.svg#',
+            'styles' => ['/assets/css/applicant/profile-settings.css'],
+            'scripts' => ['/assets/js/applicant/profile.js'],
+        ], 'applicant');
+    }
+
     /** Read-only Applicant notification center. */
     public function notifications(array $params): void
     {
