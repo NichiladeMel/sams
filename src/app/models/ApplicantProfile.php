@@ -14,6 +14,11 @@ final class ApplicantProfile
         if (!is_string($name) || !is_string($address) || !is_string($email) || !is_string($phone)) {
             throw new InvalidArgumentException('Invalid profile field types.');
         }
+        foreach ([$name, $address, $phone, $email] as $value) {
+            if (preg_match('//u', $value) !== 1) {
+                throw new InvalidArgumentException('Profile details must use valid UTF-8 text.');
+            }
+        }
         $name = trim($name); $address = trim($address);
         $phone = trim($phone); $email = trim($email);
         if ($name === '' || strlen($name) > 150 || $address === '' || strlen($address) > 255) {
