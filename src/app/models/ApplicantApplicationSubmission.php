@@ -34,6 +34,33 @@ final class ApplicantApplicationSubmission
         return $round ?: null;
     }
 
+    /** Only children linked to the caller; age eligibility is displayed and rechecked on submit. */
+    private static function ownedChildren(PDO $pdo, int $applicantId, array $round): array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT c.id, c.first_name, c.last_name, c.dob,
+                    CASE WHEN (:lower_dob IS NULL OR c.dob >= :lower_cmp)
+                           AND (:upper_dob IS NULL OR c.dob <= :upper_cmp)
+                         THEN 1 ELSE 0 END AS eligible
+             FROM child c
+             INNER JOIN applicant_child ac ON ac.child_id = c.id
+             WHERE ac.applicant_id = :applicant_id AND c.is_deleted = FALSE
+             ORDER BY c.first_name, c.last_name, c.id'
+        );
+        $stmt->execute([
+            'applicant_id' => $applicantId,
+            'lower_dob' => $round['cutoff_dob_lower'], 'lower_cmp' => $round['cutoff_dob_lower'],
+            'upper_dob' => $round['cutoff_dob_upper'], 'upper_cmp' => $round['cutoff_dob_upper'],
+        ]);
+        $result = [];
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $child) {
+            $child['id'] = (int)$child['id'];
+            $child['eligible'] = (bool)$child['eligible'];
+            $result[] = $child;
+        }
+        return $result;
+    }
+
     private static function publicRound(array $round): array
     {
         return [
