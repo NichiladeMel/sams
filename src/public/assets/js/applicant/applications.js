@@ -56,7 +56,11 @@
   function renderList() {
     const table = $('appsRows'); if (!table) return;
     table.replaceChildren();
-    for (const application of filtered()) {
+    const matching = filtered();
+    const pages = Math.max(1, Math.ceil(matching.length / PAGE_SIZE));
+    currentPage = Math.min(Math.max(currentPage, 1), pages);
+    const visible = matching.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    for (const application of visible) {
       const row = make('tr');
       const id = make('td');
       const link = make('a', 'apps-id-link', `APP-${application.application_id}`);
@@ -70,14 +74,16 @@
       viewLink.href = detailUrl(application.application_id); action.append(viewLink); row.append(action);
       table.append(row);
     }
-    if (!applications.length) {
-      const row = make('tr'); const cell = make('td', 'apps-table-empty', 'No applications yet.');
+    if (!visible.length) {
+      const row = make('tr'); const cell = make('td', 'apps-table-empty', applications.length ? 'No matching applications.' : 'No applications yet.');
       cell.colSpan = 7; row.append(cell); table.append(row);
     }
-    $('appsCount').textContent = `${applications.length} application(s)`;
-    $('appsPage').textContent = '1 / 1';
-    $('appsPrevious').disabled = true;
-    $('appsNext').disabled = true;
+    $('appsCount').textContent = matching.length
+      ? `Showing ${(currentPage - 1) * PAGE_SIZE + 1}–${(currentPage - 1) * PAGE_SIZE + visible.length} of ${matching.length} applications`
+      : 'Showing 0 applications';
+    $('appsPage').textContent = `${currentPage} / ${pages}`;
+    $('appsPrevious').disabled = currentPage <= 1;
+    $('appsNext').disabled = currentPage >= pages;
   }
   async function loadList() {
     showError('');
@@ -105,6 +111,8 @@
       $('appsSearch').value = ''; $('appsChild').value = ''; $('appsStatus').value = '';
       currentPage = 1; renderList();
     });
+    $('appsPrevious').addEventListener('click', () => { currentPage--; renderList(); });
+    $('appsNext').addEventListener('click', () => { currentPage++; renderList(); });
     loadList();
   }
 })();
