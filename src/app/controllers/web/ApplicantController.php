@@ -9,6 +9,17 @@ final class ApplicantController
         $this->renderApplicationsPage('applicant/applications', 'My Applications', 'applications');
     }
 
+    public function applicationDetails(array $params): void
+    {
+        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || $id === null) {
+            http_response_code(404);
+            echo 'Application not found.';
+            return;
+        }
+        $this->renderApplicationsPage('applicant/application-details', 'Application Details', 'application-details', (int)$id);
+    }
+
     private function renderApplicationsPage(string $view, string $title, string $kind, ?int $id = null): void
     {
         Auth::requireRole('applicant');
