@@ -61,6 +61,25 @@ final class ApplicantApplicationSubmission
         return $result;
     }
 
+    /** Only active schools participating in the selected round may be preferred. */
+    private static function schoolsForRound(PDO $pdo, int $roundId): array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT DISTINCT i.institution_id AS id, i.name, i.address
+             FROM institution i
+             INNER JOIN institution_admission_round iar
+                ON iar.institution_id = i.institution_id
+             WHERE iar.admission_round_id = :round_id
+               AND iar.is_deleted = FALSE AND i.is_deleted = FALSE
+             ORDER BY i.name, i.institution_id'
+        );
+        $stmt->execute(['round_id' => $roundId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$row) $row['id'] = (int)$row['id'];
+        unset($row);
+        return $rows;
+    }
+
     private static function publicRound(array $round): array
     {
         return [
