@@ -97,6 +97,39 @@
       wrapper.prepend(label); wrapper.append(control); panel.append(wrapper);
     }
   }
+  function schoolsStep(panel) {
+    panel.append(element('h3', '', 'Preferred schools'));
+    panel.append(element('p', '', `Select up to ${state.config.round_config.max_school_preferences} schools, ordered from most preferred.`));
+    const options = element('div', 'create-options');
+    const selected = element('div', 'create-field');
+    const fieldLabel = element('label', '', 'School preference order');
+    for (const [index, id] of state.preferences.entries()) {
+      const school = state.config.schools.find(item => item.id === id);
+      const entry = element('div', 'create-option', `${index + 1}. ${school?.name || id}`);
+      const up = element('button', 'btn btn-outline', 'Move up'); up.type = 'button'; up.disabled = index === 0;
+      up.addEventListener('click', () => { [state.preferences[index - 1], state.preferences[index]] = [state.preferences[index], state.preferences[index - 1]]; render(); });
+      const remove = element('button', 'btn btn-outline', 'Remove'); remove.type = 'button';
+      remove.addEventListener('click', () => { state.preferences.splice(index, 1); render(); });
+      entry.append(up, remove); options.append(entry);
+    }
+    const select = element('select');
+    select.setAttribute('aria-label', 'Add a school');
+    const placeholder = element('option', '', 'Choose a school to add'); placeholder.value = ''; select.append(placeholder);
+    for (const school of state.config.schools) {
+      if (state.preferences.includes(school.id)) continue;
+      const option = element('option', '', school.name); option.value = String(school.id); select.append(option);
+    }
+    select.addEventListener('change', () => {
+      const id = Number(select.value);
+      if (Number.isSafeInteger(id) && id > 0 && state.preferences.length < Number(state.config.round_config.max_school_preferences)) {
+        state.preferences.push(id); render();
+      }
+    });
+    select.disabled = state.preferences.length >= Number(state.config.round_config.max_school_preferences);
+    selected.append(fieldLabel, select);
+    if (!state.config.schools.length) panel.append(element('p', 'create-empty', 'No participating schools for this round.'));
+    panel.append(options, selected);
+  }
   function validateStep() {
     if (state.step === 0 && !state.config.children.some(child => String(child.id) === state.childId && child.eligible)) {
       return 'Select an eligible child to continue.';
@@ -106,6 +139,10 @@
         if (requiredField(field) && !String(state.details[field.id] || '').trim()) return `Complete ${field.label}.`;
         if (String(state.details[field.id] || '').length > 500) return `${field.label} exceeds 500 characters.`;
       }
+    }
+    if (state.step === 2) {
+      if (!state.preferences.length) return 'Choose at least one school.';
+      if (state.preferences.length > Number(state.config.round_config.max_school_preferences)) return 'Too many schools selected.';
     }
     return '';
   }
@@ -125,6 +162,7 @@
     const panel = $('createStep'); panel.replaceChildren();
     if (state.step === 0) childStep(panel);
     if (state.step === 1) answersStep(panel);
+    if (state.step === 2) schoolsStep(panel);
     $('createBack').textContent = state.step === 0 ? 'Cancel' : 'Back';
     $('createContinue').textContent = state.step === 4 ? 'Submit Application' : 'Continue';
     $('createContinue').disabled = state.posting || (state.step === 4 && !round.submission_open);
