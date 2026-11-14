@@ -38,4 +38,37 @@ SQL;
         $row = $query->fetch(PDO::FETCH_ASSOC);
         return $row === false ? null : $row;
     }
+
+/** The server computes permission on every GET and again under row lock on POST. */
+private static function permission(array $row): array
+{
+    $reason = null;
+    if (empty($row['submitted_at'])) {
+        $reason = 'The application is not submitted.';
+    } elseif (strtotime($row['submitted_at']) > time() + 60) {
+        $reason = 'The recorded submission timestamp is invalid.';
+    } elseif (time() >= strtotime($row['submitted_at'] . ' +24 hours')) {
+        $reason = 'The 24-hour application editing period has expired.';
+    } elseif (date('Y-m-d') < $row['applications_open_date'] || date('Y-m-d') > $row['applications_close_date']
+        || (int)$row['is_admission_round_complete'] === 1) {
+        $reason = 'The admission round is closed.';
+    } elseif ($row['enrolled_institution_id'] !== null || (int)$row['has_enrollment'] === 1) {
+        $reason = 'An enrollment has already been recorded.';
+    } elseif ((int)$row['is_marked_fraud'] === 1) {
+        $reason = 'An application integrity restriction is active.';
+    } else {
+        foreach (['has_list_entry', 'has_board_allocation', 'has_verification',
+                  'has_final_verification', 'has_category_scores', 'has_preference_decisions'] as $flag) {
+            if ((int)$row[$flag] !== 0) {
+                $reason = 'The application has entered official assessment or results processing.';
+                break;
+            }
+        }
+    }
+    return [
+        'can_edit_full' => $reason === null,
+        'reason' => $reason,
+        'editable_until' => $row['editable_until'],
+    ];
+}
 }
