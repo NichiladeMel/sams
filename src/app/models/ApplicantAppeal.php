@@ -25,4 +25,25 @@ SQL);
         unset($row);
         return $rows;
     }
+
+    /** Only admission lists containing an active application linked to this applicant. */
+    public static function eligibleLists(int $applicantId): array
+    {
+        $statement = Database::connect()->prepare(<<<'SQL'
+    SELECT DISTINCT l.list_id, l.list_name
+    FROM list l
+    JOIN enlisted_applications ea ON ea.list_id = l.list_id
+    JOIN application app ON app.application_id = ea.application_id AND app.is_deleted = FALSE
+    JOIN child c ON c.id = app.child_id AND c.is_deleted = FALSE
+    JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+    WHERE l.is_deleted = FALSE
+    ORDER BY l.list_id DESC
+    SQL);
+        $statement->execute(['applicant_id' => $applicantId]);
+        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$row) $row['list_id'] = (int)$row['list_id'];
+        unset($row);
+        return $rows;
+    }
+
 }
