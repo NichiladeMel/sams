@@ -80,6 +80,27 @@ final class ApplicantApplicationSubmission
         return $rows;
     }
 
+    /** Each selectable category belongs to a non-deleted form in the round's template. */
+    private static function categoriesForTemplate(PDO $pdo, int $templateId): array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT c.id, c.name, c.description, c.form_id
+             FROM category c
+             INNER JOIN form frm ON frm.form_id = c.form_id
+             WHERE frm.application_template_id = :template_id
+               AND frm.is_deleted = FALSE AND c.is_deleted = FALSE
+             ORDER BY c.id'
+        );
+        $stmt->execute(['template_id' => $templateId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$row) {
+            $row['id'] = (int)$row['id'];
+            $row['form_id'] = (int)$row['form_id'];
+        }
+        unset($row);
+        return $rows;
+    }
+
     private static function publicRound(array $round): array
     {
         return [
