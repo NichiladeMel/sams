@@ -11,6 +11,56 @@ final class ApplicantSubmissionError extends RuntimeException {}
 
 final class ApplicantApplicationSubmission
 {
+    /**
+     * Called inside a transaction. Serializes requests for the same child,
+     * including submissions by two different guardians of that child.
+     */
+    private static function lockedEligibility(PDO $pdo, int $applicantId, int $roundId, int $childId): array
+    {
+        $roundQuery = $pdo->prepare(
+            'SELECT ar.admission_round_id, ar.application_template_id, ar.max_school_preferences,
+                    ar.cutoff_dob_lower, ar.cutoff_dob_upper,
+                    ar.is_admission_round_complete,
+                    CASE WHEN CURRENT_DATE BETWEEN ar.applications_open_date AND ar.applications_close_date
+                         THEN 1 ELSE 0 END AS submission_open
+             FROM admission_round ar
+             INNER JOIN application_template t ON t.id = ar.application_template_id
+             WHERE ar.admission_round_id = :round_id AND ar.is_deleted = FALSE AND t.is_deleted = FALSE
+             LIMIT 1'
+        );
+        $roundQuery->execute(['round_id' => $roundId]);
+        $round = $roundQuery->fetch(PDO::FETCH_ASSOC);
+        if (!$round || (int)$round['is_admission_round_complete'] === 1
+            || (int)$round['submission_open'] !== 1) {
+            throw new ApplicantSubmissionError(422, 'Applications are not currently open for this admission round.');
+        }
+        $childQuery = $pdo->prepare(
+            'SELECT c.id, c.dob, ac.applicant_id
+             FROM child c
+             LEFT JOIN applicant_child ac ON ac.child_id = c.id AND ac.applicant_id = :applicant_id
+             WHERE c.id = :child_id AND c.is_deleted = FALSE FOR UPDATE'
+        );
+        $childQuery->execute(['applicant_id' => $applicantId, 'child_id' => $childId]);
+        $child = $childQuery->fetch(PDO::FETCH_ASSOC);
+        if (!$child || $child['applicant_id'] === null) {
+            throw new ApplicantSubmissionError(403, 'This child is not linked to your Applicant account.');
+        }
+        if (($round['cutoff_dob_lower'] && $child['dob'] < $round['cutoff_dob_lower'])
+            || ($round['cutoff_dob_upper'] && $child['dob'] > $round['cutoff_dob_upper'])) {
+            throw new ApplicantSubmissionError(422, 'This child is outside the date-of-birth limits for the round.');
+        }
+        $duplicate = $pdo->prepare(
+            'SELECT application_id FROM application
+             WHERE child_id = :child_id AND admission_round_id = :round_id
+               AND is_deleted = FALSE LIMIT 1'
+        );
+        $duplicate->execute(['child_id' => $childId, 'round_id' => $roundId]);
+        if ($duplicate->fetchColumn()) {
+            throw new ApplicantSubmissionError(409, 'An active application already exists for this child and round.');
+        }
+        return $round;
+    }
+
     /** Prefer an open round, then an upcoming one, then the most recently closed. */
     private static function currentRound(PDO $pdo): ?array
     {
