@@ -284,4 +284,27 @@ private static function writeCategories(PDO $pdo, int $applicationId, array $ids
         VALUES (:application, :category)');
     foreach ($ids as $categoryId) $insert->execute(['application' => $applicationId, 'category' => $categoryId]);
 }
+
+/** Replace recorded active data; remove inactive/cleared answers without orphaning response parent rows. */
+private static function writeAnswers(PDO $pdo, int $applicationId, array $answers, array $fields): void
+{
+    $current = $pdo->prepare('SELECT field_id FROM data_response WHERE application_id = :id');
+    $current->execute(['id' => $applicationId]);
+    $remove = $pdo->prepare('DELETE FROM data_response WHERE application_id = :id AND field_id = :field');
+    foreach ($current->fetchAll(PDO::FETCH_COLUMN) as $fieldId) {
+        $fieldId = (int)$fieldId;
+        if (!isset($fields[$fieldId]) || $fields[$fieldId]['type'] !== 'data' || ($answers[$fieldId] ?? '') === '') {
+            $remove->execute(['id' => $applicationId, 'field' => $fieldId]);
+        }
+    }
+    $parent = $pdo->prepare('INSERT INTO response (application_id, field_id) VALUES (:id, :field)
+        ON DUPLICATE KEY UPDATE field_id = field_id');
+    $upsert = $pdo->prepare('INSERT INTO data_response (application_id, field_id, value)
+        VALUES (:id, :field, :value) ON DUPLICATE KEY UPDATE value = VALUES(value)');
+    foreach ($answers as $fieldId => $value) {
+        if ($value === '') continue;
+        $parent->execute(['id' => $applicationId, 'field' => $fieldId]);
+        $upsert->execute(['id' => $applicationId, 'field' => $fieldId, 'value' => $value]);
+    }
+}
 }
