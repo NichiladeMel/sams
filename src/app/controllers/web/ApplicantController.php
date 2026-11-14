@@ -23,6 +23,11 @@ final class ApplicantController
         ], 'applicant');
     }
 
+    public function appealCreate(array $params): void
+    {
+        $this->renderAppealPage('applicant/appeal-create', 'Submit Appeal', 'appeal-create');
+    }
+
     public function applicationCreate(array $params): void
     {
         Auth::requireRole('applicant');
