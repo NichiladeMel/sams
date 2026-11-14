@@ -13,7 +13,6 @@
   const $ = id => document.getElementById(id);
   const endpoint = root.dataset.apiAppeals || '/api/applicant/appeals-v2';
   const eligibleEndpoint = root.dataset.apiAppealLists || '/api/applicant/appeal-lists-v2';
-  const meEndpoint = root.dataset.apiMe || '/api/applicant/me';
   const loginUrl = root.dataset.loginUrl || '/login';
   let appealCsrf = ''; // Populated only by authenticated eligible-lists GET.
   const listPage = '/applicant/appeals';
@@ -65,16 +64,6 @@
       appealCsrf = response.headers.get('X-CSRF-Token') || '';
     }
     return result.data;
-  }
-
-  async function loadIdentity() {
-    try {
-      const account = await request(meEndpoint);
-      const name = present(account?.full_name, 'Parent / Guardian');
-      const initials = name.split(/\s+/).slice(0, 2).map(word => word.charAt(0).toUpperCase()).join('') || 'PG';
-      ['sidebarAccountName', 'topbarAccountName'].forEach(id => { if ($(id)) $(id).textContent = name; });
-      ['sidebarAvatar', 'topbarAvatar'].forEach(id => { if ($(id)) $(id).textContent = initials; });
-    } catch { /* The page-specific API supplies its own authentication and error handling. */ }
   }
 
   function showError(id, text) {
@@ -347,5 +336,4 @@
     $('appealDetailsRetry').addEventListener('click', load);
     void load();
   }
-  void loadIdentity();
 })();
