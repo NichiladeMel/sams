@@ -12,9 +12,6 @@
   const login = document.body.dataset.loginUrl || '/login';
   let applicationsById = new Map();
   let allApplications = [];
-  let allNotifications = [];
-  let showAllApplications = false;
-  let showAllNotifications = false;
 
   function node(tag, className = '', content) {
     const item = document.createElement(tag);
@@ -81,7 +78,7 @@
       body.append(tr);
       return;
     }
-    for (const application of (showAllApplications ? applications : applications.slice(0, 5))) {
+    for (const application of applications.slice(0, 5)) {
       const tr = node('tr');
       const id = asText(application.application_id ?? application.id);
       applicationsById.set(id, application);
@@ -174,7 +171,7 @@
     const list = $('notificationsList');
     list.replaceChildren();
     if (!notifications.length) return empty(list, 'No recent notifications for your account.');
-    for (const notification of (showAllNotifications ? notifications : notifications.slice(0, 4))) {
+    for (const notification of notifications.slice(0, 4)) {
       const row = node('article', 'notification-row');
       const avatar = node('div', 'notification-icon');
       avatar.append(icon('file-text'));
@@ -190,24 +187,6 @@
     }
   }
 
-  function showApplication(id) {
-    const value = applicationsById.get(id);
-    if (!value) return;
-    const details = $('applicationDialogDetails');
-    details.replaceChildren();
-    const fields = [
-      ['Application ID', id],
-      ['Child', asText(value.child_name)],
-      ['Admission Round', asText(value.round_name || value.admission_round_name || value.admission_grade)],
-      ['Status', asText(value.status)],
-      ['Last Updated', formattedDate(value.updated_at || value.last_updated || value.created_at || value.submitted_at, true)]
-    ];
-    for (const [key, val] of fields) {
-      details.append(node('dt', '', key), node('dd', '', val));
-    }
-    $('applicationDialog').showModal();
-  }
-
   function render(data) {
     if (!data || typeof data !== 'object' || !data.applicant ||
         !Array.isArray(data.children) || !Array.isArray(data.applications) ||
@@ -219,11 +198,6 @@
     $('countApplications').textContent = String(data.applications.length);
     $('countActions').textContent = String(data.action_required.length);
     allApplications = data.applications;
-    allNotifications = data.notifications;
-    showAllApplications = false;
-    showAllNotifications = false;
-    $('viewAllApplicationsLabel').textContent = 'View All Applications';
-    $('viewAllNotificationsLabel').textContent = 'View All';
     renderApplications(data.applications);
     renderChildren(data.children);
     renderActions(data.action_required);
@@ -280,26 +254,6 @@
     }
   }
 
-  $('applicationsBody').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-application-id]');
-    if (button) showApplication(button.dataset.applicationId);
-  });
-  $('actionsList').addEventListener('click', (event) => {
-    const button = event.target.closest('[data-application-id]');
-    if (button) showApplication(button.dataset.applicationId);
-  });
-  document.querySelectorAll('[data-close-dialog]').forEach(button => {
-    button.addEventListener('click', () => $('applicationDialog').close());
-  });
-  $('applicationDialog').addEventListener('click', (event) => {
-    if (event.target === $('applicationDialog')) $('applicationDialog').close();
-  });
-  $('viewAllNotifications').addEventListener('click', (event) => {
-    event.preventDefault();
-    showAllNotifications = !showAllNotifications;
-    $('viewAllNotificationsLabel').textContent = showAllNotifications ? 'Show Recent' : 'View All';
-    renderNotifications(allNotifications);
-  });
   $('retryDashboard').addEventListener('click', load);
   load();
 })();
