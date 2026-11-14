@@ -31,6 +31,36 @@ final class ApplicantProfile
         return [$name, $phone !== '' ? $phone : null, $email !== '' ? $email : null, $address];
     }
 
+    /** Update only editable columns; changing contact values resets their proof of verification. */
+    public static function update(int $applicantId, array $input): ?array
+    {
+        [$name, $phone, $email, $address] = self::validateUpdate($input);
+        $pdo = Database::connect();
+        try {
+            $pdo->beginTransaction();
+            $locked = $pdo->prepare('SELECT email, phone FROM applicant
+                WHERE id = :id AND is_deleted = FALSE AND is_active = TRUE LIMIT 1 FOR UPDATE');
+            $locked->execute(['id' => $applicantId]);
+            $old = $locked->fetch(PDO::FETCH_ASSOC);
+            if ($old === false) { $pdo->rollBack(); return null; }
+            $changedEmail = ($old['email'] ?? null) !== $email;
+            $changedPhone = ($old['phone'] ?? null) !== $phone;
+            $query = $pdo->prepare('UPDATE applicant SET full_name = :name, phone = :phone,
+                email = :email, address = :address,
+                email_verified_at = CASE WHEN :changed_email = 1 THEN NULL ELSE email_verified_at END,
+                phone_verified_at = CASE WHEN :changed_phone = 1 THEN NULL ELSE phone_verified_at END,
+                updated_at = NOW() WHERE id = :id AND is_deleted = FALSE AND is_active = TRUE');
+            $query->execute(['name' => $name, 'phone' => $phone, 'email' => $email,
+                'address' => $address, 'changed_email' => (int)$changedEmail,
+                'changed_phone' => (int)$changedPhone, 'id' => $applicantId]);
+            $pdo->commit();
+            return self::find($applicantId);
+        } catch (Throwable $exception) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $exception;
+        }
+    }
+
     public static function find(int $applicantId): ?array
     {
         $pdo = Database::connect();
