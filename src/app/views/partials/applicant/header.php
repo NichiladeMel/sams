@@ -7,7 +7,7 @@ declare(strict_types=1);
     <strong class="topbar-title"><?= e($pageTitle) ?></strong>
   </div>
   <div class="topbar-right">
-    <a href="/applicant/notifications" data-not-ready="Notifications" class="icon-button topbar-notification" aria-label="Open notifications">
+    <a href="/applicant/notifications" class="icon-button topbar-notification" aria-label="Open notifications">
       <svg class="icon"><use href="<?= e($iconsHref) ?>bell"></use></svg>
       <span class="notification-indicator" id="headerNotificationDot" hidden></span>
     </a>
