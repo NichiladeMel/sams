@@ -44,4 +44,28 @@ final class ApplicantAppealApiController
         return hash_hmac('sha256', 'applicant-appeal-submit:' . $cookie, $secret);
     }
 
+
+    /** Foreign and unknown appeal IDs both return 404. */
+    public function details(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if ($id === false || $id === null) {
+            Response::json(400, false, null, 'Invalid appeal ID.');
+            return;
+        }
+        try {
+            $record = ApplicantAppeal::detailsForApplicant((int)$user['sub'], (int)$id);
+            if ($record === null) {
+                Response::json(404, false, null, 'Appeal not found.');
+                return;
+            }
+            Response::json(200, true, $record, 'Appeal details retrieved successfully.');
+        } catch (Throwable $exception) {
+            error_log('Applicant appeal details: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to load appeal details.');
+        }
+    }
+
 }
