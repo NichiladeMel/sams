@@ -85,4 +85,21 @@ private static function schools(PDO $pdo, int $roundId): array
         $row['id'] = (int)$row['id']; return $row;
     }, $query->fetchAll(PDO::FETCH_ASSOC));
 }
+
+/** Categories must belong to the application's original template. */
+private static function categories(PDO $pdo, int $templateId): array
+{
+    $query = $pdo->prepare('SELECT cat.id, cat.name, cat.description, cat.form_id
+        FROM category cat INNER JOIN form frm ON frm.form_id = cat.form_id
+        WHERE frm.application_template_id = :template_id
+          AND frm.is_deleted = FALSE AND cat.is_deleted = FALSE ORDER BY cat.id');
+    $query->execute(['template_id' => $templateId]);
+    $rows = $query->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rows as &$row) {
+        $row['id'] = (int)$row['id'];
+        $row['form_id'] = (int)$row['form_id'];
+    }
+    unset($row);
+    return $rows;
+}
 }
