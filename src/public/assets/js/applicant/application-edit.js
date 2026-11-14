@@ -161,5 +161,38 @@
     $('editSchoolSearch').addEventListener('input', renderSchools);
     renderSchools(); renderRanks(); renderCategories(); renderAnswers(); renderDocuments();
   }
+  $('editForm').addEventListener('submit', async event => {
+    event.preventDefault(); if (state.saving) return;
+    if (!state.config?.permissions?.can_edit_full) { showError('Editing is unavailable.'); return; }
+    showError('');
+    if (!selected.preferences.length || selected.preferences.length > Number(state.config.max_school_preferences)) {
+      showError('Please select schools within the allowed preference limit.'); return;
+    }
+    if (!selected.categories.length) { showError('Choose at least one admission category.'); return; }
+    if (!$('editForm').reportValidity()) return;
+    const data = new FormData();
+    data.append('preferences', JSON.stringify(selected.preferences));
+    data.append('categories', JSON.stringify(selected.categories));
+    const details = {};
+    for (const field of activeFields().filter(x => x.type === 'data')) {
+      details[field.id] = String(selected.details[field.id] ?? '').trim();
+    }
+    data.append('details', JSON.stringify(details));
+    const allowedMimes = new Set(['application/pdf', 'image/jpeg', 'image/png']);
+    for (const input of $('editDocuments').querySelectorAll('input[data-document-id]')) {
+      const file = input.files?.[0]; if (!file) continue;
+      if (file.size < 1 || file.size > 5242880 || !allowedMimes.has(file.type)) {
+        showError('Use PDF, JPEG or PNG files up to 5 MB.'); return;
+      }
+      data.append(`document_${input.dataset.documentId}`, file, file.name);
+    }
+    state.saving = true; $('editSave').disabled = true;
+    try {
+      await api({method: 'POST', headers: {'X-CSRF-Token': state.csrf}, body: data});
+      location.assign(`/applicant/applications/${applicationId}`);
+    } catch (error) {
+      showError(error.message); state.saving = false; $('editSave').disabled = false;
+    }
+  });
   load();
 })();
