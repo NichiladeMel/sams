@@ -93,13 +93,73 @@
       row.append(actions); target.append(row);
     }
   }
+  function activeFields() {
+    const forms = new Set(state.config.categories.filter(category => selected.categories.includes(Number(category.id))).map(category => Number(category.form_id)));
+    const all = [...state.config.fields.form_fields, ...state.config.fields.document_fields];
+    return all.filter(field => field.forms.some(form => form.is_common || forms.has(Number(form.id))))
+      .map(field => ({...field, required: field.forms.some(form =>
+        (form.is_common || forms.has(Number(form.id))) && form.is_required)}));
+  }
+  function renderCategories() {
+    const target = $('editCategories'); target.replaceChildren();
+    for (const category of state.config.categories) {
+      const label = elem('label', 'edit-choice');
+      const box = elem('input'); box.type = 'checkbox';
+      box.checked = selected.categories.includes(Number(category.id));
+      box.addEventListener('change', () => {
+        const id = Number(category.id);
+        selected.categories = box.checked ? [...selected.categories, id] : selected.categories.filter(x => x !== id);
+        renderAnswers(); renderDocuments();
+      });
+      label.append(box, elem('span', '', category.name)); target.append(label);
+    }
+  }
+  function renderAnswers() {
+    const target = $('editAnswers'); target.replaceChildren();
+    for (const field of activeFields().filter(x => x.type === 'data')) {
+      const label = elem('label', 'edit-field'); label.append(elem('span', '', field.label + (field.required ? ' *' : '')));
+      let input;
+      if (field.data_type === 'select' && field.options?.length) {
+        input = elem('select');
+        const blank = elem('option', '', 'Select'); blank.value = ''; input.append(blank);
+        field.options.forEach(option => { const item = elem('option', '', option); item.value = option; input.append(item); });
+      } else {
+        input = elem('input'); input.type = ['number', 'date', 'email'].includes(field.data_type) ? field.data_type : 'text';
+        input.maxLength = 500;
+      }
+      input.required = !!field.required;
+      input.value = selected.details[field.id] ?? '';
+      input.addEventListener('input', () => { selected.details[field.id] = input.value; });
+      input.dataset.fieldId = field.id;
+      label.append(input); target.append(label);
+    }
+    if (!target.childNodes.length) target.append(elem('p', 'apps-muted', 'No answers are required.'));
+  }
+  function renderDocuments() {
+    const target = $('editDocuments'); target.replaceChildren();
+    for (const field of activeFields().filter(x => x.type === 'document')) {
+      const label = elem('label', 'edit-field');
+      label.append(elem('span', '', field.label + (field.required ? ' *' : '')));
+      const current = state.config.selected.documents[field.id];
+      if (current?.has_file) {
+        const link = elem('a', '', 'View current document');
+        link.href = `/api/applicant/applications-v2/${applicationId}/document?field_id=${field.id}`;
+        link.target = '_blank'; link.rel = 'noopener noreferrer'; label.append(link);
+      }
+      const input = elem('input'); input.type = 'file'; input.dataset.documentId = field.id;
+      input.accept = field.accepted_types || '.pdf,.jpg,.png';
+      input.required = !!field.required && !current?.has_file;
+      label.append(input); target.append(label);
+    }
+    if (!target.childNodes.length) target.append(elem('p', 'apps-muted', 'No documents required.'));
+  }
   function render() {
     selected.preferences = (state.config.selected.preferences || []).map(Number);
     selected.categories = (state.config.selected.categories || []).map(Number);
     selected.details = {...state.config.selected.details};
     $('editChild').replaceChildren(elem('div', '', `Child: ${state.config.child_name}`));
     $('editSchoolSearch').addEventListener('input', renderSchools);
-    renderSchools(); renderRanks();
+    renderSchools(); renderRanks(); renderCategories(); renderAnswers(); renderDocuments();
   }
   load();
 })();
