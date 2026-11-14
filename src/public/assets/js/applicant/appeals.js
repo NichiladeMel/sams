@@ -319,7 +319,7 @@
   // ---------------------- Owned appeal detail ----------------------
   if (page === 'appeal-details') {
     const params = new URLSearchParams(window.location.search);
-    const id = params.get('id');
+    const id = root.dataset.appealId;
     const successFlag = params.get('submitted') === '1';
     $('appealDetailsSuccess').hidden = !successFlag;
     async function load() {
@@ -328,10 +328,8 @@
       $('appealDetailsRetry').disabled = true;
       try {
         if (!safeId(id)) throw new Error('Invalid appeal number. Open an appeal from My Appeals.');
-        const data = await request(endpoint);
-        if (!Array.isArray(data)) throw new Error('Unexpected appeals data format.');
-        const record = data.map(toAppeal).find(row => row && String(row.appeal_id) === String(id));
-        if (!record) throw new Error('Appeal not found or access denied.');
+        const record = await request(`${endpoint}/${encodeURIComponent(id)}`);
+        if (!toAppeal(record)) throw new Error('Appeal not found or access denied.');
         $('appealDetailId').textContent = `AP-${record.appeal_id}`;
         $('appealDetailList').textContent = present(record.list_name);
         $('appealDetailType').textContent = capWords(record.type);
