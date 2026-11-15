@@ -153,9 +153,20 @@
       const label = element('label', '', `${doc.label}${requiredField(doc) ? ' *' : ''}`);
       const fileInput = element('input'); fileInput.type = 'file'; fileInput.accept = doc.accepted_types || '.pdf,.jpg,.png';
       fileInput.id = `createDocument${doc.id}`; label.htmlFor = fileInput.id;
-      fileInput.addEventListener('change', () => { if (fileInput.files?.[0]) state.documents[doc.id] = fileInput.files[0]; else delete state.documents[doc.id]; });
-      wrapper.append(label, fileInput);
-      if (state.documents[doc.id]) wrapper.append(element('small', '', `Selected: ${state.documents[doc.id].name}`));
+      const selectionNote = element('small', '', state.documents[doc.id] ? `Selected: ${state.documents[doc.id].name}` : '');
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) { delete state.documents[doc.id]; selectionNote.textContent = ''; return; }
+        if (file.size < 1 || file.size > 5 * 1024 * 1024) {
+          delete state.documents[doc.id]; fileInput.value = ''; selectionNote.textContent = '';
+          error(`${doc.label} must be a nonempty file no larger than 5 MB.`);
+          return;
+        }
+        state.documents[doc.id] = file;
+        selectionNote.textContent = `Selected: ${file.name}`;
+        error('');
+      });
+      wrapper.append(label, fileInput, selectionNote);
       panel.append(wrapper);
     }
   }
@@ -221,7 +232,10 @@
       if (!state.categories.length) return 'Choose at least one admission category.';
       for (const doc of state.config.document_fields) {
         if (requiredField(doc) && !state.documents[doc.id]) return `Upload ${doc.label}.`;
-        if (activeForms(doc).length && state.documents[doc.id]?.size > 5 * 1024 * 1024) return `${doc.label} exceeds 5 MB.`;
+        if (activeForms(doc).length && state.documents[doc.id]
+            && (state.documents[doc.id].size < 1 || state.documents[doc.id].size > 5 * 1024 * 1024)) {
+          return `${doc.label} must be a nonempty file no larger than 5 MB.`;
+        }
       }
     }
     if (state.step === 4) {
