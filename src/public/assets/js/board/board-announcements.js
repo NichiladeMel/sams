@@ -82,14 +82,15 @@ document.addEventListener('DOMContentLoaded', function () {
             feedback.textContent = '';
 
             try {
-                await window.SAMSApi.post(`/api/board/boards/${boardId}/announcements`, {
+                const result = await window.SAMSApi.post(`/api/board/boards/${boardId}/announcements`, {
                     title: form.elements.namedItem('title').value.trim(),
                     body: form.elements.namedItem('body').value.trim()
                 });
 
-                form.reset();
-                form.querySelector('#announcement-character-count').textContent = '0 / 600';
-                feedback.textContent = 'Announcement posted.';
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', 'announcements');
+                url.searchParams.set('announcement', String(result.data.announcement_id));
+                window.location.assign(url.toString());
             } catch (error) {
                 const fieldErrors = Object.values(error.data?.errors ?? {});
                 feedback.textContent = fieldErrors.join(' ')

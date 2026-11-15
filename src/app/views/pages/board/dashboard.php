@@ -7,12 +7,6 @@
             </h1>
         </section>
 
-        <section class="school-notice" role="status">
-            <span class="notice-tag"><?= e($schoolNotice['tag']) ?></span>
-            <p><?= e($schoolNotice['text']) ?></p>
-            <a class="notice-link" href="/board/notifications">View</a>
-        </section>
-
         <div class="pipeline-wrap">
             <?php require __DIR__ . '/../../partials/board/pipeline-progress.php'; ?>
         </div>
