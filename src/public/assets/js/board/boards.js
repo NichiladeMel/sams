@@ -224,51 +224,6 @@
         announcementBody.addEventListener('input', updateAnnouncementCounter);
     }
 
-    if (announcementForm) {
-        announcementForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            var title = announcementTitle.value.trim();
-            var body = announcementBody.value.trim();
-
-            setFieldError(announcementForm, 'title', title ? '' : 'Add a title.');
-            setFieldError(announcementForm, 'body', body ? '' : 'Write a message.');
-
-            if (!title || !body) {
-                if (!title) {
-                    announcementTitle.focus();
-                } else {
-                    announcementBody.focus();
-                }
-                return;
-            }
-
-            var submitButton = byId('submit-announcement');
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = 'Posting…';
-            }
-
-            window.setTimeout(function () {
-                addAnnouncement(title, body);
-                announcementForm.reset();
-                updateAnnouncementCounter();
-
-                setHidden(announcementPanel, true);
-                setExpanded(announcementTrigger, false);
-
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = 'Post announcement';
-                }
-
-                if (announcementTrigger) {
-                    announcementTrigger.focus();
-                }
-            }, 250);
-        });
-    }
-
     /* Session scheduler */
 
     showForm('show-session-form', 'session-scheduler', 'session-title');

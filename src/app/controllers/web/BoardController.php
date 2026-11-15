@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
+require_once __DIR__ . '/../../models/ReviewBoard.php';
 
 class BoardController {
     public function index(array $params): void {
@@ -130,6 +131,19 @@ class BoardController {
             }
         }
 
+        if ($board !== null) {
+            $seedBoardIds = ['board-a' => 1, 'board-b' => 2];
+            $board['databaseId'] = $seedBoardIds[$board['id']] ?? null;
+            $board['isPresident'] = false;
+
+            foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $membership) {
+                if ((int) $membership['boardId'] === $board['databaseId']) {
+                    $board['isPresident'] = $membership['role'] === 'president';
+                    break;
+                }
+            }
+        }
+
         $allowedTabs = ['announcements', 'sessions', 'members'];
         $tab = (string) ($_GET['tab'] ?? 'sessions');
         if (!in_array($tab, $allowedTabs, true)) {
@@ -180,6 +194,7 @@ class BoardController {
             ],
             'scripts' => [
                 '/assets/js/board/boards.js',
+                '/assets/js/services/api.js',
                 '/assets/js/board/board-announcements.js',
                 ...($tab === 'sessions' ? ['/assets/js/board/session-details-drawer.js'] : []),
             ],

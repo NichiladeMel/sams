@@ -7,17 +7,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!root) return;
 
     /* Switch between announcement details and composer */
-    const newAnnouncementButton = root.querySelector(
-        '#show-announcement-form'
-    );
+    const newAnnouncementButton = root.querySelector('#show-announcement-form');
 
-    const announcementComposer = root.querySelector(
-        '#announcement-composer'
-    );
+    const announcementComposer = root.querySelector('#announcement-composer');
 
-    const announcementDetails = root.querySelector(
-        '#announcement-detail-content'
-    );
+    const announcementDetails = root.querySelector('#announcement-detail-content');
 
     if (
         newAnnouncementButton &&
@@ -70,6 +64,40 @@ document.addEventListener('DOMContentLoaded', function () {
                     );
                 }
             });
+        });
+    }
+
+    const form = root.querySelector('#announcement-form');
+
+    if (form) {
+        const submitButton = form.querySelector('#submit-announcement');
+        const feedback = form.querySelector('#announcement-feedback');
+        const boardId = encodeURIComponent(form.dataset.boardId);
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (submitButton.disabled) return;
+
+            submitButton.disabled = true;
+            feedback.textContent = '';
+
+            try {
+                await window.SAMSApi.post(`/api/board/boards/${boardId}/announcements`, {
+                    title: form.elements.namedItem('title').value.trim(),
+                    body: form.elements.namedItem('body').value.trim()
+                });
+
+                form.reset();
+                form.querySelector('#announcement-character-count').textContent = '0 / 600';
+                feedback.textContent = 'Announcement posted.';
+            } catch (error) {
+                const fieldErrors = Object.values(error.data?.errors ?? {});
+                feedback.textContent = fieldErrors.join(' ')
+                    || error.data?.message
+                    || 'Could not post the announcement. Please try again.';
+            } finally {
+                submitButton.disabled = false;
+            }
         });
     }
 
