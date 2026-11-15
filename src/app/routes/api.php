@@ -7,4 +7,5 @@ return [
     ['POST', '/api/auth/update-profile', 'AuthApiController', 'updateProfile'],
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
+    ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
 ];

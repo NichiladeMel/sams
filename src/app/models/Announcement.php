@@ -47,7 +47,7 @@ class Announcement
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            "SELECT a.announcement_id, a.title, a.body, a.created_at,
+            "SELECT a.announcement_id, a.author_id, a.title, a.body, a.created_at,
                     author.name AS author_name, board.name AS board_name
             FROM announcement AS a
             JOIN review_board AS board ON board.board_id = a.board_id
@@ -72,5 +72,35 @@ class Announcement
         ]);
 
         return $stmt->fetchAll();
+    }
+
+    public static function deleteForAuthor(int $boardId, int $announcementId, int $authorId): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            "UPDATE announcement AS a
+             JOIN review_board AS board ON board.board_id = a.board_id
+             JOIN review_board_members AS membership
+               ON membership.board_id = board.board_id
+              AND membership.board_member_id = a.author_id
+             JOIN official_user AS author ON author.id = a.author_id
+             SET a.is_deleted = TRUE, a.deleted_at = CURRENT_TIMESTAMP
+             WHERE a.announcement_id = :announcement_id
+               AND a.board_id = :board_id
+               AND a.author_id = :author_id
+               AND a.audience = 'board_members'
+               AND a.is_deleted = FALSE
+               AND board.is_deleted = FALSE
+               AND membership.removed_at IS NULL
+               AND author.is_active = TRUE
+               AND author.is_deleted = FALSE"
+        );
+        $stmt->execute([
+            'announcement_id' => $announcementId,
+            'board_id' => $boardId,
+            'author_id' => $authorId,
+        ]);
+
+        return $stmt->rowCount() === 1;
     }
 }

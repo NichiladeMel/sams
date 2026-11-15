@@ -382,6 +382,7 @@ class BoardController {
                 'body' => $row['body'],
                 'date' => (new DateTimeImmutable($row['created_at']))->format('j M Y'),
                 'boardName' => $row['board_name'] ?? '',
+                'canDelete' => (int) $row['author_id'] === $viewerId,
                 'unread' => false,
             ],
             Announcement::findForBoardMember($boardId, $viewerId)

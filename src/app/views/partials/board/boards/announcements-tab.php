@@ -24,7 +24,7 @@ $boardAnnouncementsUrl = '/board/boards/'
 
 <div class="board-announcements-page"
     data-board-announcements
-    data-board-id="<?= e($board['id']) ?>">
+    data-board-id="<?= (int) $board['databaseId'] ?>">
 
     <div class="notifications-layout board-announcements-layout">
 
@@ -53,6 +53,8 @@ $boardAnnouncementsUrl = '/board/boards/'
                 </div>
             </div>
 
+            <p class="board-field-error announcement-action-error" data-announcement-action-error role="alert" hidden></p>
+
             <ul class="notifications-list"
                 id="announcement-list">
 
@@ -63,7 +65,7 @@ $boardAnnouncementsUrl = '/board/boards/'
                     ?>
 
                     <li
-                        class="notifications-list-item<?= $isSelected ? ' is-selected' : '' ?>"
+                        class="notifications-list-item<?= $isSelected ? ' is-selected' : '' ?><?= $announcement['canDelete'] ? ' has-announcement-actions' : '' ?>"
                         data-board-announcement-item
                         data-notification-id="<?= e($announcement['id']) ?>"
                         data-unread="<?= !empty($announcement['unread']) ? '1' : '0' ?>"
@@ -98,6 +100,16 @@ $boardAnnouncementsUrl = '/board/boards/'
                                 </span>
                             </span>
                         </a>
+                        <?php if ($announcement['canDelete']): ?>
+                            <details class="announcement-actions" name="announcement-actions">
+                                <summary aria-label="Actions for <?= e($announcement['title']) ?>">
+                                    <span aria-hidden="true">&#8230;</span>
+                                </summary>
+                                <button type="button" data-delete-announcement="<?= e($announcement['id']) ?>">
+                                    Delete
+                                </button>
+                            </details>
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>

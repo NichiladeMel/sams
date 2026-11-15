@@ -50,6 +50,21 @@ class BoardApiController {
         Response::json(201, true, ['announcement_id' => $announcementId], 'Announcement created.');
     }
 
+    public function deleteAnnouncement(array $params): void {
+        $user = Auth::requireApiRole(['board_member']);
+        $idOptions = ['options' => ['min_range' => 1, 'max_range' => 2147483647]];
+        $boardId = filter_var($params['boardId'], FILTER_VALIDATE_INT, $idOptions);
+        $announcementId = filter_var($params['announcementId'], FILTER_VALIDATE_INT, $idOptions);
+
+        if ($boardId === false || $announcementId === false
+            || !Announcement::deleteForAuthor($boardId, $announcementId, (int) $user['sub'])) {
+            Response::json(404, false, null, 'Announcement not found.');
+            return;
+        }
+
+        Response::json(200, true, null, 'Announcement deleted.');
+    }
+
     private static function isValidText(mixed $value, int $maxLength): bool {
         if (!is_string($value)) {
             return false;
