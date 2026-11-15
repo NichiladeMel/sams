@@ -163,6 +163,12 @@ final class ApplicantChildApiController
             Response::json(422, false, null, 'Birth certificate number cannot exceed 6 characters.');
             return null;
         }
+        // Reject malformed dates (including NUL bytes) before PHP's date parser,
+        // which otherwise raises ValueError and returns a server error.
+        if (preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $fields['dob']) !== 1) {
+            Response::json(422, false, null, 'Invalid date of birth.');
+            return null;
+        }
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $fields['dob']);
         if (!$date || $date->format('Y-m-d') !== $fields['dob']) {
             Response::json(422, false, null, 'Invalid date of birth.');

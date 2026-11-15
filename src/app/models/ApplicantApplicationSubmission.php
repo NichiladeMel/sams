@@ -118,6 +118,9 @@ final class ApplicantApplicationSubmission
                     throw new ApplicantSubmissionError(422, 'A numeric answer is invalid.');
                 }
                 if ($value !== '' && $fields[$id]['data_type'] === 'date') {
+                    if (preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value) !== 1) {
+                        throw new ApplicantSubmissionError(422, 'An application date is invalid.');
+                    }
                     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
                     if (!$date || $date->format('Y-m-d') !== $value) {
                         throw new ApplicantSubmissionError(422, 'An application date is invalid.');

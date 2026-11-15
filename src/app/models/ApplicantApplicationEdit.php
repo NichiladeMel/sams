@@ -210,6 +210,9 @@ private static function validateAnswers(array $answers, array $fields): void
                 if (filter_var($value, FILTER_VALIDATE_FLOAT) === false) throw new ApplicantSubmissionError(422, 'Invalid numeric answer.');
                 break;
             case 'date':
+                if (preg_match('/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/D', $value) !== 1) {
+                    throw new ApplicantSubmissionError(422, 'Invalid date answer.');
+                }
                 $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
                 if (!$date || $date->format('Y-m-d') !== $value) throw new ApplicantSubmissionError(422, 'Invalid date answer.');
                 break;
