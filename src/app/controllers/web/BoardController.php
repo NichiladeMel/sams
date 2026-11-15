@@ -155,26 +155,26 @@ class BoardController {
         $unreadAnnouncements = 0;
 
         $extra = match (true) {
-            $board === null     => [],
+            $board === null => [],
             $tab === 'sessions' => self::sessionTabData($board),
             $tab === 'members'  => self::memberTabData($board),
-            default             => [],
+            default => [],
         };
 
         $name = $board['name'] ?? 'Board not found';
 
         $this->renderBoard($user, 'board/board-detail', [
-            'title'               => $name,
-            'pageTitle'           => $name,
-            'currentPath'         => '/board/boards',
-            'breadcrumbs'         => [
+            'title' => $name,
+            'pageTitle' => $name,
+            'currentPath' => '/board/boards',
+            'breadcrumbs' => [
                 ['label' => 'My Boards', 'url' => '/board/boards'],
                 ['label' => $name],
             ],
-            'officialUser'        => $this->official($user),
-            'board'               => $board,
-            'tab'                 => $tab,
-            'announcements'       => $announcements,
+            'officialUser' => $this->official($user),
+            'board' => $board,
+            'tab' => $tab,
+            'announcements' => $announcements,
             'unreadAnnouncements' => $unreadAnnouncements,
             'sessionDrawerBoards' => $tab === 'sessions' && $board ? [$board] : [],
             'styles' => [
@@ -377,12 +377,13 @@ class BoardController {
                 'id' => (string) $row['announcement_id'],
                 'author' => $row['author_name'],
                 'authorInitials' => self::initials($row['author_name']),
-                'source' => 'President',
+                'source' => $row['source'],
                 'title' => $row['title'],
                 'body' => $row['body'],
                 'date' => (new DateTimeImmutable($row['created_at']))->format('j M Y'),
                 'boardName' => $row['board_name'] ?? '',
-                'canDelete' => (int) $row['author_id'] === $viewerId,
+                'canDelete' => $row['source'] === 'President'
+                    && (int) $row['author_id'] === $viewerId,
                 'unread' => false,
             ],
             Announcement::findForBoardMember($boardId, $viewerId)

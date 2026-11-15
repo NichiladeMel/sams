@@ -48,27 +48,60 @@ class Announcement
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
             "SELECT a.announcement_id, a.author_id, a.title, a.body, a.created_at,
-                    author.name AS author_name, board.name AS board_name
+                    author.name AS author_name, board.name AS board_name,
+                    'President' AS source
             FROM announcement AS a
             JOIN review_board AS board ON board.board_id = a.board_id
             JOIN review_board_members AS membership
-            ON membership.board_id = board.board_id
-            AND membership.board_member_id = :viewer_id
-            AND membership.removed_at IS NULL
+              ON membership.board_id = board.board_id
+             AND membership.board_member_id = :viewer_id
+             AND membership.removed_at IS NULL
             JOIN official_user AS viewer ON viewer.id = membership.board_member_id
             JOIN official_user AS author ON author.id = a.author_id
             WHERE board.board_id = COALESCE(:board_id, board.board_id)
-            AND board.is_deleted = FALSE
+              AND board.is_deleted = FALSE
+              AND viewer.is_active = TRUE
+              AND viewer.is_deleted = FALSE
+              AND a.audience = 'board_members'
+              AND a.is_deleted = FALSE
+
+            UNION ALL
+
+            SELECT a.announcement_id, a.author_id, a.title, a.body, a.created_at,
+                author.name AS author_name, '' AS board_name,
+                'Institution Admin' AS source
+            FROM announcement AS a
+            JOIN official_user AS author ON author.id = a.author_id
+            JOIN official_user AS viewer ON viewer.id = :president_viewer_id
+            WHERE a.board_id IS NULL
+            AND a.audience IN ('board_presidents', 'board_presidents_and_members')
+            AND a.is_deleted = FALSE
             AND viewer.is_active = TRUE
             AND viewer.is_deleted = FALSE
-            AND a.audience = 'board_members'
-            AND a.is_deleted = FALSE
-            ORDER BY a.created_at DESC, a.announcement_id DESC"
+            AND EXISTS (
+                SELECT 1
+                FROM review_board AS board
+                JOIN institution_admission_round AS institution_round
+                    ON institution_round.institution_admission_round_id = board.institution_admission_round_id
+                JOIN review_board_members AS membership
+                    ON membership.board_id = board.board_id
+                AND membership.board_member_id = viewer.id
+                AND membership.removed_at IS NULL
+                WHERE board.president_id = viewer.id
+                    AND board.is_deleted = FALSE
+                    AND institution_round.is_deleted = FALSE
+                    AND institution_round.institution_id = a.institution_id
+                    AND board.board_id = COALESCE(:president_board_id, board.board_id)
+            )
+
+            ORDER BY created_at DESC, announcement_id DESC"
         );
 
         $stmt->execute([
             'board_id' => $boardId,
             'viewer_id' => $viewerId,
+            'president_viewer_id' => $viewerId,
+            'president_board_id' => $boardId,
         ]);
 
         return $stmt->fetchAll();
