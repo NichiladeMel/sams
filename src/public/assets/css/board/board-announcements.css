@@ -22,6 +22,68 @@
     padding: 12px 16px;
 }
 
+.board-announcements-page .notifications-list-panel {
+    overflow: visible;
+}
+
+.board-announcements-page .has-announcement-actions {
+    position: relative;
+}
+
+.board-announcements-page .has-announcement-actions .notifications-list-link {
+    padding-inline-end: 58px;
+}
+
+.announcement-actions {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+}
+
+.announcement-actions[open] {
+    z-index: 1;
+}
+
+.announcement-actions summary {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    list-style: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.announcement-actions summary::-webkit-details-marker {
+    display: none;
+}
+
+.announcement-actions[open] summary {
+    background: #e2e8f0;
+}
+
+.announcement-actions button {
+    position: absolute;
+    inset-inline-end: 0;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    box-shadow: 0 4px 12px #0f172a1a;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.announcement-actions button:hover {
+    background: #f1f5f9;
+}
+
+.announcement-action-error {
+    padding: 8px 16px;
+}
+
 .board-announcements-page .notifications-list-item.is-selected
 .notifications-list-link {
     background: #eff5ff;

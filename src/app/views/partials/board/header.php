@@ -2,28 +2,6 @@
 <?php
 require_once __DIR__ . '/icons.php';
 
-$notificationBoards = require __DIR__ . '/../../../mock/boards.php';
-$notificationBoardNames = array_column($notificationBoards, 'name', 'id');
-
-$headerAnnouncements = require __DIR__ . '/../../../mock/announcements.php';
-
-$headerAnnouncements = array_values(array_filter(
-    $headerAnnouncements,
-    static fn(array $item): bool =>
-        $item['scope'] === 'institution'
-        || (
-            $item['scope'] === 'board'
-            && isset($notificationBoardNames[$item['boardId']])
-        )
-));
-
-foreach ($headerAnnouncements as &$item) {
-    $item['boardName'] = $item['scope'] === 'board'
-        ? $notificationBoardNames[$item['boardId']]
-        : '';
-}
-unset($item);
-
 $headerUnreadCount = count(array_filter(
     $headerAnnouncements,
     static fn(array $item): bool => !empty($item['unread'])

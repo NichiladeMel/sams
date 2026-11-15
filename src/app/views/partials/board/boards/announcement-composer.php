@@ -4,6 +4,7 @@
     data-author-name="<?= e($officialUser['name']) ?>"
     data-author-initials="<?= e($officialUser['initials']) ?>"
     novalidate
+    data-board-id="<?= (int) $board['databaseId'] ?>"
 >
     <p class="board-form-intro">
         Posting to all members of
@@ -39,6 +40,8 @@
         </div>
     </div>
 
+    <p id="announcement-feedback" role="status"></p>
+    
     <div class="board-form-actions">
         <button class="board-secondary-button" data-announcement-cancel type="button" id="cancel-announcement">
             Cancel

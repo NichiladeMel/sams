@@ -120,9 +120,6 @@
 
     /* Announcement composer */
 
-    var announcementForm = byId('announcement-form');
-    var announcementPanel = byId('announcement-composer');
-    var announcementTitle = byId('announcement-title');
     var announcementBody = byId('announcement-body');
     var announcementCounter = byId('announcement-character-count');
 
@@ -164,109 +161,8 @@
         return element;
     }
 
-    function addAnnouncement(title, body) {
-        var list = byId('announcement-list');
-
-        if (!list) {
-            window.location.reload();
-            return;
-        }
-
-        var item = document.createElement('li');
-        item.className = 'announcement-list-item';
-        item.setAttribute('data-announcement-item', '');
-        item.setAttribute('data-source', 'President');
-
-        var article = createElement('article', 'announcement-item');
-        var avatar = createElement('span', 'board-avatar announcement-avatar is-president', announcementForm.dataset.authorInitials);
-        avatar.setAttribute('aria-hidden', 'true');
-
-        var content = createElement('div', 'announcement-content');
-        var meta = createElement('div', 'announcement-meta');
-
-        meta.appendChild(createElement('span', 'announcement-author', announcementForm.dataset.authorName));
-        meta.appendChild(createElement('span', 'announcement-source is-president', 'President'));
-        meta.appendChild(createElement('span', '', '·'));
-
-        var now = new Date();
-        var dateText = now.toLocaleDateString('en-GB', {
-            day: 'numeric',
-            month: 'short',
-            year: 'numeric'
-        });
-
-        var time = createElement('time', '', dateText);
-        meta.appendChild(time);
-
-        var heading = createElement('h2', '', title);
-        var message = createElement('p', 'announcement-body', body);
-        message.setAttribute('data-announcement-body', '');
-
-        content.appendChild(meta);
-        content.appendChild(heading);
-        content.appendChild(message);
-        article.appendChild(avatar);
-        article.appendChild(content);
-        item.appendChild(article);
-
-        list.insertBefore(item, list.firstChild);
-        announcementItems.unshift(item);
-
-        if (sourceFilter) {
-            sourceFilter.value = 'All';
-        }
-
-        filterAnnouncements();
-        setHidden(announcementsEmpty, true);
-    }
-
     if (announcementBody) {
         announcementBody.addEventListener('input', updateAnnouncementCounter);
-    }
-
-    if (announcementForm) {
-        announcementForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-
-            var title = announcementTitle.value.trim();
-            var body = announcementBody.value.trim();
-
-            setFieldError(announcementForm, 'title', title ? '' : 'Add a title.');
-            setFieldError(announcementForm, 'body', body ? '' : 'Write a message.');
-
-            if (!title || !body) {
-                if (!title) {
-                    announcementTitle.focus();
-                } else {
-                    announcementBody.focus();
-                }
-                return;
-            }
-
-            var submitButton = byId('submit-announcement');
-            if (submitButton) {
-                submitButton.disabled = true;
-                submitButton.textContent = 'Posting…';
-            }
-
-            window.setTimeout(function () {
-                addAnnouncement(title, body);
-                announcementForm.reset();
-                updateAnnouncementCounter();
-
-                setHidden(announcementPanel, true);
-                setExpanded(announcementTrigger, false);
-
-                if (submitButton) {
-                    submitButton.disabled = false;
-                    submitButton.textContent = 'Post announcement';
-                }
-
-                if (announcementTrigger) {
-                    announcementTrigger.focus();
-                }
-            }, 250);
-        });
     }
 
     /* Session scheduler */

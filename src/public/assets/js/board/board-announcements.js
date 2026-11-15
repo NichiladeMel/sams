@@ -7,17 +7,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!root) return;
 
     /* Switch between announcement details and composer */
-    const newAnnouncementButton = root.querySelector(
-        '#show-announcement-form'
-    );
+    const newAnnouncementButton = root.querySelector('#show-announcement-form');
 
-    const announcementComposer = root.querySelector(
-        '#announcement-composer'
-    );
+    const announcementComposer = root.querySelector('#announcement-composer');
 
-    const announcementDetails = root.querySelector(
-        '#announcement-detail-content'
-    );
+    const announcementDetails = root.querySelector('#announcement-detail-content');
 
     if (
         newAnnouncementButton &&
@@ -72,6 +66,73 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
+
+    const form = root.querySelector('#announcement-form');
+
+    if (form) {
+        const submitButton = form.querySelector('#submit-announcement');
+        const feedback = form.querySelector('#announcement-feedback');
+        const boardId = encodeURIComponent(form.dataset.boardId);
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            if (submitButton.disabled) return;
+
+            submitButton.disabled = true;
+            feedback.textContent = '';
+
+            try {
+                const result = await window.SAMSApi.post(`/api/board/boards/${boardId}/announcements`, {
+                    title: form.elements.namedItem('title').value.trim(),
+                    body: form.elements.namedItem('body').value.trim()
+                });
+
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', 'announcements');
+                url.searchParams.set('announcement', String(result.data.announcement_id));
+                window.location.assign(url.toString());
+            } catch (error) {
+                const fieldErrors = Object.values(error.data?.errors ?? {});
+                feedback.textContent = fieldErrors.join(' ')
+                    || error.data?.message
+                    || 'Could not post the announcement. Please try again.';
+            } finally {
+                submitButton.disabled = false;
+            }
+        });
+    }
+
+    const actionError = root.querySelector('[data-announcement-action-error]');
+
+    root.querySelectorAll('[data-delete-announcement]').forEach(function (button) {
+        button.addEventListener('click', async function () {
+            if (button.disabled || !window.confirm('Delete this announcement?')) return;
+
+            button.disabled = true;
+            actionError.hidden = true;
+            actionError.textContent = '';
+
+            const boardId = encodeURIComponent(root.dataset.boardId);
+            const announcementId = encodeURIComponent(button.dataset.deleteAnnouncement);
+
+            try {
+                await window.SAMSApi.request(
+                    `/api/board/boards/${boardId}/announcements/${announcementId}`,
+                    { method: 'DELETE' }
+                );
+
+                const url = new URL(window.location.href);
+                if (url.searchParams.get('announcement') === button.dataset.deleteAnnouncement) {
+                    url.searchParams.delete('announcement');
+                }
+                window.location.replace(url.toString());
+            } catch (error) {
+                actionError.textContent = error.data?.message || 'Could not delete the announcement.';
+                actionError.hidden = false;
+                button.disabled = false;
+            }
+        });
+    });
 
     const storageKey = 'sams-board-notifications-read-v1';
     const rows = Array.from(

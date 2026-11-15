@@ -2,22 +2,22 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Database.php';
-// legacy file for OfficialUser table
-require_once __DIR__ . '/../../../api/models/OfficialUser.php';
+require_once __DIR__ . '/../../models/OfficialUser.php';
+require_once __DIR__ . '/../../models/ReviewBoard.php';
+require_once __DIR__ . '/../../models/Announcement.php';
 
 class BoardController {
     public function index(array $params): void {
         $user = Auth::requireRole('board_member');
 
         // MOCK DATA: replaced by a model query in the backend iteration
-        $all = self::allAnnouncements();
         $boards = require __DIR__ . '/../../mock/boards.php';
         foreach ($boards as &$board) {
-            $board['unread'] = self::unreadCount(self::boardAnnouncements($all, $board['id']));
+            $board['unread'] = 0;
         }
         unset($board);
 
-        View::render('board/my-boards', [
+        $this->renderBoard($user, 'board/my-boards', [
             'title' => 'My Boards',
             'pageTitle' => 'My Boards',
             'currentPath' => '/board/boards',
@@ -26,7 +26,7 @@ class BoardController {
             'boards' => $boards,
             'styles' => ['/assets/css/board/boards.css'],
             'scripts' => ['/assets/js/board/boards.js'],
-        ], 'board');
+        ]);
     }
 
     public function dashboard(array $params): void {
@@ -35,13 +35,8 @@ class BoardController {
 
         // MOCK DATA: each block below gets replaced by a real model query, one per iteration.
         // Paste the definitions from the old dashboard.php here, unchanged:
-        // $schoolNotice, $roundStages, $currentStageIndex, $currentStageClosesOn,
+        // $roundStages, $currentStageIndex, $currentStageClosesOn,
         // $boardProgress, $activeSession, $upcomingSessions
-
-        $schoolNotice = [
-            'tag' => 'Royal College Admin',
-            'text' => 'Board schedules for Stage 2 must be submitted to the Zonal Director by 28 February 2026.',
-        ];
 
         $roundStages = [
             'Screening',
@@ -98,7 +93,7 @@ class BoardController {
         ];
 
 
-        View::render('board/dashboard', [
+        $this->renderBoard($user, 'board/dashboard', [
             'title' => 'Dashboard',
             'pageTitle' => 'Dashboard',
             'currentPath' => '/board/dashboard',
@@ -107,14 +102,13 @@ class BoardController {
                 'school' => 'Royal College',
                 'cycle' => '2025/2026 Admission Cycle',
             ],
-            'schoolNotice' => $schoolNotice,
             'roundStages' => $roundStages,
             'currentStageIndex' => $currentStageIndex,
             'currentStageClosesOn' => $currentStageClosesOn,
             'boardProgress' => $boardProgress,
             'activeSession' => $activeSession,
             'upcomingSessions' => $upcomingSessions,
-        ], 'board');
+        ]);
     }
 
     public function show(array $params): void {
@@ -131,6 +125,19 @@ class BoardController {
             }
         }
 
+        if ($board !== null) {
+            $seedBoardIds = ['board-a' => 1, 'board-b' => 2];
+            $board['databaseId'] = $seedBoardIds[$board['id']] ?? null;
+            $board['isPresident'] = false;
+
+            foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $membership) {
+                if ((int) $membership['boardId'] === $board['databaseId']) {
+                    $board['isPresident'] = $membership['role'] === 'president';
+                    break;
+                }
+            }
+        }
+
         $allowedTabs = ['announcements', 'sessions', 'members'];
         $tab = (string) ($_GET['tab'] ?? 'sessions');
         if (!in_array($tab, $allowedTabs, true)) {
@@ -141,10 +148,11 @@ class BoardController {
             http_response_code(404);
         }
 
-        $announcements = $board === null
+        $databaseBoardId = $board['databaseId'] ?? null;
+        $announcements = $databaseBoardId === null || $tab !== 'announcements'
             ? []
-            : self::boardAnnouncements(self::allAnnouncements(), $board['id']);
-        $unreadAnnouncements = self::unreadCount($announcements);
+            : self::announcementItems((int) $user['sub'], $databaseBoardId);
+        $unreadAnnouncements = 0;
 
         $extra = match (true) {
             $board === null     => [],
@@ -155,7 +163,7 @@ class BoardController {
 
         $name = $board['name'] ?? 'Board not found';
 
-        View::render('board/board-detail', [
+        $this->renderBoard($user, 'board/board-detail', [
             'title'               => $name,
             'pageTitle'           => $name,
             'currentPath'         => '/board/boards',
@@ -181,10 +189,11 @@ class BoardController {
             ],
             'scripts' => [
                 '/assets/js/board/boards.js',
+                '/assets/js/services/api.js',
                 '/assets/js/board/board-announcements.js',
                 ...($tab === 'sessions' ? ['/assets/js/board/session-details-drawer.js'] : []),
             ],
-        ] + $extra, 'board');
+        ] + $extra);
     }
 
     private static function initials(string $name): string {
@@ -236,7 +245,7 @@ class BoardController {
             return strcmp($a['date'] . $a['time'], $b['date'] . $b['time']);
         });
 
-        View::render('board/sessions', [
+        $this->renderBoard($user, 'board/sessions', [
             'title'        => 'Session Manager',
             'pageTitle'    => 'Session Manager',
             'currentPath'  => '/board/sessions',
@@ -252,7 +261,7 @@ class BoardController {
                 '/assets/js/board/sessions.js',
                 '/assets/js/board/session-details-drawer.js',
             ],
-        ], 'board');
+        ]);
     }
 
     public function sessionWorkspace(array $params): void {
@@ -268,7 +277,7 @@ class BoardController {
             return;
         }
 
-        View::render('board/session-workspace', [
+        $this->renderBoard($user, 'board/session-workspace', [
             'title' => $sessionName,
             'currentPath' => '/board/boards',
             'breadcrumbs' => [
@@ -285,35 +294,21 @@ class BoardController {
                 '/assets/css/board/session-workspace.css',
             ],
             'scripts' => ['/assets/js/board/session-workspace.js'],
-        ], 'board');
+        ]);
     }
 
     public function notifications(array $params): void {
         $user = Auth::requireRole('board_member');
 
-        // MOCK DATA: replaced by model queries in the backend iteration
-        $boards     = require __DIR__ . '/../../mock/boards.php';
-        $boardNames = array_column($boards, 'name', 'id');
+        $notifications = self::announcementItems((int) $user['sub']);
 
-        // Institution announcements, plus announcements from boards I belong to
-        $notifications = array_values(array_filter(
-            self::allAnnouncements(),
-            static fn(array $a): bool =>
-                $a['scope'] === 'institution'
-                || ($a['scope'] === 'board' && isset($boardNames[$a['boardId']]))
-        ));
-
-        foreach ($notifications as &$item) {
-            $item['boardName'] = $item['scope'] === 'board' ? $boardNames[$item['boardId']] : '';
-        }
-        unset($item);
-
-        View::render('board/notifications', [
+        $this->renderBoard($user, 'board/notifications', [
             'title'         => 'Notifications',
             'pageTitle'     => 'Notifications',
             'currentPath'   => '/board/notifications',
             'officialUser'  => $this->official($user),
             'announcements' => $notifications,
+            'headerAnnouncements' => $notifications,
             'styles'        => [
                 '/assets/css/board/boards.css',
                 '/assets/css/board/notifications.css',
@@ -322,7 +317,7 @@ class BoardController {
                 '/assets/js/board/boards.js',
                 '/assets/js/board/notifications.js',
             ],
-        ], 'board');
+        ]);
     }
 
     public function settings(array $params): void {
@@ -336,13 +331,13 @@ class BoardController {
     private function comingSoon(string $title, string $path): void {
         $user = Auth::requireRole('board_member');
 
-        View::render('board/coming-soon', [
+        $this->renderBoard($user, 'board/coming-soon', [
             'title' => $title,
             'pageTitle' => $title,
             'currentPath' => $path,
             'heading' => $title,
             'officialUser' => $this->official($user),
-        ], 'board');
+        ]);
     }
 
     private static function sessionTabData(array $board): array {
@@ -371,25 +366,27 @@ class BoardController {
         ];
     }
 
-    private static function allAnnouncements(): array {
-        // MOCK DATA: replaced by a model query in the backend iteration
-        return require __DIR__ . '/../../mock/announcements.php';
+    private function renderBoard(array $user, string $view, array $data): void {
+        $data['headerAnnouncements'] ??= self::announcementItems((int) $user['sub']);
+        View::render($view, $data, 'board');
     }
 
-    /** What one board's Announcements tab shows: that board's president only. */
-    private static function boardAnnouncements(array $all, string $boardId): array {
-        return array_values(array_filter(
-            $all,
-            static fn(array $a): bool =>
-                $a['scope'] === 'board' && $a['boardId'] === $boardId && $a['source'] === 'President'
-        ));
-    }
-
-    private static function unreadCount(array $announcements): int {
-        return count(array_filter(
-            $announcements,
-            static fn(array $a): bool => !empty($a['unread'])
-        ));
+    private static function announcementItems(int $viewerId, ?int $boardId = null): array {
+        return array_map(
+            static fn(array $row): array => [
+                'id' => (string) $row['announcement_id'],
+                'author' => $row['author_name'],
+                'authorInitials' => self::initials($row['author_name']),
+                'source' => 'President',
+                'title' => $row['title'],
+                'body' => $row['body'],
+                'date' => (new DateTimeImmutable($row['created_at']))->format('j M Y'),
+                'boardName' => $row['board_name'] ?? '',
+                'canDelete' => (int) $row['author_id'] === $viewerId,
+                'unread' => false,
+            ],
+            Announcement::findForBoardMember($boardId, $viewerId)
+        );
     }
 
     private static function memberTabData(array $board): array {
