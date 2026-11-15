@@ -12,7 +12,12 @@ final class ApplicantChild
                     c.religion, c.birth_certificate_no, c.dob,
                     CASE ac.relationship WHEN \'M\' THEN \'Mother\' WHEN \'F\' THEN \'Father\' WHEN \'G\' THEN \'Guardian\' ELSE ac.relationship END AS relationship,
                     ac.is_primary_guardian,
-                    a.application_id, a.submitted_at, a.enrolled_institution_id
+                    a.application_id, a.submitted_at, a.enrolled_institution_id,
+                    EXISTS(SELECT 1 FROM enrollment en
+                           WHERE en.application_id = a.application_id) AS has_enrollment,
+                    EXISTS(SELECT 1 FROM admission_round ar
+                           WHERE ar.admission_round_id = a.admission_round_id
+                             AND ar.is_admission_round_complete = TRUE) AS round_complete
              FROM child c
              INNER JOIN applicant_child ac ON ac.child_id = c.id
              LEFT JOIN application a ON a.application_id = (
@@ -29,13 +34,20 @@ final class ApplicantChild
             $row['id'] = (int) $row['id'];
             $row['is_primary_guardian'] = (int) $row['is_primary_guardian'];
             $row['application_id'] = $row['application_id'] === null ? null : (int) $row['application_id'];
-            $row['application_status'] = $row['application_id'] === null
-                ? 'No Application'
-                : ($row['enrolled_institution_id'] !== null ? 'Enrolled'
-                    : ($row['submitted_at'] !== null ? 'Under Review' : 'Application Draft'));
+            $row['application_status'] = self::applicationStatusFromFacts($row);
             $children[] = $row;
         }
         return $children;
+    }
+
+    /** Keep Child card status aligned with ApplicantApplication::status(). */
+    private static function applicationStatusFromFacts(array $row): string
+    {
+        if ($row['application_id'] === null) return 'No Application';
+        if ($row['submitted_at'] === null) return 'Application Draft';
+        if ($row['enrolled_institution_id'] !== null || (int)$row['has_enrollment'] === 1) return 'Enrolled';
+        if ((int)$row['round_complete'] === 1) return 'Completed';
+        return 'Under Review';
     }
 
     /** Register a child and guardian relation as one atomic operation. */
