@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Database.php';
-// legacy file for OfficialUser table
-require_once __DIR__ . '/../../../api/models/OfficialUser.php';
+require_once __DIR__ . '/../../models/OfficialUser.php';
 
 class BoardController {
     public function index(array $params): void {
