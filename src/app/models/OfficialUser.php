@@ -1,0 +1,63 @@
+<?php
+declare(strict_types=1);
+
+// Wraps all reads/writes against the official_user table (board members,
+// institution admins and platform admins all share this one login table).
+class OfficialUser
+{
+    public static function findByNic(string $nic): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT id, name, email, phone, password_hash, role_id, is_active
+             FROM official_user
+             WHERE nic = :nic AND is_deleted = FALSE'
+        );
+        $stmt->execute(['nic' => $nic]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function findById(int $id): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT id, name, email, phone, password_hash
+             FROM official_user
+             WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute(['id' => $id]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function updateProfile(int $id, string $name, ?string $email, ?string $phone): void
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'UPDATE official_user
+             SET name = :name, email = :email, phone = :phone, updated_at = :updated_at
+             WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute([
+            'name' => $name,
+            'email' => $email,
+            'phone' => $phone,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'id' => $id,
+        ]);
+    }
+
+    public static function updatePasswordHash(int $id, string $passwordHash): void
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'UPDATE official_user SET password_hash = :hash, updated_at = :updated_at WHERE id = :id'
+        );
+        $stmt->execute([
+            'hash' => $passwordHash,
+            'updated_at' => date('Y-m-d H:i:s'),
+            'id' => $id,
+        ]);
+    }
+}

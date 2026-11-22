@@ -10,7 +10,6 @@ $mainMenu = [
 $accountMenu = [
     ['label' => 'Notifications', 'url' => '/board/notifications', 'icon' => 'notifications', 'badge' => 3],
     ['label' => 'Settings', 'url' => '/board/settings', 'icon' => 'settings'],
-    ['label' => 'Help Centre', 'url' => '/board/help', 'icon' => 'help'],
 ];
 ?>
 

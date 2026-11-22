@@ -5,19 +5,6 @@
                 <span id="greeting">Good morning</span>,
                 <?= e($officialUser['greetingName']) ?>
             </h1>
-            <p class="welcome-meta">
-                <?= e($officialUser['role']) ?>
-                <span aria-hidden="true">·</span>
-                <?= e($officialUser['school']) ?>
-                <span aria-hidden="true">·</span>
-                <?= e($officialUser['cycle']) ?>
-            </p>
-        </section>
-
-        <section class="school-notice" role="status">
-            <span class="notice-tag"><?= e($schoolNotice['tag']) ?></span>
-            <p><?= e($schoolNotice['text']) ?></p>
-            <a class="notice-link" href="/board/notifications">View</a>
         </section>
 
         <div class="pipeline-wrap">

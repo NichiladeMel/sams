@@ -1,0 +1,162 @@
+.board-app {
+    font-family: Inter, ui-sans-serif, system-ui,
+        -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Main page headings: text-2xl font-bold */
+.board-app .board-page-heading h1,
+.board-app .session-manager-heading h1,
+.board-app .notifications-page-heading h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: normal;
+}
+
+/* Section headings: text-lg font-semibold */
+.board-app .session-scheduler-heading h2,
+.board-app .notifications-detail-empty h2,
+.board-app .session-empty-state h2 {
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Notification detail title: text-xl font-bold */
+.board-app .notifications-detail-title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.375;
+}
+
+/* General body content: text-sm */
+.board-app .notifications-detail-body,
+.board-app .session-table,
+.board-app .board-sessions-table,
+.board-app .board-members-table {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Table column headings: text-[12px] font-medium */
+.board-app .session-table th,
+.board-app .board-sessions-table th,
+.board-app .board-members-table th {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* Table data */
+.board-app .session-table td,
+.board-app .board-sessions-table td,
+.board-app .board-members-table td {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Important table values: font-medium */
+.board-app .session-title-cell,
+.board-app .board-member-name {
+    font-weight: 500;
+}
+
+/* Buttons: text-sm */
+.board-app .session-schedule-button,
+.board-app .session-save-button,
+.board-app .session-filter-button,
+.board-app .board-primary-button,
+.board-app .board-secondary-button {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Notification list text */
+.board-app .notifications-list-top strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.board-app .notifications-list-message {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.board-app .notifications-list-meta {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Notification tabs */
+.board-app .notifications-tab,
+.board-app .notification-tab {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.board-app .notifications-tab.is-active,
+.board-app .notification-tab.is-active {
+    font-weight: 600;
+}
+
+/* Detail author */
+.board-app .notifications-detail-author h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.board-app .notifications-detail-author p,
+.board-app .notifications-detail-date {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Form labels and fields */
+.board-app .board-form-field label,
+.board-app .session-form-grid label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.board-app .board-form-field input,
+.board-app .board-form-field textarea,
+.board-app .session-form-grid input,
+.board-app .session-form-grid select {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+/* Status labels */
+.board-app .session-status,
+.board-app .session-status-label {
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Preserve the compact announcement button */
+.board-app .board-new-announcement-button {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Notification popup */
+.board-app .notification-popover-title {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.board-app .notification-popover-meta strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.board-app .notification-popover-date {
+    font-size: 12px;
+    font-weight: 400;
+}

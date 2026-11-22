@@ -279,14 +279,24 @@ CREATE TABLE IF NOT EXISTS evaluation_level (
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 
+-- Session lifecycle is derived from the timestamps, never stored as a status flag:
+--   scheduled = opened_at IS NULL
+--   live      = opened_at IS NOT NULL AND ended_at IS NULL
+--   completed = ended_at IS NOT NULL
+-- Ending a session is NOT sign-off. signed_off_at is set later by the president's bulk sign-off.
 CREATE TABLE IF NOT EXISTS session (
     session_id INT AUTO_INCREMENT PRIMARY KEY,
-    opened_at DATETIME,
+    title VARCHAR(100) NOT NULL,
+    scheduled_for DATETIME NOT NULL,
+    scheduled_by INT NOT NULL,
+    opened_at DATETIME NULL,      -- set when the president starts the session
+    ended_at DATETIME NULL,       -- set when the president ends the session
     signed_off_at DATETIME NULL,
-    opened_by INT NOT NULL,
+    opened_by INT NULL,
     signed_off_by INT NULL,
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
+    FOREIGN KEY (scheduled_by) REFERENCES board_member(id),
     FOREIGN KEY (opened_by) REFERENCES board_member(id),
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
@@ -540,4 +550,51 @@ CREATE TABLE IF NOT EXISTS notification_log (
     message TEXT,
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id),
     FOREIGN KEY (application_id) REFERENCES application(application_id)
+);
+
+CREATE TABLE IF NOT EXISTS announcement (
+    announcement_id INT AUTO_INCREMENT PRIMARY KEY,
+    author_id INT NOT NULL,
+    institution_id INT NULL,
+    board_id INT NULL,
+    audience ENUM(
+        'institution_admins',
+        'board_presidents',
+        'board_members',
+        'board_presidents_and_members',
+        'applicants'
+    ) NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    body VARCHAR(600) NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+
+    FOREIGN KEY (author_id) REFERENCES official_user(id),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+
+    CONSTRAINT chk_announcement_scope CHECK (
+        (
+            institution_id IS NULL
+            AND board_id IS NULL
+            AND audience = 'institution_admins'
+        )
+        OR (
+            institution_id IS NOT NULL
+            AND board_id IS NULL
+            AND audience IN (
+                'board_presidents',
+                'board_members',
+                'board_presidents_and_members',
+                'applicants'
+            )
+        )
+        OR (
+            institution_id IS NULL
+            AND board_id IS NOT NULL
+            AND audience = 'board_members'
+        )
+    )
 );

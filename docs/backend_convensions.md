@@ -1,6 +1,6 @@
 # SAMS Backend Conventions: Read Before Building Anything
 
-Last updated: 24 Oct 2026. This replaces the old conventions document. It describes how the code is organised **now**, after the move to the new structure. If the code and this document disagree, fix the document in the same pull request.
+Last updated: 14 Nov 2026. This replaces the old conventions document. It describes how the code is organised **now**, after the move to the new structure. If the code and this document disagree, fix the document in the same pull request.
 
 ---
 
@@ -63,11 +63,12 @@ src/
       web/                 return HTML
       api/                 return JSON
     models/                all SQL
+    mock/                  TEMPORARY mock data for the board pages (delete as models replace it)
     views/
       layouts/             shared page shell
       pages/               one folder per area: auth, board, ...
   api/                     LEGACY. Do not add to it (see section 10)
-  frontend-new/, frontend/ LEGACY reference copies of the old pages
+  (frontend/ and frontend-new/ were removed on dev; they remain on main until dev is merged)
 docker/                    Dockerfile and compose
 ```
 
@@ -149,6 +150,20 @@ Plain PHP that prints the data it was given. Always escape with `e()`.
 - A page passes `'styles' => [...]` and `'scripts' => [...]` (lists of `/assets/...` paths) to the layout. Order matters: list a dependency before the script that uses it.
 - Do not define menus, the logged-in user, or data loading inside a view.
 
+### Where a page's CSS and JS come from
+The controller lists them and the layout prints them. Nothing in PHP ever runs or opens a `.js` file.
+
+1. The controller passes `'styles' => [...]` and `'scripts' => [...]` to `View::render()`.
+2. `View::render()` buffers the page file into `$content`, then requires the layout.
+3. The layout loops over those arrays and prints `<link href="...">` and `<script src="..." defer>` tags into the HTML.
+4. The browser receives the HTML, finds those tags, and makes one more request per file. Apache serves them directly because they exist on disk.
+
+To check: open the page, press Ctrl+U to see the tags, and open DevTools, Network to see the separate requests. `layouts/board.php` merges its own base styles and scripts with the page's lists.
+
+### Reads and writes
+- A page that only **displays** data gets it from a model call inside its web controller and passes it to the view. No API route and no JavaScript are needed.
+- Use an **API route** (called from page JS through `SAMSApi`) for actions the user performs after the page has loaded: create, update, delete, or reloading part of the page.
+
 ---
 
 ## 8. Authentication
@@ -166,6 +181,8 @@ The login endpoint sets an httpOnly cookie named `auth_token` holding a JWT (HS2
 |---|---|---|
 | Page controller | `Auth::requireRole('board_member')` | Redirects to `/login` (no login) or plain 403 (wrong role) |
 | API controller | `Auth::requireApiRole(['board_member', ...])` | JSON 401 or 403 |
+
+There is no middleware layer. The guards are plain static calls on the first line of each controller method. `Auth::requireRole()` and `Auth::requireApiRole()` end the request themselves (redirect, 403 or JSON 401/403, then `exit`) when the check fails, so any code after the call runs only for an allowed user.
 
 Rules:
 
@@ -211,6 +228,7 @@ curl -i -b /tmp/jar.txt localhost:8080/api/auth/me
 - Keep cookie jars in `/tmp`. Never commit `cookies.txt`.
 - POST needs `-X POST` and a body. A browser address bar cannot do that, so `curl` is required, not optional.
 - Use test accounts. Passwords typed into a shell are saved in its history.
+- Use Git Bash. In PowerShell `curl` is an alias for `Invoke-WebRequest` and rejects curl's flags (`curl.exe` works, but quoting JSON is painful).
 
 ---
 
@@ -252,10 +270,12 @@ Paste this document as context first. Then ask it to walk you through your speci
 | `src/api/` (legacy router, `lib/`, `middleware/`, old controllers) | The last legacy route has moved |
 | Duplicate `Response` and `Jwt` classes in `src/api/lib/` | Same |
 | `OfficialUser` loaded from `src/api/models/` | The MIS consumer routes have moved |
-| `src/frontend/` and `src/frontend-new/` | All pages have moved into `app/views` and `public/assets` |
+| `src/frontend/` and `src/frontend-new/` (already removed on `dev`, still on `main`) | `dev` is merged into `main` |
 | Login redirects for applicant, institution admin and platform admin point to pages that do not exist yet | Each role's first page is migrated |
 | Board member list stored in `sessionStorage` by `login.js` | Board pages read boards from the server |
 | Font Awesome loaded from a CDN on the forgot-password page | Replaced with inline SVG icons (needs supervisor decision) |
+| `src/tmp/cmp.sh` (migration comparison script, contains a seed password) | The last legacy route has moved |
+| `SetEnv JWT_SECRET` in `src/.htaccess` (Apache serves `src/public`, so this file is probably never read) | The secret is rotated and moved to a git-ignored `.env` |
 
 ## 13. Known issues to fix
 
@@ -263,7 +283,10 @@ Paste this document as context first. Then ask it to walk you through your speci
 - `/official/boards/{id}` checks only that the user is a board member, not that they belong to that board.
 - The `secure` flag on the auth cookie is `false`.
 - Committed secrets in old configuration must be rotated.
-- The database is MariaDB 10.11 in the project reference but MySQL 8.4 in `docker-compose.yaml`. The team must pick one.
+- The database is MariaDB 10.11 in the project reference but MySQL 8.4 in `docker-compose.yaml`. The team must pick one. Nothing in the repo records that MariaDB was dropped.
+- The JWT secret is committed twice: `SetEnv` in `src/.htaccess` and `JWT_SECRET` in `docker/docker-compose.yaml`. Both are in git history. Team decision (14 Nov 2026): rotate it and move it to a git-ignored `.env` at the end of the project, when the auth code is reworked. Nothing is deployed before then.
+- `BoardController` and `AuthApiController` still `require` the legacy `OfficialUser` model from `src/api/models/`.
+- `src/api/models/sessionModel.php` is unused and wrong for the new design: `closeSession` sets `signed_off_at` (treating ending a session as sign-off), `softDeleteSession` runs a real `DELETE`, and `setWriter` allows exactly one writer. Do not port it.
 
 ## 14. Open decisions
 
@@ -272,3 +295,4 @@ Paste this document as context first. Then ask it to walk you through your speci
 | Server-rendered PHP views fit the "no frameworks" rule | Needs supervisor confirmation |
 | Layer-first folders (controllers / models / views) | Proposed, in use |
 | `app/services/` for workflows that span several models | Create only when needed |
+| Evaluation level progression: an institution moves through its levels together, one completed before the next, and a session belongs to the institution's current level. Needs a level order and a current-level pointer, and someone must be able to advance the level | Pending a conversation with the Institution Admin owner. Schema not changed |
