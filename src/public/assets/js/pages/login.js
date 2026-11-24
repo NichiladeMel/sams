@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 switch (role) {
                     case 'platform_admin':
-                        window.location.href = '/frontend/pages/platform-admin/pa-dashboard.html';
+                        window.location.href = '/platform/dashboard';
                         return;
 
                     case 'institution_admin':
