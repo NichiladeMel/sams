@@ -22,17 +22,30 @@ class PlatformAdminController {
         $this->render('deduplication', 'Deduplication');
     }
 
+    public function configApplication(array $params): void {
+        $this->render('config-application', 'Configure Application');
+    }
+
     public function help(array $params): void {
         $this->render('help', 'Help & support');
     }
 
     private function render(string $page, string $title): void {
         Auth::requireRole('platform_admin');
-        View::render('platform-admin/' . $page, [
+        $viewName = [
+            'dashboard' => 'paDashboard',
+            'onboard-institution' => 'paOnboardInstitution',
+            'manage-institution' => 'paManageInstitutions',
+            'global-rules' => 'paGlobalRules',
+            'deduplication' => 'paDeduplication',
+            'config-application' => 'paConfigApplication',
+            'help' => 'paHelp',
+        ][$page] ?? $page;
+        View::render('platform-admin/' . $viewName, [
             'title' => $title,
             'pageTitle' => $title,
             'pageKey' => $page,
             'currentPath' => '/platform/' . $page,
-        ], 'platform-admin');
+        ], 'paLayout');
     }
 }
