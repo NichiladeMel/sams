@@ -1,0 +1,71 @@
+      <div class="content">
+        <div class="page-head">
+          <h1>Dashboard Overview</h1>
+          <p>System-wide metrics and institutional admissions status.</p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Total Applicants</span>
+              <span class="stat-number" id="paTotalApplicants">—</span>
+              <span class="stat-subtext">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+                Active admissions
+              </span>
+            </div>
+            <div class="stat-icon-wrap blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Total Institutions</span>
+              <span class="stat-number" id="paTotalInstitutions">—</span>
+              <span class="stat-subtext">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-3"></path><path d="M9 9h1"></path><path d="M9 13h1"></path><path d="M9 17h1"></path></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title" id="paPanelTitle">Institutions</h2>
+            </div>
+
+            <form id="paSearchForm" class="search-form" style="display:none;">
+              <input
+                type="text"
+                id="paSearchInput"
+                class="search-input"
+                placeholder="Search name, address, phone..."
+              >
+              <button type="submit" class="btn-search">Search</button>
+              <a href="/platform/dashboard?view=all" id="paClearSearchLink" class="btn-reset" style="display:none;">Clear</a>
+              <a href="/platform/dashboard" class="btn-reset">Overview</a>
+            </form>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Institution Name</th>
+                <th>Location / Address</th>
+                <th>Phone</th>
+                <th>Total Seats</th>
+                <th style="text-align: right;">No. of Applicants</th>
+              </tr>
+            </thead>
+            <tbody id="paInstitutionsBody">
+              <tr>
+                <td colspan="5" style="text-align:center;color:var(--text-muted);padding:28px;">Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="panel-footer" id="paPanelFooter"></div>
+        </div>
+      </div>
