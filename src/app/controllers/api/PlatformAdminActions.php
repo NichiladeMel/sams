@@ -4,13 +4,11 @@
  * SAMS - Platform Admin Controller
  * ============================================================
  *
- * This is the ONLY file in the platform-admin folder that talks
- * to the database or contains business logic. The .html files
- * are UI-only, and platform-admin.js only calls the actions
- * below over fetch() and paints the response into the page.
+ * JSON action handlers used by PlatformAdminApiController.
+ * The PHP page views contain only UI markup.
  *
  * All requests come in as:
- *   platform-admin-controller.php?action=xxxx
+ *   /api/platform/admin?action=xxxx
  *
  * and always respond with JSON in the shape:
  *   { "success": true|false, "data": ..., "message": "..." }
@@ -18,9 +16,9 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../app/core/Database.php';
-require_once __DIR__ . '/../lib/response.php';
-require_once __DIR__ . '/../lib/jwt.php';
+require_once __DIR__ . '/../../core/Database.php';
+require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/Jwt.php';
 
 header('Content-Type: application/json');
 
@@ -28,39 +26,9 @@ header('Content-Type: application/json');
 // 1. AUTHENTICATION — must be logged in as a platform_admin
 // ============================================================
 
-/**
- * !! DEVELOPMENT ONLY !!
- * Flip this to false once real platform_admin accounts are
- * seeded and every request goes through the login page first.
- * When true, request 1 (id = 1) is used instead of reading the
- * auth_token cookie, mirroring how the applicant guard's
- * SAMS_DEV_AUTH_BYPASS flag works.
- */
-define('PA_DEV_AUTH_BYPASS', true);
-
 function paRequireAdmin(PDO $pdo): array
 {
-    if (PA_DEV_AUTH_BYPASS === true) {
-        $stmt = $pdo->prepare(
-            'SELECT id, name, email, phone
-             FROM official_user
-             WHERE id = 1 AND is_deleted = 0 AND is_active = 1
-             LIMIT 1'
-        );
-        $stmt->execute();
-        $admin = $stmt->fetch();
-
-        if (!$admin) {
-            Response::json(500, false, null, 'No platform admin account found. Check your seed data.');
-            exit;
-        }
-
-        return $admin;
-    }
-
-    // Real path: verify the JWT cookie set by AuthController::login()
-    // and confirm the "platform_admin" role is present, exactly like
-    // the applicant frontend checks its session before rendering data.
+    // Confirm the authenticated platform admin still has an active account.
     $token = $_COOKIE['auth_token'] ?? null;
     if ($token === null) {
         Response::json(401, false, null, 'Not authenticated.');
@@ -109,10 +77,11 @@ function paAvatarInitials(string $name): string
     $initials = '';
     foreach ($parts as $part) {
         if ($part !== '') {
-            $initials .= mb_strtoupper(mb_substr($part, 0, 1));
+            $characters = preg_split('//u', $part, -1, PREG_SPLIT_NO_EMPTY);
+            $initials .= strtoupper($characters[0] ?? '');
         }
     }
-    return mb_substr($initials, 0, 2) ?: 'PA';
+    return implode('', array_slice(preg_split('//u', $initials, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 2)) ?: 'PA';
 }
 
 $pdo = Database::connect();
@@ -129,6 +98,17 @@ $adminInfo = [
 // ============================================================
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+$methods = [
+    'whoami' => 'GET', 'dashboard' => 'GET', 'global_rules_get' => 'GET',
+    'onboard_institution' => 'POST', 'manage_search' => 'POST',
+    'manage_update' => 'POST', 'manage_delete' => 'POST',
+    'global_rules_save' => 'POST', 'run_deduplication' => 'POST',
+];
+if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]) {
+    Response::json(405, false, null, 'Method not allowed.');
+    return;
+}
+
 
 switch ($action) {
 
@@ -285,11 +265,6 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
 
 function paHandleOnboardInstitution(PDO $pdo, array $adminInfo): void
 {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        Response::json(200, true, ['admin' => $adminInfo], 'OK');
-        return;
-    }
-
     $institutionName = trim((string) ($_POST['institution_name'] ?? ''));
     $adminNameInput = trim((string) ($_POST['admin_name'] ?? ''));
     $adminEmail = trim((string) ($_POST['admin_email'] ?? ''));
@@ -366,7 +341,7 @@ function paHandleManageSearch(PDO $pdo): void
         Response::json(422, false, null, 'Please fill in all three search criteria.');
         return;
     }
-    if (mb_strlen($searchAdminName) < 3) {
+    if (preg_match_all('/./u', $searchAdminName) < 3) {
         Response::json(422, false, null, 'Institution Admin Name must contain at least 3 characters.');
         return;
     }
@@ -533,18 +508,12 @@ function paHandleGlobalRulesSave(PDO $pdo): void
         return;
     }
 
-    // !! STUDY NOTE !!
-    // No global_rules table exists yet, so there is nothing to
-    // persist to. This just validates and echoes back what would
-    // be saved once that table is added.
-    Response::json(200, true, $values, 'Global rules updated successfully.');
+    // The schema has no global rules table, so report the missing backend honestly.
+    Response::json(501, false, $values, 'Global rules cannot be saved yet. No global rules storage exists.');
 }
 
 function paHandleRunDeduplication(PDO $pdo): void
 {
-    // !! STUDY NOTE !!
-    // No deduplication routine exists in this codebase yet. This
-    // endpoint only confirms the request was received so the
-    // button has something real to call.
-    Response::json(200, true, null, 'Deduplication process has been queued.');
+    // No deduplication routine exists yet. Do not claim that work was queued.
+    Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');
 }
