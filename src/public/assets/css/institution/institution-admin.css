@@ -1520,3 +1520,390 @@ svg {
 @media (max-width: 480px) {
   .stats { grid-template-columns: 1fr; }
 }
+
+/* Institution Profile */
+body[data-ia-page="institution-profile"] {
+    --profile-blue: #1354c6;
+    --profile-navy: #0b2e5c;
+    --profile-muted: #52647d;
+    --profile-border: #e2e8f0;
+    --profile-tint: #eff5ff;
+
+    background: #f1f6fd;
+    font-family: Inter, system-ui, "Segoe UI", sans-serif;
+}
+
+body[data-ia-page="institution-profile"] .topbar,
+body[data-ia-page="institution-profile"] .sidebar {
+    border-color: var(--profile-border);
+}
+
+body[data-ia-page="institution-profile"] .nav-item.active {
+    background: var(--profile-tint);
+    color: var(--profile-blue);
+}
+
+.institution-profile {
+    padding: 32px 40px 48px;
+}
+
+.institution-profile .page-head {
+    margin-bottom: 20px;
+}
+
+.institution-profile .page-head h1 {
+    margin: 0;
+    color: var(--profile-navy);
+    font-size: 24px;
+    line-height: 1.33;
+}
+
+.institution-profile .page-head p {
+    margin: 5px 0 0;
+    color: var(--profile-muted);
+    font-size: 14px;
+}
+
+.institution-profile .profile-card {
+    padding: 0;
+    border: 1px solid var(--profile-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(11 46 92 / 6%),
+                0 8px 24px -12px rgb(11 46 92 / 16%);
+}
+
+.institution-profile .ia-tab-bar {
+    max-width: none;
+    margin: 0;
+    padding: 0 20px;
+    gap: 20px;
+    border-bottom: 1px solid var(--profile-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.institution-profile .ia-tab-btn {
+    flex: 0 1 auto;
+    min-height: 52px;
+    padding: 10px 4px 8px;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    color: var(--profile-muted);
+    text-align: left;
+}
+
+.institution-profile .ia-tab-btn.active {
+    border-bottom-color: var(--profile-blue);
+    background: transparent;
+    color: var(--profile-blue);
+    box-shadow: none;
+}
+
+.institution-profile .profile-card-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+}
+
+.institution-profile .ia-section-title {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--profile-navy);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.institution-profile .ia-view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+}
+
+.institution-profile .ia-view-field {
+    min-width: 0;
+    padding: 14px 20px;
+    border-top: 1px solid var(--profile-border);
+}
+
+.institution-profile .ia-view-field:nth-child(odd) {
+    border-right: 1px solid var(--profile-border);
+}
+
+.institution-profile .ia-view-field .ia-view-label {
+    color: var(--profile-muted);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
+.institution-profile .ia-view-field .ia-view-value {
+    color: var(--profile-navy);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.institution-profile .profile-edit {
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid #bed5f8;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--profile-blue);
+    box-shadow: none;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.institution-profile .profile-edit:hover {
+    background: var(--profile-tint);
+}
+
+.institution-profile .onboard-form {
+    max-width: none;
+    flex-flow: row wrap;
+    gap: 16px;
+    padding: 20px;
+}
+
+.institution-profile .onboard-form .form-group {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+    margin: 0;
+}
+
+.institution-profile .profile-form-title,
+.institution-profile .action-buttons {
+    flex-basis: 100%;
+}
+
+.institution-profile .action-buttons {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.institution-profile .form-group label {
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.institution-profile .form-group input,
+.institution-profile .form-group textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.institution-profile .form-group input:disabled {
+    background: #f8fafc;
+    color: var(--profile-muted);
+}
+
+.institution-profile :is(button, input, textarea):focus-visible {
+    outline: 2px solid #2f70de;
+    outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+    .institution-profile {
+        padding: 24px 16px;
+    }
+
+    .institution-profile .ia-tab-bar {
+        gap: 12px;
+        padding-inline: 16px;
+    }
+
+    .institution-profile .ia-view-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .institution-profile .ia-view-field:nth-child(odd) {
+        border-right: 0;
+    }
+
+    .institution-profile .onboard-form .form-group {
+        flex-basis: 100%;
+    }
+}
+
+/* Institution Admin sidebar and header */
+.shell > .institution-sidebar {
+    width: 256px;
+    padding: 0;
+    background: #fff;
+    border-right: 1px solid #e2e8f0;
+}
+
+.institution-sidebar .brand {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    min-height: 81px;
+    margin: 0 0 20px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.institution-sidebar .institution-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border-radius: 9px;
+    background: #1354c6;
+    color: #fff;
+    font-size: 18px;
+}
+
+.institution-sidebar .institution-brand-copy {
+    display: grid;
+    gap: 2px;
+    line-height: 1.3;
+}
+
+.institution-brand-copy strong {
+    color: #1354c6;
+    font-size: 16px;
+}
+
+.institution-brand-copy small {
+    color: #52647d;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.institution-sidebar .nav-label {
+    flex-shrink: 0;
+    padding: 0 24px 8px;
+    color: #52647d;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+}
+
+.institution-sidebar .nav-item + .nav-label {
+    margin-top: 18px;
+}
+
+.institution-sidebar .nav-item {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    height: auto;
+    min-height: 42px;
+    margin: 0 0 4px;
+    padding: 10px 24px;
+    border-radius: 0;
+    color: #334155;
+    line-height: 1.4;
+    white-space: normal;
+}
+
+.institution-sidebar .nav-item .icon {
+    flex-shrink: 0;
+    color: inherit;
+}
+
+.institution-sidebar .nav-item:hover {
+    background: #f8fafc;
+}
+
+.institution-sidebar .nav-item.active {
+    background: #eff5ff;
+    color: #1354c6;
+    font-weight: 600;
+}
+
+.institution-sidebar .sidebar-footer {
+    flex-shrink: 0;
+    margin: 16px 0 0;
+    padding: 16px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.institution-sidebar .footer-avatar {
+    background: #dce8fc;
+    color: #0f47a8;
+}
+
+.institution-sidebar .footer-user > div:last-child {
+    min-width: 0;
+}
+
+.institution-sidebar .footer-user .name {
+    overflow: hidden;
+    color: #0b2e5c;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shell > .main > .institution-header {
+    min-height: 64px;
+    padding: 0 40px;
+    gap: 16px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.institution-header .topbar-left {
+    min-width: 0;
+}
+
+.institution-header .breadcrumb {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+    color: #52647d;
+    font-size: 14px;
+}
+
+.institution-header .breadcrumb b {
+    min-width: 0;
+    overflow: hidden;
+    color: #0b2e5c;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.institution-header .bell {
+    background: #eff5ff;
+    color: #1354c6;
+}
+
+.institution-sidebar a:focus-visible,
+.institution-header button:focus-visible {
+    outline: 2px solid #2f70de;
+    outline-offset: -2px;
+}
+
+@media (max-width: 1023px) {
+    .shell > .main > .institution-header {
+        padding-inline: 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .shell > .main > .institution-header {
+        padding-inline: 16px;
+    }
+
+    .shell > .institution-sidebar:not(.open) {
+        visibility: hidden;
+    }
+}
