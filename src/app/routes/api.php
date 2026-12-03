@@ -6,4 +6,6 @@ return [
     ['GET', '/api/auth/me', 'AuthApiController', 'me'],
     ['POST', '/api/auth/update-profile', 'AuthApiController', 'updateProfile'],
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
+    ['GET', '/api/institution/profile', 'InstitutionApiController', 'profile'],
+    ['POST', '/api/institution/profile', 'InstitutionApiController', 'updateProfile'],
 ];
