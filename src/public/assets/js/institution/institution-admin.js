@@ -2,7 +2,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     iaLoadTopbar();
 
-    iaInitInstitutionProfile();
+    if (document.body.dataset.iaPage === 'board-member-onboarding') {
+        iaInitBoardMemberOnboarding();
+    } else if (document.body.dataset.iaPage === 'institution-profile') {
+        iaInitInstitutionProfile();
+    }
 
 });
 
@@ -648,3 +652,147 @@ function initMobileNav() {
         });
     });
 }
+
+function iaInitBoardMemberOnboarding() {
+    const form = document.getElementById('iaOnboardForm');
+    const formView = document.getElementById('iaOnboardFormView');
+    const successView = document.getElementById('iaOnboardSuccessView');
+    const alertBox = document.getElementById('iaOnboardAlert');
+    const submitButton = document.getElementById('iaOnboardSubmitBtn');
+    const anotherButton = document.getElementById('iaOnboardAnotherBtn');
+
+    const createdName = document.getElementById('iaCreatedMemberName');
+    const createdNic = document.getElementById('iaCreatedMemberNic');
+    const createdPassword = document.getElementById(
+        'iaCreatedMemberPassword'
+    );
+
+    if (
+        !form || !formView || !successView || !alertBox ||
+        !submitButton || !anotherButton ||
+        !createdName || !createdNic || !createdPassword
+    ) {
+        return;
+    }
+
+    let saving = false;
+
+    function showMessage(message, success = false) {
+        alertBox.style.display = 'block';
+        alertBox.style.padding = '16px';
+        alertBox.style.marginBottom = '20px';
+        alertBox.style.borderRadius = '10px';
+        alertBox.style.backgroundColor = success
+            ? '#e6f5ee'
+            : '#fdecec';
+        alertBox.style.color = success ? '#087f5b' : '#b42318';
+        alertBox.textContent = message;
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (saving || !form.reportValidity()) {
+            return;
+        }
+
+        saving = true;
+        submitButton.disabled = true;
+        submitButton.textContent = 'Creating…';
+        alertBox.style.display = 'none';
+
+        const fields = new FormData(form);
+
+        const payload = {
+            name: String(fields.get('name') || '').trim(),
+            nic: String(fields.get('nic') || '').trim(),
+            email: String(fields.get('email') || '').trim(),
+            phone: String(fields.get('phone') || '').trim(),
+        };
+
+        try {
+            const response = await fetch(
+                '/api/institution/board-members',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify(payload),
+                }
+            );
+
+            const responseText = await response.text();
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch {
+                throw new Error(
+                    'The server returned an unexpected response. ' +
+                    'Check this request in Network → Response.'
+                );
+            }
+
+            if (!response.ok || !result.success) {
+                const fieldMessages = result.errors &&
+                    typeof result.errors === 'object'
+                    ? Object.values(result.errors)
+                        .filter(value => typeof value === 'string')
+                    : [];
+
+                throw new Error(
+                    fieldMessages.length
+                        ? fieldMessages.join(' ')
+                        : result.message || 'Unable to create board member.'
+                );
+            }
+
+            const { member, temporary_password } = result.data;
+
+            createdName.textContent = member.name;
+            createdNic.textContent = member.nic;
+            createdPassword.textContent = temporary_password;
+
+            form.reset();
+            formView.style.display = 'none';
+            successView.style.display = 'block';
+
+            showMessage(
+                result.message || 'Board member created successfully.',
+                true
+            );
+        } catch (error) {
+            showMessage(
+                error instanceof Error
+                    ? error.message
+                    : 'Unable to create board member.'
+            );
+        } finally {
+            saving = false;
+            submitButton.disabled = false;
+            submitButton.textContent = 'Create Board Member';
+        }
+    });
+
+    anotherButton.addEventListener('click', () => {
+        createdName.textContent = '';
+        createdNic.textContent = '';
+        createdPassword.textContent = '';
+
+        successView.style.display = 'none';
+        formView.style.display = 'block';
+        alertBox.style.display = 'none';
+
+        form.reset();
+        document.getElementById('member_name').focus();
+    });
+}
+// ============================================================
+// BOARD MEMBER MANAGEMENT
+// ============================================================

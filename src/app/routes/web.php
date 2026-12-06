@@ -12,4 +12,5 @@ return [
     ['GET', '/board/settings', 'BoardController', 'settings'],
     ['GET', '/board/help', 'BoardController', 'help'],
     ['GET', '/institution/institution-profile', 'InstitutionController', 'institutionProfile'],
+    ['GET', '/institution/board-member-onboarding', 'InstitutionController', 'boardMemberOnboarding'],
 ];

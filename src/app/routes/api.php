@@ -8,4 +8,5 @@ return [
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
     ['GET', '/api/institution/profile', 'InstitutionApiController', 'profile'],
     ['POST', '/api/institution/profile', 'InstitutionApiController', 'updateProfile'],
+    ['POST', '/api/institution/board-members', 'InstitutionBoardMemberApiController', 'store'],
 ];
