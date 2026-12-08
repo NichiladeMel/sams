@@ -18,6 +18,7 @@ class InstitutionController
             'menuItems' => [
                 ['Institution Profile', '/institution/institution-profile', 'fa-building'],
                 ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+                ['Board Member Management', '/institution/board-member-management', 'fa-users'],
             ],
         ], 'institution');
     }
@@ -34,6 +35,24 @@ class InstitutionController
             'menuItems' => [
                 ['Institution Profile', '/institution/institution-profile', 'fa-building'],
                 ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+                ['Board Member Management', '/institution/board-member-management', 'fa-users'],
+            ],
+        ], 'institution');
+    }
+
+    public function boardMemberManagement(array $params): void
+    {
+        Auth::requireRole('institution_admin');
+
+        View::render('institution/board-member-management', [
+            'title' => 'Board Member Management',
+            'pageTitle' => 'Board Member Management',
+            'currentPath' => '/institution/board-member-management',
+            'iaPage' => 'board-member-management',
+            'menuItems' => [
+                ['Institution Profile', '/institution/institution-profile', 'fa-building'],
+                ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+                ['Board Member Management', '/institution/board-member-management', 'fa-users'],
             ],
         ], 'institution');
     }

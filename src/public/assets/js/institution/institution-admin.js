@@ -4,6 +4,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (document.body.dataset.iaPage === 'board-member-onboarding') {
         iaInitBoardMemberOnboarding();
+    } else if (document.body.dataset.iaPage === 'board-member-management') {
+        iaInitBoardMemberManagement();
     } else if (document.body.dataset.iaPage === 'institution-profile') {
         iaInitInstitutionProfile();
     }
@@ -796,3 +798,332 @@ function iaInitBoardMemberOnboarding() {
 // ============================================================
 // BOARD MEMBER MANAGEMENT
 // ============================================================
+
+function iaInitBoardMemberManagement() {
+    const tableBody = document.getElementById('iaMembersTableBody');
+    const message = document.getElementById('iaMembersMessage');
+    const pageInfo = document.getElementById('iaMembersPageInfo');
+    const previous = document.getElementById('iaMembersPrevious');
+    const next = document.getElementById('iaMembersNext');
+
+    const editPanel = document.getElementById('iaMemberEditPanel');
+    const editForm = document.getElementById('iaMemberEditForm');
+    const editMessage = document.getElementById('iaMemberEditMessage');
+    const editNic = document.getElementById('iaMemberEditNic');
+    const editName = document.getElementById('iaMemberEditName');
+    const editEmail = document.getElementById('iaMemberEditEmail');
+    const editPhone = document.getElementById('iaMemberEditPhone');
+    const saveButton = document.getElementById('iaMemberEditSave');
+    const cancelButton = document.getElementById('iaMemberEditCancel');
+
+    if (
+        !tableBody || !message || !pageInfo || !previous || !next ||
+        !editPanel || !editForm || !editMessage || !editNic ||
+        !editName || !editEmail || !editPhone ||
+        !saveButton || !cancelButton
+    ) {
+        return;
+    }
+
+    let currentPage = 1;
+    let totalPages = 0;
+    let loading = false;
+    let saving = false;
+    let selectedMemberId = null;
+
+    async function readResult(response) {
+        const text = await response.text();
+        let result;
+
+        try {
+            result = JSON.parse(text);
+        } catch {
+            throw new Error(
+                'The server returned an unexpected response. ' +
+                'Check Network → Response.'
+            );
+        }
+
+        if (!response.ok || !result.success) {
+            const errors = result.errors &&
+                typeof result.errors === 'object'
+                ? Object.values(result.errors)
+                    .filter(value => typeof value === 'string')
+                : [];
+
+            throw new Error(
+                errors.length
+                    ? errors.join(' ')
+                    : result.message || 'Request failed.'
+            );
+        }
+
+        return result;
+    }
+
+    function openEditor(member) {
+        if (saving) return;
+
+        selectedMemberId = Number(member.id);
+        editNic.value = member.nic || '';
+        editName.value = member.name || '';
+        editEmail.value = member.email || '';
+        editPhone.value = member.phone || '';
+        editMessage.textContent = '';
+
+        editPanel.style.display = 'block';
+        editPanel.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center',
+        });
+
+        editName.focus({ preventScroll: true });
+    }
+
+    function closeEditor() {
+        selectedMemberId = null;
+        editForm.reset();
+        editMessage.textContent = '';
+        editPanel.style.display = 'none';
+    }
+
+    async function loadMembers(page, notice = '') {
+        if (loading) return;
+
+        loading = true;
+        previous.disabled = true;
+        next.disabled = true;
+        message.textContent = 'Loading board members…';
+
+        try {
+            const response = await fetch(
+                `/api/institution/board-members?page=${page}`,
+                {
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: { Accept: 'application/json' },
+                }
+            );
+
+            const result = await readResult(response);
+            const { members, pagination } = result.data;
+
+            currentPage = Number(pagination.page);
+            totalPages = Number(pagination.total_pages);
+
+            tableBody.replaceChildren();
+
+            members.forEach(member => {
+                const row = document.createElement('tr');
+
+                const values = [
+                    member.name,
+                    member.nic,
+                    member.email,
+                    member.phone,
+                    Number(member.is_active) === 1
+                        ? 'Active'
+                        : 'Inactive',
+                ];
+
+                values.forEach(value => {
+                    const cell = document.createElement('td');
+                    cell.textContent = value == null || value === ''
+                        ? '—'
+                        : String(value);
+                    row.appendChild(cell);
+                });
+
+                const actions = document.createElement('td');
+                const editButton = document.createElement('button');
+
+                editButton.type = 'button';
+                editButton.className = 'btn btn-primary';
+                editButton.textContent = 'Edit';
+                editButton.setAttribute(
+                    'aria-label',
+                    `Edit ${member.name}`
+                );
+
+                editButton.addEventListener('click', () => {
+                    openEditor(member);
+                });
+
+                actions.appendChild(editButton);
+
+                        const removeButton = document.createElement('button');
+
+                        removeButton.type = 'button';
+                        removeButton.className = 'btn btn-primary';
+                        removeButton.textContent = 'Remove';
+                        removeButton.style.marginLeft = '8px';
+                        removeButton.style.backgroundColor = '#b42318';
+
+                        removeButton.setAttribute(
+                            'aria-label',
+                            `Remove ${member.name}`
+                        );
+
+                        removeButton.addEventListener('click', () => {
+                            removeMember(member, removeButton);
+                        });
+
+                        actions.appendChild(removeButton);
+                        row.appendChild(actions);
+                        tableBody.appendChild(row);
+                });
+
+            const countMessage = members.length
+                ? `${pagination.total} board member(s) found.`
+                : 'No board members found on this page.';
+
+            message.textContent = notice
+                ? `${notice} ${countMessage}`
+                : countMessage;
+
+            pageInfo.textContent = totalPages === 0
+                ? 'No pages'
+                : `Page ${currentPage} of ${totalPages}`;
+
+            previous.disabled = currentPage <= 1;
+            next.disabled = currentPage >= totalPages;
+        } catch (error) {
+            tableBody.replaceChildren();
+            pageInfo.textContent = '';
+
+            message.textContent = notice
+                ? `${notice} Could not reload the list: ${error.message}`
+                : error.message;
+        } finally {
+            loading = false;
+        }
+    }
+
+        async function removeMember(member, button) {
+        if (saving || loading) return;
+
+        const confirmed = window.confirm(
+            `Remove ${member.name}?\n\n` +
+            'Their account will be marked inactive. ' +
+            'Historical records will be preserved.'
+        );
+
+        if (!confirmed) return;
+
+        saving = true;
+        button.disabled = true;
+        button.textContent = 'Removing…';
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+
+        const pageToLoad =
+            tableBody.rows.length === 1 && currentPage > 1
+                ? currentPage - 1
+                : currentPage;
+
+        try {
+            const response = await fetch(
+                '/api/institution/board-members/remove',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        id: Number(member.id),
+                    }),
+                }
+            );
+
+            const result = await readResult(response);
+
+            closeEditor();
+            await loadMembers(pageToLoad, result.message);
+        } catch (error) {
+            message.textContent = error.message;
+        } finally {
+            saving = false;
+            button.disabled = false;
+            button.textContent = 'Remove';
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+        }
+    }
+
+
+    editForm.addEventListener('submit', async event => {
+
+        event.preventDefault();
+
+        if (
+            saving || loading || selectedMemberId === null ||
+            !editForm.reportValidity()
+        ) {
+            return;
+        }
+
+        saving = true;
+        saveButton.disabled = true;
+        cancelButton.disabled = true;
+        saveButton.textContent = 'Saving…';
+        editMessage.textContent = '';
+
+        try {
+            const response = await fetch(
+                '/api/institution/board-members/update',
+                {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    cache: 'no-store',
+                    headers: {
+                        Accept: 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        id: selectedMemberId,
+                        name: editName.value.trim(),
+                        email: editEmail.value.trim(),
+                        phone: editPhone.value.trim(),
+                    }),
+                }
+            );
+
+            const result = await readResult(response);
+
+            closeEditor();
+            await loadMembers(currentPage, result.message);
+        } catch (error) {
+            editMessage.textContent = error.message;
+        } finally {
+            saving = false;
+            saveButton.disabled = false;
+            cancelButton.disabled = false;
+            saveButton.textContent = 'Save Changes';
+        }
+    });
+
+    cancelButton.addEventListener('click', () => {
+        if (!saving) closeEditor();
+    });
+
+    previous.addEventListener('click', () => {
+        if (!saving && currentPage > 1) {
+            closeEditor();
+            loadMembers(currentPage - 1);
+        }
+    });
+
+    next.addEventListener('click', () => {
+        if (!saving && currentPage < totalPages) {
+            closeEditor();
+            loadMembers(currentPage + 1);
+        }
+    });
+
+    loadMembers(1);
+}

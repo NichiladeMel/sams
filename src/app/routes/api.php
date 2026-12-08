@@ -9,4 +9,7 @@ return [
     ['GET', '/api/institution/profile', 'InstitutionApiController', 'profile'],
     ['POST', '/api/institution/profile', 'InstitutionApiController', 'updateProfile'],
     ['POST', '/api/institution/board-members', 'InstitutionBoardMemberApiController', 'store'],
+    ['GET', '/api/institution/board-members', 'InstitutionBoardMemberApiController', 'index'],
+    ['POST', '/api/institution/board-members/update', 'InstitutionBoardMemberApiController', 'update'],
+    ['POST', '/api/institution/board-members/remove', 'InstitutionBoardMemberApiController', 'destroy'],
 ];

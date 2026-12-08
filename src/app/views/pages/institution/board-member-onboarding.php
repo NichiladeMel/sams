@@ -80,6 +80,10 @@
                     <button type="button" class="btn btn-primary" id="iaOnboardAnotherBtn">
                         Create Another Board Member
                     </button>
+                    <a class="btn bm-onboarding-secondary"
+                       href="/institution/board-member-management">
+                        View Board Members
+                    </a>
                 </div>
             </div>
         </div>
