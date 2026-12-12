@@ -46,7 +46,7 @@ async function paGet(action, params = {}) {
     const response = await fetch(`${PA_CONTROLLER_URL}?${query.toString()}`, {
         credentials: 'include',
     });
-    return response.json();
+    return paReadResponse(response);
 }
 
 async function paPost(action, formData) {
@@ -58,6 +58,13 @@ async function paPost(action, formData) {
         credentials: 'include',
         body: formData,
     });
+    return paReadResponse(response);
+}
+
+function paReadResponse(response) {
+    if (response.status === 401) {
+        window.location.replace('/login');
+    }
     return response.json();
 }
 
@@ -396,7 +403,7 @@ function paRenderManageEditForm(record) {
 
             <div class="action-buttons">
                 <button type="submit" name="pa_action" value="update" class="btn-primary">Save Changes</button>
-                <button type="submit" name="pa_action" value="delete" class="btn-danger">Delete Institution</button>
+                <button type="submit" name="pa_action" value="delete" class="btn-danger" formnovalidate>Delete Institution</button>
                 <a href="/platform/manage-institution" class="btn-reset" style="margin-left:auto;">Cancel / Back</a>
             </div>
         </form>
@@ -418,9 +425,11 @@ function paRenderManageEditForm(record) {
         }
 
         paClearAlert(alertBox);
+        const formData = new FormData(form);
+        const buttons = form.querySelectorAll('button[type="submit"]');
+        buttons.forEach((button) => { button.disabled = true; });
 
         try {
-            const formData = new FormData(form);
             const action = clickedAction === 'delete' ? 'manage_delete' : 'manage_update';
             const result = await paPost(action, formData);
 
@@ -450,6 +459,8 @@ function paRenderManageEditForm(record) {
             }
         } catch (error) {
             paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+        } finally {
+            buttons.forEach((button) => { button.disabled = false; });
         }
     });
 }
@@ -858,10 +869,19 @@ function initMobileNav() {
 }
 
 // Use the existing SAMS logout route for the shared sidebar action.
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
     const link = event.target.closest('[data-sign-out]');
     if (!link) return;
     event.preventDefault();
-    fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
-        .finally(() => { window.location.href = '/login'; });
+    try {
+        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        const result = await response.json();
+        if (response.ok && result.success) {
+            window.location.replace('/login');
+            return;
+        }
+        window.alert(result.message || 'Could not sign out. Please try again.');
+    } catch (error) {
+        window.alert('Could not sign out. Please try again.');
+    }
 });

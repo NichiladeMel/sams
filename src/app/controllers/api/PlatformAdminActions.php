@@ -18,58 +18,29 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Response.php';
-require_once __DIR__ . '/../../core/Jwt.php';
-
-header('Content-Type: application/json');
 
 // ============================================================
 // 1. AUTHENTICATION — must be logged in as a platform_admin
 // ============================================================
 
-function paRequireAdmin(PDO $pdo): array
+function paRequireAdmin(PDO $pdo, int $officialUserId): array
 {
-    // Confirm the authenticated platform admin still has an active account.
-    $token = $_COOKIE['auth_token'] ?? null;
-    if ($token === null) {
-        Response::json(401, false, null, 'Not authenticated.');
-        exit;
-    }
-
-    $jwtSecret = getenv('JWT_SECRET');
-    if ($jwtSecret === false) {
-        Response::json(500, false, null, 'Server misconfiguration.');
-        exit;
-    }
-
-    $payload = Jwt::decode($token, $jwtSecret);
-    if ($payload === null) {
-        Response::json(401, false, null, 'Invalid or expired session.');
-        exit;
-    }
-
-    $roles = $payload['roles'] ?? [];
-    if (!in_array('platform_admin', $roles, true)) {
-        Response::json(403, false, null, 'Platform admin access required.');
-        exit;
-    }
-
     $stmt = $pdo->prepare(
-        'SELECT id, name, email, phone
-         FROM official_user
-         WHERE id = :id AND is_deleted = 0 AND is_active = 1
-         LIMIT 1'
+        'SELECT ou.name
+         FROM official_user ou
+         JOIN platform_admin pa ON pa.id = ou.id AND pa.role_id = ou.role_id
+         WHERE ou.id = :id AND ou.is_deleted = 0 AND ou.is_active = 1'
     );
-    $stmt->execute(['id' => $payload['sub']]);
+    $stmt->execute(['id' => $officialUserId]);
     $admin = $stmt->fetch();
 
     if (!$admin) {
-        Response::json(401, false, null, 'Account could not be found. Please log in again.');
+        Response::json(403, false, null, 'Active platform admin access is required.');
         exit;
     }
 
     return $admin;
 }
-
 
 function paAvatarInitials(string $name): string
 {
@@ -85,7 +56,8 @@ function paAvatarInitials(string $name): string
 }
 
 $pdo = Database::connect();
-$admin = paRequireAdmin($pdo);
+header('Cache-Control: no-store');
+$admin = paRequireAdmin($pdo, (int) $payload['sub']);
 
 $adminInfo = [
     'name' => $admin['name'],
@@ -98,6 +70,10 @@ $adminInfo = [
 // ============================================================
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
+if (!is_string($action)) {
+    Response::json(400, false, null, 'Invalid action.');
+    return;
+}
 $methods = [
     'whoami' => 'GET', 'dashboard' => 'GET', 'global_rules_get' => 'GET',
     'onboard_institution' => 'POST', 'manage_search' => 'POST',
@@ -130,7 +106,7 @@ switch ($action) {
     // Onboard Institution
     // --------------------------------------------------------
     case 'onboard_institution':
-        paHandleOnboardInstitution($pdo, $adminInfo);
+        paHandleOnboardInstitution($pdo);
         break;
 
     // --------------------------------------------------------
@@ -193,63 +169,37 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
     $isAllView = isset($_GET['view']) && $_GET['view'] === 'all';
     $searchQuery = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
 
-    $perPage = 20;
-    $page = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
+    $where = 'WHERE i.is_deleted = 0';
+    $params = [];
+    if ($isAllView && $searchQuery !== '') {
+        $where .= ' AND (i.name LIKE :name OR i.address LIKE :address OR i.phone LIKE :phone)';
+        $searchTerm = "%{$searchQuery}%";
+        $params = ['name' => $searchTerm, 'address' => $searchTerm, 'phone' => $searchTerm];
+    }
+
+    $perPage = $isAllView ? 20 : 5;
+    $totalPages = 1;
+    if ($isAllView) {
+        $count = $pdo->prepare("SELECT COUNT(*) FROM institution i {$where}");
+        $count->execute($params);
+        $totalPages = max(1, (int) ceil((int) $count->fetchColumn() / $perPage));
+    }
+    $page = min($totalPages, max(1, (int) ($_GET['page'] ?? 1)));
     $offset = ($page - 1) * $perPage;
 
-    $sql = "
-        SELECT
-            i.institution_id,
-            i.name,
-            i.address,
-            i.phone,
-            i.total_seats,
-            COUNT(DISTINCT CASE WHEN a.is_deleted = 0 THEN ip.application_id END) AS applicants_count
+    $stmt = $pdo->prepare("
+        SELECT i.institution_id, i.name, i.address, i.phone, i.total_seats,
+               COUNT(DISTINCT CASE WHEN a.is_deleted = 0 THEN ip.application_id END) AS applicants_count
         FROM institution i
         LEFT JOIN institution_preference ip ON i.institution_id = ip.institution_id
         LEFT JOIN application a ON a.application_id = ip.application_id
-        WHERE i.is_deleted = 0
-    ";
-
-    $params = [];
-
-    if ($isAllView && $searchQuery !== '') {
-        $searchTerm = "%{$searchQuery}%";
-        $sql .= ' AND (i.name LIKE :q1 OR i.address LIKE :q2 OR i.phone LIKE :q3)';
-        $params[':q1'] = $searchTerm;
-        $params[':q2'] = $searchTerm;
-        $params[':q3'] = $searchTerm;
-    }
-
-    $sql .= ' GROUP BY i.institution_id, i.name, i.address, i.phone, i.total_seats
-              ORDER BY applicants_count DESC, i.name ASC';
-
-    if ($isAllView) {
-        $sql .= ' LIMIT ' . (int) $perPage . ' OFFSET ' . (int) $offset;
-    } else {
-        $sql .= ' LIMIT 5';
-    }
-
-    $instStmt = $pdo->prepare($sql);
-    $instStmt->execute($params);
-    $institutions = $instStmt->fetchAll();
-
-    $totalInstitutionsForView = $totalInstitutions;
-    if ($isAllView) {
-        $countSql = 'SELECT COUNT(*) AS total FROM institution i WHERE i.is_deleted = 0';
-        $countParams = [];
-        if ($searchQuery !== '') {
-            $searchTerm = "%{$searchQuery}%";
-            $countSql .= ' AND (i.name LIKE :cq1 OR i.address LIKE :cq2 OR i.phone LIKE :cq3)';
-            $countParams[':cq1'] = $searchTerm;
-            $countParams[':cq2'] = $searchTerm;
-            $countParams[':cq3'] = $searchTerm;
-        }
-        $countViewStmt = $pdo->prepare($countSql);
-        $countViewStmt->execute($countParams);
-        $totalInstitutionsForView = (int) $countViewStmt->fetch()['total'];
-    }
-    $totalPages = max(1, (int) ceil($totalInstitutionsForView / $perPage));
+        {$where}
+        GROUP BY i.institution_id, i.name, i.address, i.phone, i.total_seats
+        ORDER BY applicants_count DESC, i.name ASC, i.institution_id ASC
+        LIMIT {$perPage} OFFSET {$offset}
+    ");
+    $stmt->execute($params);
+    $institutions = $stmt->fetchAll();
 
     Response::json(200, true, [
         'admin' => $adminInfo,
@@ -263,7 +213,7 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
     ], 'Dashboard data retrieved.');
 }
 
-function paHandleOnboardInstitution(PDO $pdo, array $adminInfo): void
+function paHandleOnboardInstitution(PDO $pdo): void
 {
     $institutionName = trim((string) ($_POST['institution_name'] ?? ''));
     $adminNameInput = trim((string) ($_POST['admin_name'] ?? ''));
@@ -293,7 +243,7 @@ function paHandleOnboardInstitution(PDO $pdo, array $adminInfo): void
         $instStmt->execute([':name' => $institutionName]);
         $newInstitutionId = (int) $pdo->lastInsertId();
 
-        $generatedPassword = bin2hex(random_bytes(5));
+        $generatedPassword = bin2hex(random_bytes(8));
         $passwordHash = password_hash($generatedPassword, PASSWORD_DEFAULT);
 
         $userStmt = $pdo->prepare(
@@ -325,7 +275,13 @@ function paHandleOnboardInstitution(PDO $pdo, array $adminInfo): void
             'generated_password' => $generatedPassword,
         ], 'Institution and admin account created successfully.');
     } catch (\PDOException $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+            Response::json(409, false, null, 'An official account already uses this NIC or passport number.');
+            return;
+        }
         error_log('SAMS onboarding failed: ' . $e->getMessage());
         Response::json(500, false, null, 'Something went wrong while saving. Please try again.');
     }
@@ -387,13 +343,20 @@ function paHandleManageUpdate(PDO $pdo): void
         return;
     }
 
+    if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
+        Response::json(422, false, null, 'Please enter a valid email address.');
+        return;
+    }
+
     try {
         $pdo->beginTransaction();
 
-        // Check if email has changed to generate a new password
-        $emailCheckStmt = $pdo->prepare('SELECT email FROM official_user WHERE id = :id');
-        $emailCheckStmt->execute([':id' => $adminId]);
-        $currentUser = $emailCheckStmt->fetch();
+        $current = paFindInstitutionAdmin($pdo, $instId, $adminId);
+        if (!$current) {
+            $pdo->rollBack();
+            Response::json(404, false, null, 'The institution and admin assignment could not be found.');
+            return;
+        }
 
         $passwordUpdateSql = '';
         $updateParams = [
@@ -404,11 +367,10 @@ function paHandleManageUpdate(PDO $pdo): void
         ];
 
         $generatedPassword = '';
-        if ($currentUser && $currentUser['email'] !== $adminEmail) {
-            $generatedPassword = bin2hex(random_bytes(5));
-            $passwordHash = password_hash($generatedPassword, PASSWORD_DEFAULT);
+        if ($current['admin_email'] !== $adminEmail) {
+            $generatedPassword = bin2hex(random_bytes(8));
             $passwordUpdateSql = ', password_hash = :hash';
-            $updateParams[':hash'] = $passwordHash;
+            $updateParams[':hash'] = password_hash($generatedPassword, PASSWORD_DEFAULT);
         }
 
         $pdo->prepare('UPDATE institution SET name = :name, updated_at = NOW() WHERE institution_id = :id')
@@ -417,29 +379,41 @@ function paHandleManageUpdate(PDO $pdo): void
         $pdo->prepare("UPDATE official_user SET name = :name, nic = :nic, email = :email {$passwordUpdateSql}, updated_at = NOW() WHERE id = :id")
             ->execute($updateParams);
 
+        $refreshed = paFindInstitutionAdmin($pdo, $instId, $adminId);
         $pdo->commit();
-
-        // Re-fetch to show updated data in the form
-        $stmt = $pdo->prepare(
-            'SELECT i.institution_id, i.name AS inst_name, i.address, i.phone, i.total_seats,
-                    ou.id AS admin_id, ou.name AS admin_name, ou.email AS admin_email, ou.nic AS admin_nic
-             FROM institution i
-             JOIN institution_admin ia ON i.institution_id = ia.institution_id
-             JOIN official_user ou ON ia.id = ou.id
-             WHERE i.institution_id = :inst_id LIMIT 1'
-        );
-        $stmt->execute([':inst_id' => $instId]);
-        $refreshed = $stmt->fetch();
 
         Response::json(200, true, [
             'record' => $refreshed,
             'generated_password' => $generatedPassword,
         ], 'Institution and admin details updated successfully.');
     } catch (\PDOException $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
+            Response::json(409, false, null, 'An official account already uses this NIC or passport number.');
+            return;
+        }
         error_log('SAMS manage-update failed: ' . $e->getMessage());
-        Response::json(500, false, null, 'Failed to update record. Email or NIC might already be in use.');
+        Response::json(500, false, null, 'Failed to update the institution and admin account.');
     }
+}
+
+// Lock the assignment and both records for the duration of a management write.
+function paFindInstitutionAdmin(PDO $pdo, int $instId, int $adminId): array|false
+{
+    $stmt = $pdo->prepare(
+        'SELECT i.institution_id, i.name AS inst_name, i.address, i.phone, i.total_seats,
+                ou.id AS admin_id, ou.name AS admin_name, ou.email AS admin_email, ou.nic AS admin_nic
+         FROM institution i
+         JOIN institution_admin ia ON i.institution_id = ia.institution_id
+         JOIN official_user ou ON ia.id = ou.id
+         WHERE i.institution_id = :inst_id AND ou.id = :admin_id
+           AND i.is_deleted = 0 AND ou.is_deleted = 0
+         FOR UPDATE'
+    );
+    $stmt->execute(['inst_id' => $instId, 'admin_id' => $adminId]);
+    return $stmt->fetch();
 }
 
 function paHandleManageDelete(PDO $pdo): void
@@ -454,15 +428,23 @@ function paHandleManageDelete(PDO $pdo): void
 
     try {
         $pdo->beginTransaction();
-        $pdo->prepare('UPDATE institution SET is_deleted = 1, updated_at = NOW() WHERE institution_id = :id')
+        if (!paFindInstitutionAdmin($pdo, $instId, $adminId)) {
+            $pdo->rollBack();
+            Response::json(404, false, null, 'The institution and admin assignment could not be found.');
+            return;
+        }
+
+        $pdo->prepare('UPDATE institution SET is_deleted = 1, updated_at = NOW(), deleted_at = NOW() WHERE institution_id = :id')
             ->execute([':id' => $instId]);
-        $pdo->prepare('UPDATE official_user SET is_deleted = 1, updated_at = NOW() WHERE id = :id')
+        $pdo->prepare('UPDATE official_user SET is_deleted = 1, is_active = 0, updated_at = NOW(), deleted_at = NOW() WHERE id = :id')
             ->execute([':id' => $adminId]);
         $pdo->commit();
 
         Response::json(200, true, null, 'Institution and associated admin account have been successfully deleted.');
     } catch (\PDOException $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         error_log('SAMS manage-delete failed: ' . $e->getMessage());
         Response::json(500, false, null, 'Failed to delete the institution.');
     }
