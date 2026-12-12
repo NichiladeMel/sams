@@ -105,15 +105,15 @@ switch ($action) {
     // Manage Institutions
     // --------------------------------------------------------
     case 'manage_search':
-        paHandleManageSearch($pdo);
-        break;
-
     case 'manage_update':
-        paHandleManageUpdate($pdo);
-        break;
-
     case 'manage_delete':
-        paHandleManageDelete($pdo);
+        require_once __DIR__ . '/../../models/platformAdmin/PaManageInstitutions.php';
+        $manageMethods = [
+            'manage_search' => 'search',
+            'manage_update' => 'update',
+            'manage_delete' => 'delete',
+        ];
+        PaManageInstitutions::{$manageMethods[$action]}($pdo, $_POST);
         break;
 
     // --------------------------------------------------------
@@ -124,14 +124,14 @@ switch ($action) {
         break;
 
     case 'global_rules_save':
-        paHandleGlobalRulesSave($pdo);
+        paHandleGlobalRulesSave();
         break;
 
     // --------------------------------------------------------
     // Deduplication
     // --------------------------------------------------------
     case 'run_deduplication':
-        paHandleRunDeduplication($pdo);
+        paHandleRunDeduplication();
         break;
 
     default:
@@ -205,169 +205,6 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
     ], 'Dashboard data retrieved.');
 }
 
-function paHandleManageSearch(PDO $pdo): void
-{
-    $searchInstName = trim((string) ($_POST['search_inst_name'] ?? ''));
-    $searchAdminName = trim((string) ($_POST['search_admin_name'] ?? ''));
-    $searchAdminNic = trim((string) ($_POST['search_admin_nic'] ?? ''));
-
-    if ($searchInstName === '' || $searchAdminName === '' || $searchAdminNic === '') {
-        Response::json(422, false, null, 'Please fill in all three search criteria.');
-        return;
-    }
-    if (preg_match_all('/./u', $searchAdminName) < 3) {
-        Response::json(422, false, null, 'Institution Admin Name must contain at least 3 characters.');
-        return;
-    }
-
-    $stmt = $pdo->prepare(
-        'SELECT i.institution_id, i.name AS inst_name, i.address, i.phone, i.total_seats,
-                ou.id AS admin_id, ou.name AS admin_name, ou.email AS admin_email, ou.nic AS admin_nic
-         FROM institution i
-         JOIN institution_admin ia ON i.institution_id = ia.institution_id
-         JOIN official_user ou ON ia.id = ou.id
-         WHERE i.is_deleted = 0 AND ou.is_deleted = 0
-           AND i.name = :exact_inst
-           AND ou.name LIKE :like_admin
-           AND ou.nic = :exact_nic
-         LIMIT 1'
-    );
-    $stmt->execute([
-        ':exact_inst' => $searchInstName,
-        ':like_admin' => '%' . $searchAdminName . '%',
-        ':exact_nic' => $searchAdminNic,
-    ]);
-    $result = $stmt->fetch();
-
-    if (!$result) {
-        Response::json(404, false, null, 'No active institution or admin found matching all three criteria.');
-        return;
-    }
-
-    Response::json(200, true, $result, 'Match found.');
-}
-
-function paHandleManageUpdate(PDO $pdo): void
-{
-    $instId = (int) ($_POST['inst_id'] ?? 0);
-    $adminId = (int) ($_POST['admin_id'] ?? 0);
-    $instName = trim((string) ($_POST['inst_name'] ?? ''));
-    $adminNameInput = trim((string) ($_POST['admin_name'] ?? ''));
-    $adminNic = trim((string) ($_POST['admin_nic'] ?? ''));
-    $adminEmail = trim((string) ($_POST['admin_email'] ?? ''));
-
-    if ($instId <= 0 || $adminId <= 0 || $instName === '' || $adminNameInput === '' || $adminNic === '' || $adminEmail === '') {
-        Response::json(422, false, null, 'All fields are required.');
-        return;
-    }
-
-    if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
-        Response::json(422, false, null, 'Please enter a valid email address.');
-        return;
-    }
-
-    try {
-        $pdo->beginTransaction();
-
-        $current = paFindInstitutionAdmin($pdo, $instId, $adminId);
-        if (!$current) {
-            $pdo->rollBack();
-            Response::json(404, false, null, 'The institution and admin assignment could not be found.');
-            return;
-        }
-
-        $passwordUpdateSql = '';
-        $updateParams = [
-            ':name' => $adminNameInput,
-            ':nic' => $adminNic,
-            ':email' => $adminEmail,
-            ':id' => $adminId,
-        ];
-
-        $generatedPassword = '';
-        if ($current['admin_email'] !== $adminEmail) {
-            $generatedPassword = bin2hex(random_bytes(8));
-            $passwordUpdateSql = ', password_hash = :hash';
-            $updateParams[':hash'] = password_hash($generatedPassword, PASSWORD_DEFAULT);
-        }
-
-        $pdo->prepare('UPDATE institution SET name = :name, updated_at = NOW() WHERE institution_id = :id')
-            ->execute([':name' => $instName, ':id' => $instId]);
-
-        $pdo->prepare("UPDATE official_user SET name = :name, nic = :nic, email = :email {$passwordUpdateSql}, updated_at = NOW() WHERE id = :id")
-            ->execute($updateParams);
-
-        $refreshed = paFindInstitutionAdmin($pdo, $instId, $adminId);
-        $pdo->commit();
-
-        Response::json(200, true, [
-            'record' => $refreshed,
-            'generated_password' => $generatedPassword,
-        ], 'Institution and admin details updated successfully.');
-    } catch (\PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            Response::json(409, false, null, 'An official account already uses this NIC or passport number.');
-            return;
-        }
-        error_log('SAMS manage-update failed: ' . $e->getMessage());
-        Response::json(500, false, null, 'Failed to update the institution and admin account.');
-    }
-}
-
-// Lock the assignment and both records for the duration of a management write.
-function paFindInstitutionAdmin(PDO $pdo, int $instId, int $adminId): array|false
-{
-    $stmt = $pdo->prepare(
-        'SELECT i.institution_id, i.name AS inst_name, i.address, i.phone, i.total_seats,
-                ou.id AS admin_id, ou.name AS admin_name, ou.email AS admin_email, ou.nic AS admin_nic
-         FROM institution i
-         JOIN institution_admin ia ON i.institution_id = ia.institution_id
-         JOIN official_user ou ON ia.id = ou.id
-         WHERE i.institution_id = :inst_id AND ou.id = :admin_id
-           AND i.is_deleted = 0 AND ou.is_deleted = 0
-         FOR UPDATE'
-    );
-    $stmt->execute(['inst_id' => $instId, 'admin_id' => $adminId]);
-    return $stmt->fetch();
-}
-
-function paHandleManageDelete(PDO $pdo): void
-{
-    $instId = (int) ($_POST['inst_id'] ?? 0);
-    $adminId = (int) ($_POST['admin_id'] ?? 0);
-
-    if ($instId <= 0 || $adminId <= 0) {
-        Response::json(422, false, null, 'Missing institution or admin id.');
-        return;
-    }
-
-    try {
-        $pdo->beginTransaction();
-        if (!paFindInstitutionAdmin($pdo, $instId, $adminId)) {
-            $pdo->rollBack();
-            Response::json(404, false, null, 'The institution and admin assignment could not be found.');
-            return;
-        }
-
-        $pdo->prepare('UPDATE institution SET is_deleted = 1, updated_at = NOW(), deleted_at = NOW() WHERE institution_id = :id')
-            ->execute([':id' => $instId]);
-        $pdo->prepare('UPDATE official_user SET is_deleted = 1, is_active = 0, updated_at = NOW(), deleted_at = NOW() WHERE id = :id')
-            ->execute([':id' => $adminId]);
-        $pdo->commit();
-
-        Response::json(200, true, null, 'Institution and associated admin account have been successfully deleted.');
-    } catch (\PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        error_log('SAMS manage-delete failed: ' . $e->getMessage());
-        Response::json(500, false, null, 'Failed to delete the institution.');
-    }
-}
-
 function paHandleGlobalRulesGet(): void
 {
     // !! STUDY NOTE !!
@@ -384,7 +221,7 @@ function paHandleGlobalRulesGet(): void
     ], 'OK');
 }
 
-function paHandleGlobalRulesSave(PDO $pdo): void
+function paHandleGlobalRulesSave(): void
 {
     $fields = [
         'quota_proximity',
@@ -412,7 +249,7 @@ function paHandleGlobalRulesSave(PDO $pdo): void
     Response::json(501, false, $values, 'Global rules cannot be saved yet. No global rules storage exists.');
 }
 
-function paHandleRunDeduplication(PDO $pdo): void
+function paHandleRunDeduplication(): void
 {
     // No deduplication routine exists yet. Do not claim that work was queued.
     Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');

@@ -1,4 +1,3 @@
-
 const PA_CONTROLLER_URL = '/api/platform/admin';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -309,149 +308,118 @@ function paInitOnboardInstitution() {
 
 function paInitManageInstitution() {
     const searchForm = document.getElementById('paManageSearchForm');
-    const alertBox = document.getElementById('paManageAlert');
+    if (!searchForm) return;
 
-    if (searchForm) {
-        searchForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            paClearAlert(alertBox);
-
-            const submitButton = searchForm.querySelector('button[type="submit"]');
-            submitButton.disabled = true;
-
-            try {
-                const formData = new FormData(searchForm);
-                const result = await paPost('manage_search', formData);
-
-                if (!result.success) {
-                    paShowAlert(alertBox, 'error', result.message || 'No match found.');
-                    submitButton.disabled = false;
-                    return;
-                }
-
-                paRenderManageEditForm(result.data);
-                submitButton.disabled = false;
-            } catch (error) {
-                paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-                submitButton.disabled = false;
-            }
-        });
-    }
-
-    // Edit form is re-created dynamically after a successful search,
-    // so its listeners are attached in paRenderManageEditForm().
-}
-
-function paRenderManageEditForm(record) {
     const searchView = document.getElementById('paManageSearchView');
     const editView = document.getElementById('paManageEditView');
-
-    searchView.style.display = 'none';
-    editView.style.display = 'block';
-
-    editView.innerHTML = `
-        <form method="POST" class="onboard-form" id="paManageEditForm">
-            <input type="hidden" name="inst_id" value="${paEscapeHtml(record.institution_id)}">
-            <input type="hidden" name="admin_id" value="${paEscapeHtml(record.admin_id)}">
-
-            <div class="form-group">
-                <label for="paInstName">Institution Name</label>
-                <input type="text" id="paInstName" name="inst_name" value="${paEscapeHtml(record.inst_name)}" required>
-            </div>
-
-            <div class="form-group">
-                <label for="paAdminNameEdit">Institution Admin Name</label>
-                <input type="text" id="paAdminNameEdit" name="admin_name" value="${paEscapeHtml(record.admin_name)}" required>
-            </div>
-
-            <div class="form-group">
-                <label for="paAdminNicEdit">Institution Admin NIC / Passport No.</label>
-                <input type="text" id="paAdminNicEdit" name="admin_nic" value="${paEscapeHtml(record.admin_nic)}" required>
-            </div>
-
-            <div class="form-group">
-                <label for="paAdminEmailEdit">Institution Admin Gmail</label>
-                <input type="email" id="paAdminEmailEdit" name="admin_email" value="${paEscapeHtml(record.admin_email)}" required>
-            </div>
-
-            <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
-
-            <div class="form-group">
-                <label>Institution Address</label>
-                <input type="text" value="${paEscapeHtml(record.address ?? 'Not set')}" disabled>
-                <div class="readonly-note">Only the institution admin can change this from their dashboard.</div>
-            </div>
-
-            <div class="form-group">
-                <label>Institution Phone</label>
-                <input type="text" value="${paEscapeHtml(record.phone ?? 'Not set')}" disabled>
-            </div>
-
-            <div class="form-group">
-                <label>Total Seats Available</label>
-                <input type="text" value="${paEscapeHtml(String(record.total_seats ?? '0'))}" disabled>
-            </div>
-
-            <div class="action-buttons">
-                <button type="submit" name="pa_action" value="update" class="btn-primary">Save Changes</button>
-                <button type="submit" name="pa_action" value="delete" class="btn-danger" formnovalidate>Delete Institution</button>
-                <a href="/platform/manage-institution" class="btn-reset" style="margin-left:auto;">Cancel / Back</a>
-            </div>
-        </form>
-    `;
-
-    const form = document.getElementById('paManageEditForm');
+    const editForm = document.getElementById('paManageEditForm');
     const alertBox = document.getElementById('paManageAlert');
+    const confirmation = document.getElementById('paManageConfirm');
+    const confirmTitle = document.getElementById('paManageConfirmTitle');
+    const confirmDetails = document.getElementById('paManageConfirmDetails');
+    const confirmButton = document.getElementById('paManageConfirmButton');
+    const searchButton = searchForm.querySelector('button[type="submit"]');
+    const editButtons = editForm.querySelectorAll('button');
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+    let record;
+    let pendingAction;
+    let pendingData;
 
-        const clickedAction = e.submitter ? e.submitter.value : 'update';
+    function showRecord(data) {
+        record = data;
+        editForm.elements.inst_id.value = data.institution_id;
+        editForm.elements.admin_id.value = data.admin_id;
+        editForm.elements.inst_name.value = data.inst_name;
+        editForm.elements.admin_name.value = data.admin_name;
+        editForm.elements.admin_nic.value = data.admin_nic;
+        editForm.elements.admin_email.value = data.admin_email;
+        editForm.elements.paManageAddress.value = data.address ?? 'Not set';
+        editForm.elements.paManagePhone.value = data.phone ?? 'Not set';
+        editForm.elements.paManageSeats.value = data.total_seats ?? '0';
+        searchView.hidden = true;
+        editView.hidden = false;
+    }
 
-        if (clickedAction === 'update' && !window.confirm('Are you sure you want to save these changes?')) {
-            return;
-        }
-        if (clickedAction === 'delete' && !window.confirm('Are you sure you want to delete this institution? This action cannot be undone.')) {
-            return;
-        }
+    function showSearch() {
+        record = null;
+        editForm.reset();
+        searchForm.reset();
+        editView.hidden = true;
+        searchView.hidden = false;
+        searchForm.elements.search_inst_name.focus();
+    }
+
+    searchForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (searchButton.disabled) return;
 
         paClearAlert(alertBox);
-        const formData = new FormData(form);
-        const buttons = form.querySelectorAll('button[type="submit"]');
-        buttons.forEach((button) => { button.disabled = true; });
-
+        searchButton.disabled = true;
         try {
-            const action = clickedAction === 'delete' ? 'manage_delete' : 'manage_update';
-            const result = await paPost(action, formData);
+            const result = await paPost('manage_search', new FormData(searchForm));
+            if (!result.success) {
+                paShowAlert(alertBox, 'error', result.message || 'No match found.');
+                return;
+            }
 
+            showRecord(result.data);
+            editForm.elements.inst_name.focus();
+        } catch (error) {
+            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
+        } finally {
+            searchButton.disabled = false;
+        }
+    });
+
+    document.getElementById('paManageBack').addEventListener('click', () => {
+        paClearAlert(alertBox);
+        showSearch();
+    });
+
+    editForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!record || pendingAction || confirmation.open) return;
+
+        const deleting = event.submitter?.value === 'delete';
+        pendingAction = deleting ? 'manage_delete' : 'manage_update';
+        pendingData = new FormData(editForm);
+
+        confirmTitle.textContent = deleting ? 'Confirm deletion' : 'Confirm changes';
+        confirmDetails.textContent = deleting
+            ? `Delete ${record.inst_name} and its administrator account? This action cannot be undone.`
+            : `Save the changes to ${record.inst_name} and its administrator account?`;
+        confirmButton.textContent = deleting ? 'Delete institution' : 'Save changes';
+        confirmation.classList.toggle('pa-confirm-danger', deleting);
+        confirmation.returnValue = '';
+        confirmation.showModal();
+    });
+
+    confirmation.addEventListener('close', async () => {
+        try {
+            if (confirmation.returnValue !== 'confirm') return;
+
+            paClearAlert(alertBox);
+            editButtons.forEach((button) => { button.disabled = true; });
+            const result = await paPost(pendingAction, pendingData);
             if (!result.success) {
                 paShowAlert(alertBox, 'error', result.message || 'Something went wrong.');
                 return;
             }
 
-            if (action === 'manage_delete') {
-                window.location.href = '/platform/manage-institution';
-                return;
+            if (pendingAction === 'manage_delete') {
+                showSearch();
+            } else {
+                showRecord(result.data.record);
             }
-
             paShowAlert(alertBox, 'success', result.message);
-            if (result.data && result.data.generated_password) {
-                const box = document.createElement('div');
-                box.className = 'temp-password-box';
-                box.innerHTML = `
-                    New temporary password: <b>${paEscapeHtml(result.data.generated_password)}</b>
-                    <span class="temp-password-note">The email address was changed. Copy this now — it will not be shown again. Share it with the institution admin securely.</span>
-                `;
-                alertBox.appendChild(box);
-            }
 
-            if (result.data && result.data.record) {
-                paRenderManageEditForm(result.data.record);
-            }
+            alertBox.scrollIntoView({ block: 'nearest' });
         } catch (error) {
             paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
         } finally {
-            buttons.forEach((button) => { button.disabled = false; });
+            pendingAction = null;
+            pendingData = null;
+            editButtons.forEach((button) => { button.disabled = false; });
         }
     });
 }
