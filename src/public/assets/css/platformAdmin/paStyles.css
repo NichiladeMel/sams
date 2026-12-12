@@ -655,6 +655,36 @@ svg {
   color: var(--red);
 }
 
+.pa-onboard-dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 48px rgb(13 34 58 / 20%);
+}
+
+.pa-onboard-dialog::backdrop {
+  background: rgb(13 34 58 / 45%);
+}
+
+.pa-onboard-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.pa-onboard-dialog p {
+  margin: 0 0 20px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.pa-onboard-dialog .action-buttons {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
 .temp-password-box {
   margin-top: 10px;
   padding: 12px;

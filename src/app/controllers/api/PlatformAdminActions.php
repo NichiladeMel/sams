@@ -1,9 +1,5 @@
 <?php
 /**
- * ============================================================
- * SAMS - Platform Admin Controller
- * ============================================================
- *
  * JSON action handlers used by PlatformAdminApiController.
  * The PHP page views contain only UI markup.
  *
@@ -19,9 +15,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Response.php';
 
-// ============================================================
-// 1. AUTHENTICATION — must be logged in as a platform_admin
-// ============================================================
+//
+// AUTHENTICATION — must be logged in as a platform admin
+//
 
 function paRequireAdmin(PDO $pdo, int $officialUserId): array
 {
@@ -59,15 +55,9 @@ $pdo = Database::connect();
 header('Cache-Control: no-store');
 $admin = paRequireAdmin($pdo, (int) $payload['sub']);
 
-$adminInfo = [
-    'name' => $admin['name'],
-    'role_label' => 'Platform Admin',
-    'avatar_initials' => paAvatarInitials($admin['name']),
-];
-
-// ============================================================
-// 2. ROUTE ON action
-// ============================================================
+//
+// ROUTE ON action
+//
 
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 if (!is_string($action)) {
@@ -88,25 +78,27 @@ if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]
 
 switch ($action) {
 
-    // --------------------------------------------------------
-    // Shared: who's logged in (used by every page's topbar)
-    // --------------------------------------------------------
     case 'whoami':
-        Response::json(200, true, $adminInfo, 'OK');
-        break;
-
-    // --------------------------------------------------------
-    // Dashboard
-    // --------------------------------------------------------
     case 'dashboard':
-        paHandleDashboard($pdo, $adminInfo);
+        $adminInfo = [
+            'name' => $admin['name'],
+            'role_label' => 'Platform Admin',
+            'avatar_initials' => paAvatarInitials($admin['name']),
+        ];
+
+        if ($action === 'whoami') {
+            Response::json(200, true, $adminInfo, 'OK');
+        } else {
+            paHandleDashboard($pdo, $adminInfo);
+        }
         break;
 
     // --------------------------------------------------------
     // Onboard Institution
     // --------------------------------------------------------
     case 'onboard_institution':
-        paHandleOnboardInstitution($pdo);
+        require_once __DIR__ . '/../../models/platformAdmin/PaOnboardInstitution.php';
+        PaOnboardInstitution::onboard($pdo, $_POST);
         break;
 
     // --------------------------------------------------------
@@ -147,9 +139,9 @@ switch ($action) {
         break;
 }
 
-// ============================================================
-// 3. ACTION HANDLERS
-// ============================================================
+//
+//     ACTION HANDLERS
+//
 
 function paHandleDashboard(PDO $pdo, array $adminInfo): void
 {
@@ -211,80 +203,6 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
         'total_pages' => $totalPages,
         'institutions' => $institutions,
     ], 'Dashboard data retrieved.');
-}
-
-function paHandleOnboardInstitution(PDO $pdo): void
-{
-    $institutionName = trim((string) ($_POST['institution_name'] ?? ''));
-    $adminNameInput = trim((string) ($_POST['admin_name'] ?? ''));
-    $adminEmail = trim((string) ($_POST['admin_email'] ?? ''));
-    $adminNic = trim((string) ($_POST['admin_nic'] ?? ''));
-
-    if ($institutionName === '' || $adminNameInput === '' || $adminEmail === '' || $adminNic === '') {
-        Response::json(422, false, null, 'All fields are required.');
-        return;
-    }
-    if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL)) {
-        Response::json(422, false, null, 'Please enter a valid email address.');
-        return;
-    }
-    if (!preg_match('/@gmail\.com$/i', $adminEmail)) {
-        Response::json(422, false, null, 'Institution admin email must be a Gmail address (@gmail.com).');
-        return;
-    }
-
-    try {
-        $pdo->beginTransaction();
-
-        $instStmt = $pdo->prepare(
-            'INSERT INTO institution (name, is_deleted, created_at, updated_at)
-             VALUES (:name, 0, NOW(), NOW())'
-        );
-        $instStmt->execute([':name' => $institutionName]);
-        $newInstitutionId = (int) $pdo->lastInsertId();
-
-        $generatedPassword = bin2hex(random_bytes(8));
-        $passwordHash = password_hash($generatedPassword, PASSWORD_DEFAULT);
-
-        $userStmt = $pdo->prepare(
-            'INSERT INTO official_user
-                (nic, name, email, role_id, is_active, password_hash, is_deleted, created_at, updated_at)
-             VALUES
-                (:nic, :name, :email, 1, 1, :password_hash, 0, NOW(), NOW())'
-        );
-        $userStmt->execute([
-            ':nic' => $adminNic,
-            ':name' => $adminNameInput,
-            ':email' => $adminEmail,
-            ':password_hash' => $passwordHash,
-        ]);
-        $newOfficialUserId = (int) $pdo->lastInsertId();
-
-        $linkStmt = $pdo->prepare(
-            'INSERT INTO institution_admin (id, role_id, institution_id)
-             VALUES (:id, 1, :institution_id)'
-        );
-        $linkStmt->execute([
-            ':id' => $newOfficialUserId,
-            ':institution_id' => $newInstitutionId,
-        ]);
-
-        $pdo->commit();
-
-        Response::json(200, true, [
-            'generated_password' => $generatedPassword,
-        ], 'Institution and admin account created successfully.');
-    } catch (\PDOException $e) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-        if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
-            Response::json(409, false, null, 'An official account already uses this NIC or passport number.');
-            return;
-        }
-        error_log('SAMS onboarding failed: ' . $e->getMessage());
-        Response::json(500, false, null, 'Something went wrong while saving. Please try again.');
-    }
 }
 
 function paHandleManageSearch(PDO $pdo): void
