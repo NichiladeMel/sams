@@ -7,15 +7,22 @@ require_once __DIR__ . '/../../models/ReviewBoard.php';
 require_once __DIR__ . '/../../models/Announcement.php';
 
 class BoardController {
-    public function index(array $params): void {
+    public function index(array $params): void
+    {
         $user = Auth::requireRole('board_member');
+        $memberId = (int) $user['sub'];
 
-        // MOCK DATA: replaced by a model query in the backend iteration
-        $boards = require __DIR__ . '/../../mock/boards.php';
-        foreach ($boards as &$board) {
-            $board['unread'] = 0;
-        }
-        unset($board);
+        $boards = array_map(
+            static function (array $board): array {
+                return $board + [
+                    'unread' => 0,
+                    'session' => [
+                        'active' => false,
+                    ],
+                ];
+            },
+            ReviewBoard::findBoardsForMember($memberId)
+        );
 
         $this->renderBoard($user, 'board/my-boards', [
             'title' => 'My Boards',
@@ -114,28 +121,21 @@ class BoardController {
     public function show(array $params): void {
         $user = Auth::requireRole('board_member');
 
-        // MOCK DATA: replaced by a model query in the backend iteration
-        $boards = require __DIR__ . '/../../mock/boards.php';
+        $boardId = filter_var(
+            $params['id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
 
-        $board = null;
-        foreach ($boards as $candidate) {
-            if ($candidate['id'] === $params['id']) {
-                $board = $candidate;
-                break;
-            }
-        }
+        $board = $boardId === false 
+            ? null
+            : ReviewBoard::findForMember($boardId, (int) $user['sub']);
 
         if ($board !== null) {
-            $seedBoardIds = ['board-a' => 1, 'board-b' => 2];
-            $board['databaseId'] = $seedBoardIds[$board['id']] ?? null;
-            $board['isPresident'] = false;
-
-            foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $membership) {
-                if ((int) $membership['boardId'] === $board['databaseId']) {
-                    $board['isPresident'] = $membership['role'] === 'president';
-                    break;
-                }
-            }
+            $board['databaseId'] = (int) $board['id'];
+            $board['session'] = [
+                'active' => false,
+            ];
         }
 
         $allowedTabs = ['announcements', 'sessions', 'members'];
@@ -391,12 +391,15 @@ class BoardController {
     }
 
     private static function memberTabData(array $board): array {
-        $members = $board['members'];
+        $members = ReviewBoard::findMembers((int) $board['databaseId']);
 
-        // President first; everyone else keeps their original order
-        usort($members, static fn(array $a, array $b): int =>
-            ($b['role'] === 'President') <=> ($a['role'] === 'President'));
+        foreach ($members as &$member) {
+            $member['initials'] = self::initials($member['name']);
+        }
+        unset($member);
 
-        return ['members' => $members];
+        return [
+            'members' => $members,
+        ];
     }
 }
