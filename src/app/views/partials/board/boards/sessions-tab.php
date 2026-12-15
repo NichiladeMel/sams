@@ -62,7 +62,18 @@
                             $minute = $timeParts[1] ?? '00';
                             $formattedTime = (($hour % 12) ?: 12) . ':' . $minute . ' ' . ($hour >= 12 ? 'PM' : 'AM');
                             ?>
-                            <tr data-session-row data-session-id="<?= e($session['id']) ?>" data-status="<?= e($status) ?>">
+                            <tr
+                                data-session-row
+                                data-session-id="<?= e($session['id']) ?>"
+                                data-board-id="<?= e($board['id']) ?>"
+                                data-status="<?= e($status) ?>"
+                                data-date="<?= e($session['date']) ?>"
+                                data-time="<?= e($session['time']) ?>"
+                                data-search="<?= e(strtolower(
+                                    $session['title'] . ' ' .
+                                    $session['writer']
+                                )) ?>"
+                            >
                                 <td class="board-session-enter-cell">
                                     <?php if ($session['status'] === 'live'): ?>
                                         <button

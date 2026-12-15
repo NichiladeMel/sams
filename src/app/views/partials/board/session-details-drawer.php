@@ -7,3 +7,7 @@
   <div data-form></div>
   <p role="status"></p>
 </dialog>
+<dialog id="session-action-dialog" aria-labelledby="session-action-title">
+  <h2 id="session-action-title">Session action</h2>
+  <div data-action-form></div>
+</dialog>

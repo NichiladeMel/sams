@@ -32,4 +32,13 @@ return [
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
     ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
+    //Session    
+    ['GET', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'index'],
+    ['POST', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'store'],
+    ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'show'],
+    ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'update'],
+    ['DELETE', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'destroy'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/start', 'SessionApiController', 'start'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/end', 'SessionApiController', 'end'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/reschedule', 'SessionApiController', 'reschedule'],
 ];
