@@ -4,7 +4,7 @@
     data-author-name="<?= e($officialUser['name']) ?>"
     data-author-initials="<?= e($officialUser['initials']) ?>"
     novalidate
-    data-board-id="<?= (int) $board['databaseId'] ?>"
+    data-board-id="<?= (int) $board['id'] ?>"
 >
     <p class="board-form-intro">
         Posting to all members of

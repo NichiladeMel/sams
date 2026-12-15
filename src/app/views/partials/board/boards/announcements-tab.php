@@ -24,7 +24,7 @@ $boardAnnouncementsUrl = '/board/boards/'
 
 <div class="board-announcements-page"
     data-board-announcements
-    data-board-id="<?= (int) $board['databaseId'] ?>">
+    data-board-id="<?= (int) $board['id'] ?>">
 
     <div class="notifications-layout board-announcements-layout">
 

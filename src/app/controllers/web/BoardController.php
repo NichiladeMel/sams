@@ -132,7 +132,6 @@ class BoardController {
             : ReviewBoard::findForMember($boardId, (int) $user['sub']);
 
         if ($board !== null) {
-            $board['databaseId'] = (int) $board['id'];
             $board['session'] = [
                 'active' => false,
             ];
@@ -148,7 +147,7 @@ class BoardController {
             http_response_code(404);
         }
 
-        $databaseBoardId = $board['databaseId'] ?? null;
+        $databaseBoardId = $board['id'] ?? null;
         $announcements = $databaseBoardId === null || $tab !== 'announcements'
             ? []
             : self::announcementItems((int) $user['sub'], $databaseBoardId);
@@ -395,7 +394,7 @@ class BoardController {
     }
 
     private static function memberTabData(array $board): array {
-        $members = ReviewBoard::findMembers((int) $board['databaseId']);
+        $members = ReviewBoard::findMembers((int) $board['id']);
 
         foreach ($members as &$member) {
             $member['initials'] = self::initials($member['name']);
