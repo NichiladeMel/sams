@@ -5,6 +5,7 @@ require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/ReviewBoard.php';
 require_once __DIR__ . '/../../models/Announcement.php';
+require_once __DIR__ . '/../../models/Session.php';
 
 class BoardController {
     public function index(array $params): void
@@ -222,39 +223,36 @@ class BoardController {
         ];
     }
 
-    public function sessions(array $params): void {
+    public function sessions(array $params): void
+    {
         $user = Auth::requireRole('board_member');
 
-        $boards = array_map(
-            static function (array $board): array {
-                $board['members'] = ReviewBoard::findMembers((int) $board['id']);
-                $board['session'] = [
-                    'active' => false,
-                ];
-                $board['sessions'] = [];
-
-                return $board;
-            },
-            ReviewBoard::findBoardsForMember((int) $user['sub'])
-        );
-
+        $boards = [];
         $sessions = [];
 
-        foreach ($boards as $board) {
-            foreach ($board['sessions'] as $session) {
-                // The Session Manager page displays live and upcoming sessions.
-                if ($session['status'] === 'completed') {
-                    continue;
-                }
+        foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $board) {
+            $board['members'] = ReviewBoard::findMembers((int) $board['id']);
+            $board['session'] = ['active' => false];
 
-                $sessions[] = array_merge($session, [
-                    'boardId'   => $board['id'],
-                    'boardName' => $board['name'],
-                ]);
+            $dbSessions = Session::allForBoard((int) $board['id']);
+            $board['sessions'] = [];
+
+            foreach ($dbSessions as $session) {
+                $mapped = $this->mapSession($session);
+
+                $board['sessions'][] = $mapped;
+
+                if ($mapped['status'] !== 'completed') {
+                    $sessions[] = array_merge($mapped, [
+                        'boardId' => $board['id'],
+                        'boardName' => $board['name'],
+                    ]);
+                }
             }
+
+            $boards[] = $board;
         }
 
-        // Live sessions first, followed by scheduled sessions in date order.
         usort($sessions, static function (array $a, array $b): int {
             if ($a['status'] !== $b['status']) {
                 return $a['status'] === 'live' ? -1 : 1;
@@ -264,12 +262,12 @@ class BoardController {
         });
 
         $this->renderBoard($user, 'board/sessions', [
-            'title'        => 'Session Manager',
-            'pageTitle'    => 'Session Manager',
-            'currentPath'  => '/board/sessions',
+            'title' => 'Session Manager',
+            'pageTitle' => 'Session Manager',
+            'currentPath' => '/board/sessions',
             'officialUser' => $this->official($user),
-            'sessions'     => $sessions,
-            'boards'       => $boards,
+            'sessions' => $sessions,
+            'boards' => $boards,
             'sessionDrawerBoards' => $boards,
             'styles' => [
                 '/assets/css/board/sessions.css',
@@ -282,18 +280,74 @@ class BoardController {
         ]);
     }
 
+    private function mapSession(array $session): array
+    {
+        $scheduled = new DateTimeImmutable($session['scheduled_for']);
+        $now = new DateTimeImmutable();
+
+        if (!empty($session['ended_at']) || !empty($session['signed_off_at'])) {
+            $status = 'completed';
+        } elseif (!empty($session['opened_at'])) {
+            $status = 'live';
+        } else {
+            $status = 'scheduled';
+        }
+
+        return [
+            'id' => (string) $session['session_id'],
+            'title' => $session['title'],
+            'date' => $scheduled->format('Y-m-d'),
+            'time' => $scheduled->format('H:i'),
+            'writer' => $session['writer_name'] ?? 'Not assigned',
+            'writerId' => $session['writer_id'] ?? null,
+            'status' => $status,
+            'reviewed' => null,
+        ];
+    }
+
     public function sessionWorkspace(array $params): void {
         $user = Auth::requireRole('board_member');
-        $boards = require __DIR__ . '/../../mock/boards.php';
-        $boardId = $_GET['board'] ?? '';
-        $sessionName = $_GET['session'] ?? '';
-        $board = array_column($boards, null, 'id')[is_string($boardId) ? $boardId : ''] ?? null;
+        $boards = ReviewBoard::findBoardsForMember((int) $user['sub']);
 
-        if ($board === null || !is_string($sessionName) || trim($sessionName) === '') {
+        foreach ($boards as &$board) {
+            $board['members'] = ReviewBoard::findMembers((int) $board['id']);
+            $board['sessions'] = Session::allForBoard((int) $board['id']);
+        }
+        unset($board);
+
+        $boardId = filter_var(
+            $_GET['board'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $sessionId = filter_var(
+            $_GET['session_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $board = null;
+        $session = null;
+
+        foreach ($boards as $candidateBoard) {
+            if ((int) $candidateBoard['id'] === $boardId) {
+                $board = $candidateBoard;
+                break;
+            }
+        }
+
+        if ($board !== null && $sessionId !== false) {
+            $session = Session::find($sessionId, $boardId);
+        }
+
+        if ($board === null || $session === null) {
             http_response_code(404);
             echo 'Session not found';
             return;
         }
+
+        $sessionName = $session['title'];
 
         $this->renderBoard($user, 'board/session-workspace', [
             'title' => $sessionName,
@@ -360,8 +414,32 @@ class BoardController {
 
     private static function sessionTabData(array $board): array
     {
+        $sessions = [];
+
+        foreach (Session::allForBoard((int) $board['id']) as $session) {
+            $scheduled = new DateTimeImmutable($session['scheduled_for']);
+
+            if (!empty($session['ended_at']) || !empty($session['signed_off_at'])) {
+                $status = 'completed';
+            } elseif (!empty($session['opened_at'])) {
+                $status = 'live';
+            } else {
+                $status = 'scheduled';
+            }
+
+            $sessions[] = [
+                'id' => (string) $session['session_id'],
+                'title' => $session['title'],
+                'date' => $scheduled->format('Y-m-d'),
+                'time' => $scheduled->format('H:i'),
+                'writer' => $session['writer_name'] ?? 'Not assigned',
+                'status' => $status,
+                'reviewed' => null,
+            ];
+        }
+
         return [
-            'sessions' => [],
+            'sessions' => $sessions,
             'assigned' => 0,
             'reviewed' => 0,
             'pending' => 0,
