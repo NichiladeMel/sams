@@ -8,7 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const boards = JSON.parse(document.getElementById('session-board-data').textContent);
     let row;
     const cell = index => row.cells[columns[index]];
-    const board = () => boards.find(item => item.id === (boardId || row.dataset.boardId));
+
+    const board = () => {
+        const currentBoardId = String(boardId || row.dataset.boardId);
+        return boards.find(item => String(item.id) === currentBoardId);
+    };
+
     const text = index => {
         if (boardId && index === 2) return board().name;
         if (boardId && index === 3) return cell(index).querySelector('strong').textContent.trim();
@@ -29,7 +34,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const details = drawer.querySelector('[data-details]');
         const pill = cell(6).firstElementChild.cloneNode(true);
         const list = document.createElement('dl');
-        const saved = board().sessions.find(session => session.id === row.dataset.sessionId);
+        
+        const currentBoard = board();
+        if (!currentBoard) {
+            console.error('Board data not found for session row:', row);
+            return;
+        }
+
+        const saved = (currentBoard.sessions || []).find(
+            session => String(session.id) === String(row.dataset.sessionId)
+        );
+        
         const fields = [
             ['Board', text(2)], ['Your role', board().isPresident ? 'President' : 'Board member'],
             ['Institution', board().institution], ['Admission stage', board().stage],
@@ -95,8 +110,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const action = event.target.closest('[data-action]')?.dataset.action;
         if (!action) return;
         if (action === 'enter') {
-            const params = new URLSearchParams({board:board().id,session:text(1)});
-            location.href = '/board/session-workspace?'+params;
+            const params = new URLSearchParams({
+                board: String(board().id),
+                session_id: String(row.dataset.sessionId)
+            });
+
+            location.href = '/board/session-workspace?' + params.toString();
             return;
         }
         if (action === 'cancel') { formSlot.replaceChildren(); drawer.querySelector('[data-close]').focus(); return; }
@@ -116,7 +135,10 @@ document.addEventListener('DOMContentLoaded', () => {
             form.elements.writer.append(...available.map(name => new Option(name,name)));
         }
         if (action === 'reschedule') {
-            const original = board().sessions.find(item => item.id === row.dataset.sessionId);
+            const original = board().sessions.find(
+                item => String(item.id) === String(row.dataset.sessionId)
+            );
+
             form.elements.date.value = row.dataset.date || original?.date || '';
             form.elements.time.value = row.dataset.time || original?.time || '';
         }

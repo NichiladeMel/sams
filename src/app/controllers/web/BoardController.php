@@ -354,7 +354,10 @@ class BoardController {
             'currentPath' => '/board/boards',
             'breadcrumbs' => [
                 ['label' => 'My Boards', 'url' => '/board/boards'],
-                ['label' => $board['name'], 'url' => '/board/boards/' . rawurlencode($boardId) . '?tab=sessions'],
+                [
+                    'label' => $board['name'],
+                    'url' => '/board/boards/' . rawurlencode((string) $boardId) . '?tab=sessions'
+                ],
                 ['label' => $sessionName],
             ],
             'officialUser' => $this->official($user),
