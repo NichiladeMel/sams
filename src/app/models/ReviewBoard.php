@@ -5,7 +5,10 @@ class ReviewBoard
 {
     public static function findBoardsForMember(int $boardMemberId): array
     {
-        'SELECT
+        $pdo = Database::connect();
+
+        $stmt = $pdo->prepare(
+            'SELECT
                 rb.board_id AS id,
                 rb.name AS name,
                 i.name AS institution,
@@ -30,9 +33,9 @@ class ReviewBoard
              ORDER BY rb.name'
         );
         $stmt->execute([
-            'memberId' => $boardMemberId,
+            'member_id' => $boardMemberId,
             'member_id_for_membership' => $boardMemberId,
-            ]);
+        ]);
         return $stmt->fetchAll();
     }
 
