@@ -38,4 +38,7 @@ return [
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'show'],
     ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'update'],
     ['DELETE', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'destroy'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/start', 'SessionApiController', 'start'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/end', 'SessionApiController', 'end'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/reschedule', 'SessionApiController', 'reschedule'],
 ];

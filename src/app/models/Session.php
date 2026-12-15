@@ -186,6 +186,30 @@ class Session
         return $stmt->rowCount() > 0;
     }
 
+    public static function start(int $sessionId, int $boardId): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('UPDATE session SET opened_at = NOW(), ended_at = NULL WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL');
+        $stmt->execute(['session_id' => $sessionId, 'board_id' => $boardId]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function end(int $sessionId, int $boardId): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('UPDATE session SET ended_at = NOW() WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NOT NULL AND ended_at IS NULL');
+        $stmt->execute(['session_id' => $sessionId, 'board_id' => $boardId]);
+        return $stmt->rowCount() > 0;
+    }
+
+    public static function reschedule(int $sessionId, int $boardId, string $scheduledFor): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('UPDATE session SET scheduled_for = :scheduled_for WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL');
+        $stmt->execute(['scheduled_for' => $scheduledFor, 'session_id' => $sessionId, 'board_id' => $boardId]);
+        return $stmt->rowCount() > 0;
+    }
+
     private static function setWriter(
         PDO $pdo,
         int $sessionId,

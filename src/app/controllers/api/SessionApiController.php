@@ -146,6 +146,41 @@ class SessionApiController
         Response::json(200, true, null, 'Session deleted.');
     }
 
+    public function start(array $params): void
+    {
+        Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        if ($boardId === null || $sessionId === null || !Session::start($sessionId, $boardId)) {
+            Response::json(404, false, null, 'Session cannot be started.'); return;
+        }
+        Response::json(200, true, null, 'Session started.');
+    }
+
+    public function end(array $params): void
+    {
+        Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        if ($boardId === null || $sessionId === null || !Session::end($sessionId, $boardId)) {
+            Response::json(404, false, null, 'Session cannot be ended.'); return;
+        }
+        Response::json(200, true, null, 'Session ended.');
+    }
+
+    public function reschedule(array $params): void
+    {
+        Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        $scheduledFor = trim((string)($body['date'] ?? '')) . ' ' . trim((string)($body['time'] ?? '')) . ':00';
+        if ($boardId === null || $sessionId === null || strtotime($scheduledFor) === false || !Session::reschedule($sessionId, $boardId, $scheduledFor)) {
+            Response::json(422, false, null, 'Session cannot be rescheduled.'); return;
+        }
+        Response::json(200, true, null, 'Session rescheduled.');
+    }
+
     private function validate(array $body): array
     {
         $errors = [];
