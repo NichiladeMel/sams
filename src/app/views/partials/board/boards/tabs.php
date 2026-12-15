@@ -11,7 +11,7 @@ $tabs = [
         <?php
         $count = match ($tabId) {
             'announcements' => $unreadAnnouncements,
-            'members' => count($board['members']),
+            'members' => count($members),
             default => 0,
         };
 

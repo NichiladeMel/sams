@@ -154,12 +154,20 @@ class BoardController {
             : self::announcementItems((int) $user['sub'], $databaseBoardId);
         $unreadAnnouncements = 0;
 
-        $extra = match (true) {
-            $board === null => [],
-            $tab === 'sessions' => self::sessionTabData($board),
-            $tab === 'members'  => self::memberTabData($board),
-            default => [],
-        };
+        $extra = [
+            'members' => $databaseBoardId === null
+                ? []
+                : self::memberTabData($board)['members'],
+        ];
+
+        if ($board !== null && $tab === 'sessions') {
+            $extra += self::sessionTabData($board);
+        }
+
+        if ($board !== null) {
+            $board['members'] = $extra['members'] ?? [];
+            $board['sessions'] = $extra['sessions'] ?? [];
+        }
 
         $name = $board['name'] ?? 'Board not found';
 
@@ -218,7 +226,18 @@ class BoardController {
     public function sessions(array $params): void {
         $user = Auth::requireRole('board_member');
 
-        $boards = require __DIR__ . '/../../mock/boards.php';
+        $boards = array_map(
+            static function (array $board): array {
+                $board['members'] = ReviewBoard::findMembers((int) $board['id']);
+                $board['session'] = [
+                    'active' => false,
+                ];
+                $board['sessions'] = [];
+
+                return $board;
+            },
+            ReviewBoard::findBoardsForMember((int) $user['sub'])
+        );
 
         $sessions = [];
 
@@ -340,29 +359,14 @@ class BoardController {
         ]);
     }
 
-    private static function sessionTabData(array $board): array {
-        $order = ['live' => 0, 'scheduled' => 1, 'completed' => 2];
-
-        $sessions = $board['sessions'];
-        usort($sessions, static function (array $a, array $b) use ($order): int {
-            $byStatus = $order[$a['status']] <=> $order[$b['status']];
-            if ($byStatus !== 0) {
-                return $byStatus;
-            }
-            return $a['status'] === 'completed'
-                ? strcmp($b['date'], $a['date'])
-                : strcmp($a['date'], $b['date']);
-        });
-
-        $assigned = (int) $board['assigned'];
-        $reviewed = (int) $board['reviewed'];
-
+    private static function sessionTabData(array $board): array
+    {
         return [
-            'sessions' => $sessions,
-            'assigned' => $assigned,
-            'reviewed' => $reviewed,
-            'pending' => max(0, $assigned - $reviewed),
-            'progress' => $assigned > 0 ? (int) round(($reviewed / $assigned) * 100) : 0,
+            'sessions' => [],
+            'assigned' => 0,
+            'reviewed' => 0,
+            'pending' => 0,
+            'progress' => 0,
         ];
     }
 
