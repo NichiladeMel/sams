@@ -299,7 +299,7 @@ class BoardController {
             'date' => $scheduled->format('Y-m-d'),
             'time' => $scheduled->format('H:i'),
             'writer' => $session['writer_name'] ?? 'Not assigned',
-            'writerId' => $session['writer_id'] ?? null,
+                'writerId' => $session['writer_ids'] ?? null,
             'status' => $status,
             'reviewed' => null,
         ];
@@ -363,6 +363,7 @@ class BoardController {
             'officialUser' => $this->official($user),
             'board' => $board,
             'sessionName' => $sessionName,
+            'sessionId' => (int) $session['session_id'],
             'styles' => [
                 '/assets/css/board/boards.css',
                 '/assets/css/board/review-lanes.css',

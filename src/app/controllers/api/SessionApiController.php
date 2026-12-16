@@ -18,6 +18,9 @@ class SessionApiController
             Response::json(422, false, null, 'Invalid board ID.');
             return;
         }
+        if (!Session::memberOfBoard($boardId, (int) $user['sub'])) {
+            Response::json(403, false, null, 'You are not a member of this board.'); return;
+        }
 
         Response::json(
             200,
@@ -38,6 +41,9 @@ class SessionApiController
             Response::json(422, false, null, 'Invalid ID.');
             return;
         }
+        if (!Session::memberOfBoard($boardId, (int) $user['sub'])) {
+            Response::json(403, false, null, 'You are not a member of this board.'); return;
+        }
 
         $session = Session::find($sessionId, $boardId);
 
@@ -56,15 +62,25 @@ class SessionApiController
         $boardId = $this->id($params['boardId'] ?? null);
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
+        if ($boardId !== null) {
+            $body['evaluation_level_id'] ??= Session::evaluationLevelForBoard($boardId);
+        }
+
         $errors = $this->validate($body);
 
         if ($boardId === null) {
             $errors['boardId'] = 'A valid board ID is required.';
         }
+        if ($boardId !== null && !Session::memberOfBoard($boardId, (int) $user['sub'])) {
+            Response::json(403, false, null, 'You are not a member of this board.'); return;
+        }
 
         if ($errors !== []) {
             Response::json(422, false, null, 'Validation failed.', $errors);
             return;
+        }
+        if ($boardId !== null && !Session::memberOfBoard($boardId, (int) $user['sub'])) {
+            Response::json(403, false, null, 'You are not a member of this board.'); return;
         }
 
         $sessionId = Session::create(
@@ -159,13 +175,30 @@ class SessionApiController
 
     public function end(array $params): void
     {
-        Auth::requireApiRole(['board_member']);
+        $user = Auth::requireApiRole(['board_member']);
         $boardId = $this->id($params['boardId'] ?? null);
         $sessionId = $this->id($params['sessionId'] ?? null);
-        if ($boardId === null || $sessionId === null || !Session::end($sessionId, $boardId)) {
-            Response::json(404, false, null, 'Session cannot be ended.'); return;
+        if ($boardId === null || $sessionId === null) {
+            Response::json(422, false, null, 'Invalid session or board ID.'); return;
+        }
+        $result = Session::end($sessionId, $boardId, (int) $user['sub']);
+        if (!$result['ok']) {
+            Response::json(409, false, $result['pending'] ?? null, $result['message']); return;
         }
         Response::json(200, true, null, 'Session ended.');
+    }
+
+    public function signoff(array $params): void
+    {
+        $user = Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        $applicationId = $this->id($body['application_id'] ?? null);
+        if ($boardId === null || $sessionId === null || $applicationId === null || !Session::signOffApplication($sessionId, $boardId, $applicationId, (int) $user['sub'])) {
+            Response::json(403, false, null, 'Application cannot be signed off.'); return;
+        }
+        Response::json(200, true, null, 'Application signed off.');
     }
 
     public function reschedule(array $params): void
@@ -179,6 +212,19 @@ class SessionApiController
             Response::json(422, false, null, 'Session cannot be rescheduled.'); return;
         }
         Response::json(200, true, null, 'Session rescheduled.');
+    }
+
+    public function writer(array $params): void
+    {
+        Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        $body = json_decode(file_get_contents('php://input'), true) ?? [];
+        $writerId = $this->id($body['writer_id'] ?? null);
+        if ($boardId === null || $sessionId === null || $writerId === null || !Session::assignWriter($sessionId, $boardId, $writerId)) {
+            Response::json(422, false, null, 'Writer could not be assigned.'); return;
+        }
+        Response::json(200, true, null, 'Writer assigned.');
     }
 
     private function validate(array $body): array

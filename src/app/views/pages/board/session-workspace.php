@@ -1,4 +1,4 @@
-<script id="session-board-data" type="application/json"><?= json_encode(['board' => $board, 'session' => $sessionName], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
+<script id="session-board-data" type="application/json"><?= json_encode(['board' => $board, 'session' => $sessionName, 'sessionId' => $sessionId], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
 <main class="board-page-content review-workspace">
   <div class="review-heading">
     <h1 id="review-session-name"></h1>
