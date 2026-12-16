@@ -1,6 +1,6 @@
 (() => {
     const params = new URLSearchParams(location.search);
-    const {board, session} = JSON.parse(document.getElementById('session-board-data').textContent);
+    const {board, session, sessionId} = JSON.parse(document.getElementById('session-board-data').textContent);
     document.getElementById('review-session-name').textContent = session;
 
     const sample = [
@@ -102,8 +102,19 @@
             remarks.focus();
         });
         actionButtons.forEach(button => {
-            button.addEventListener('click', () => {
+            button.addEventListener('click', async () => {
                 const signoff = button.dataset.reviewAction === 'Signoff';
+                if (signoff) {
+                    const response = await fetch(`/api/board/boards/${encodeURIComponent(board.id)}/sessions/${encodeURIComponent(sessionId)}/signoff`, {
+                        method: 'POST', credentials: 'same-origin',
+                        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                        body: JSON.stringify({application_id: Number(id)})
+                    });
+                    if (!response.ok) {
+                        document.querySelector('.reviewer-action-status').textContent = 'President sign-off could not be saved.';
+                        return;
+                    }
+                }
                 moveReview(signoff ? 2 : 1,signoff ? 'Application moved to Verified.' : 'Application moved to Pending Signoff.');
                 if (signoff) edit.focus();
             });
@@ -116,8 +127,25 @@
         document.getElementById('review-leave').href = back;
         const end = document.getElementById('review-end');
         end.hidden = !board.isPresident;
-        end.addEventListener('click', () => {
-            if (window.confirm('End this mock session?')) location.href = '/board/boards/'+encodeURIComponent(board.id)+'?tab=sessions';
+        end.addEventListener('click', async () => {
+            if (!window.confirm('End this session?')) return;
+            readReviews();
+            const pendingSignoffs = applications.filter(({item, initialLane}) =>
+                (reviews[item[1]]?.lane ?? initialLane) === 1
+            ).length;
+            if (pendingSignoffs > 0) {
+                window.alert(`${pendingSignoffs} application(s) still require president sign-off.`);
+                return;
+            }
+            const response = await fetch(`/api/board/boards/${encodeURIComponent(board.id)}/sessions/${encodeURIComponent(sessionId)}/end`, {
+                method: 'POST', credentials: 'same-origin', headers: {'Accept': 'application/json'}
+            });
+            const body = await response.json().catch(() => ({}));
+            if (!response.ok || body.success === false) {
+                window.alert(body.message || 'The session cannot be ended yet.');
+                return;
+            }
+            location.href = '/board/boards/'+encodeURIComponent(board.id)+'?tab=sessions';
         });
         document.querySelector('.reviewer-form').innerHTML =
             '<p>Grade 1 admission · '+board.institution+'</p><h1 id="reviewer-applicant">'+name+'</h1><p>'+applicationId(id)+'</p>'+

@@ -196,7 +196,7 @@
         return (hour % 12 || 12) + ':' + minute + ' ' + suffix;
     }
 
-    function addSession(values) {
+    function addSession(values, sessionId) {
         var tbody = byId('sessions-table-body');
 
         if (!tbody) {
@@ -205,6 +205,8 @@
 
         var row = document.createElement('tr');
         row.setAttribute('data-session-row', '');
+        row.setAttribute('data-session-id', String(sessionId));
+        row.setAttribute('data-board-id', String(tbody.dataset.boardId));
         row.setAttribute('data-status', 'scheduled');
         row.dataset.date = values.date;
         row.dataset.time = values.time;
@@ -243,15 +245,16 @@
                 title: sessionForm.elements.namedItem('title').value.trim(),
                 date: sessionForm.elements.namedItem('date').value,
                 time: sessionForm.elements.namedItem('time').value,
-                writer: sessionForm.elements.namedItem('writer').value
+                writerId: sessionForm.elements.namedItem('writer').value,
+                writer: sessionForm.elements.namedItem('writer').selectedOptions[0]?.dataset.name || ''
             };
 
             setFieldError(sessionForm, 'title', values.title ? '' : 'Add a session name.');
             setFieldError(sessionForm, 'date', values.date ? '' : 'Pick a date.');
             setFieldError(sessionForm, 'time', values.time ? '' : 'Pick a start time.');
-            setFieldError(sessionForm, 'writer', values.writer ? '' : 'Choose a writer.');
+            setFieldError(sessionForm, 'writer', values.writerId ? '' : 'Choose a writer.');
 
-            if (!values.title || !values.date || !values.time || !values.writer) {
+            if (!values.title || !values.date || !values.time || !values.writerId) {
                 var firstInvalid = sessionForm.querySelector('[aria-invalid="true"]');
 
                 if (firstInvalid) {
@@ -267,8 +270,28 @@
                 submitButton.textContent = 'Scheduling…';
             }
 
-            window.setTimeout(function () {
-                addSession(values);
+            var boardId = byId('sessions-table-body')?.dataset.boardId;
+            var evaluationLevelId = byId('sessions-table-body')?.dataset.evaluationLevelId || 1;
+
+            fetch('/api/board/boards/' + encodeURIComponent(boardId) + '/sessions', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                body: JSON.stringify({
+                    title: values.title,
+                    scheduled_for: values.date + ' ' + values.time + ':00',
+                    evaluation_level_id: Number(evaluationLevelId),
+                    writer_id: Number(values.writerId)
+                })
+            }).then(function (response) {
+                return response.json().then(function (body) {
+                    if (!response.ok || body.success === false) {
+                        throw new Error(body.message || 'Could not schedule the session.');
+                    }
+                    return body;
+                });
+            }).then(function (body) {
+                addSession(values, body.data.session_id);
                 sessionForm.reset();
 
                 var titleInput = byId('session-title');
@@ -288,7 +311,13 @@
                 if (trigger) {
                     trigger.focus();
                 }
-            }, 250);
+            }).catch(function (error) {
+                window.alert(error.message);
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Schedule session';
+                }
+            });
         });
     }
 

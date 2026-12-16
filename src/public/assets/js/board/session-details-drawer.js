@@ -138,9 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
         form.innerHTML = fields[action]+'<div class="session-drawer-actions"><button class="'+primaryButton+'">'+labels[action]+'</button>'+button('Cancel','cancel')+'</div>';
         
         if (action === 'writer') {
-            const available = board().members.map(member => member.name).filter(name => !text(5).split(', ').includes(name));
+            const available = board().members.filter(member => !text(5).split(', ').includes(member.name));
             if (!available.length) { notice.textContent = 'All board members are already assigned as writers.'; return; }
-            form.elements.writer.append(...available.map(name => new Option(name,name)));
+            form.elements.writer.append(...available.map(member => new Option(member.name, member.id)));
         }
         
         if (action === 'reschedule') {
@@ -172,9 +172,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const form = event.target;
         const action = form.dataset.action;
         const endpoint = `/api/board/boards/${encodeURIComponent(board().id)}/sessions/${encodeURIComponent(row.dataset.sessionId)}`;
-        const urls = {start: `${endpoint}/start`, end: `${endpoint}/end`, reschedule: `${endpoint}/reschedule`};
+        const urls = {start: `${endpoint}/start`, end: `${endpoint}/end`, reschedule: `${endpoint}/reschedule`, writer: `${endpoint}/writer`};
         const payload = action === 'reschedule'
             ? {date: form.elements.date.value, time: form.elements.time.value}
+            : action === 'writer' ? {writer_id: Number(form.elements.writer.value)}
             : {};
         if (urls[action]) {
             const submitButton = form.querySelector('button[type="submit"]');
@@ -208,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelector('input[name="session-status"][value="all"]').checked = true;
             }
         }
-        if (action === 'writer') cell(5).textContent = [text(5),form.elements.writer.value].filter(Boolean).join(', ');
+        if (action === 'writer') cell(5).textContent = [text(5), form.elements.writer.selectedOptions[0].textContent].filter(Boolean).join(', ');
         if (action === 'reschedule') {
             row.dataset.date = form.elements.date.value;
             row.dataset.time = form.elements.time.value;
