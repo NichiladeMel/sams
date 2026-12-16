@@ -63,13 +63,13 @@
           </form>
         </div>
 
-        <dialog id="paOnboardConfirm" class="pa-onboard-dialog"
+        <dialog id="paOnboardConfirm" class="pa-confirm-dialog"
                 aria-labelledby="paOnboardConfirmTitle" aria-describedby="paOnboardConfirmDetails">
           <h2 id="paOnboardConfirmTitle">Confirm onboarding</h2>
           <p id="paOnboardConfirmDetails">
             Create <strong id="paOnboardConfirmName"></strong> and its administrator account?
           </p>
-          <form method="dialog" class="action-buttons">
+          <form method="dialog" class="pa-confirm-actions">
             <button type="submit" class="settings-btn-secondary" value="cancel" autofocus>Cancel</button>
             <button type="submit" class="settings-btn-primary" value="create">Create institution</button>
           </form>
