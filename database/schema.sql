@@ -482,6 +482,17 @@ CREATE TABLE IF NOT EXISTS session_verifies_field (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    session_id INT NOT NULL,
+    application_id INT NOT NULL,
+    signed_off_at DATETIME NOT NULL,
+    signed_off_by INT NOT NULL,
+    PRIMARY KEY (session_id, application_id),
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
+);
+
 CREATE TABLE IF NOT EXISTS institution_preference (
     application_id INT NOT NULL,
     institution_id INT NOT NULL,
