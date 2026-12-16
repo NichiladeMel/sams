@@ -3,12 +3,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const boardId = body.dataset.boardId;
     const columns = boardId ? [0,2,-1,1,1,3,5] : [0,1,2,3,4,5,6];
     const drawer = document.getElementById('session-review-drawer');
+    const actionDialog = document.getElementById('session-action-dialog');
+    const actionFormSlot = actionDialog.querySelector('[data-action-form]');
     const formSlot = drawer.querySelector('[data-form]');
     const notice = drawer.querySelector('[role=status]');
     const boards = JSON.parse(document.getElementById('session-board-data').textContent);
     let row;
     const cell = index => row.cells[columns[index]];
-    const board = () => boards.find(item => item.id === (boardId || row.dataset.boardId));
+
+    const board = () => {
+        const currentBoardId = String(boardId || row.dataset.boardId);
+        return boards.find(item => String(item.id) === currentBoardId);
+    };
+
     const text = index => {
         if (boardId && index === 2) return board().name;
         if (boardId && index === 3) return cell(index).querySelector('strong').textContent.trim();
@@ -29,7 +36,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const details = drawer.querySelector('[data-details]');
         const pill = cell(6).firstElementChild.cloneNode(true);
         const list = document.createElement('dl');
-        const saved = board().sessions.find(session => session.id === row.dataset.sessionId);
+        
+        const currentBoard = board();
+        if (!currentBoard) {
+            console.error('Board data not found for session row:', row);
+            return;
+        }
+
+        const saved = (currentBoard.sessions || []).find(
+            session => String(session.id) === String(row.dataset.sessionId)
+        );
+        
         const fields = [
             ['Board', text(2)], ['Your role', board().isPresident ? 'President' : 'Board member'],
             ['Institution', board().institution], ['Admission stage', board().stage],
@@ -51,7 +68,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let actions = '';
         if (status === 'live') {
             actions = button('Enter session','enter',primaryButton);
-            if (board().isPresident) actions += button('Add writer','writer') + button('End session','end',secondaryButton+' session-drawer-end');
+            if (board().isPresident) {
+                actions += button('Add writer','writer') + button('End session','end',secondaryButton+' session-drawer-end');
+            }
         }
         if (status === 'scheduled' && board().isPresident) {
             actions = button('Start session','start',primaryButton) + button('Reschedule session','reschedule');
@@ -95,11 +114,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const action = event.target.closest('[data-action]')?.dataset.action;
         if (!action) return;
         if (action === 'enter') {
-            const params = new URLSearchParams({board:board().id,session:text(1)});
-            location.href = '/board/session-workspace?'+params;
+            const params = new URLSearchParams({
+                board: String(board().id),
+                session_id: String(row.dataset.sessionId)
+            });
+
+            location.href = '/board/session-workspace?' + params.toString();
             return;
         }
-        if (action === 'cancel') { formSlot.replaceChildren(); drawer.querySelector('[data-close]').focus(); return; }
+        if (action === 'cancel') { 
+            drawer.close(); 
+            return; 
+        }
         const form = document.createElement('form');
         form.dataset.action = action;
         const fields = {
@@ -110,23 +136,66 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const labels = {start:'Start session',end:'End session',reschedule:'Save new time',writer:'Add writer'};
         form.innerHTML = fields[action]+'<div class="session-drawer-actions"><button class="'+primaryButton+'">'+labels[action]+'</button>'+button('Cancel','cancel')+'</div>';
+        
         if (action === 'writer') {
-            const available = board().members.map(member => member.name).filter(name => !text(5).split(', ').includes(name));
+            const available = board().members.filter(member => !text(5).split(', ').includes(member.name));
             if (!available.length) { notice.textContent = 'All board members are already assigned as writers.'; return; }
-            form.elements.writer.append(...available.map(name => new Option(name,name)));
+            form.elements.writer.append(...available.map(member => new Option(member.name, member.id)));
         }
+        
         if (action === 'reschedule') {
-            const original = board().sessions.find(item => item.id === row.dataset.sessionId);
+            const original = board().sessions.find(
+                item => String(item.id) === String(row.dataset.sessionId)
+            );
+
             form.elements.date.value = row.dataset.date || original?.date || '';
             form.elements.time.value = row.dataset.time || original?.time || '';
         }
-        formSlot.replaceChildren(form);
+
+        actionFormSlot.replaceChildren(form);
+        actionDialog.querySelector('#session-action-title').textContent = labels[action];
+        actionDialog.showModal();
         (form.querySelector('input,select') || form.querySelector('button')).focus();
     });
-    formSlot.addEventListener('submit', event => {
+
+    actionDialog.addEventListener('click', event => {
+        const cancelButton = event.target.closest('[data-action="cancel"]');
+
+        if (cancelButton) {
+            actionDialog.close();
+            actionFormSlot.replaceChildren();
+        }
+    });
+
+    actionDialog.addEventListener('submit', async event => {
         event.preventDefault();
         const form = event.target;
         const action = form.dataset.action;
+        const endpoint = `/api/board/boards/${encodeURIComponent(board().id)}/sessions/${encodeURIComponent(row.dataset.sessionId)}`;
+        const urls = {start: `${endpoint}/start`, end: `${endpoint}/end`, reschedule: `${endpoint}/reschedule`, writer: `${endpoint}/writer`};
+        const payload = action === 'reschedule'
+            ? {date: form.elements.date.value, time: form.elements.time.value}
+            : action === 'writer' ? {writer_id: Number(form.elements.writer.value)}
+            : {};
+        if (urls[action]) {
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (submitButton) submitButton.disabled = true;
+            try {
+                const response = await fetch(urls[action], {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok || result.success === false) {
+                    throw new Error(result.message || 'Could not save the session change.');
+                }
+            } catch (error) {
+                notice.textContent = error.message;
+                if (submitButton) submitButton.disabled = false;
+                return;
+            }
+        }
         const stamp = new Date().toLocaleString('en-LK',{timeZone:'Asia/Colombo',dateStyle:'medium',timeStyle:'short'});
         if (action === 'start' || action === 'end') {
             const status = action === 'start' ? 'live' : 'completed';
@@ -140,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.querySelector('input[name="session-status"][value="all"]').checked = true;
             }
         }
-        if (action === 'writer') cell(5).textContent = [text(5),form.elements.writer.value].filter(Boolean).join(', ');
+        if (action === 'writer') cell(5).textContent = [text(5), form.elements.writer.selectedOptions[0].textContent].filter(Boolean).join(', ');
         if (action === 'reschedule') {
             row.dataset.date = form.elements.date.value;
             row.dataset.time = form.elements.time.value;
@@ -155,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         search?.dispatchEvent(new Event('input'));
         render();
         notice.textContent = {start:'Session started.',end:'Session ended.',writer:'Writer added.',reschedule:'Session rescheduled.'}[action];
+        actionDialog.close();
         drawer.querySelector('[data-close]').focus();
     });
 });

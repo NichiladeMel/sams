@@ -296,11 +296,19 @@ CREATE TABLE IF NOT EXISTS session (
     signed_off_by INT NULL,
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at DATETIME NULL,
+    deleted_by INT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP;
     FOREIGN KEY (scheduled_by) REFERENCES board_member(id),
     FOREIGN KEY (opened_by) REFERENCES board_member(id),
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
     FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+
+    INDEX idx_session_board_deleted
+        (board_id, is_deleted);
 );
 
 CREATE TABLE IF NOT EXISTS session_writers (
@@ -472,6 +480,17 @@ CREATE TABLE IF NOT EXISTS session_verifies_field (
     PRIMARY KEY (session_id, application_id, field_id),
     FOREIGN KEY (session_id) REFERENCES session(session_id),
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+);
+
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    session_id INT NOT NULL,
+    application_id INT NOT NULL,
+    signed_off_at DATETIME NOT NULL,
+    signed_off_by INT NOT NULL,
+    PRIMARY KEY (session_id, application_id),
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS institution_preference (

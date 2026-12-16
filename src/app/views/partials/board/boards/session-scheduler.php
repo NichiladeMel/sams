@@ -36,7 +36,7 @@
             <select id="session-writer" name="writer" required>
                 <option value="">Select a member</option>
                 <?php foreach ($board['members'] as $member): ?>
-                    <option value="<?= e($member['name']) ?>">
+                    <option value="<?= e($member['id']) ?>" data-name="<?= e($member['name']) ?>">
                         <?= e($member['name']) ?>
                     </option>
                 <?php endforeach; ?>

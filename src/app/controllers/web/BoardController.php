@@ -5,17 +5,25 @@ require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/ReviewBoard.php';
 require_once __DIR__ . '/../../models/Announcement.php';
+require_once __DIR__ . '/../../models/Session.php';
 
 class BoardController {
-    public function index(array $params): void {
+    public function index(array $params): void
+    {
         $user = Auth::requireRole('board_member');
+        $memberId = (int) $user['sub'];
 
-        // MOCK DATA: replaced by a model query in the backend iteration
-        $boards = require __DIR__ . '/../../mock/boards.php';
-        foreach ($boards as &$board) {
-            $board['unread'] = 0;
-        }
-        unset($board);
+        $boards = array_map(
+            static function (array $board): array {
+                return $board + [
+                    'unread' => 0,
+                    'session' => [
+                        'active' => false,
+                    ],
+                ];
+            },
+            ReviewBoard::findBoardsForMember($memberId)
+        );
 
         $this->renderBoard($user, 'board/my-boards', [
             'title' => 'My Boards',
@@ -114,28 +122,20 @@ class BoardController {
     public function show(array $params): void {
         $user = Auth::requireRole('board_member');
 
-        // MOCK DATA: replaced by a model query in the backend iteration
-        $boards = require __DIR__ . '/../../mock/boards.php';
+        $boardId = filter_var(
+            $params['id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
 
-        $board = null;
-        foreach ($boards as $candidate) {
-            if ($candidate['id'] === $params['id']) {
-                $board = $candidate;
-                break;
-            }
-        }
+        $board = $boardId === false 
+            ? null
+            : ReviewBoard::findForMember($boardId, (int) $user['sub']);
 
         if ($board !== null) {
-            $seedBoardIds = ['board-a' => 1, 'board-b' => 2];
-            $board['databaseId'] = $seedBoardIds[$board['id']] ?? null;
-            $board['isPresident'] = false;
-
-            foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $membership) {
-                if ((int) $membership['boardId'] === $board['databaseId']) {
-                    $board['isPresident'] = $membership['role'] === 'president';
-                    break;
-                }
-            }
+            $board['session'] = [
+                'active' => false,
+            ];
         }
 
         $allowedTabs = ['announcements', 'sessions', 'members'];
@@ -148,18 +148,26 @@ class BoardController {
             http_response_code(404);
         }
 
-        $databaseBoardId = $board['databaseId'] ?? null;
+        $databaseBoardId = $board['id'] ?? null;
         $announcements = $databaseBoardId === null || $tab !== 'announcements'
             ? []
             : self::announcementItems((int) $user['sub'], $databaseBoardId);
         $unreadAnnouncements = 0;
 
-        $extra = match (true) {
-            $board === null => [],
-            $tab === 'sessions' => self::sessionTabData($board),
-            $tab === 'members'  => self::memberTabData($board),
-            default => [],
-        };
+        $extra = [
+            'members' => $databaseBoardId === null
+                ? []
+                : self::memberTabData($board)['members'],
+        ];
+
+        if ($board !== null && $tab === 'sessions') {
+            $extra += self::sessionTabData($board);
+        }
+
+        if ($board !== null) {
+            $board['members'] = $extra['members'] ?? [];
+            $board['sessions'] = $extra['sessions'] ?? [];
+        }
 
         $name = $board['name'] ?? 'Board not found';
 
@@ -215,28 +223,36 @@ class BoardController {
         ];
     }
 
-    public function sessions(array $params): void {
+    public function sessions(array $params): void
+    {
         $user = Auth::requireRole('board_member');
 
-        $boards = require __DIR__ . '/../../mock/boards.php';
-
+        $boards = [];
         $sessions = [];
 
-        foreach ($boards as $board) {
-            foreach ($board['sessions'] as $session) {
-                // The Session Manager page displays live and upcoming sessions.
-                if ($session['status'] === 'completed') {
-                    continue;
-                }
+        foreach (ReviewBoard::findBoardsForMember((int) $user['sub']) as $board) {
+            $board['members'] = ReviewBoard::findMembers((int) $board['id']);
+            $board['session'] = ['active' => false];
 
-                $sessions[] = array_merge($session, [
-                    'boardId'   => $board['id'],
-                    'boardName' => $board['name'],
-                ]);
+            $dbSessions = Session::allForBoard((int) $board['id']);
+            $board['sessions'] = [];
+
+            foreach ($dbSessions as $session) {
+                $mapped = $this->mapSession($session);
+
+                $board['sessions'][] = $mapped;
+
+                if ($mapped['status'] !== 'completed') {
+                    $sessions[] = array_merge($mapped, [
+                        'boardId' => $board['id'],
+                        'boardName' => $board['name'],
+                    ]);
+                }
             }
+
+            $boards[] = $board;
         }
 
-        // Live sessions first, followed by scheduled sessions in date order.
         usort($sessions, static function (array $a, array $b): int {
             if ($a['status'] !== $b['status']) {
                 return $a['status'] === 'live' ? -1 : 1;
@@ -246,12 +262,12 @@ class BoardController {
         });
 
         $this->renderBoard($user, 'board/sessions', [
-            'title'        => 'Session Manager',
-            'pageTitle'    => 'Session Manager',
-            'currentPath'  => '/board/sessions',
+            'title' => 'Session Manager',
+            'pageTitle' => 'Session Manager',
+            'currentPath' => '/board/sessions',
             'officialUser' => $this->official($user),
-            'sessions'     => $sessions,
-            'boards'       => $boards,
+            'sessions' => $sessions,
+            'boards' => $boards,
             'sessionDrawerBoards' => $boards,
             'styles' => [
                 '/assets/css/board/sessions.css',
@@ -264,30 +280,90 @@ class BoardController {
         ]);
     }
 
+    private function mapSession(array $session): array
+    {
+        $scheduled = new DateTimeImmutable($session['scheduled_for']);
+        $now = new DateTimeImmutable();
+
+        if (!empty($session['ended_at']) || !empty($session['signed_off_at'])) {
+            $status = 'completed';
+        } elseif (!empty($session['opened_at'])) {
+            $status = 'live';
+        } else {
+            $status = 'scheduled';
+        }
+
+        return [
+            'id' => (string) $session['session_id'],
+            'title' => $session['title'],
+            'date' => $scheduled->format('Y-m-d'),
+            'time' => $scheduled->format('H:i'),
+            'writer' => $session['writer_name'] ?? 'Not assigned',
+                'writerId' => $session['writer_ids'] ?? null,
+            'status' => $status,
+            'reviewed' => null,
+        ];
+    }
+
     public function sessionWorkspace(array $params): void {
         $user = Auth::requireRole('board_member');
-        $boards = require __DIR__ . '/../../mock/boards.php';
-        $boardId = $_GET['board'] ?? '';
-        $sessionName = $_GET['session'] ?? '';
-        $board = array_column($boards, null, 'id')[is_string($boardId) ? $boardId : ''] ?? null;
+        $boards = ReviewBoard::findBoardsForMember((int) $user['sub']);
 
-        if ($board === null || !is_string($sessionName) || trim($sessionName) === '') {
+        foreach ($boards as &$board) {
+            $board['members'] = ReviewBoard::findMembers((int) $board['id']);
+            $board['sessions'] = Session::allForBoard((int) $board['id']);
+        }
+        unset($board);
+
+        $boardId = filter_var(
+            $_GET['board'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $sessionId = filter_var(
+            $_GET['session_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        $board = null;
+        $session = null;
+
+        foreach ($boards as $candidateBoard) {
+            if ((int) $candidateBoard['id'] === $boardId) {
+                $board = $candidateBoard;
+                break;
+            }
+        }
+
+        if ($board !== null && $sessionId !== false) {
+            $session = Session::find($sessionId, $boardId);
+        }
+
+        if ($board === null || $session === null) {
             http_response_code(404);
             echo 'Session not found';
             return;
         }
+
+        $sessionName = $session['title'];
 
         $this->renderBoard($user, 'board/session-workspace', [
             'title' => $sessionName,
             'currentPath' => '/board/boards',
             'breadcrumbs' => [
                 ['label' => 'My Boards', 'url' => '/board/boards'],
-                ['label' => $board['name'], 'url' => '/board/boards/' . rawurlencode($boardId) . '?tab=sessions'],
+                [
+                    'label' => $board['name'],
+                    'url' => '/board/boards/' . rawurlencode((string) $boardId) . '?tab=sessions'
+                ],
                 ['label' => $sessionName],
             ],
             'officialUser' => $this->official($user),
             'board' => $board,
             'sessionName' => $sessionName,
+            'sessionId' => (int) $session['session_id'],
             'styles' => [
                 '/assets/css/board/boards.css',
                 '/assets/css/board/review-lanes.css',
@@ -340,29 +416,38 @@ class BoardController {
         ]);
     }
 
-    private static function sessionTabData(array $board): array {
-        $order = ['live' => 0, 'scheduled' => 1, 'completed' => 2];
+    private static function sessionTabData(array $board): array
+    {
+        $sessions = [];
 
-        $sessions = $board['sessions'];
-        usort($sessions, static function (array $a, array $b) use ($order): int {
-            $byStatus = $order[$a['status']] <=> $order[$b['status']];
-            if ($byStatus !== 0) {
-                return $byStatus;
+        foreach (Session::allForBoard((int) $board['id']) as $session) {
+            $scheduled = new DateTimeImmutable($session['scheduled_for']);
+
+            if (!empty($session['ended_at']) || !empty($session['signed_off_at'])) {
+                $status = 'completed';
+            } elseif (!empty($session['opened_at'])) {
+                $status = 'live';
+            } else {
+                $status = 'scheduled';
             }
-            return $a['status'] === 'completed'
-                ? strcmp($b['date'], $a['date'])
-                : strcmp($a['date'], $b['date']);
-        });
 
-        $assigned = (int) $board['assigned'];
-        $reviewed = (int) $board['reviewed'];
+            $sessions[] = [
+                'id' => (string) $session['session_id'],
+                'title' => $session['title'],
+                'date' => $scheduled->format('Y-m-d'),
+                'time' => $scheduled->format('H:i'),
+                'writer' => $session['writer_name'] ?? 'Not assigned',
+                'status' => $status,
+                'reviewed' => null,
+            ];
+        }
 
         return [
             'sessions' => $sessions,
-            'assigned' => $assigned,
-            'reviewed' => $reviewed,
-            'pending' => max(0, $assigned - $reviewed),
-            'progress' => $assigned > 0 ? (int) round(($reviewed / $assigned) * 100) : 0,
+            'assigned' => 0,
+            'reviewed' => 0,
+            'pending' => 0,
+            'progress' => 0,
         ];
     }
 
@@ -391,12 +476,15 @@ class BoardController {
     }
 
     private static function memberTabData(array $board): array {
-        $members = $board['members'];
+        $members = ReviewBoard::findMembers((int) $board['id']);
 
-        // President first; everyone else keeps their original order
-        usort($members, static fn(array $a, array $b): int =>
-            ($b['role'] === 'President') <=> ($a['role'] === 'President'));
+        foreach ($members as &$member) {
+            $member['initials'] = self::initials($member['name']);
+        }
+        unset($member);
 
-        return ['members' => $members];
+        return [
+            'members' => $members,
+        ];
     }
 }
