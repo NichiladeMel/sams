@@ -331,11 +331,13 @@ CREATE TABLE IF NOT EXISTS application_board_allocation (
 	id INT auto_increment primary key,
     evaluation_level_id INT NOT NULL,
     application_id INT NOT NULL,
+    created_by INT NULL,
     board_id INT NOT NULL,
     allocated_at DATETIME,
     FOREIGN KEY (board_id, evaluation_level_id) 
     	REFERENCES review_board_assignment(board_id, evaluation_level_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (created_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS comments (
