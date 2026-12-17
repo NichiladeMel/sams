@@ -142,7 +142,8 @@ class Session
                      evaluation_level_id = :evaluation_level_id
                  WHERE session_id = :session_id
                    AND board_id = :board_id
-                   AND is_deleted = FALSE'
+                 AND is_deleted = FALSE
+                 AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL'
             );
 
             $stmt->execute([
@@ -183,7 +184,8 @@ class Session
                  deleted_by = :deleted_by
              WHERE session_id = :session_id
                AND board_id = :board_id
-               AND is_deleted = FALSE'
+               AND is_deleted = FALSE
+               AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL'
         );
 
         $stmt->execute([
@@ -195,10 +197,11 @@ class Session
         return $stmt->rowCount() > 0;
     }
 
-    public static function start(int $sessionId, int $boardId): bool
+    public static function start(int $sessionId, int $boardId, int $memberId): bool
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare('UPDATE session SET opened_at = NOW(), ended_at = NULL WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL');
+        if (!self::isPresident($pdo, $boardId, $memberId) && !self::isSessionWriter($pdo, $sessionId, $memberId)) return false;
+        $stmt = $pdo->prepare('UPDATE session SET opened_at = NOW(), ended_at = NULL WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND signed_off_at IS NULL AND opened_at IS NULL AND ended_at IS NULL');
         $stmt->execute(['session_id' => $sessionId, 'board_id' => $boardId]);
         return $stmt->rowCount() > 0;
     }
@@ -209,13 +212,20 @@ class Session
         if (!self::isBoardMember($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'You are not a member of this board.'];
         if (!self::isPresident($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'Only the board president can end a session.'];
 
+        $state = $pdo->prepare('SELECT opened_at, ended_at, signed_off_at FROM session WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE');
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) return ['ok' => false, 'message' => 'Session is not live.'];
+
         $pending = $pdo->prepare(
             'SELECT COUNT(*) FROM (
-                SELECT DISTINCT svf.application_id
-                FROM session_verifies_field svf
+                SELECT DISTINCT aba.application_id
+                FROM session s
+                JOIN application_board_allocation aba
+                  ON aba.board_id = s.board_id AND aba.evaluation_level_id = s.evaluation_level_id
                 LEFT JOIN session_application_signoff sas
-                  ON sas.session_id = svf.session_id AND sas.application_id = svf.application_id
-                WHERE svf.session_id = :session_id AND sas.application_id IS NULL
+                  ON sas.session_id = s.session_id AND sas.application_id = aba.application_id
+                WHERE s.session_id = :session_id AND sas.application_id IS NULL
             ) pending'
         );
         $pending->execute(['session_id' => $sessionId]);
@@ -231,8 +241,8 @@ class Session
     {
         $pdo = Database::connect();
         if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) return false;
-        $check = $pdo->prepare('SELECT 1 FROM session_verifies_field WHERE session_id = :session_id AND application_id = :application_id LIMIT 1');
-        $check->execute(['session_id' => $sessionId, 'application_id' => $applicationId]);
+        $check = $pdo->prepare('SELECT 1 FROM session_verifies_field sv JOIN session s ON s.session_id=sv.session_id WHERE sv.session_id = :session_id AND sv.application_id = :application_id AND s.board_id = :board_id AND s.is_deleted=FALSE AND s.ended_at IS NULL AND s.signed_off_at IS NULL LIMIT 1');
+        $check->execute(['session_id' => $sessionId, 'application_id' => $applicationId, 'board_id' => $boardId]);
         if (!$check->fetch()) return false;
         $stmt = $pdo->prepare('INSERT INTO session_application_signoff (session_id, application_id, signed_off_at, signed_off_by) VALUES (:session_id, :application_id, NOW(), :signed_off_by) ON DUPLICATE KEY UPDATE signed_off_at = NOW(), signed_off_by = VALUES(signed_off_by)');
         return $stmt->execute(['session_id' => $sessionId, 'application_id' => $applicationId, 'signed_off_by' => $memberId]);
@@ -257,20 +267,29 @@ class Session
         return (bool) $stmt->fetchColumn();
     }
 
+    private static function isSessionWriter(PDO $pdo, int $sessionId, int $memberId): bool
+    {
+        $stmt = $pdo->prepare('SELECT 1 FROM session_writers WHERE session_id = :session_id AND board_member_id = :member_id LIMIT 1');
+        $stmt->execute(['session_id' => $sessionId, 'member_id' => $memberId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
     public static function reschedule(int $sessionId, int $boardId, string $scheduledFor): bool
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare('UPDATE session SET scheduled_for = :scheduled_for WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL');
+        $stmt = $pdo->prepare('UPDATE session SET scheduled_for = :scheduled_for WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL');
         $stmt->execute(['scheduled_for' => $scheduledFor, 'session_id' => $sessionId, 'board_id' => $boardId]);
         return $stmt->rowCount() > 0;
     }
 
-    public static function assignWriter(int $sessionId, int $boardId, int $writerId): bool
+    public static function assignWriter(int $sessionId, int $boardId, int $writerId, int $assignedBy): bool
     {
         $pdo = Database::connect();
-        $check = $pdo->prepare('SELECT session_id FROM session WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE');
+        if (!self::isPresident($pdo, $boardId, $assignedBy)) return false;
+        $check = $pdo->prepare('SELECT session_id FROM session WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL');
         $check->execute(['session_id' => $sessionId, 'board_id' => $boardId]);
         if (!$check->fetch()) return false;
+        if (!self::isBoardMember($pdo, $boardId, $writerId)) return false;
         self::setWriter($pdo, $sessionId, $writerId);
         return true;
     }
