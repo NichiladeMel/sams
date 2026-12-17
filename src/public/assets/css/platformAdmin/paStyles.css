@@ -1235,7 +1235,125 @@ svg {
 .pa-help-panel p { color: var(--text-secondary); line-height: 1.55; }
 
 /* ==========================================================================
-   13. MOBILE NAVIGATION & RESPONSIVE LAYOUTS
+   13. AUDIT LOG & DEDUPLICATION
+   ========================================================================== */
+.pa-preview-note {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  border-left: 3px solid var(--blue);
+  border-radius: 6px;
+  background: var(--blue-tint);
+  color: var(--blue-dark);
+  line-height: 1.5;
+}
+
+.pa-activity-meta {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pa-table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.pa-activity .data-table {
+  min-width: 610px;
+}
+
+.pa-activity .data-table th {
+  background: var(--page-bg);
+}
+
+.pa-activity .data-table td {
+  line-height: 1.5;
+  vertical-align: top;
+}
+
+.pa-audit-table time {
+  white-space: nowrap;
+}
+
+.pa-audit-table th:nth-child(4) {
+  width: 43%;
+}
+
+.pa-activity-tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--blue-tint);
+  color: var(--blue-dark);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pa-activity-tag-success {
+  background: var(--green-tint);
+  color: #176743;
+}
+
+.pa-activity-tag-review {
+  background: #fff4df;
+  color: #7a4a0c;
+}
+
+.pa-run-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.pa-run-metrics > div {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--page-bg);
+}
+
+.pa-run-metrics dt {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pa-run-metrics dd {
+  margin: 6px 0 0;
+  color: var(--blue-dark);
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.pa-preview-action:disabled {
+  background: var(--grey-tint);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.pa-activity-details {
+  margin-top: 18px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.pa-activity-details summary {
+  width: fit-content;
+  color: var(--blue-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pa-activity-details p {
+  margin: 8px 0 0;
+}
+
+/* ==========================================================================
+   14. MOBILE NAVIGATION & RESPONSIVE LAYOUTS
    ========================================================================== */
 .topbar-left { display: flex; align-items: center; gap: 14px; }
 .hamburger-btn {

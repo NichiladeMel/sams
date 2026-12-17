@@ -18,9 +18,6 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'global-rules':
             paInitGlobalRules();
             break;
-        case 'deduplication':
-            paInitDeduplication();
-            break;
         case 'config-application':
             paInitConfigApplication();
             break;
@@ -496,32 +493,6 @@ async function paLoadGlobalRules(form, updateTotal) {
     } catch (error) {
         console.error('Unable to load global rules:', error);
     }
-}
-
-// ============================================================
-// DEDUPLICATION
-// ============================================================
-
-function paInitDeduplication() {
-    const button = document.getElementById('paRunDedupBtn');
-    const alertBox = document.getElementById('paDedupAlert');
-    if (!button) return;
-
-    button.addEventListener('click', async () => {
-        paClearAlert(alertBox);
-        button.disabled = true;
-        button.textContent = 'Running...';
-
-        try {
-            const result = await paPost('run_deduplication');
-            paShowAlert(alertBox, result.success ? 'success' : 'error', result.message);
-        } catch (error) {
-            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-        } finally {
-            button.disabled = false;
-            button.textContent = 'Run Deduplication Process';
-        }
-    });
 }
 
 // Application configuration is a browser draft until a publishing API exists.

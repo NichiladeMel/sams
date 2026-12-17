@@ -30,6 +30,7 @@ return [
     ['GET', '/platform/deduplication', 'PlatformAdminController', 'deduplication'],
     ['GET', '/platform/config-application', 'PlatformAdminController', 'configApplication'],
     ['GET', '/platform/help', 'PlatformAdminController', 'help'],
+    ['GET', '/platform/audit-log', 'PlatformAdminController', 'auditLog'],
     ['GET', '/board/dashboard', 'BoardController', 'dashboard'],
     ['GET', '/board/boards', 'BoardController', 'index'],
     ['GET', '/board/boards/{id}', 'BoardController', 'show'],

@@ -30,6 +30,10 @@ class PlatformAdminController {
         $this->render('help', 'Help & support');
     }
 
+    public function auditLog(array $params): void {
+        $this->render('audit-log', 'Audit Log');
+    }
+
     private function render(string $page, string $title): void {
         Auth::requireRole('platform_admin');
         $viewName = [
@@ -40,6 +44,7 @@ class PlatformAdminController {
             'deduplication' => 'paDeduplication',
             'config-application' => 'paConfigApplication',
             'help' => 'paHelp',
+            'audit-log' => 'paAuditLog',
         ][$page] ?? $page;
         View::render('platformAdmin/' . $viewName, [
             'title' => $title,

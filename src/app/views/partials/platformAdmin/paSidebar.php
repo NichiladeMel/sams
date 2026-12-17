@@ -14,6 +14,8 @@
       <a href="#" class="nav-item" id="settingsNavBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><circle cx="12" cy="12" r="8"></circle></svg> Settings</a>
       <a href="/platform/help" class="nav-item<?= $currentPath === '/platform/help' ? ' active' : '' ?>"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-2"></path><circle cx="12" cy="8" r="0.6" fill="currentColor" stroke="none"></circle></svg> Help &amp; support</a>
 
+      <a href="/platform/audit-log" class="nav-item<?= $currentPath === '/platform/audit-log' ? ' active' : '' ?>"<?= $currentPath === '/platform/audit-log' ? ' aria-current="page"' : '' ?>><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h3"></path></svg>Audit Log</a>
+
       <div class="sidebar-spacer"></div>
       <div class="sidebar-footer">
         <a href="#" class="footer-user" id="profileFooterBtn">
