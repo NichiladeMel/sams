@@ -120,11 +120,13 @@ switch ($action) {
     // Global Rules
     // --------------------------------------------------------
     case 'global_rules_get':
-        paHandleGlobalRulesGet();
+        require_once __DIR__ . '/../../models/platformAdmin/PaGlobalRules.php';
+        PaGlobalRules::get($pdo);
         break;
 
     case 'global_rules_save':
-        paHandleGlobalRulesSave();
+        require_once __DIR__ . '/../../models/platformAdmin/PaGlobalRules.php';
+        PaGlobalRules::save($pdo, $_POST);
         break;
 
     // --------------------------------------------------------
@@ -203,50 +205,6 @@ function paHandleDashboard(PDO $pdo, array $adminInfo): void
         'total_pages' => $totalPages,
         'institutions' => $institutions,
     ], 'Dashboard data retrieved.');
-}
-
-function paHandleGlobalRulesGet(): void
-{
-    // !! STUDY NOTE !!
-    // No global_rules table exists yet in schema.sql, so these are
-    // fixed defaults matching the original static form. Once a
-    // table is added, replace this with a real SELECT.
-    Response::json(200, true, [
-        'quota_proximity' => 50,
-        'quota_past_pupils' => 25,
-        'quota_siblings' => 15,
-        'quota_staff' => 5,
-        'quota_transferred' => 4,
-        'quota_returnee' => 1,
-    ], 'OK');
-}
-
-function paHandleGlobalRulesSave(): void
-{
-    $fields = [
-        'quota_proximity',
-        'quota_past_pupils',
-        'quota_siblings',
-        'quota_staff',
-        'quota_transferred',
-        'quota_returnee',
-    ];
-
-    $values = [];
-    $sum = 0;
-    foreach ($fields as $field) {
-        $value = (int) ($_POST[$field] ?? 0);
-        $values[$field] = $value;
-        $sum += $value;
-    }
-
-    if ($sum !== 100) {
-        Response::json(422, false, null, 'Quota percentages must add up to exactly 100%.');
-        return;
-    }
-
-    // The schema has no global rules table, so report the missing backend honestly.
-    Response::json(501, false, $values, 'Global rules cannot be saved yet. No global rules storage exists.');
 }
 
 function paHandleRunDeduplication(): void

@@ -425,43 +425,58 @@ function paInitManageInstitution() {
 // GLOBAL RULES
 // ============================================================
 
-function paInitGlobalRules() {
+async function paInitGlobalRules() {
     const form = document.getElementById('paGlobalRulesForm');
     if (!form) return;
 
-    const inputs = form.querySelectorAll('.quota-input');
+    const inputs = Array.from(form.querySelectorAll('.quota-input'));
     const totalVal = document.getElementById('paQuotaTotal');
     const submitBtn = document.getElementById('paQuotaSubmit');
     const alertBox = document.getElementById('paGlobalRulesAlert');
 
     function updateTotal() {
-        let sum = 0;
-        inputs.forEach((input) => {
-            sum += parseInt(input.value, 10) || 0;
-        });
+        const sum = inputs.reduce((total, input) => total + (input.valueAsNumber || 0), 0);
+        const valid = sum === 100 && inputs.every((input) => input.validity.valid);
         totalVal.textContent = `${sum}%`;
-        if (sum === 100) {
-            totalVal.className = 'quota-total-value ok';
-            submitBtn.disabled = false;
-        } else {
-            totalVal.className = 'quota-total-value warn';
-            submitBtn.disabled = true;
-        }
+        totalVal.className = valid ? 'quota-total-value ok' : 'quota-total-value warn';
+        submitBtn.disabled = !valid;
     }
 
-    paLoadGlobalRules(form, updateTotal);
+    inputs.forEach((input) => { input.disabled = true; });
+    try {
+        const result = await paGet('global_rules_get');
+        if (!result.success) {
+            totalVal.textContent = 'Unavailable';
+            paShowAlert(alertBox, 'error', result.message || 'Could not load global rules.');
+            return;
+        }
 
-    inputs.forEach((input) => {
-        input.addEventListener('input', updateTotal);
-    });
+        inputs.forEach((input) => {
+            input.value = result.data[input.name];
+            input.disabled = false;
+            input.addEventListener('input', updateTotal);
+        });
+        updateTotal();
+    } catch (error) {
+        totalVal.textContent = 'Unavailable';
+        paShowAlert(alertBox, 'error', 'Could not load global rules. Reload the page to try again.');
+        return;
+    }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (submitBtn.disabled) return;
+
         paClearAlert(alertBox);
         submitBtn.disabled = true;
 
+        const formData = new FormData();
+        inputs.forEach((input) => {
+            formData.set(input.name, input.valueAsNumber);
+            input.disabled = true;
+        });
+
         try {
-            const formData = new FormData(form);
             const result = await paPost('global_rules_save', formData);
 
             if (!result.success) {
@@ -472,27 +487,10 @@ function paInitGlobalRules() {
         } catch (error) {
             paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
         } finally {
+            inputs.forEach((input) => { input.disabled = false; });
             updateTotal();
         }
     });
-}
-
-async function paLoadGlobalRules(form, updateTotal) {
-    try {
-        const result = await paGet('global_rules_get');
-        if (!result.success) return;
-
-        Object.entries(result.data).forEach(([key, value]) => {
-            const input = form.querySelector(`[name="${key}"]`);
-            if (input) {
-                input.value = value;
-            }
-        });
-
-        updateTotal();
-    } catch (error) {
-        console.error('Unable to load global rules:', error);
-    }
 }
 
 // Application configuration is a browser draft until a publishing API exists.

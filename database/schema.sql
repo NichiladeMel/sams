@@ -1,6 +1,27 @@
 CREATE DATABASE IF NOT EXISTS sams;
 USE sams;
 
+CREATE TABLE IF NOT EXISTS global_rules (
+    id TINYINT UNSIGNED PRIMARY KEY,
+    quota_proximity TINYINT UNSIGNED NOT NULL,
+    quota_past_pupils TINYINT UNSIGNED NOT NULL,
+    quota_siblings TINYINT UNSIGNED NOT NULL,
+    quota_staff TINYINT UNSIGNED NOT NULL,
+    quota_transferred TINYINT UNSIGNED NOT NULL,
+    quota_abroad_returnee TINYINT UNSIGNED NOT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    CHECK (id = 1),
+    CHECK (
+        quota_proximity <= 100 AND quota_past_pupils <= 100
+        AND quota_siblings <= 100 AND quota_staff <= 100
+        AND quota_transferred <= 100 AND quota_abroad_returnee <= 100
+    ),
+    CHECK (
+        quota_proximity + quota_past_pupils + quota_siblings
+        + quota_staff + quota_transferred + quota_abroad_returnee = 100
+    )
+);
+
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens

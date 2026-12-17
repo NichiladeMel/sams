@@ -6,6 +6,13 @@ USE sams;
 -- only inserts everything else, in FK-safe order.
 -- ============================================================
 
+-- ---------- global_rules ----------
+INSERT INTO global_rules (
+    id, quota_proximity, quota_past_pupils, quota_siblings,
+    quota_staff, quota_transferred, quota_abroad_returnee
+) VALUES (1, 50, 25, 15, 5, 4, 1)
+ON DUPLICATE KEY UPDATE id = 1;
+
 -- ---------- applicant ----------
 INSERT INTO applicant (id, nic, full_name, phone, address, email, is_active, password_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
 (1, '199012345678', 'Kasun Perera',        '0771234567', 'No. 12, Galle Road, Colombo 03',      'kasun.perera@example.com',   TRUE, '$2b$12$abcdefghijklmnopqrstuv0001', FALSE, '2025-08-01 09:00:00', '2025-08-01 09:00:00', NULL),
