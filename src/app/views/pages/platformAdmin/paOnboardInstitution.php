@@ -5,72 +5,73 @@
         </div>
 
         <div class="panel">
-          <div id="paOnboardAlert" style="display:none;"></div>
+          <div role="status">
+            <div id="paOnboardAlert" style="display:none;"></div>
+          </div>
 
-          <!-- Success view (hidden until the form submits successfully) -->
-          <div id="paOnboardSuccess" style="display:none;">
-            <div class="form-alert success" id="paSuccessMessage"></div>
-            <div class="temp-password-box" id="paGeneratedPasswordBox" style="display:none;">
-              Temporary password: <b id="paGeneratedPassword"></b>
-              <span class="temp-password-note">Copy this now — it will not be shown again. Share it with the institution admin securely.</span>
+          <form id="paOnboardForm" class="onboard-form">
+
+            <div class="form-group">
+              <label for="institution_name">Institution Name</label>
+              <input
+                type="text"
+                id="institution_name"
+                name="institution_name"
+                required
+              >
             </div>
-            <button type="button" id="paRegisterAnotherBtn" class="btn-primary" style="margin-top: 10px;">Register Another Institution</button>
-          </div>
 
-          <!-- Form view -->
-          <div id="paOnboardFormView">
-            <form id="paOnboardForm" class="onboard-form">
+            <div class="form-group">
+              <label for="admin_name">Institution Admin Name</label>
+              <input
+                type="text"
+                id="admin_name"
+                name="admin_name"
+                required
+              >
+            </div>
 
-              <div class="form-group">
-                <label for="institution_name">Institution Name</label>
-                <input
-                  type="text"
-                  id="institution_name"
-                  name="institution_name"
-                  required
-                >
+            <div class="form-group">
+              <label for="admin_nic">Institution Admin NIC / Passport No.</label>
+              <input
+                type="text"
+                id="admin_nic"
+                name="admin_nic"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="admin_email">Institution Admin Gmail</label>
+              <input
+                type="email"
+                id="admin_email"
+                name="admin_email"
+                placeholder="name@gmail.com"
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Temporary Password</label>
+              <div class="auto-generated-note">
+                Generated automatically when you submit this form — you don't need to type one in.
               </div>
+            </div>
 
-              <div class="form-group">
-                <label for="admin_name">Institution Admin Name</label>
-                <input
-                  type="text"
-                  id="admin_name"
-                  name="admin_name"
-                  required
-                >
-              </div>
-
-              <div class="form-group">
-                <label for="admin_nic">Institution Admin NIC / Passport No.</label>
-                <input
-                  type="text"
-                  id="admin_nic"
-                  name="admin_nic"
-                  required
-                >
-              </div>
-
-              <div class="form-group">
-                <label for="admin_email">Institution Admin Gmail</label>
-                <input
-                  type="email"
-                  id="admin_email"
-                  name="admin_email"
-                  placeholder="name@gmail.com"
-                  required
-                >
-              </div>
-
-              <div class="form-group">
-                <label>Temporary Password</label>
-                <div class="auto-generated-note">
-                  Generated automatically when you submit this form — you don't need to type one in.
-                </div>
-              </div>
-
-              <button type="submit" class="btn-primary">Onboard</button>
-            </form>
-          </div>
+            <button type="submit" class="btn-primary">Onboard</button>
+          </form>
         </div>
+
+        <dialog id="paOnboardConfirm" class="pa-confirm-dialog"
+                aria-labelledby="paOnboardConfirmTitle" aria-describedby="paOnboardConfirmDetails">
+          <h2 id="paOnboardConfirmTitle">Confirm onboarding</h2>
+          <p id="paOnboardConfirmDetails">
+            Create <strong id="paOnboardConfirmName"></strong> and its administrator account?
+          </p>
+          <form method="dialog" class="pa-confirm-actions">
+            <button type="submit" class="settings-btn-secondary" value="cancel" autofocus>Cancel</button>
+            <button type="submit" class="settings-btn-primary" value="create">Create institution</button>
+          </form>
+        </dialog>
       </div>
