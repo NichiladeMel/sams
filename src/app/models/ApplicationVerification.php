@@ -83,7 +83,10 @@ class ApplicationVerification
                ON dr.application_id = r.application_id AND dr.field_id = r.field_id
              LEFT JOIN document_response doc
                ON doc.application_id = r.application_id AND doc.field_id = r.field_id
-             LEFT JOIN session_verifies_field svf AND svf.field_id = r.field_id
+             LEFT JOIN session_verifies_field svf
+               ON svf.session_id = :session_id
+              AND svf.application_id = r.application_id
+              AND svf.field_id = r.field_id
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
