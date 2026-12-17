@@ -43,4 +43,11 @@ return [
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/signoff', 'SessionApiController', 'signoff'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/reschedule', 'SessionApiController', 'reschedule'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/writer', 'SessionApiController', 'writer'],
+    ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications', 'ApplicationVerificationApiController', 'queue'],
+    ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}', 'ApplicationVerificationApiController', 'workspace'],
+    ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/fields', 'ApplicationVerificationApiController', 'saveField'],
+    ['GET', '/api/board/boards/{boardId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'remarks'],
+    ['POST', '/api/board/boards/{boardId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'createRemark'],
+    ['PUT', '/api/board/boards/{boardId}/applications/{applicationId}/remarks/{remarkId}', 'ApplicationVerificationApiController', 'updateRemark'],
+    ['DELETE', '/api/board/boards/{boardId}/applications/{applicationId}/remarks/{remarkId}', 'ApplicationVerificationApiController', 'deleteRemark'],
 ];
