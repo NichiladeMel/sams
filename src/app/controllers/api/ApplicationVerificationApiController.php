@@ -37,7 +37,13 @@ class ApplicationVerificationApiController
             return;
         }
 
-        $data = ApplicationVerification::workspace(...$ids, (int) $user['sub']);
+        [$boardId, $sessionId, $applicationId] = $ids;
+        $data = ApplicationVerification::workspace(
+            $boardId,
+            $sessionId,
+            $applicationId,
+            (int) $user['sub']
+        );
         if ($data === null) {
             Response::json(404, false, null, 'Application is not assigned to this session.');
             return;
@@ -62,8 +68,11 @@ class ApplicationVerificationApiController
             return;
         }
 
+        [$boardId, $sessionId, $applicationId] = $ids;
         $saved = ApplicationVerification::saveField(
-            ...$ids,
+            $boardId,
+            $sessionId,
+            $applicationId,
             $fieldId,
             (int) $user['sub'],
             $verification,
@@ -103,7 +112,14 @@ class ApplicationVerificationApiController
             return;
         }
 
-        $id = ApplicationVerification::createRemark($boardId, $applicationId, (int) $user['sub'], ...$remark);
+        [$text, $visibility] = $remark;
+        $id = ApplicationVerification::createRemark(
+            $boardId,
+            $applicationId,
+            (int) $user['sub'],
+            $text,
+            $visibility
+        );
         Response::json($id ? 201 : 403, $id !== null, $id ? ['id' => $id] : null, $id ? 'Remark created.' : 'Remark cannot be created.');
     }
 
@@ -119,7 +135,15 @@ class ApplicationVerificationApiController
             return;
         }
 
-        $updated = ApplicationVerification::updateRemark($remarkId, $boardId, $applicationId, (int) $user['sub'], ...$remark);
+        [$text, $visibility] = $remark;
+        $updated = ApplicationVerification::updateRemark(
+            $remarkId,
+            $boardId,
+            $applicationId,
+            (int) $user['sub'],
+            $text,
+            $visibility
+        );
         Response::json($updated ? 200 : 404, $updated, null, $updated ? 'Remark updated.' : 'Remark not found.');
     }
 
