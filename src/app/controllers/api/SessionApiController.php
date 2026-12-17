@@ -164,10 +164,10 @@ class SessionApiController
 
     public function start(array $params): void
     {
-        Auth::requireApiRole(['board_member']);
+        $user = Auth::requireApiRole(['board_member']);
         $boardId = $this->id($params['boardId'] ?? null);
         $sessionId = $this->id($params['sessionId'] ?? null);
-        if ($boardId === null || $sessionId === null || !Session::start($sessionId, $boardId)) {
+        if ($boardId === null || $sessionId === null || !Session::start($sessionId, $boardId, (int)$user['sub'])) {
             Response::json(404, false, null, 'Session cannot be started.'); return;
         }
         Response::json(200, true, null, 'Session started.');
@@ -221,7 +221,8 @@ class SessionApiController
         $sessionId = $this->id($params['sessionId'] ?? null);
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
         $writerId = $this->id($body['writer_id'] ?? null);
-        if ($boardId === null || $sessionId === null || $writerId === null || !Session::assignWriter($sessionId, $boardId, $writerId)) {
+        $userId = (int)Auth::requireApiRole(['board_member'])['sub'];
+        if ($boardId === null || $sessionId === null || $writerId === null || !Session::assignWriter($sessionId, $boardId, $writerId, $userId)) {
             Response::json(422, false, null, 'Writer could not be assigned.'); return;
         }
         Response::json(200, true, null, 'Writer assigned.');

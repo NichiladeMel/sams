@@ -136,7 +136,7 @@ CREATE TABLE IF NOT EXISTS official_user (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
+    email VARCHAR(150) NOT NULL,
     phone VARCHAR(10),
     role_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -331,17 +331,20 @@ CREATE TABLE IF NOT EXISTS application_board_allocation (
 	id INT auto_increment primary key,
     evaluation_level_id INT NOT NULL,
     application_id INT NOT NULL,
+    created_by INT NULL,
     board_id INT NOT NULL,
     allocated_at DATETIME,
     FOREIGN KEY (board_id, evaluation_level_id) 
     	REFERENCES review_board_assignment(board_id, evaluation_level_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (created_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS comments (
 	id INT AUTO_INCREMENT PRIMARY key,
     board_id INT NOT NULL,
     application_id INT NOT NULL,
+    created_by INT NULL,
     comment TEXT,
     visibility VARCHAR(7), -- visible / hidden
     is_deleted BOOLEAN not null default false,
@@ -349,7 +352,8 @@ CREATE TABLE IF NOT EXISTS comments (
     updated_at DATETIME,
     deleted_at DATETIME,
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (created_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS form (
@@ -480,6 +484,17 @@ CREATE TABLE IF NOT EXISTS session_verifies_field (
     PRIMARY KEY (session_id, application_id, field_id),
     FOREIGN KEY (session_id) REFERENCES session(session_id),
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+);
+
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    session_id INT NOT NULL,
+    application_id INT NOT NULL,
+    signed_off_at DATETIME NOT NULL,
+    signed_off_by INT NOT NULL,
+    PRIMARY KEY (session_id, application_id),
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS institution_preference (
