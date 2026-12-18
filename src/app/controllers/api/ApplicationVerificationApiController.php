@@ -91,23 +91,23 @@ class ApplicationVerificationApiController
     public function remarks(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
 
-        if (!$boardId || !$applicationId) {
+        if (!$boardId || !$sessionId || !$applicationId) {
             Response::json(422, false, null, 'Invalid ID.');
             return;
         }
 
-        Response::json(200, true, ApplicationVerification::remarks($boardId, $applicationId, (int) $user['sub']), 'Remarks retrieved.');
+        Response::json(200, true, ApplicationVerification::remarks($boardId, $sessionId, $applicationId, (int) $user['sub']), 'Remarks retrieved.');
     }
 
     public function createRemark(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
         $remark = $this->remarkBody();
 
-        if (!$boardId || !$applicationId || $remark === null) {
+        if (!$boardId || !$sessionId || !$applicationId || $remark === null) {
             Response::json(422, false, null, 'Invalid ID or remark.');
             return;
         }
@@ -115,6 +115,7 @@ class ApplicationVerificationApiController
         [$text, $visibility] = $remark;
         $id = ApplicationVerification::createRemark(
             $boardId,
+            $sessionId,
             $applicationId,
             (int) $user['sub'],
             $text,
@@ -127,10 +128,10 @@ class ApplicationVerificationApiController
     {
         $user = Auth::requireApiRole(['board_member']);
         $remarkId = $this->id($params['remarkId'] ?? null);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
         $remark = $this->remarkBody();
 
-        if (!$remarkId || !$boardId || !$applicationId || $remark === null) {
+        if (!$remarkId || !$boardId || !$sessionId || !$applicationId || $remark === null) {
             Response::json(422, false, null, 'Invalid ID or remark.');
             return;
         }
@@ -139,6 +140,7 @@ class ApplicationVerificationApiController
         $updated = ApplicationVerification::updateRemark(
             $remarkId,
             $boardId,
+            $sessionId,
             $applicationId,
             (int) $user['sub'],
             $text,
@@ -151,9 +153,9 @@ class ApplicationVerificationApiController
     {
         $user = Auth::requireApiRole(['board_member']);
         $remarkId = $this->id($params['remarkId'] ?? null);
-        [$boardId, $applicationId] = $this->remarkIds($params);
-        $deleted = $remarkId && $boardId && $applicationId
-            && ApplicationVerification::deleteRemark($remarkId, $boardId, $applicationId, (int) $user['sub']);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
+        $deleted = $remarkId && $boardId && $sessionId && $applicationId
+            && ApplicationVerification::deleteRemark($remarkId, $boardId, $sessionId, $applicationId, (int) $user['sub']);
 
         Response::json($deleted ? 200 : 404, (bool) $deleted, null, $deleted ? 'Remark deleted.' : 'Remark not found.');
     }
@@ -175,7 +177,11 @@ class ApplicationVerificationApiController
 
     private function remarkIds(array $params): array
     {
-        return [$this->id($params['boardId'] ?? null), $this->id($params['applicationId'] ?? null)];
+        return [
+            $this->id($params['boardId'] ?? null),
+            $this->id($params['sessionId'] ?? null),
+            $this->id($params['applicationId'] ?? null),
+        ];
     }
 
     private function id(mixed $value): ?int

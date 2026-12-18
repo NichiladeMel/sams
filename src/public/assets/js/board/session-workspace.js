@@ -180,7 +180,7 @@
         saveRemark.addEventListener('click', async () => {
             if (!remarks.value.trim()) return;
             await api(
-                `/api/board/boards/${board.id}/applications/${applicationId}/remarks`,
+                `/api/board/boards/${board.id}/sessions/${sessionId}/applications/${applicationId}/remarks`,
                 {
                     method: 'POST',
                     body: JSON.stringify({

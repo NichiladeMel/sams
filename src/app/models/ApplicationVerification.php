@@ -9,13 +9,7 @@ class ApplicationVerification
     public static function queue(int $boardId, int $sessionId, int $memberId): ?array
     {
         $pdo = Database::connect();
-        $check = $pdo->prepare(
-            'SELECT 1
-             FROM review_board_members
-             WHERE board_id = ? AND board_member_id = ? AND removed_at IS NULL'
-        );
-        $check->execute([$boardId, $memberId]);
-        if (!$check->fetchColumn()) return null;
+        if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId)) return null;
         $stmt = $pdo->prepare(
             'SELECT DISTINCT a.application_id, ac.applicant_id,
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
@@ -130,17 +124,19 @@ class ApplicationVerification
         return $saved;
     }
 
-    public static function remarks(int $boardId, int $applicationId, int $memberId): array
+    public static function remarks(int $boardId, int $sessionId, int $applicationId, int $memberId): array
     {
         $pdo = Database::connect();
-        if (!self::boardMember($pdo, $boardId, $memberId)) return [];
+        if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId)
+            || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return [];
         return self::remarksFor($pdo, $boardId, $applicationId, $memberId);
     }
 
-    public static function createRemark(int $boardId, int $applicationId, int $memberId, string $text, string $visibility): ?int
+    public static function createRemark(int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): ?int
     {
         $pdo = Database::connect();
-        if (!self::boardMember($pdo, $boardId, $memberId) || !self::applicationOnBoard($pdo, $boardId, $applicationId)) return null;
+        if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true)
+            || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return null;
         $stmt = $pdo->prepare(
             'INSERT INTO comments
                 (board_id, application_id, created_by, comment, visibility, created_at, updated_at)
@@ -151,9 +147,11 @@ class ApplicationVerification
         return (int)$pdo->lastInsertId();
     }
 
-    public static function updateRemark(int $id, int $boardId, int $applicationId, int $memberId, string $text, string $visibility): bool
+    public static function updateRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): bool
     {
         $pdo = Database::connect();
+        if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true)
+            || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return false;
         $stmt = $pdo->prepare(
             'UPDATE comments
              SET comment = ?,
@@ -169,9 +167,11 @@ class ApplicationVerification
         return $stmt->rowCount() > 0;
     }
 
-    public static function deleteRemark(int $id, int $boardId, int $applicationId, int $memberId): bool
+    public static function deleteRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId): bool
     {
         $pdo = Database::connect();
+        if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true)
+            || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return false;
         $stmt = $pdo->prepare(
             'UPDATE comments
              SET is_deleted = TRUE,
@@ -202,32 +202,32 @@ class ApplicationVerification
     }
     private static function canRead(PDO $pdo, int $boardId, int $sessionId, int $applicationId, int $memberId): bool
     {
-        return self::boardMember($pdo, $boardId, $memberId)
+        return self::sessionAccess($pdo, $boardId, $sessionId, $memberId)
             && self::sessionApplication($pdo, $boardId, $sessionId, $applicationId);
     }
     private static function canWrite(PDO $pdo, int $boardId, int $sessionId, int $applicationId, int $memberId): bool
     {
-        if (!self::canRead($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
-        $state = $pdo->prepare(
-            'SELECT 1
-             FROM session
-             WHERE session_id = ?
-               AND board_id = ?
-               AND opened_at IS NOT NULL
-               AND ended_at IS NULL
-               AND signed_off_at IS NULL
-               AND is_deleted = FALSE'
-        );
-        $state->execute([$sessionId, $boardId]);
-        if (!$state->fetchColumn()) return false;
-        $s = $pdo->prepare(
-            'SELECT 1
-             FROM session_writers
-             WHERE session_id = ?
-               AND board_member_id = ?'
-        );
-        $s->execute([$sessionId, $memberId]);
-        return (bool) $s->fetchColumn();
+        return self::canRead($pdo, $boardId, $sessionId, $applicationId, $memberId)
+            && self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true);
+    }
+    private static function sessionAccess(PDO $pdo, int $boardId, int $sessionId, int $memberId, bool $writerOnly = false): bool
+    {
+        $sql = 'SELECT 1 FROM session s JOIN review_board_members rbm
+                    ON rbm.board_id = s.board_id AND rbm.board_member_id = :member_id
+                    AND rbm.removed_at IS NULL
+                WHERE s.session_id = :session_id AND s.board_id = :board_id
+                  AND s.opened_at IS NOT NULL AND s.ended_at IS NULL
+                  AND s.signed_off_at IS NULL AND s.is_deleted = FALSE';
+        if ($writerOnly) {
+            $sql .= ' AND EXISTS (SELECT 1 FROM session_writers sw
+                                  WHERE sw.session_id = s.session_id
+                                    AND sw.board_member_id = :writer_id)';
+        }
+        $statement = $pdo->prepare($sql);
+        $params = ['member_id' => $memberId, 'session_id' => $sessionId, 'board_id' => $boardId];
+        if ($writerOnly) $params['writer_id'] = $memberId;
+        $statement->execute($params);
+        return (bool) $statement->fetchColumn();
     }
     private static function boardMember(PDO $pdo, int $boardId, int $memberId): bool
     {
