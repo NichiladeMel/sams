@@ -35,12 +35,24 @@
             application: application.application_id,
         });
 
-        return '<li class="review-card"><a href="?' +
-            query.toString().replaceAll('&', '&amp;') + '">' +
-            '<div><h3>' + application.applicant_name + '</h3>' +
-            '<p>' + applicationCode(application.application_id) + '</p></div>' +
-            '<div class="review-tags"><span>' + application.response_count +
-            ' fields</span></div></a></li>';
+        const item = document.createElement('li');
+        item.className = 'review-card';
+        const link = document.createElement('a');
+        link.href = '?' + query.toString();
+        const details = document.createElement('div');
+        const name = document.createElement('h3');
+        name.textContent = application.applicant_name;
+        const code = document.createElement('p');
+        code.textContent = applicationCode(application.application_id);
+        details.append(name, code);
+        const tags = document.createElement('div');
+        tags.className = 'review-tags';
+        const responseCount = document.createElement('span');
+        responseCount.textContent = application.response_count + ' fields';
+        tags.append(responseCount);
+        link.append(details, tags);
+        item.append(link);
+        return item;
     }
 
     function renderQueue() {
@@ -54,9 +66,16 @@
             );
             total += rows.length;
             laneElement.querySelector('h2 span').textContent = rows.length;
-            laneElement.querySelector('ul').innerHTML = rows.length
-                ? rows.map(applicationCard).join('')
-                : '<li class="review-empty">No matching applications</li>';
+            const list = laneElement.querySelector('ul');
+            list.replaceChildren();
+            if (rows.length) {
+                rows.forEach(application => list.append(applicationCard(application)));
+            } else {
+                const empty = document.createElement('li');
+                empty.className = 'review-empty';
+                empty.textContent = 'No matching applications';
+                list.append(empty);
+            }
         });
 
         document.getElementById('review-results').textContent =
@@ -87,16 +106,34 @@
         document.title = application.applicant_name + ' | Application Reviewer';
         document.getElementById('review-session-name').textContent = session;
 
-        document.querySelector('.reviewer-form').innerHTML =
-            '<h1 id="reviewer-applicant">' + application.applicant_name + '</h1>' +
-            '<p>' + applicationCode(applicationId) + '</p>' +
-            '<section><h2>Application fields</h2><dl>' +
-            workspace.fields.map(field =>
-                '<div><dt>' + field.label + '</dt><dd>' +
-                String(field.value ?? field.file_path ?? 'Not supplied') +
-                '</dd><button type="button" data-field="' + field.field_id +
-                '">Verify field</button></div>'
-            ).join('') + '</dl></section>';
+        const form = document.querySelector('.reviewer-form');
+        form.replaceChildren();
+        const heading = document.createElement('h1');
+        heading.id = 'reviewer-applicant';
+        heading.textContent = application.applicant_name;
+        const code = document.createElement('p');
+        code.textContent = applicationCode(applicationId);
+        const section = document.createElement('section');
+        const sectionHeading = document.createElement('h2');
+        sectionHeading.textContent = 'Application fields';
+        const fields = document.createElement('dl');
+
+        workspace.fields.forEach(field => {
+            const row = document.createElement('div');
+            const label = document.createElement('dt');
+            label.textContent = field.label;
+            const value = document.createElement('dd');
+            value.textContent = String(field.value ?? field.file_path ?? 'Not supplied');
+            const verify = document.createElement('button');
+            verify.type = 'button';
+            verify.dataset.field = field.field_id;
+            verify.textContent = 'Verify field';
+            row.append(label, value, verify);
+            fields.append(row);
+        });
+
+        section.append(sectionHeading, fields);
+        form.append(heading, code, section);
 
         document.querySelectorAll('[data-field]').forEach(button => {
             button.addEventListener('click', async () => {
