@@ -128,9 +128,12 @@ class Session
         string $title,
         string $scheduledFor,
         int $evaluationLevelId,
-        ?int $writerId = null
+        ?int $writerId = null,
+        int $updatedBy = 0
     ): bool {
         $pdo = Database::connect();
+
+        if (!self::isPresident($pdo, $boardId, $updatedBy)) return false;
 
         $pdo->beginTransaction();
 
@@ -175,6 +178,8 @@ class Session
         int $deletedBy
     ): bool {
         $pdo = Database::connect();
+
+        if (!self::isPresident($pdo, $boardId, $deletedBy)) return false;
 
         $stmt = $pdo->prepare(
             'UPDATE session
@@ -257,9 +262,15 @@ class Session
         return (bool) $stmt->fetchColumn();
     }
 
-    public static function reschedule(int $sessionId, int $boardId, string $scheduledFor): bool
+    public static function reschedule(
+        int $sessionId,
+        int $boardId,
+        string $scheduledFor,
+        int $rescheduledBy
+    ): bool
     {
         $pdo = Database::connect();
+        if (!self::isPresident($pdo, $boardId, $rescheduledBy)) return false;
         $stmt = $pdo->prepare('UPDATE session SET scheduled_for = :scheduled_for WHERE session_id = :session_id AND board_id = :board_id AND is_deleted = FALSE AND opened_at IS NULL AND ended_at IS NULL');
         $stmt->execute(['scheduled_for' => $scheduledFor, 'session_id' => $sessionId, 'board_id' => $boardId]);
         return $stmt->rowCount() > 0;
