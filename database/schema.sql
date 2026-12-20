@@ -22,6 +22,19 @@ CREATE TABLE IF NOT EXISTS global_rules (
     )
 );
 
+CREATE TABLE IF NOT EXISTS admission_cycle (
+    admission_cycle SMALLINT UNSIGNED PRIMARY KEY,
+    eligibility_cutoff_date DATE DEFAULT NULL,
+    applications_close_date DATE DEFAULT NULL,
+    interview_cutoff_date DATE DEFAULT NULL,
+    provisional_list_date DATE DEFAULT NULL,
+    appeals_close_date DATE DEFAULT NULL,
+    appeal_review_open_date DATE DEFAULT NULL,
+    appeal_review_close_date DATE DEFAULT NULL,
+    final_list_date DATE DEFAULT NULL,
+    ended_at DATETIME DEFAULT NULL
+);
+
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
