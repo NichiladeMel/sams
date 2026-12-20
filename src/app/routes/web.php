@@ -29,6 +29,7 @@ return [
     ['GET', '/platform/global-rules', 'PlatformAdminController', 'globalRules'],
     ['GET', '/platform/deduplication', 'PlatformAdminController', 'deduplication'],
     ['GET', '/platform/config-application', 'PlatformAdminController', 'configApplication'],
+    ['GET', '/platform/settings', 'PlatformAdminController', 'settings'],
     ['GET', '/platform/help', 'PlatformAdminController', 'help'],
     ['GET', '/platform/audit-log', 'PlatformAdminController', 'auditLog'],
     ['GET', '/board/dashboard', 'BoardController', 'dashboard'],

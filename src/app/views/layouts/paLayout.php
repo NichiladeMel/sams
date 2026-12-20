@@ -17,7 +17,6 @@
       <?= $content ?>
     </div>
   </div>
-  <?php require __DIR__ . '/../partials/platformAdmin/paSettingsModal.php'; ?>
   <script src="/assets/js/platformAdmin/paScripts.js" defer></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/PaAdmissionCycle.php';
+
 class PaGlobalRules
 {
     private const FIELDS = [
@@ -48,29 +50,22 @@ class PaGlobalRules
             return;
         }
 
-        try {
-            $update = $pdo->prepare(
-                'UPDATE global_rules
-                 SET quota_proximity = :quota_proximity,
-                     quota_past_pupils = :quota_past_pupils,
-                     quota_siblings = :quota_siblings,
-                     quota_staff = :quota_staff,
-                     quota_transferred = :quota_transferred,
-                     quota_abroad_returnee = :quota_abroad_returnee
-                 WHERE id = 1'
-            );
-            $update->execute($values);
-
-            if ($update->rowCount() === 0 && !$pdo->query('SELECT id FROM global_rules WHERE id = 1')->fetchColumn()) {
-                Response::json(500, false, null, 'The default global rules are missing from the database.');
-                return;
+        PaAdmissionCycle::change($pdo, $input, function (array $cycle, string $today) use ($pdo, $values): array {
+            if (PaAdmissionCycle::quotaLocked($cycle, $today)) {
+                throw new DomainException('Quotas are locked because the eligibility cut-off has passed.', 409);
             }
-        } catch (PDOException $error) {
-            error_log('SAMS global rules save failed: ' . $error->getMessage());
-            Response::json(500, false, null, 'Could not save global rules.');
-            return;
-        }
 
-        Response::json(200, true, $values, 'Global rules saved.');
+            $assignments = [];
+            foreach (self::FIELDS as $field) {
+                $assignments[] = "$field = :$field";
+            }
+            $update = $pdo->prepare('UPDATE global_rules SET ' . implode(', ', $assignments) . ' WHERE id = 1');
+            $update->execute($values);
+            if ($update->rowCount() === 0 && !$pdo->query('SELECT id FROM global_rules WHERE id = 1')->fetchColumn()) {
+                throw new DomainException('The default global rules are missing from the database.', 500);
+            }
+
+            return $values;
+        }, 'Global rules saved.');
     }
 }

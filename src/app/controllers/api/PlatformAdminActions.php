@@ -69,6 +69,7 @@ $methods = [
     'onboard_institution' => 'POST', 'manage_search' => 'POST',
     'manage_update' => 'POST', 'manage_delete' => 'POST',
     'global_rules_save' => 'POST', 'run_deduplication' => 'POST',
+    'admission_dates_save' => 'POST', 'admission_cycle_rollover' => 'POST',
 ];
 if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]) {
     Response::json(405, false, null, 'Method not allowed.');
@@ -89,7 +90,8 @@ switch ($action) {
         if ($action === 'whoami') {
             Response::json(200, true, $adminInfo, 'OK');
         } else {
-            paHandleDashboard($pdo, $adminInfo);
+            require_once __DIR__ . '/../../models/platformAdmin/PaDashboard.php';
+            PaDashboard::get($pdo, $adminInfo, $_GET);
         }
         break;
 
@@ -119,6 +121,16 @@ switch ($action) {
     // --------------------------------------------------------
     // Global Rules
     // --------------------------------------------------------
+    case 'admission_dates_save':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionCycle.php';
+        PaAdmissionCycle::saveDates($pdo, $_POST);
+        break;
+
+    case 'admission_cycle_rollover':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionCycle.php';
+        PaAdmissionCycle::rollOver($pdo, $_POST);
+        break;
+
     case 'global_rules_get':
         require_once __DIR__ . '/../../models/platformAdmin/PaGlobalRules.php';
         PaGlobalRules::get($pdo);
@@ -133,82 +145,10 @@ switch ($action) {
     // Deduplication
     // --------------------------------------------------------
     case 'run_deduplication':
-        paHandleRunDeduplication();
+        Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');
         break;
 
     default:
         Response::json(404, false, null, 'Unknown action.');
         break;
-}
-
-//
-//     ACTION HANDLERS
-//
-
-function paHandleDashboard(PDO $pdo, array $adminInfo): void
-{
-    $countAppStmt = $pdo->prepare(
-        'SELECT COUNT(DISTINCT c.id) AS total
-         FROM child c
-         INNER JOIN application a ON a.child_id = c.id
-         WHERE c.is_deleted = 0 AND a.is_deleted = 0'
-    );
-    $countAppStmt->execute();
-    $totalApplicants = (int) $countAppStmt->fetch()['total'];
-
-    $countInstStmt = $pdo->prepare('SELECT COUNT(*) AS total FROM institution WHERE is_deleted = 0');
-    $countInstStmt->execute();
-    $totalInstitutions = (int) $countInstStmt->fetch()['total'];
-
-    $isAllView = isset($_GET['view']) && $_GET['view'] === 'all';
-    $searchQuery = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-
-    $where = 'WHERE i.is_deleted = 0';
-    $params = [];
-    if ($isAllView && $searchQuery !== '') {
-        $where .= ' AND (i.name LIKE :name OR i.address LIKE :address OR i.phone LIKE :phone)';
-        $searchTerm = "%{$searchQuery}%";
-        $params = ['name' => $searchTerm, 'address' => $searchTerm, 'phone' => $searchTerm];
-    }
-
-    $perPage = $isAllView ? 20 : 5;
-    $totalPages = 1;
-    if ($isAllView) {
-        $count = $pdo->prepare("SELECT COUNT(*) FROM institution i {$where}");
-        $count->execute($params);
-        $totalPages = max(1, (int) ceil((int) $count->fetchColumn() / $perPage));
-    }
-    $page = min($totalPages, max(1, (int) ($_GET['page'] ?? 1)));
-    $offset = ($page - 1) * $perPage;
-
-    $stmt = $pdo->prepare("
-        SELECT i.institution_id, i.name, i.address, i.phone, i.total_seats,
-               COUNT(DISTINCT CASE WHEN a.is_deleted = 0 THEN ip.application_id END) AS applicants_count
-        FROM institution i
-        LEFT JOIN institution_preference ip ON i.institution_id = ip.institution_id
-        LEFT JOIN application a ON a.application_id = ip.application_id
-        {$where}
-        GROUP BY i.institution_id, i.name, i.address, i.phone, i.total_seats
-        ORDER BY applicants_count DESC, i.name ASC, i.institution_id ASC
-        LIMIT {$perPage} OFFSET {$offset}
-    ");
-    $stmt->execute($params);
-    $institutions = $stmt->fetchAll();
-
-    Response::json(200, true, [
-        'admin' => $adminInfo,
-        'total_applicants' => $totalApplicants,
-        'total_institutions' => $totalInstitutions,
-        'is_all_view' => $isAllView,
-        'search_query' => $searchQuery,
-        'page' => $page,
-        'total_pages' => $totalPages,
-        'institutions' => $institutions,
-    ], 'Dashboard data retrieved.');
-}
-
-function paHandleRunDeduplication(): void
-{
-    // No deduplication routine exists yet. Do not claim that work was queued.
-    Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');
 }

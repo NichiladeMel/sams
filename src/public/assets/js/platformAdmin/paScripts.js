@@ -1,7 +1,10 @@
 const PA_CONTROLLER_URL = '/api/platform/admin';
 
+// Page startup
 document.addEventListener('DOMContentLoaded', () => {
-    paLoadTopbar();
+    paLoadAdminIdentity();
+    paInitMobileNav();
+    document.addEventListener('click', paSignOut);
 
     const page = document.body.dataset.paPage;
 
@@ -21,13 +24,25 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'config-application':
             paInitConfigApplication();
             break;
+        case 'settings':
+            paInitSettings();
+            break;
     }
 });
 
-// ============================================================
-// SHARED HELPERS
-// ============================================================
+// Shared requests and UI helpers
 
+function paElement(id) {
+    return document.getElementById(id);
+}
+
+function paSetDisabled(elements, disabled) {
+    for (const element of elements) {
+        element.disabled = disabled;
+    }
+}
+
+// Escape database values before inserting them into HTML.
 function paEscapeHtml(value) {
     return String(value ?? '')
         .replaceAll('&', '&amp;')
@@ -46,15 +61,22 @@ async function paGet(action, params = {}) {
 }
 
 async function paPost(action, formData) {
-    formData = formData || new FormData();
     formData.set('action', action);
 
-    const response = await fetch(PA_CONTROLLER_URL, {
-        method: 'POST',
-        credentials: 'include',
-        body: formData,
-    });
-    return paReadResponse(response);
+    try {
+        const response = await fetch(PA_CONTROLLER_URL, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData,
+        });
+        const result = await paReadResponse(response);
+        if (!result || typeof result !== 'object') {
+            throw new Error('Invalid server response');
+        }
+        return result;
+    } catch (error) {
+        return { success: false, message: 'Could not reach the server. Please try again.' };
+    }
 }
 
 function paReadResponse(response) {
@@ -64,50 +86,93 @@ function paReadResponse(response) {
     return response.json();
 }
 
-// Fills the sidebar footer + topbar user menu that every page shares.
-async function paLoadTopbar() {
-    try {
-        const result = await paGet('whoami');
-        if (!result.success) {
-            return;
-        }
-        paRenderAdminIdentity(result.data);
-    } catch (error) {
-        console.error('Unable to load platform admin identity:', error);
-    }
-}
-
-function paRenderAdminIdentity(admin) {
-    document.querySelectorAll('.js-admin-name').forEach((el) => {
-        el.textContent = admin.name;
-    });
-    document.querySelectorAll('.js-admin-role').forEach((el) => {
-        el.textContent = admin.role_label;
-    });
-    document.querySelectorAll('.js-admin-avatar').forEach((el) => {
-        el.textContent = admin.avatar_initials;
-    });
-}
-
 function paShowAlert(container, type, message) {
     if (!container) return;
-    container.innerHTML = '';
     const box = document.createElement('div');
     box.className = `form-alert ${type}`;
     box.textContent = message;
-    container.appendChild(box);
+    container.replaceChildren(box);
     container.style.display = 'block';
 }
 
 function paClearAlert(container) {
     if (!container) return;
-    container.innerHTML = '';
+    container.replaceChildren();
     container.style.display = 'none';
 }
 
-// ============================================================
-// DASHBOARD
-// ============================================================
+// Sidebar and sign-out
+
+async function paLoadAdminIdentity() {
+    try {
+        const result = await paGet('whoami');
+        if (!result.success) return;
+
+        const admin = result.data;
+        paSetText('.js-admin-name', admin.name);
+        paSetText('.js-admin-role', admin.role_label);
+        paSetText('.js-admin-avatar', admin.avatar_initials);
+    } catch (error) {
+        console.error('Unable to load platform admin identity:', error);
+    }
+}
+
+function paSetText(selector, value) {
+    for (const element of document.querySelectorAll(selector)) {
+        element.textContent = value;
+    }
+}
+
+function paInitMobileNav() {
+    const toggleBtn = paElement('sidebarToggle');
+    const sidebar = document.querySelector('.sidebar');
+
+    if (!toggleBtn || !sidebar) return;
+
+    toggleBtn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        sidebar.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (event) => {
+        if (
+            sidebar.classList.contains('open') &&
+            !sidebar.contains(event.target) &&
+            !toggleBtn.contains(event.target)
+        ) {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            sidebar.classList.remove('open');
+        }
+    });
+
+    for (const link of sidebar.querySelectorAll('a')) {
+        link.addEventListener('click', () => sidebar.classList.remove('open'));
+    }
+}
+
+async function paSignOut(event) {
+    const link = event.target.closest('[data-sign-out]');
+    if (!link) return;
+    event.preventDefault();
+    try {
+        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        const result = await response.json();
+        if (response.ok && result.success) {
+            window.location.replace('/login');
+            return;
+        }
+        window.alert(result.message || 'Could not sign out. Please try again.');
+    } catch (error) {
+        window.alert('Could not sign out. Please try again.');
+    }
+}
+
+// Dashboard
 
 function paInitDashboard() {
     const params = new URLSearchParams(window.location.search);
@@ -117,22 +182,25 @@ function paInitDashboard() {
 
     paLoadDashboard(isAllView, query, page);
 
-    const searchForm = document.getElementById('paSearchForm');
-    if (searchForm) {
-        searchForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const q = document.getElementById('paSearchInput').value.trim();
-            const url = new URL(window.location.href);
-            url.searchParams.set('view', 'all');
-            if (q) {
-                url.searchParams.set('q', q);
-            } else {
-                url.searchParams.delete('q');
-            }
-            url.searchParams.delete('page');
-            window.location.href = url.toString();
-        });
-    }
+    const rollover = paElement('paCycleRollover');
+    if (!rollover) return;
+
+    rollover.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = rollover.querySelector('button');
+        if (button.disabled || !window.confirm(button.textContent.trim() + ' with the same quotas?')) return;
+
+        const alertBox = paElement('paCycleRolloverAlert');
+        paClearAlert(alertBox);
+        button.disabled = true;
+        const result = await paPost('admission_cycle_rollover', new FormData(rollover));
+        if (result.success) {
+            window.location.assign('/platform/dashboard');
+            return;
+        }
+        paShowAlert(alertBox, 'error', result.message);
+        button.disabled = false;
+    });
 }
 
 async function paLoadDashboard(isAllView, query, page) {
@@ -150,28 +218,15 @@ async function paLoadDashboard(isAllView, query, page) {
 
         const data = result.data;
 
-        document.getElementById('paTotalApplicants').textContent =
+        paElement('paTotalApplicants').textContent =
             Number(data.total_applicants).toLocaleString();
-        document.getElementById('paTotalInstitutions').textContent =
+        paElement('paTotalInstitutions').textContent =
             Number(data.total_institutions).toLocaleString();
 
-        const panelTitle = document.getElementById('paPanelTitle');
-        if (panelTitle) {
-            panelTitle.textContent = data.is_all_view ? 'All Institutions' : 'Institutions';
-        }
-
-        const searchWrap = document.getElementById('paSearchForm');
-        if (searchWrap) {
-            searchWrap.style.display = data.is_all_view ? 'flex' : 'none';
-        }
-        const searchInput = document.getElementById('paSearchInput');
-        if (searchInput) {
-            searchInput.value = data.search_query || '';
-        }
-        const clearLink = document.getElementById('paClearSearchLink');
-        if (clearLink) {
-            clearLink.style.display = data.search_query ? 'inline' : 'none';
-        }
+        paElement('paPanelTitle').textContent = data.is_all_view ? 'All Institutions' : 'Institutions';
+        paElement('paSearchForm').style.display = data.is_all_view ? 'flex' : 'none';
+        paElement('paSearchInput').value = data.search_query || '';
+        paElement('paClearSearchLink').style.display = data.search_query ? 'inline' : 'none';
 
         paRenderInstitutionsTable(data.institutions, data.is_all_view, data.search_query);
         paRenderDashboardFooter(data);
@@ -182,19 +237,14 @@ async function paLoadDashboard(isAllView, query, page) {
 }
 
 function paShowDashboardError(message) {
-    const tbody = document.getElementById('paInstitutionsBody');
+    const tbody = paElement('paInstitutionsBody');
     if (!tbody) return;
-    tbody.innerHTML = '';
-    const cell = document.createElement('td');
-    cell.colSpan = 5;
-    cell.textContent = message;
-    const row = document.createElement('tr');
-    row.appendChild(cell);
-    tbody.appendChild(row);
+    tbody.innerHTML = '<tr><td colspan="5"></td></tr>';
+    tbody.querySelector('td').textContent = message;
 }
 
 function paRenderInstitutionsTable(institutions, isAllView, searchQuery) {
-    const tbody = document.getElementById('paInstitutionsBody');
+    const tbody = paElement('paInstitutionsBody');
     if (!tbody) return;
     tbody.innerHTML = '';
 
@@ -210,23 +260,23 @@ function paRenderInstitutionsTable(institutions, isAllView, searchQuery) {
         return;
     }
 
-    institutions.forEach((inst) => {
+    for (const inst of institutions) {
         const row = document.createElement('tr');
         row.innerHTML = `
             <td><b>${paEscapeHtml(inst.name)}</b></td>
             <td>${paEscapeHtml(inst.address ?? '—')}</td>
             <td>${paEscapeHtml(inst.phone ?? '—')}</td>
-            <td>${paEscapeHtml(String(inst.total_seats ?? '0'))}</td>
+            <td>${paEscapeHtml(inst.total_seats ?? '0')}</td>
             <td style="text-align:right;font-weight:700;color:var(--blue);">
                 ${Number(inst.applicants_count).toLocaleString()}
             </td>
         `;
         tbody.appendChild(row);
-    });
+    }
 }
 
 function paRenderDashboardFooter(data) {
-    const footer = document.getElementById('paPanelFooter');
+    const footer = paElement('paPanelFooter');
     if (!footer) return;
     footer.innerHTML = '';
 
@@ -254,17 +304,15 @@ function paRenderDashboardFooter(data) {
     footer.innerHTML = html;
 }
 
-// ============================================================
-// ONBOARD INSTITUTION
-// ============================================================
+// Onboard Institution
 
 function paInitOnboardInstitution() {
-    const form = document.getElementById('paOnboardForm');
+    const form = paElement('paOnboardForm');
     if (!form) return;
 
-    const alertBox = document.getElementById('paOnboardAlert');
-    const confirmation = document.getElementById('paOnboardConfirm');
-    const institutionName = document.getElementById('paOnboardConfirmName');
+    const alertBox = paElement('paOnboardAlert');
+    const confirmation = paElement('paOnboardConfirm');
+    const institutionName = paElement('paOnboardConfirmName');
     const submitButton = form.querySelector('button[type="submit"]');
 
     form.addEventListener('submit', (event) => {
@@ -282,45 +330,37 @@ function paInitOnboardInstitution() {
 
         submitButton.disabled = true;
 
-        try {
-            const result = await paPost('onboard_institution', new FormData(form));
-            if (!result.success) {
-                paShowAlert(alertBox, 'error', result.message || 'Something went wrong.');
-                return;
-            }
+        const result = await paPost('onboard_institution', new FormData(form));
+        submitButton.disabled = false;
 
+        if (result.success) {
             form.reset();
             paShowAlert(alertBox, 'success', result.message);
-        } catch (error) {
-            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-        } finally {
-            submitButton.disabled = false;
+        } else {
+            paShowAlert(alertBox, 'error', result.message || 'Something went wrong.');
         }
     });
 }
 
-// ============================================================
-// MANAGE INSTITUTIONS
-// ============================================================
+// Manage Institutions
 
 function paInitManageInstitution() {
-    const searchForm = document.getElementById('paManageSearchForm');
+    const searchForm = paElement('paManageSearchForm');
     if (!searchForm) return;
 
-    const searchView = document.getElementById('paManageSearchView');
-    const editView = document.getElementById('paManageEditView');
-    const editForm = document.getElementById('paManageEditForm');
-    const alertBox = document.getElementById('paManageAlert');
-    const confirmation = document.getElementById('paManageConfirm');
-    const confirmTitle = document.getElementById('paManageConfirmTitle');
-    const confirmDetails = document.getElementById('paManageConfirmDetails');
-    const confirmButton = document.getElementById('paManageConfirmButton');
+    const searchView = paElement('paManageSearchView');
+    const editView = paElement('paManageEditView');
+    const editForm = paElement('paManageEditForm');
+    const alertBox = paElement('paManageAlert');
+    const confirmation = paElement('paManageConfirm');
+    const confirmTitle = paElement('paManageConfirmTitle');
+    const confirmDetails = paElement('paManageConfirmDetails');
+    const confirmButton = paElement('paManageConfirmButton');
     const searchButton = searchForm.querySelector('button[type="submit"]');
     const editButtons = editForm.querySelectorAll('button');
 
     let record;
-    let pendingAction;
-    let pendingData;
+    let pendingChange;
 
     function showRecord(data) {
         record = data;
@@ -352,34 +392,31 @@ function paInitManageInstitution() {
 
         paClearAlert(alertBox);
         searchButton.disabled = true;
-        try {
-            const result = await paPost('manage_search', new FormData(searchForm));
-            if (!result.success) {
-                paShowAlert(alertBox, 'error', result.message || 'No match found.');
-                return;
-            }
+        const result = await paPost('manage_search', new FormData(searchForm));
+        searchButton.disabled = false;
 
+        if (result.success && result.data) {
             showRecord(result.data);
             editForm.elements.inst_name.focus();
-        } catch (error) {
-            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-        } finally {
-            searchButton.disabled = false;
+        } else {
+            paShowAlert(alertBox, 'error', result.message || 'No match found.');
         }
     });
 
-    document.getElementById('paManageBack').addEventListener('click', () => {
+    paElement('paManageBack').addEventListener('click', () => {
         paClearAlert(alertBox);
         showSearch();
     });
 
     editForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        if (!record || pendingAction || confirmation.open) return;
+        if (!record || pendingChange || confirmation.open) return;
 
         const deleting = event.submitter?.value === 'delete';
-        pendingAction = deleting ? 'manage_delete' : 'manage_update';
-        pendingData = new FormData(editForm);
+        pendingChange = {
+            action: deleting ? 'manage_delete' : 'manage_update',
+            data: new FormData(editForm),
+        };
 
         confirmTitle.textContent = deleting ? 'Confirm deletion' : 'Confirm changes';
         confirmDetails.textContent = deleting
@@ -392,127 +429,156 @@ function paInitManageInstitution() {
     });
 
     confirmation.addEventListener('close', async () => {
-        try {
-            if (confirmation.returnValue !== 'confirm') return;
-
-            paClearAlert(alertBox);
-            editButtons.forEach((button) => { button.disabled = true; });
-            const result = await paPost(pendingAction, pendingData);
-            if (!result.success) {
-                paShowAlert(alertBox, 'error', result.message || 'Something went wrong.');
-                return;
-            }
-
-            if (pendingAction === 'manage_delete') {
-                showSearch();
-            } else {
-                showRecord(result.data.record);
-            }
-            paShowAlert(alertBox, 'success', result.message);
-
-            alertBox.scrollIntoView({ block: 'nearest' });
-        } catch (error) {
-            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-        } finally {
-            pendingAction = null;
-            pendingData = null;
-            editButtons.forEach((button) => { button.disabled = false; });
+        if (confirmation.returnValue !== 'confirm' || !pendingChange) {
+            pendingChange = null;
+            return;
         }
+
+        paClearAlert(alertBox);
+        paSetDisabled(editButtons, true);
+        const { action, data } = pendingChange;
+        const result = await paPost(action, data);
+        pendingChange = null;
+        paSetDisabled(editButtons, false);
+
+        const deleting = action === 'manage_delete';
+        if (!result.success || (!deleting && !result.data?.record)) {
+            paShowAlert(alertBox, 'error', result.message || 'Something went wrong.');
+            return;
+        }
+
+        if (deleting) {
+            showSearch();
+        } else {
+            showRecord(result.data.record);
+        }
+        paShowAlert(alertBox, 'success', result.message);
+        alertBox.scrollIntoView({ block: 'nearest' });
     });
 }
 
-// ============================================================
-// GLOBAL RULES
-// ============================================================
+// Admission schedule and quotas
 
-async function paInitGlobalRules() {
-    const form = document.getElementById('paGlobalRulesForm');
-    if (!form) return;
-
-    const inputs = Array.from(form.querySelectorAll('.quota-input'));
-    const totalVal = document.getElementById('paQuotaTotal');
-    const submitBtn = document.getElementById('paQuotaSubmit');
-    const alertBox = document.getElementById('paGlobalRulesAlert');
-
-    function updateTotal() {
-        const sum = inputs.reduce((total, input) => total + (input.valueAsNumber || 0), 0);
-        const valid = sum === 100 && inputs.every((input) => input.validity.valid);
-        totalVal.textContent = `${sum}%`;
-        totalVal.className = valid ? 'quota-total-value ok' : 'quota-total-value warn';
-        submitBtn.disabled = !valid;
+function paInitGlobalRules() {
+    const schedule = paElement('paAdmissionDatesForm');
+    if (schedule) {
+        paConfirmRuleChange(schedule, 'admission_dates_save', 'paAdmissionDatesAlert', 'Confirm admission dates');
     }
 
-    inputs.forEach((input) => { input.disabled = true; });
+    paInitQuotaForm();
+}
+
+function paConfirmRuleChange(form, action, alertId, title, afterSave) {
+    const button = form.querySelector('button[type="submit"]');
+    if (!button) return;
+
+    const dialog = paElement('paMinistryConfirm');
+    const approved = paElement('paMinistryApproved');
+    const alertBox = paElement(alertId);
+
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (button.disabled || dialog.open) return;
+
+        paClearAlert(alertBox);
+        if (!form.checkValidity()) {
+            paShowAlert(alertBox, 'error', 'Enter a valid date for each item. New dates cannot be in the past.');
+            return;
+        }
+
+        const formData = new FormData(form);
+        paElement('paMinistryConfirmTitle').textContent = title;
+        approved.checked = false;
+        dialog.returnValue = '';
+
+        dialog.addEventListener('close', async () => {
+            if (dialog.returnValue !== 'save' || !approved.checked) return;
+
+            formData.set('ministry_approved', 'yes');
+            const editableInputs = [...form.querySelectorAll('input:not([type="hidden"])')]
+                .filter((input) => !input.disabled && !input.readOnly);
+            paSetDisabled(editableInputs, true);
+            button.disabled = true;
+
+            const result = await paPost(action, formData);
+            paShowAlert(alertBox, result.success ? 'success' : 'error', result.message);
+
+            paSetDisabled(editableInputs, false);
+            button.disabled = false;
+            afterSave?.();
+        }, { once: true });
+
+        dialog.showModal();
+    });
+}
+
+async function paInitQuotaForm() {
+    const form = paElement('paGlobalRulesForm');
+    if (!form) return;
+
+    const inputs = form.querySelectorAll('.quota-input');
+    const totalValue = paElement('paQuotaTotal');
+    const locked = form.dataset.locked === 'yes';
+    const submitButton = paElement('paQuotaSubmit');
+    const alertBox = paElement('paGlobalRulesAlert');
+
+    function updateTotal() {
+        let sum = 0;
+        let valid = true;
+
+        for (const input of inputs) {
+            sum += input.valueAsNumber || 0;
+            if (!input.validity.valid) valid = false;
+        }
+        valid = valid && sum === 100;
+        totalValue.textContent = `${sum}%`;
+        totalValue.className = valid ? 'quota-total-value ok' : 'quota-total-value warn';
+        submitButton.disabled = locked || !valid;
+    }
+
     try {
         const result = await paGet('global_rules_get');
         if (!result.success) {
-            totalVal.textContent = 'Unavailable';
+            totalValue.textContent = 'Unavailable';
             paShowAlert(alertBox, 'error', result.message || 'Could not load global rules.');
             return;
         }
 
-        inputs.forEach((input) => {
+        for (const input of inputs) {
             input.value = result.data[input.name];
-            input.disabled = false;
+            input.disabled = locked;
             input.addEventListener('input', updateTotal);
-        });
+        }
         updateTotal();
     } catch (error) {
-        totalVal.textContent = 'Unavailable';
+        totalValue.textContent = 'Unavailable';
         paShowAlert(alertBox, 'error', 'Could not load global rules. Reload the page to try again.');
         return;
     }
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (submitBtn.disabled) return;
-
-        paClearAlert(alertBox);
-        submitBtn.disabled = true;
-
-        const formData = new FormData();
-        inputs.forEach((input) => {
-            formData.set(input.name, input.valueAsNumber);
-            input.disabled = true;
-        });
-
-        try {
-            const result = await paPost('global_rules_save', formData);
-
-            if (!result.success) {
-                paShowAlert(alertBox, 'error', result.message || 'Could not save global rules.');
-            } else {
-                paShowAlert(alertBox, 'success', result.message);
-            }
-        } catch (error) {
-            paShowAlert(alertBox, 'error', 'Could not reach the server. Please try again.');
-        } finally {
-            inputs.forEach((input) => { input.disabled = false; });
-            updateTotal();
-        }
-    });
+    paConfirmRuleChange(form, 'global_rules_save', 'paGlobalRulesAlert', 'Confirm quota changes', updateTotal);
 }
 
-// Application configuration is a browser draft until a publishing API exists.
+// Application draft stored in this browser
 function paInitConfigApplication() {
-    const form = document.getElementById('paConfigApplicationForm');
-    const alertBox = document.getElementById('paConfigAlert');
-    const clearButton = document.getElementById('paConfigClear');
+    const form = paElement('paConfigApplicationForm');
+    const alertBox = paElement('paConfigAlert');
+    const clearButton = paElement('paConfigClear');
     if (!form || !alertBox || !clearButton) return;
 
-    const key = 'sams-platform-application-draft';
-    const showMessage = (type, message) => {
+    const draftKey = 'sams-platform-application-draft';
+    function showMessage(type, message) {
         alertBox.className = `form-alert ${type}`;
         alertBox.textContent = message;
         alertBox.hidden = false;
-    };
+    }
 
     try {
-        const saved = JSON.parse(localStorage.getItem(key) || 'null');
+        const saved = JSON.parse(localStorage.getItem(draftKey) || 'null');
         if (saved && typeof saved === 'object') {
-            for (const [name, value] of Object.entries(saved)) {
+            for (const name of Object.keys(saved)) {
                 const field = form.elements.namedItem(name);
-                if (field && typeof value === 'string') field.value = value;
+                if (field && typeof saved[name] === 'string') field.value = saved[name];
             }
             showMessage('success', 'Local draft restored from this browser.');
         }
@@ -522,10 +588,10 @@ function paInitConfigApplication() {
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();
-        const openDate = form.elements.namedItem('applications_open_date').value;
-        const closeDate = form.elements.namedItem('applications_close_date').value;
-        const lowerDob = form.elements.namedItem('cutoff_dob_lower').value;
-        const upperDob = form.elements.namedItem('cutoff_dob_upper').value;
+        const openDate = form.elements.applications_open_date.value;
+        const closeDate = form.elements.applications_close_date.value;
+        const lowerDob = form.elements.cutoff_dob_lower.value;
+        const upperDob = form.elements.cutoff_dob_upper.value;
         if (openDate > closeDate) {
             showMessage('error', 'The closing date must be on or after the opening date.');
             return;
@@ -535,8 +601,8 @@ function paInitConfigApplication() {
             return;
         }
         try {
-            const draft = Object.fromEntries(new FormData(form).entries());
-            localStorage.setItem(key, JSON.stringify(draft));
+            const draft = Object.fromEntries(new FormData(form));
+            localStorage.setItem(draftKey, JSON.stringify(draft));
             showMessage('success', 'Draft saved in this browser only. It has not been published to SAMS.');
         } catch (error) {
             showMessage('error', 'Could not save the local draft in this browser.');
@@ -545,7 +611,7 @@ function paInitConfigApplication() {
 
     clearButton.addEventListener('click', () => {
         try {
-            localStorage.removeItem(key);
+            localStorage.removeItem(draftKey);
             form.reset();
             showMessage('success', 'Local draft cleared.');
         } catch (error) {
@@ -554,262 +620,145 @@ function paInitConfigApplication() {
     });
 }
 
-// Shared platform admin settings popup. The layout includes #settingsOverlay
-// on every platform page, and profile changes use the existing auth API.
-function initSettingsModal() {
-    const overlay = document.getElementById('settingsOverlay');
-    if (!overlay) return;
+// Settings
 
-    const openBtn = document.getElementById('settingsNavBtn');
-    const profileFooterBtn = document.getElementById('profileFooterBtn');
-    const closeBtn = document.getElementById('settingsModalClose');
-    const doneBtn = document.getElementById('settingsModalDone');
-
-    const editProfileBtn = document.getElementById('settingsEditProfile');
-    const cancelProfileBtn = document.getElementById('settingsCancelProfile');
-    const profileView = document.getElementById('settingsProfileView');
-    const profileForm = document.getElementById('settingsProfileForm');
-
-    const roleValue = document.getElementById('settingsRoleValue');
-    const nameValue = document.getElementById('settingsNameValue');
-    const emailValue = document.getElementById('settingsEmailValue');
-    const phoneValue = document.getElementById('settingsPhoneValue');
-
-    const nameInput = document.getElementById('settingsName');
-    const emailInput = document.getElementById('settingsEmail');
-    const phoneInput = document.getElementById('settingsPhone');
-    const saveProfileBtn = document.getElementById('settingsSaveProfile');
-    const profileMessage = document.getElementById('settingsProfileMessage');
-
-    const currentPasswordInput = document.getElementById('settingsCurrentPassword');
-    const newPasswordInput = document.getElementById('settingsNewPassword');
-    const confirmPasswordInput = document.getElementById('settingsConfirmPassword');
-    const changePasswordBtn = document.getElementById('settingsChangePassword');
-    const passwordMessage = document.getElementById('settingsPasswordMessage');
-
-    function showMessage(el, text, type) {
-        if (!el) return;
-        el.textContent = text;
-        el.className = 'settings-form-message' + (type ? ' ' + type : '');
-    }
-
-    function switchTab(name) {
-        overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.settingsTab === name);
-        });
-        overlay.querySelectorAll('.settings-tab-panel').forEach(panel => {
-            panel.classList.toggle('active', panel.dataset.settingsPanel === name);
-        });
-    }
-
-    overlay.querySelectorAll('.settings-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.settingsTab));
+async function paAuthPost(url, data) {
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(data),
     });
+    const result = await response.json();
+    return { success: response.ok && result.success, message: result.message };
+}
 
+function paInitSettings() {
+    if (!paElement('paSettings')) return;
+
+    const profileView = paElement('settingsProfileView');
+    const profileForm = paElement('settingsProfileForm');
+    const nameValue = paElement('settingsNameValue');
+    const emailValue = paElement('settingsEmailValue');
+    const phoneValue = paElement('settingsPhoneValue');
+    const nameInput = paElement('settingsName');
+    const emailInput = paElement('settingsEmail');
+    const phoneInput = paElement('settingsPhone');
+    const saveProfileButton = paElement('settingsSaveProfile');
+    const profileMessage = paElement('settingsProfileMessage');
+
+    const currentPasswordInput = paElement('settingsCurrentPassword');
+    const newPasswordInput = paElement('settingsNewPassword');
+    const confirmPasswordInput = paElement('settingsConfirmPassword');
+    const changePasswordButton = paElement('settingsChangePassword');
+    const passwordMessage = paElement('settingsPasswordMessage');
+
+    function showMessage(element, message, type = '') {
+        element.textContent = message;
+        element.className = type ? 'settings-form-message ' + type : 'settings-form-message';
+    }
+
+    function clearPasswords() {
+        currentPasswordInput.value = '';
+        newPasswordInput.value = '';
+        confirmPasswordInput.value = '';
+    }
+
+    // Profile
     function enterEditMode() {
-        if (nameInput) nameInput.value = nameValue.textContent === '—' ? '' : nameValue.textContent;
-        if (emailInput) emailInput.value = emailValue.textContent === '—' ? '' : emailValue.textContent;
-        if (phoneInput) phoneInput.value = phoneValue.textContent === '—' ? '' : phoneValue.textContent;
+        nameInput.value = nameValue.textContent === '-' ? '' : nameValue.textContent;
+        emailInput.value = emailValue.textContent === '-' ? '' : emailValue.textContent;
+        phoneInput.value = phoneValue.textContent === '-' ? '' : phoneValue.textContent;
         showMessage(profileMessage, '');
-        if (profileView) profileView.style.display = 'none';
-        if (profileForm) profileForm.style.display = '';
+        profileView.hidden = true;
+        profileForm.hidden = false;
+        nameInput.focus();
     }
 
     function exitEditMode() {
-        if (profileView) profileView.style.display = '';
-        if (profileForm) profileForm.style.display = 'none';
+        profileView.hidden = false;
+        profileForm.hidden = true;
     }
 
-    if (editProfileBtn) editProfileBtn.addEventListener('click', enterEditMode);
-    if (cancelProfileBtn) cancelProfileBtn.addEventListener('click', exitEditMode);
-
-    async function loadProfile() {
-        const roleEl = document.querySelector('.js-admin-role');
-        if (roleValue) roleValue.textContent = (roleEl && roleEl.textContent.trim()) || '—';
-
-        try {
-            const response = await fetch('/api/auth/me', { credentials: 'include' });
-            const result = await response.json();
-            if (result.success && result.data) {
-                if (nameValue) nameValue.textContent = result.data.name || '—';
-                if (emailValue) emailValue.textContent = result.data.email || '—';
-                if (phoneValue) phoneValue.textContent = result.data.phone || '—';
-            } else {
-                showMessage(profileMessage, result.message || 'Could not load your profile.', 'error');
-            }
-        } catch (e) {
-            showMessage(profileMessage, 'Could not load your profile.', 'error');
-        }
-    }
-
-    function open(e) {
-        if (e) e.preventDefault();
+    async function saveProfile(event) {
+        event.preventDefault();
         showMessage(profileMessage, '');
-        showMessage(passwordMessage, '');
-        if (currentPasswordInput) currentPasswordInput.value = '';
-        if (newPasswordInput) newPasswordInput.value = '';
-        if (confirmPasswordInput) confirmPasswordInput.value = '';
-        exitEditMode();
-        switchTab('profile');
-        loadProfile();
-        overlay.classList.add('show');
-    }
-
-    function close() {
-        overlay.classList.remove('show');
-    }
-
-    if (openBtn) openBtn.addEventListener('click', open);
-    if (profileFooterBtn) profileFooterBtn.addEventListener('click', open);
-    if (closeBtn) closeBtn.addEventListener('click', close);
-    if (doneBtn) doneBtn.addEventListener('click', close);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-
-    if (saveProfileBtn) {
-        saveProfileBtn.addEventListener('click', async () => {
-            showMessage(profileMessage, '');
-            const name = nameInput ? nameInput.value.trim() : '';
-            if (!name) {
-                showMessage(profileMessage, 'Name is required.', 'error');
-                return;
-            }
-            saveProfileBtn.disabled = true;
-            try {
-                const response = await fetch('/api/auth/update-profile', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({
-                        name,
-                        email: emailInput ? emailInput.value.trim() : '',
-                        phone: phoneInput ? phoneInput.value.trim() : '',
-                    }),
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) {
-                    showMessage(profileMessage, result.message || 'Could not save your profile.', 'error');
-                } else {
-                    if (nameValue) nameValue.textContent = name || '—';
-                    if (emailValue) emailValue.textContent = (emailInput && emailInput.value.trim()) || '—';
-                    if (phoneValue) phoneValue.textContent = (phoneInput && phoneInput.value.trim()) || '—';
-                    document.querySelectorAll('.footer-user .name').forEach(el => { el.textContent = name; });
-                    exitEditMode();
-                }
-            } catch (e) {
-                showMessage(profileMessage, 'Could not reach the server.', 'error');
-            }
-            saveProfileBtn.disabled = false;
-        });
-    }
-
-    if (changePasswordBtn) {
-        changePasswordBtn.addEventListener('click', async () => {
-            showMessage(passwordMessage, '');
-            const currentPassword = currentPasswordInput ? currentPasswordInput.value : '';
-            const newPassword = newPasswordInput ? newPasswordInput.value : '';
-            const confirmPassword = confirmPasswordInput ? confirmPasswordInput.value : '';
-
-            if (!currentPassword || !newPassword) {
-                showMessage(passwordMessage, 'Fill in both password fields.', 'error');
-                return;
-            }
-            if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-                showMessage(passwordMessage, 'New password needs 8+ characters with letters and numbers.', 'error');
-                return;
-            }
-            if (newPassword !== confirmPassword) {
-                showMessage(passwordMessage, 'New password and confirmation do not match.', 'error');
-                return;
-            }
-
-            changePasswordBtn.disabled = true;
-            try {
-                const response = await fetch('/api/auth/change-password', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
-                    body: JSON.stringify({ currentPassword, newPassword }),
-                });
-                const result = await response.json();
-                if (!response.ok || !result.success) {
-                    showMessage(passwordMessage, result.message || 'Could not change your password.', 'error');
-                } else {
-                    currentPasswordInput.value = '';
-                    newPasswordInput.value = '';
-                    confirmPasswordInput.value = '';
-                    showMessage(passwordMessage, 'Password changed.', 'success');
-                }
-            } catch (e) {
-                showMessage(passwordMessage, 'Could not reach the server.', 'error');
-            }
-            changePasswordBtn.disabled = false;
-        });
-    }
-
-    overlay.querySelectorAll('[data-settings-toggle]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const isOn = btn.classList.toggle('on');
-            btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
-        });
-    });
-}
-
-document.addEventListener('DOMContentLoaded', initSettingsModal);
-
-// Collapses the sidebar into a hamburger-triggered off-canvas menu below the
-// 768px breakpoint (see the "RESPONSIVE" block at the end of this page's
-// CSS). Same interaction pattern as the applicant frontend's mobile sidebar.
-document.addEventListener('DOMContentLoaded', initMobileNav);
-
-function initMobileNav() {
-    const toggleBtn = document.getElementById('sidebarToggle');
-    const sidebar = document.querySelector('.sidebar');
-
-    if (!toggleBtn || !sidebar) return;
-
-    toggleBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        sidebar.classList.toggle('open');
-    });
-
-    document.addEventListener('click', (event) => {
-        if (
-            sidebar.classList.contains('open') &&
-            !sidebar.contains(event.target) &&
-            !toggleBtn.contains(event.target)
-        ) {
-            sidebar.classList.remove('open');
-        }
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') {
-            sidebar.classList.remove('open');
-        }
-    });
-
-    sidebar.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => {
-            sidebar.classList.remove('open');
-        });
-    });
-}
-
-// Use the existing SAMS logout route for the shared sidebar action.
-document.addEventListener('click', async (event) => {
-    const link = event.target.closest('[data-sign-out]');
-    if (!link) return;
-    event.preventDefault();
-    try {
-        const response = await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-        const result = await response.json();
-        if (response.ok && result.success) {
-            window.location.replace('/login');
+        const name = nameInput.value.trim();
+        if (!name) {
+            showMessage(profileMessage, 'Name is required.', 'error');
             return;
         }
-        window.alert(result.message || 'Could not sign out. Please try again.');
-    } catch (error) {
-        window.alert('Could not sign out. Please try again.');
+
+        saveProfileButton.disabled = true;
+        try {
+            const result = await paAuthPost('/api/auth/update-profile', {
+                name,
+                email: emailInput.value.trim(),
+                phone: phoneInput.value.trim(),
+            });
+
+            if (!result.success) {
+                showMessage(profileMessage, result.message || 'Could not save your profile.', 'error');
+                return;
+            }
+
+            nameValue.textContent = name;
+            emailValue.textContent = emailInput.value.trim() || '-';
+            phoneValue.textContent = phoneInput.value.trim() || '-';
+            exitEditMode();
+            showMessage(profileMessage, 'Profile updated.', 'success');
+            paLoadAdminIdentity();
+        } catch (error) {
+            showMessage(profileMessage, 'Could not reach the server.', 'error');
+        } finally {
+            saveProfileButton.disabled = false;
+        }
     }
-});
+
+    // Change password
+    async function changePassword(event) {
+        event.preventDefault();
+        showMessage(passwordMessage, '');
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+
+        if (!currentPassword || !newPassword) {
+            showMessage(passwordMessage, 'Fill in both password fields.', 'error');
+            return;
+        }
+        if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+            showMessage(passwordMessage, 'New password needs 8+ characters with letters and numbers.', 'error');
+            return;
+        }
+        if (newPassword !== confirmPassword) {
+            showMessage(passwordMessage, 'New password and confirmation do not match.', 'error');
+            return;
+        }
+
+        changePasswordButton.disabled = true;
+        try {
+            const result = await paAuthPost('/api/auth/change-password', {
+                currentPassword,
+                newPassword,
+            });
+
+            if (!result.success) {
+                showMessage(passwordMessage, result.message || 'Could not change your password.', 'error');
+                return;
+            }
+
+            clearPasswords();
+            showMessage(passwordMessage, 'Password changed.', 'success');
+        } catch (error) {
+            showMessage(passwordMessage, 'Could not reach the server.', 'error');
+        } finally {
+            changePasswordButton.disabled = false;
+        }
+    }
+
+    paElement('settingsEditProfile').addEventListener('click', enterEditMode);
+    paElement('settingsCancelProfile').addEventListener('click', exitEditMode);
+    profileForm.addEventListener('submit', saveProfile);
+    paElement('settingsPasswordForm').addEventListener('submit', changePassword);
+}
