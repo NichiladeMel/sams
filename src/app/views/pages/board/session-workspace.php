@@ -34,7 +34,7 @@
       <aside class="reviewer-remarks" aria-labelledby="reviewer-remarks-heading">
         <h2 id="reviewer-remarks-heading">Review remarks</h2>
         <section id="reviewer-flag-reasons" aria-labelledby="reviewer-flag-reasons-heading" hidden>
-          <h3 id="reviewer-flag-reasons-heading">Reasons for flagged values</h3>
+          <h3 id="reviewer-flag-reasons-heading">Verification reasons</h3>
           <div id="reviewer-flag-reason-fields"></div>
         </section>
         <label for="reviewer-remarks">Additional remarks</label>

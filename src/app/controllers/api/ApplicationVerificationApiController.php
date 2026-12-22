@@ -60,10 +60,12 @@ class ApplicationVerificationApiController
         $verification = (string) ($body['verification'] ?? '');
         $visibility = (string) ($body['note_visibility'] ?? 'private');
         $fieldId = $this->id($body['field_id'] ?? null);
+        $note = trim((string) ($body['note'] ?? ''));
 
         if ($ids === null || $fieldId === null
-            || !in_array($verification, ['verified', 'flagged', 'pending'], true)
-            || !in_array($visibility, ['private', 'board'], true)) {
+            || !in_array($verification, ['pending', 'verified', 'rejected', 'fraud'], true)
+            || !in_array($visibility, ['private', 'board'], true)
+            || (in_array($verification, ['rejected', 'fraud'], true) && $note === '')) {
             Response::json(422, false, null, 'Field verification data is invalid.');
             return;
         }
@@ -76,7 +78,7 @@ class ApplicationVerificationApiController
             $fieldId,
             (int) $user['sub'],
             $verification,
-            isset($body['note']) ? (string) $body['note'] : null,
+            $note !== '' ? $note : null,
             $visibility
         );
 

@@ -141,10 +141,16 @@
                     String(item.field_id) === button.dataset.field
                 );
                 const verification = window.prompt(
-                    'Enter verified, flagged, or pending:',
+                    'Enter pending, verified, rejected, or fraud:',
                     field.verification || 'verified'
                 );
-                if (!['verified', 'flagged', 'pending'].includes(verification)) return;
+                if (!['pending', 'verified', 'rejected', 'fraud'].includes(verification)) return;
+
+                let note = field.note || '';
+                if (['rejected', 'fraud'].includes(verification)) {
+                    note = window.prompt('Enter the mandatory reason:', note);
+                    if (!note || !note.trim()) return;
+                }
 
                 await api(
                     `/api/board/boards/${board.id}/sessions/${sessionId}/applications/${applicationId}/fields`,
@@ -153,7 +159,7 @@
                         body: JSON.stringify({
                             field_id: Number(field.field_id),
                             verification,
-                            note: field.note || '',
+                            note,
                             note_visibility: 'private',
                         }),
                     }

@@ -93,6 +93,12 @@ class ApplicationVerification
     public static function saveField(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, string $verification, ?string $note, string $visibility): bool
     {
         $pdo = Database::connect();
+        $note = $note !== null ? trim($note) : null;
+        if (!in_array($verification, ['pending', 'verified', 'rejected', 'fraud'], true)
+            || !in_array($visibility, ['private', 'board'], true)
+            || (in_array($verification, ['rejected', 'fraud'], true) && $note === '')) {
+            return false;
+        }
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
         $check = $pdo->prepare(
             'SELECT 1
