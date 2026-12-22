@@ -92,12 +92,12 @@ class SessionApiController
             isset($body['writer_id']) ? (int) $body['writer_id'] : null
         );
 
-        if ($sessionId === null) {
-            Response::json(403, false, null, 'Only the board president may schedule with a valid board assignment.');
-            return;
-        }
-
-        Response::json(201, true, ['session_id' => $sessionId], 'Session created.');
+        Response::json(
+            201,
+            true,
+            ['session_id' => $sessionId],
+            'Session created.'
+        );
     }
 
     public function update(array $params): void
