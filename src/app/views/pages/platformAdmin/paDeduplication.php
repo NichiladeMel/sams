@@ -1,68 +1,49 @@
 <div class="content pa-activity">
   <div class="page-head">
     <h1>Cross-School Deduplication</h1>
-    <p>Review applicants with offers from more than one institution in the same admission round.</p>
+    <p>Keep each applicant’s highest preferred school and pass open seats to the next eligible applicants.</p>
   </div>
-
-  <p class="pa-preview-note" id="paDedupPreview">Sample results. Live deduplication is not connected.</p>
 
   <section class="panel" aria-labelledby="paDedupSummary">
     <div class="panel-header">
       <div>
-        <h2 class="panel-title" id="paDedupSummary">Latest run</h2>
-        <p class="pa-activity-meta">Grade 1 admissions · <time datetime="2026-12-12T10:15:00+05:30">12 Dec 2026 at 10:15</time> · Run by Ruwan Silva</p>
+        <h2 class="panel-title" id="paDedupSummary">Offer summary</h2>
+        <p class="pa-activity-meta" id="paDedupStatus" role="status">Loading offers…</p>
       </div>
-      <button type="button" class="btn-primary pa-preview-action" aria-describedby="paDedupPreview" disabled>Run deduplication</button>
+      <div class="search-form">
+        <select class="search-input" id="paDedupRound" aria-label="Admission round" disabled></select>
+        <button type="button" class="btn-primary" id="paRunDedup" disabled>Run deduplication</button>
+      </div>
     </div>
 
     <dl class="pa-run-metrics">
-      <div><dt>Applicants checked</dt><dd>128</dd></div>
-      <div><dt>Overlapping offers</dt><dd>18</dd></div>
-      <div><dt>Resolved</dt><dd>14</dd></div>
-      <div><dt>Need review</dt><dd>4</dd></div>
+      <div><dt>Resolved applicants</dt><dd id="paDedupResolved">—</dd></div>
+      <div><dt>Applicants with offers</dt><dd id="paDedupChecked">—</dd></div>
+      <div><dt>Multiple offers</dt><dd id="paDedupMultiple">—</dd></div>
+      <div><dt>In review</dt><dd id="paDedupReview">—</dd></div>
     </dl>
 
     <details class="pa-activity-details">
       <summary>How to read these results</summary>
-      <p>Resolved cases show the institution retained after checking the applicant’s ranked preferences. Cases that need review have no retained institution listed yet.</p>
+      <p>Each child counts once per round. The totals include offers awaiting confirmation. A resolved applicant has one confirmed offer and no outstanding review.</p>
+      <p>Run deduplication to confirm offers, including single offers. The lowest preference number wins. Released seats go to the next eligible applicant in the same school and category.</p>
     </details>
   </section>
 
-  <section class="panel" aria-labelledby="paDedupCases">
+  <section class="panel" aria-labelledby="paDedupReviewTitle">
     <div class="panel-header">
-      <h2 class="panel-title" id="paDedupCases">Sample cases</h2>
+      <h2 class="panel-title" id="paDedupReviewTitle">Offers in review</h2>
     </div>
-
-    <div class="pa-table-scroll" role="region" aria-labelledby="paDedupCases" tabindex="0">
-      <table class="data-table pa-dedup-table" aria-labelledby="paDedupCases">
+    <div class="pa-table-scroll" role="region" aria-labelledby="paDedupReviewTitle" tabindex="0">
+      <table class="data-table pa-dedup-table">
         <thead>
           <tr>
-            <th scope="col">Applicant reference</th>
-            <th scope="col">Institutions with offers</th>
-            <th scope="col">Retained institution</th>
-            <th scope="col">Status</th>
+            <th scope="col">Application ID</th>
+            <th scope="col">Schools</th>
+            <th scope="col">Reason for review</th>
           </tr>
         </thead>
-        <tbody>
-          <tr>
-            <td><strong>APP-0104</strong></td>
-            <td>Ananda College, Royal College</td>
-            <td>Ananda College</td>
-            <td><span class="pa-activity-tag pa-activity-tag-success">Resolved</span></td>
-          </tr>
-          <tr>
-            <td><strong>APP-0118</strong></td>
-            <td>Visakha Vidyalaya, Devi Balika Vidyalaya</td>
-            <td>Visakha Vidyalaya</td>
-            <td><span class="pa-activity-tag pa-activity-tag-success">Resolved</span></td>
-          </tr>
-          <tr>
-            <td><strong>APP-0126</strong></td>
-            <td>Dharmapala Vidyalaya, Nalanda College</td>
-            <td>Pending review</td>
-            <td><span class="pa-activity-tag pa-activity-tag-review">Needs review</span></td>
-          </tr>
-        </tbody>
+        <tbody id="paDedupReviews"></tbody>
       </table>
     </div>
   </section>

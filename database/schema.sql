@@ -334,15 +334,15 @@ CREATE TABLE IF NOT EXISTS session (
     deleted_at DATETIME NULL,
     deleted_by INT NULL,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP;
+        ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (scheduled_by) REFERENCES board_member(id),
     FOREIGN KEY (opened_by) REFERENCES board_member(id),
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
 
     INDEX idx_session_board_deleted
-        (board_id, is_deleted);
+        (board_id, is_deleted)
 );
 
 CREATE TABLE IF NOT EXISTS session_writers (
@@ -540,6 +540,24 @@ CREATE TABLE IF NOT EXISTS institution_preference (
     PRIMARY KEY (application_id, institution_id),
     FOREIGN KEY (application_id) REFERENCES application(application_id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+-- Lower preference offers removed during deduplication
+CREATE TABLE IF NOT EXISTS pa_removed_offers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    round_id INT NOT NULL,
+    application_id INT NOT NULL,
+    removed_school_id INT NOT NULL,
+    kept_school_id INT NOT NULL,
+    next_application_id INT, -- NULL if no one is waiting
+    admin_id INT NOT NULL,
+    removed_at DATETIME NOT NULL,
+    FOREIGN KEY (round_id) REFERENCES admission_round(admission_round_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (removed_school_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (kept_school_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (next_application_id) REFERENCES application(application_id),
+    FOREIGN KEY (admin_id) REFERENCES platform_admin(id)
 );
 
 CREATE TABLE IF NOT EXISTS enrollment (

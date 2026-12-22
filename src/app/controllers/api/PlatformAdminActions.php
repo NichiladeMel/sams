@@ -68,7 +68,7 @@ $methods = [
     'whoami' => 'GET', 'dashboard' => 'GET', 'global_rules_get' => 'GET',
     'onboard_institution' => 'POST', 'manage_search' => 'POST',
     'manage_update' => 'POST', 'manage_delete' => 'POST',
-    'global_rules_save' => 'POST', 'run_deduplication' => 'POST',
+    'global_rules_save' => 'POST', 'deduplication' => 'GET', 'run_deduplication' => 'POST',
     'admission_dates_save' => 'POST', 'admission_cycle_rollover' => 'POST',
 ];
 if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]) {
@@ -144,8 +144,31 @@ switch ($action) {
     // --------------------------------------------------------
     // Deduplication
     // --------------------------------------------------------
+    case 'deduplication':
     case 'run_deduplication':
-        Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');
+        require_once __DIR__ . '/../../models/platformAdmin/PaDeduplication.php';
+        try {
+            $token = hash_hmac('sha256', 'pa-deduplication:' . $_COOKIE['auth_token'], getenv('JWT_SECRET'));
+            $round = filter_var($_GET['round'] ?? $_POST['round'] ?? 0, FILTER_VALIDATE_INT);
+            if ($action === 'run_deduplication') {
+                if (!is_string($_POST['token'] ?? null) || !hash_equals($token, $_POST['token'])) {
+                    Response::json(403, false, null, 'Reload the page before running deduplication.');
+                    break;
+                }
+                if ($round < 1) {
+                    Response::json(422, false, null, 'Select an admission round.');
+                    break;
+                }
+                PaDeduplication::run($pdo, $round, (int) $payload['sub']);
+            }
+            $summary = PaDeduplication::summary($pdo, (int) $round);
+            Response::json(200, true, $summary + ['token' => $token], 'Offers loaded.');
+        } catch (DomainException $error) {
+            Response::json(409, false, null, $error->getMessage());
+        } catch (PDOException $error) {
+            error_log('SAMS deduplication failed: ' . $error->getMessage());
+            Response::json(500, false, null, 'Could not load the offer results. Reload the page to check the latest status.');
+        }
         break;
 
     default:

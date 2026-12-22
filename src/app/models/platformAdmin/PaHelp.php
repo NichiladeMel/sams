@@ -10,7 +10,7 @@ class PaHelp
             ['onboard-institution', 'Onboard Institution', 'creates an institution and its administrator.'],
             ['manage-institution', 'Manage Institutions', 'searches and updates existing institutions.'],
             ['global-rules', 'Global Rules', 'displays admission quota percentages.'],
-            ['deduplication', 'Deduplication', 'previews how potential duplicate applications could be reviewed.'],
+            ['deduplication', 'Deduplication', 'confirms the highest preferred offer for each child and passes open seats to the next applicants on the waiting list.'],
             ['config-application', 'Configure Application', 'lets you prepare a local application draft.'],
             ['audit-log', 'Audit Log', 'shows examples of platform admin activity.'],
             ['settings', 'Settings', 'lets you update your profile or change your password.'],

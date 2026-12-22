@@ -21,6 +21,9 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'global-rules':
             paInitGlobalRules();
             break;
+        case 'deduplication':
+            paInitDeduplication();
+            break;
         case 'config-application':
             paInitConfigApplication();
             break;
@@ -559,65 +562,76 @@ async function paInitQuotaForm() {
     paConfirmRuleChange(form, 'global_rules_save', 'paGlobalRulesAlert', 'Confirm quota changes', updateTotal);
 }
 
-// Application draft stored in this browser
-function paInitConfigApplication() {
-    const form = paElement('paConfigApplicationForm');
-    const alertBox = paElement('paConfigAlert');
-    const clearButton = paElement('paConfigClear');
-    if (!form || !alertBox || !clearButton) return;
+// Cross-school deduplication
+function paInitDeduplication() {
+    const round = paElement('paDedupRound');
+    const button = paElement('paRunDedup');
+    const status = paElement('paDedupStatus');
+    const reviews = paElement('paDedupReviews');
+    let token;
 
-    const draftKey = 'sams-platform-application-draft';
-    function showMessage(type, message) {
-        alertBox.className = `form-alert ${type}`;
-        alertBox.textContent = message;
-        alertBox.hidden = false;
+    function showReviews(records) {
+        for (const item of records) {
+            const row = reviews.insertRow();
+            row.insertCell().textContent = item.applications;
+            row.insertCell().textContent = item.schools;
+            row.insertCell().textContent = item.reason;
+        }
+        if (!records.length) {
+            const cell = reviews.insertRow().insertCell();
+            cell.colSpan = 3;
+            cell.textContent = 'No offers need review.';
+        }
     }
 
-    try {
-        const saved = JSON.parse(localStorage.getItem(draftKey) || 'null');
-        if (saved && typeof saved === 'object') {
-            for (const name of Object.keys(saved)) {
-                const field = form.elements.namedItem(name);
-                if (field && typeof saved[name] === 'string') field.value = saved[name];
+    async function load(run = false) {
+        button.disabled = true;
+        round.disabled = true;
+        status.textContent = run ? 'Updating offers…' : 'Loading offers…';
+        paSetText('.pa-run-metrics dd', '—');
+        reviews.replaceChildren();
+
+        try {
+            const form = new FormData();
+            form.set('round', round.value);
+            form.set('token', token);
+            const result = run
+                ? await paPost('run_deduplication', form)
+                : await paGet('deduplication', { round: round.value });
+            if (!result.success) {
+                status.textContent = result.message;
+                return;
             }
-            showMessage('success', 'Local draft restored from this browser.');
+
+            const data = result.data;
+            token = data.token;
+            round.replaceChildren();
+            for (const id of data.rounds) round.add(new Option('Admission round ' + id, id));
+            round.value = data.round;
+            button.disabled = !data.round;
+            status.textContent = run ? 'Deduplication complete.' : 'Current offers for this round.';
+            if (!data.round) status.textContent = 'No open admission rounds.';
+
+            paElement('paDedupResolved').textContent = data.resolved;
+            paElement('paDedupChecked').textContent = data.checked;
+            paElement('paDedupMultiple').textContent = data.multiple;
+            paElement('paDedupReview').textContent = data.reviews.length;
+
+            showReviews(data.reviews);
+        } catch (error) {
+            status.textContent = 'Could not load the results. Reload the page to check the latest status.';
+        } finally {
+            round.disabled = round.options.length === 0;
         }
-    } catch (error) {
-        showMessage('error', 'The saved draft could not be loaded.');
     }
 
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const openDate = form.elements.applications_open_date.value;
-        const closeDate = form.elements.applications_close_date.value;
-        const lowerDob = form.elements.cutoff_dob_lower.value;
-        const upperDob = form.elements.cutoff_dob_upper.value;
-        if (openDate > closeDate) {
-            showMessage('error', 'The closing date must be on or after the opening date.');
-            return;
-        }
-        if (lowerDob > upperDob) {
-            showMessage('error', 'The latest birth date must be on or after the earliest birth date.');
-            return;
-        }
-        try {
-            const draft = Object.fromEntries(new FormData(form));
-            localStorage.setItem(draftKey, JSON.stringify(draft));
-            showMessage('success', 'Draft saved in this browser only. It has not been published to SAMS.');
-        } catch (error) {
-            showMessage('error', 'Could not save the local draft in this browser.');
+    round.addEventListener('change', () => load());
+    button.addEventListener('click', () => {
+        if (window.confirm('Confirm offers for round ' + round.value + ' and pass released seats to the waiting list?')) {
+            load(true);
         }
     });
-
-    clearButton.addEventListener('click', () => {
-        try {
-            localStorage.removeItem(draftKey);
-            form.reset();
-            showMessage('success', 'Local draft cleared.');
-        } catch (error) {
-            showMessage('error', 'Could not clear the local draft in this browser.');
-        }
-    });
+    load();
 }
 
 // Settings

@@ -444,10 +444,7 @@ svg {
 .form-group input[type="text"]:focus,
 .form-group input[type="email"]:focus,
 .quota-input:focus,
-.settings-form-row input:focus,
-.pa-config-page .form-group textarea:focus,
-.pa-config-page .form-group input[type="date"]:focus,
-.pa-config-page .form-group input[type="number"]:focus {
+.settings-form-row input:focus {
   outline: none;
   border-color: var(--blue);
 }
@@ -985,34 +982,6 @@ svg {
   color: var(--red);
 }
 
-/* Application configuration */
-.pa-config-note {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.5;
-  margin: 0 0 20px;
-}
-.pa-config-page .onboard-form { max-width: 760px; }
-.pa-config-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 20px;
-}
-.pa-config-wide { grid-column: 1 / -1; }
-.pa-config-page .form-group textarea,
-.pa-config-page .form-group input[type="date"],
-.pa-config-page .form-group input[type="number"] {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text);
-  background: var(--surface);
-  font: inherit;
-}
-.pa-config-page .action-buttons { flex-wrap: wrap; }
-.pa-config-page .btn-reset { border: 1px solid var(--border); }
-.pa-config-page .form-alert[hidden] { display: none; }
 /* Help & support */
 .pa-help-panel p { color: var(--text-secondary); line-height: 1.55; }
 
@@ -1147,8 +1116,4 @@ svg {
   .sidebar.open { transform: translateX(0); }
   .content { padding: 20px 16px 40px; }
   .topbar { padding: 14px 16px; }
-}
-
-@media (max-width: 680px) {
-  .pa-config-grid { grid-template-columns: 1fr; }
 }
