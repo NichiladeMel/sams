@@ -1,9 +1,10 @@
 <?php
-$pendingSignoff = min($reviewed, $board['id'] === 'board-a' ? 3 : 2);
+$pendingSignoff = $pendingSignoff ?? 0;
+$verified = $verified ?? 0;
 $statusCounts = [
     'Not reviewed' => $pending,
     'Pending Signoff' => $pendingSignoff,
-    'Verified' => $reviewed - $pendingSignoff,
+    'Verified' => $verified,
 ];
 ?>
 <section class="review-kanban board-session-summary<?= $board['isPresident'] ? ' has-round-action' : '' ?>" aria-label="Application progress" tabindex="0">
