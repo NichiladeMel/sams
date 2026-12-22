@@ -145,7 +145,8 @@ class Session
                      evaluation_level_id = :evaluation_level_id
                  WHERE session_id = :session_id
                    AND board_id = :board_id
-                   AND is_deleted = FALSE'
+                 AND is_deleted = FALSE
+                 AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL'
             );
 
             $stmt->execute([
@@ -188,7 +189,8 @@ class Session
                  deleted_by = :deleted_by
              WHERE session_id = :session_id
                AND board_id = :board_id
-               AND is_deleted = FALSE'
+               AND is_deleted = FALSE
+               AND opened_at IS NULL AND ended_at IS NULL AND signed_off_at IS NULL'
         );
 
         $stmt->execute([
@@ -200,7 +202,7 @@ class Session
         return $stmt->rowCount() > 0;
     }
 
-    public static function start(int $sessionId, int $boardId): bool
+    public static function start(int $sessionId, int $boardId, int $memberId): bool
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
@@ -223,13 +225,20 @@ class Session
         if (!self::isBoardMember($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'You are not a member of this board.'];
         if (!self::isPresident($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'Only the board president can end a session.'];
 
+        $state = $pdo->prepare('SELECT opened_at, ended_at, signed_off_at FROM session WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE');
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) return ['ok' => false, 'message' => 'Session is not live.'];
+
         $pending = $pdo->prepare(
             'SELECT COUNT(*) FROM (
-                SELECT DISTINCT svf.application_id
-                FROM session_verifies_field svf
+                SELECT DISTINCT aba.application_id
+                FROM session s
+                JOIN application_board_allocation aba
+                  ON aba.board_id = s.board_id AND aba.evaluation_level_id = s.evaluation_level_id
                 LEFT JOIN session_application_signoff sas
-                  ON sas.session_id = svf.session_id AND sas.application_id = svf.application_id
-                WHERE svf.session_id = :session_id AND sas.application_id IS NULL
+                  ON sas.session_id = s.session_id AND sas.application_id = aba.application_id
+                WHERE s.session_id = :session_id AND sas.application_id IS NULL
             ) pending'
         );
         $pending->execute(['session_id' => $sessionId]);
@@ -329,7 +338,7 @@ class Session
         return $stmt->rowCount() > 0;
     }
 
-    public static function assignWriter(int $sessionId, int $boardId, int $writerId): bool
+    public static function assignWriter(int $sessionId, int $boardId, int $writerId, int $assignedBy): bool
     {
         $pdo = Database::connect();
         $check = $pdo->prepare(
@@ -341,6 +350,7 @@ class Session
         );
         $check->execute(['session_id' => $sessionId, 'board_id' => $boardId]);
         if (!$check->fetch()) return false;
+        if (!self::isBoardMember($pdo, $boardId, $writerId)) return false;
         self::setWriter($pdo, $sessionId, $writerId);
         return true;
     }

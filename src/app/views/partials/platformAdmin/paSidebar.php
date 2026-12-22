@@ -1,6 +1,7 @@
     <aside class="sidebar">
       <div class="brand">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4 5v6c0 5.5 3.4 9 8 11 4.6-2 8-5.5 8-11V5l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg> SAMS
+        <img class="pa-brand-mark" src="/assets/images/applicant/sams-mark.svg" width="32" height="29" alt="">
+        <span>SAMS</span>
       </div>
       <div class="nav-label">MAIN MENU</div>
       <a href="/platform/dashboard" class="nav-item<?= $currentPath === '/platform/dashboard' ? ' active' : '' ?>"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>Dashboard</a>

@@ -41,7 +41,7 @@ class PlatformAdminController {
             'config-application' => 'paConfigApplication',
             'help' => 'paHelp',
         ][$page] ?? $page;
-        View::render('platform-admin/' . $viewName, [
+        View::render('platformAdmin/' . $viewName, [
             'title' => $title,
             'pageTitle' => $title,
             'pageKey' => $page,
