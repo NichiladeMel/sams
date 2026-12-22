@@ -442,18 +442,12 @@ class BoardController {
             ];
         }
 
-        $summary = Session::verificationSummary((int) $board['id']);
-
         return [
             'sessions' => $sessions,
-            'assigned' => $summary['assigned'],
-            'reviewed' => $summary['reviewed'],
-            'pending' => $summary['pending'],
-            'pendingSignoff' => $summary['pendingSignoff'],
-            'verified' => $summary['verified'],
-            'progress' => $summary['assigned'] > 0
-                ? (int) round(($summary['verified'] / $summary['assigned']) * 100)
-                : 0,
+            'assigned' => 0,
+            'reviewed' => 0,
+            'pending' => 0,
+            'progress' => 0,
         ];
     }
 

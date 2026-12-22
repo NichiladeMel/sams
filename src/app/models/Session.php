@@ -392,47 +392,6 @@ class Session
         return $row ? (int) $row['evaluation_level_id'] : null;
     }
 
-    public static function verificationSummary(int $boardId): array
-    {
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT
-                COUNT(*) AS assigned,
-                SUM(reviewed = 0) AS not_reviewed,
-                SUM(reviewed = 1 AND signed_off = 0) AS pending_signoff,
-                SUM(signed_off = 1) AS verified
-             FROM (
-                SELECT
-                    aba.application_id,
-                    MAX(svf.session_id IS NOT NULL) AS reviewed,
-                    MAX(sas.session_id IS NOT NULL) AS signed_off
-                FROM application_board_allocation aba
-                LEFT JOIN session s
-                  ON s.board_id = aba.board_id
-                 AND s.evaluation_level_id = aba.evaluation_level_id
-                 AND s.is_deleted = FALSE
-                LEFT JOIN session_verifies_field svf
-                  ON svf.session_id = s.session_id
-                 AND svf.application_id = aba.application_id
-                LEFT JOIN session_application_signoff sas
-                  ON sas.session_id = s.session_id
-                 AND sas.application_id = aba.application_id
-                WHERE aba.board_id = :board_id
-                GROUP BY aba.application_id
-             ) application_status'
-        );
-        $stmt->execute(['board_id' => $boardId]);
-        $row = $stmt->fetch() ?: [];
-
-        return [
-            'assigned' => (int) ($row['assigned'] ?? 0),
-            'reviewed' => (int) ($row['pending_signoff'] ?? 0) + (int) ($row['verified'] ?? 0),
-            'pending' => (int) ($row['not_reviewed'] ?? 0),
-            'pendingSignoff' => (int) ($row['pending_signoff'] ?? 0),
-            'verified' => (int) ($row['verified'] ?? 0),
-        ];
-    }
-
     private static function setWriter(
         PDO $pdo,
         int $sessionId,
