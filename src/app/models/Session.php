@@ -86,8 +86,14 @@ class Session
         int $scheduledBy,
         int $evaluationLevelId,
         ?int $writerId = null
-    ): int {
+    ): ?int {
         $pdo = Database::connect();
+
+        if (!self::isPresident($pdo, $boardId, $scheduledBy)
+            || !self::evaluationLevelBelongsToBoard($pdo, $boardId, $evaluationLevelId)
+            || ($writerId !== null && !self::isBoardMember($pdo, $boardId, $writerId))) {
+            return null;
+        }
 
         $pdo->beginTransaction();
 
@@ -134,6 +140,8 @@ class Session
         $pdo = Database::connect();
 
         if (!self::isPresident($pdo, $boardId, $updatedBy)) return false;
+        if (!self::evaluationLevelBelongsToBoard($pdo, $boardId, $evaluationLevelId)) return false;
+        if ($writerId !== null && !self::isBoardMember($pdo, $boardId, $writerId)) return false;
 
         $pdo->beginTransaction();
 
@@ -313,6 +321,22 @@ class Session
              LIMIT 1'
         );
         $stmt->execute(['board_id' => $boardId, 'member_id' => $memberId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    private static function evaluationLevelBelongsToBoard(PDO $pdo, int $boardId, int $evaluationLevelId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT 1
+             FROM review_board_assignment
+             WHERE board_id = :board_id
+               AND evaluation_level_id = :evaluation_level_id
+             LIMIT 1'
+        );
+        $stmt->execute([
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
         return (bool) $stmt->fetchColumn();
     }
 
