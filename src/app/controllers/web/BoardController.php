@@ -165,6 +165,7 @@ class BoardController {
         }
 
         if ($board !== null) {
+            $board['currentMemberId'] = (int) $user['sub'];
             $board['members'] = $extra['members'] ?? [];
             $board['sessions'] = $extra['sessions'] ?? [];
         }
@@ -300,6 +301,7 @@ class BoardController {
             'time' => $scheduled->format('H:i'),
             'writer' => $session['writer_name'] ?? 'Not assigned',
                 'writerId' => $session['writer_ids'] ?? null,
+                'writerIds' => $session['writer_ids'] ?? '',
             'status' => $status,
             'reviewed' => null,
         ];

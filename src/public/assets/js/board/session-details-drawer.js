@@ -29,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = (label, action, style = secondaryButton) =>
         '<button type="button" class="'+style+'" data-action="'+action+'">'+label+'</button>';
     const statusText = {live:'Live now',scheduled:'Scheduled',completed:'Ended'};
+    const canStart = () => board().isPresident || String(row.dataset.writerIds || '').split(',').includes(String(board().currentMemberId));
 
     function render() {
         const status = row.dataset.status;
@@ -72,7 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 actions += button('Add writer','writer') + button('End session','end',secondaryButton+' session-drawer-end');
             }
         }
-        if (status === 'scheduled' && board().isPresident) {
+        if (status === 'scheduled' && canStart()) {
             actions = button('Start session','start',primaryButton) + button('Reschedule session','reschedule');
         }
         const actionGroup = drawer.querySelector('.session-drawer-actions');

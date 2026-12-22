@@ -258,6 +258,11 @@ class Session
     public static function start(int $sessionId, int $boardId, int $memberId): bool
     {
         $pdo = Database::connect();
+        if (!self::isBoardMember($pdo, $boardId, $memberId)
+            || (!self::isPresident($pdo, $boardId, $memberId)
+                && !self::isSessionWriter($pdo, $sessionId, $memberId))) {
+            return false;
+        }
         $stmt = $pdo->prepare(
             'UPDATE session
              SET opened_at = NOW(),
@@ -369,6 +374,13 @@ class Session
         return (bool) $stmt->fetchColumn();
     }
 
+    private static function isSessionWriter(PDO $pdo, int $sessionId, int $memberId): bool
+    {
+        $stmt = $pdo->prepare('SELECT 1 FROM session_writers sw JOIN session s ON s.session_id = sw.session_id WHERE sw.session_id = :session_id AND sw.board_member_id = :member_id AND s.is_deleted = FALSE LIMIT 1');
+        $stmt->execute(['session_id' => $sessionId, 'member_id' => $memberId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
     public static function reschedule(
         int $sessionId,
         int $boardId,
@@ -394,6 +406,10 @@ class Session
     public static function assignWriter(int $sessionId, int $boardId, int $writerId, int $assignedBy): bool
     {
         $pdo = Database::connect();
+        if (!self::isBoardMember($pdo, $boardId, $assignedBy)
+            || !self::isPresident($pdo, $boardId, $assignedBy)) {
+            return false;
+        }
         $check = $pdo->prepare(
             'SELECT session_id
              FROM session
