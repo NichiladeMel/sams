@@ -3,6 +3,59 @@ declare(strict_types=1);
 
 class Session
 {
+    public static function verificationSummary(int $boardId): array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT
+                COUNT(*) AS assigned,
+                SUM(CASE WHEN NOT EXISTS (
+                    SELECT 1
+                    FROM session_verifies_field svf
+                    JOIN session vs ON vs.session_id = svf.session_id
+                    WHERE svf.application_id = aba.application_id
+                      AND vs.board_id = aba.board_id
+                      AND vs.evaluation_level_id = aba.evaluation_level_id
+                ) THEN 1 ELSE 0 END) AS not_reviewed,
+                SUM(CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM session_verifies_field svf
+                    JOIN session vs ON vs.session_id = svf.session_id
+                    WHERE svf.application_id = aba.application_id
+                      AND vs.board_id = aba.board_id
+                      AND vs.evaluation_level_id = aba.evaluation_level_id
+                ) AND NOT EXISTS (
+                    SELECT 1
+                    FROM session_application_signoff sas
+                    JOIN session ss ON ss.session_id = sas.session_id
+                    WHERE sas.application_id = aba.application_id
+                      AND ss.board_id = aba.board_id
+                      AND ss.evaluation_level_id = aba.evaluation_level_id
+                ) THEN 1 ELSE 0 END) AS pending_signoff,
+                SUM(CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM session_application_signoff sas
+                    JOIN session ss ON ss.session_id = sas.session_id
+                    WHERE sas.application_id = aba.application_id
+                      AND ss.board_id = aba.board_id
+                      AND ss.evaluation_level_id = aba.evaluation_level_id
+                ) THEN 1 ELSE 0 END) AS verified
+             FROM application_board_allocation aba
+             JOIN application a ON a.application_id = aba.application_id
+             WHERE aba.board_id = :board_id
+               AND a.is_deleted = FALSE'
+        );
+        $stmt->execute(['board_id' => $boardId]);
+        $summary = $stmt->fetch() ?: [];
+
+        return [
+            'assigned' => (int) ($summary['assigned'] ?? 0),
+            'not_reviewed' => (int) ($summary['not_reviewed'] ?? 0),
+            'pending_signoff' => (int) ($summary['pending_signoff'] ?? 0),
+            'verified' => (int) ($summary['verified'] ?? 0),
+        ];
+    }
+
     public static function allForBoard(int $boardId): array
     {
         $pdo = Database::connect();

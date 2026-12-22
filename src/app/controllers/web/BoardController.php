@@ -419,6 +419,7 @@ class BoardController {
     private static function sessionTabData(array $board): array
     {
         $sessions = [];
+        $summary = Session::verificationSummary((int) $board['id']);
 
         foreach (Session::allForBoard((int) $board['id']) as $session) {
             $scheduled = new DateTimeImmutable($session['scheduled_for']);
@@ -444,10 +445,14 @@ class BoardController {
 
         return [
             'sessions' => $sessions,
-            'assigned' => 0,
-            'reviewed' => 0,
-            'pending' => 0,
-            'progress' => 0,
+            'assigned' => $summary['assigned'],
+            'reviewed' => $summary['verified'] + $summary['pending_signoff'],
+            'pending' => $summary['not_reviewed'],
+            'pendingSignoff' => $summary['pending_signoff'],
+            'verified' => $summary['verified'],
+            'progress' => $summary['assigned'] > 0
+                ? (int) round(($summary['verified'] / $summary['assigned']) * 100)
+                : 0,
         ];
     }
 
