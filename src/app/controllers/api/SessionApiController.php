@@ -189,6 +189,8 @@ class SessionApiController
         Response::json(200, true, null, 'Session ended.');
     }
 
+    # Signoff is done one by one for now.
+    # bulk sign off will come soon
     public function signoff(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
