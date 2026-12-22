@@ -300,12 +300,12 @@ CREATE TABLE IF NOT EXISTS session (
     deleted_at DATETIME NULL,
     deleted_by INT NULL,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP;
+        ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (scheduled_by) REFERENCES board_member(id),
     FOREIGN KEY (opened_by) REFERENCES board_member(id),
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
 
     INDEX idx_session_board_deleted
         (board_id, is_deleted);

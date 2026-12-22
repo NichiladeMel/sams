@@ -118,7 +118,14 @@ class ApplicationVerification
                 note = VALUES(note),
                 note_visibility = VALUES(note_visibility)'
         );
-        $saved = $stmt->execute(compact('sessionId', 'applicationId', 'fieldId', 'verification', 'note', 'visibility'));
+        $saved = $stmt->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+            'verification' => $verification,
+            'note' => $note,
+            'visibility' => $visibility,
+        ]);
         if ($saved) {
             $pdo->prepare(
                 'DELETE FROM session_application_signoff
