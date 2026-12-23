@@ -125,7 +125,8 @@ class SessionApiController
             trim($body['title']),
             $body['scheduled_for'],
             (int) $body['evaluation_level_id'],
-            isset($body['writer_id']) ? (int) $body['writer_id'] : null
+            isset($body['writer_id']) ? (int) $body['writer_id'] : null,
+            (int) $user['sub']
         );
 
         if (!$updated) {
@@ -188,6 +189,8 @@ class SessionApiController
         Response::json(200, true, null, 'Session ended.');
     }
 
+    # Signoff is done one by one for now.
+    # bulk sign off will come soon
     public function signoff(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
@@ -203,12 +206,12 @@ class SessionApiController
 
     public function reschedule(array $params): void
     {
-        Auth::requireApiRole(['board_member']);
+        $user = Auth::requireApiRole(['board_member']);
         $boardId = $this->id($params['boardId'] ?? null);
         $sessionId = $this->id($params['sessionId'] ?? null);
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
         $scheduledFor = trim((string)($body['date'] ?? '')) . ' ' . trim((string)($body['time'] ?? '')) . ':00';
-        if ($boardId === null || $sessionId === null || strtotime($scheduledFor) === false || !Session::reschedule($sessionId, $boardId, $scheduledFor)) {
+        if ($boardId === null || $sessionId === null || strtotime($scheduledFor) === false || !Session::reschedule($sessionId, $boardId, $scheduledFor, (int) $user['sub'])) {
             Response::json(422, false, null, 'Session cannot be rescheduled.'); return;
         }
         Response::json(200, true, null, 'Session rescheduled.');

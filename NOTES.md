@@ -16,6 +16,8 @@
 
 - src/.htaccess is tracked, and it contains a JWT_SECRET. The container’s real secret is a different value, set in docker-compose.yaml, which is also committed. So there are two secrets in git, and both are in history. Anyone with repo access can forge a login cookie for any role if that value ever reaches a deployed server.
 
+- Signoff is done one by one for now. bulk sign off will come soon
+
 meeting notes:
 git extensions
 remove claude's commit message

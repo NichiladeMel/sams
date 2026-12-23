@@ -37,7 +37,13 @@ class ApplicationVerificationApiController
             return;
         }
 
-        $data = ApplicationVerification::workspace(...$ids, (int) $user['sub']);
+        [$boardId, $sessionId, $applicationId] = $ids;
+        $data = ApplicationVerification::workspace(
+            $boardId,
+            $sessionId,
+            $applicationId,
+            (int) $user['sub']
+        );
         if ($data === null) {
             Response::json(404, false, null, 'Application is not assigned to this session.');
             return;
@@ -54,20 +60,25 @@ class ApplicationVerificationApiController
         $verification = (string) ($body['verification'] ?? '');
         $visibility = (string) ($body['note_visibility'] ?? 'private');
         $fieldId = $this->id($body['field_id'] ?? null);
+        $note = trim((string) ($body['note'] ?? ''));
 
         if ($ids === null || $fieldId === null
-            || !in_array($verification, ['verified', 'flagged', 'pending'], true)
-            || !in_array($visibility, ['private', 'board'], true)) {
+            || !in_array($verification, ['pending', 'verified', 'rejected', 'fraud'], true)
+            || !in_array($visibility, ['private', 'board'], true)
+            || (in_array($verification, ['rejected', 'fraud'], true) && $note === '')) {
             Response::json(422, false, null, 'Field verification data is invalid.');
             return;
         }
 
+        [$boardId, $sessionId, $applicationId] = $ids;
         $saved = ApplicationVerification::saveField(
-            ...$ids,
+            $boardId,
+            $sessionId,
+            $applicationId,
             $fieldId,
             (int) $user['sub'],
             $verification,
-            isset($body['note']) ? (string) $body['note'] : null,
+            $note !== '' ? $note : null,
             $visibility
         );
 
@@ -82,28 +93,36 @@ class ApplicationVerificationApiController
     public function remarks(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
 
-        if (!$boardId || !$applicationId) {
+        if (!$boardId || !$sessionId || !$applicationId) {
             Response::json(422, false, null, 'Invalid ID.');
             return;
         }
 
-        Response::json(200, true, ApplicationVerification::remarks($boardId, $applicationId, (int) $user['sub']), 'Remarks retrieved.');
+        Response::json(200, true, ApplicationVerification::remarks($boardId, $sessionId, $applicationId, (int) $user['sub']), 'Remarks retrieved.');
     }
 
     public function createRemark(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
         $remark = $this->remarkBody();
 
-        if (!$boardId || !$applicationId || $remark === null) {
+        if (!$boardId || !$sessionId || !$applicationId || $remark === null) {
             Response::json(422, false, null, 'Invalid ID or remark.');
             return;
         }
 
-        $id = ApplicationVerification::createRemark($boardId, $applicationId, (int) $user['sub'], ...$remark);
+        [$text, $visibility] = $remark;
+        $id = ApplicationVerification::createRemark(
+            $boardId,
+            $sessionId,
+            $applicationId,
+            (int) $user['sub'],
+            $text,
+            $visibility
+        );
         Response::json($id ? 201 : 403, $id !== null, $id ? ['id' => $id] : null, $id ? 'Remark created.' : 'Remark cannot be created.');
     }
 
@@ -111,15 +130,24 @@ class ApplicationVerificationApiController
     {
         $user = Auth::requireApiRole(['board_member']);
         $remarkId = $this->id($params['remarkId'] ?? null);
-        [$boardId, $applicationId] = $this->remarkIds($params);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
         $remark = $this->remarkBody();
 
-        if (!$remarkId || !$boardId || !$applicationId || $remark === null) {
+        if (!$remarkId || !$boardId || !$sessionId || !$applicationId || $remark === null) {
             Response::json(422, false, null, 'Invalid ID or remark.');
             return;
         }
 
-        $updated = ApplicationVerification::updateRemark($remarkId, $boardId, $applicationId, (int) $user['sub'], ...$remark);
+        [$text, $visibility] = $remark;
+        $updated = ApplicationVerification::updateRemark(
+            $remarkId,
+            $boardId,
+            $sessionId,
+            $applicationId,
+            (int) $user['sub'],
+            $text,
+            $visibility
+        );
         Response::json($updated ? 200 : 404, $updated, null, $updated ? 'Remark updated.' : 'Remark not found.');
     }
 
@@ -127,9 +155,9 @@ class ApplicationVerificationApiController
     {
         $user = Auth::requireApiRole(['board_member']);
         $remarkId = $this->id($params['remarkId'] ?? null);
-        [$boardId, $applicationId] = $this->remarkIds($params);
-        $deleted = $remarkId && $boardId && $applicationId
-            && ApplicationVerification::deleteRemark($remarkId, $boardId, $applicationId, (int) $user['sub']);
+        [$boardId, $sessionId, $applicationId] = $this->remarkIds($params);
+        $deleted = $remarkId && $boardId && $sessionId && $applicationId
+            && ApplicationVerification::deleteRemark($remarkId, $boardId, $sessionId, $applicationId, (int) $user['sub']);
 
         Response::json($deleted ? 200 : 404, (bool) $deleted, null, $deleted ? 'Remark deleted.' : 'Remark not found.');
     }
@@ -151,7 +179,11 @@ class ApplicationVerificationApiController
 
     private function remarkIds(array $params): array
     {
-        return [$this->id($params['boardId'] ?? null), $this->id($params['applicationId'] ?? null)];
+        return [
+            $this->id($params['boardId'] ?? null),
+            $this->id($params['sessionId'] ?? null),
+            $this->id($params['applicationId'] ?? null),
+        ];
     }
 
     private function id(mixed $value): ?int

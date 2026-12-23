@@ -66,6 +66,7 @@
                                 data-session-row
                                 data-session-id="<?= e($session['id']) ?>"
                                 data-board-id="<?= e($board['id']) ?>"
+                                data-writer-ids="<?= e($session['writerIds'] ?? '') ?>"
                                 data-status="<?= e($status) ?>"
                                 data-date="<?= e($session['date']) ?>"
                                 data-time="<?= e($session['time']) ?>"
