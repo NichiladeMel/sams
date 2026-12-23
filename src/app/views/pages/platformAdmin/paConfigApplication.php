@@ -44,10 +44,10 @@
         <section class="cfg-block">
           <h2><span data-icon="calendar"></span>Dates &amp; eligibility</h2>
           <div class="cfg-grid">
-            <label>Applications open<input name="applications_open_date" type="date" required></label>
-            <label>Applications close<input name="applications_close_date" type="date" required></label>
-            <label>Earliest eligible birth date<input name="cutoff_dob_lower" type="date" required></label>
-            <label>Latest eligible birth date<input name="cutoff_dob_upper" type="date" required></label>
+            <p>Eligibility cutoff <strong id="cfgEligibility"><?= e($admission['eligibility_cutoff_date'] ?? 'Unset') ?></strong></p>
+            <p>Applications close <strong id="cfgClose"><?= e($admission['applications_close_date'] ?? 'Unset') ?></strong></p>
+            <p>DOB cutoff <strong id="cfgDobCutoff"><?= e($admission['dob_cutoff'] ?? 'Unset') ?></strong></p>
+            <p><a href="/platform/global-rules">View Global Rules</a></p>
           </div>
         </section>
       </form>

@@ -69,7 +69,7 @@ $methods = [
     'onboard_institution' => 'POST', 'manage_search' => 'POST',
     'manage_update' => 'POST', 'manage_delete' => 'POST',
     'global_rules_save' => 'POST', 'deduplication' => 'GET', 'run_deduplication' => 'POST',
-    'admission_dates_save' => 'POST', 'admission_cycle_rollover' => 'POST',
+    'dob_cutoff_save' => 'POST', 'admission_dates_save' => 'POST', 'admission_round_rollover' => 'POST',
 ];
 if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]) {
     Response::json(405, false, null, 'Method not allowed.');
@@ -121,14 +121,19 @@ switch ($action) {
     // --------------------------------------------------------
     // Global Rules
     // --------------------------------------------------------
-    case 'admission_dates_save':
-        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionCycle.php';
-        PaAdmissionCycle::saveDates($pdo, $_POST);
+    case 'dob_cutoff_save':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::saveDobCutoff($pdo, $_POST);
         break;
 
-    case 'admission_cycle_rollover':
-        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionCycle.php';
-        PaAdmissionCycle::rollOver($pdo, $_POST);
+    case 'admission_dates_save':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::saveDates($pdo, $_POST);
+        break;
+
+    case 'admission_round_rollover':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::rollOver($pdo, $_POST);
         break;
 
     case 'global_rules_get':

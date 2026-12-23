@@ -1,40 +1,6 @@
 CREATE DATABASE IF NOT EXISTS sams;
 USE sams;
 
-CREATE TABLE IF NOT EXISTS global_rules (
-    id TINYINT UNSIGNED PRIMARY KEY,
-    quota_proximity TINYINT UNSIGNED NOT NULL,
-    quota_past_pupils TINYINT UNSIGNED NOT NULL,
-    quota_siblings TINYINT UNSIGNED NOT NULL,
-    quota_staff TINYINT UNSIGNED NOT NULL,
-    quota_transferred TINYINT UNSIGNED NOT NULL,
-    quota_abroad_returnee TINYINT UNSIGNED NOT NULL,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    CHECK (id = 1),
-    CHECK (
-        quota_proximity <= 100 AND quota_past_pupils <= 100
-        AND quota_siblings <= 100 AND quota_staff <= 100
-        AND quota_transferred <= 100 AND quota_abroad_returnee <= 100
-    ),
-    CHECK (
-        quota_proximity + quota_past_pupils + quota_siblings
-        + quota_staff + quota_transferred + quota_abroad_returnee = 100
-    )
-);
-
-CREATE TABLE IF NOT EXISTS admission_cycle (
-    admission_cycle SMALLINT UNSIGNED PRIMARY KEY,
-    eligibility_cutoff_date DATE DEFAULT NULL,
-    applications_close_date DATE DEFAULT NULL,
-    interview_cutoff_date DATE DEFAULT NULL,
-    provisional_list_date DATE DEFAULT NULL,
-    appeals_close_date DATE DEFAULT NULL,
-    appeal_review_open_date DATE DEFAULT NULL,
-    appeal_review_close_date DATE DEFAULT NULL,
-    final_list_date DATE DEFAULT NULL,
-    ended_at DATETIME DEFAULT NULL
-);
-
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
@@ -216,13 +182,21 @@ CREATE TABLE IF NOT EXISTS application_template (
 );
 
 CREATE TABLE IF NOT EXISTS admission_round (
-	admission_round_id INT AUTO_increment PRIMARY KEY,
-    -- admission_round_code CHAR(7),   -- year_num, 2026_01
+    -- can we seperate the addmission round and the cycle
+	admission_round_id INT AUTO_increment PRIMARY KEY, -- seperate this ?
+    admission_year SMALLINT UNSIGNED NOT NULL,
     max_school_preferences INT,
-    cutoff_dob_upper DATE,
-    cutoff_dob_lower DATE,
+    dob_cutoff DATE, -- dob upper and lower cutoff removed(no mention of upper cutoff )
+    -- there will be some errors for current applicant code please look 
+    eligibility_cutoff_date DATE,
     applications_open_date DATE,
     applications_close_date DATE,
+    interview_cutoff_date DATE,
+    provisional_list_date DATE,
+    appeals_close_date DATE,
+    appeal_review_open_date DATE,
+    appeal_review_close_date DATE,
+    final_list_date DATE,
     is_admission_round_complete BOOLEAN NOT NULL DEFAULT FALSE,
     application_template_id INT,
     is_deleted BOOLEAN not null default false,
@@ -407,7 +381,7 @@ CREATE TABLE IF NOT EXISTS category (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    percentage DECIMAL(5,2),
+    percentage DECIMAL(5,2) CHECK (percentage BETWEEN 0 AND 100),
     form_id INT NOT NULL,
     is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
     created_at DATETIME,
@@ -570,6 +544,7 @@ CREATE TABLE IF NOT EXISTS institution_preference (
 );
 
 -- Lower preference offers removed during deduplication
+-- most likely this will be removed
 CREATE TABLE IF NOT EXISTS pa_removed_offers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     round_id INT NOT NULL,

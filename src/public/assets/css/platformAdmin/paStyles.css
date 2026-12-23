@@ -788,19 +788,46 @@ svg {
   margin: 0 0 18px;
 }
 
+#paDobCutoffForm .pa-admission-dates {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#paDobCutoffForm label {
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#paDobCutoffForm input {
+  min-width: 0;
+  height: 40px;
+}
+
+#paQuotaSubmit { margin-top: 20px; }
+.quota-hint {
+  margin: -8px 0 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+@media (max-width: 560px) {
+  #paDobCutoffForm .pa-admission-dates { grid-template-columns: 1fr; }
+  #paAddCategory { white-space: nowrap; }
+}
+
 /* Category quota grid */
 .quota-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  margin-bottom: 24px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
 .quota-card {
-  padding: 20px;
+  padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .quota-card-label {
@@ -808,7 +835,7 @@ svg {
   font-weight: 600;
   color: var(--text-secondary);
   line-height: 1.4;
-  min-height: 36px;
+  overflow-wrap: anywhere;
 }
 
 .quota-card-input-row {
@@ -817,9 +844,10 @@ svg {
   gap: 8px;
 }
 
+.quota-name,
 .quota-input {
   width: 100%;
-  padding: 9px 12px;
+  padding: 6px 9px;
   border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 15px;
@@ -827,6 +855,8 @@ svg {
   color: var(--text);
   background: var(--surface);
 }
+
+.quota-input { max-width: 110px; }
 
 .quota-unit {
   font-size: 14px;

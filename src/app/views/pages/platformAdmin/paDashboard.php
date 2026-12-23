@@ -31,8 +31,8 @@
 
           <div class="stat-card">
             <div class="stat-card-left">
-              <span class="stat-label">Current Admission Cycle</span>
-              <span class="stat-number"><?= e($admission['admission_cycle'] ?? 'Unavailable') ?></span>
+              <span class="stat-label">Current Admission Round</span>
+              <span class="stat-number"><?= e($admission['admission_year'] ?? 'Unavailable') ?></span>
             </div>
           </div>
 
@@ -55,17 +55,17 @@
           <section class="form-alert pa-cycle-notice">
             <div class="pa-cycle-notice-row">
               <div>
-                <strong>The <?= e($admission['admission_cycle']) ?> admission cycle ended.</strong>
+                <strong>The <?= e($admission['admission_year']) ?> admission round has reached its final deadline.</strong>
                 <p>Final list publication was the last deadline on
                   <time datetime="<?= e($admission['final_list_date']) ?>"><?= e(str_replace('-', '.', $admission['final_list_date'])) ?></time>.
                 </p>
               </div>
-              <form id="paCycleRollover" method="post">
-                <input type="hidden" name="admission_cycle" value="<?= e($admission['admission_cycle']) ?>">
-                <button type="submit" class="btn-change">End <?= e($admission['admission_cycle']) ?> and start <?= e((int) $admission['admission_cycle'] + 1) ?></button>
+              <form id="paRoundRollover" method="post">
+                <input type="hidden" name="admission_round_id" value="<?= e($admission['admission_round_id']) ?>">
+                <button type="submit" class="btn-change">End <?= e($admission['admission_year']) ?> and start <?= e((int) $admission['admission_year'] + 1) ?></button>
               </form>
             </div>
-            <div id="paCycleRolloverAlert" class="pa-cycle-alert" role="status" style="display:none;"></div>
+            <div id="paRoundRolloverAlert" class="pa-cycle-alert" role="status" style="display:none;"></div>
           </section>
         <?php endif; ?>
 

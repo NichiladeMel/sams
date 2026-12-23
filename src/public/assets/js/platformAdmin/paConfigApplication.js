@@ -38,8 +38,7 @@ function paInitConfigApplication() {
     function starter(blank = false) {
         const template = {
             title: blank ? '' : 'Grade One Admission Application',
-            description: '', max_school_preferences: '3', applications_open_date: '',
-            applications_close_date: '', cutoff_dob_lower: '', cutoff_dob_upper: '',
+            description: '', max_school_preferences: '3',
             status: 'Draft', categories: [], sections: [], questions: [], documents: [],
         };
         if (blank) return template;
@@ -243,8 +242,6 @@ function paInitConfigApplication() {
         const valid = name => general.elements.namedItem(name).validity.valid;
         return [
             [draft.title.trim() && valid('max_school_preferences'), 'Application title and school limit', 'general'],
-            [draft.applications_open_date && draft.applications_open_date <= draft.applications_close_date, 'Opening and closing dates in order', 'general'],
-            [draft.cutoff_dob_lower && draft.cutoff_dob_lower <= draft.cutoff_dob_upper, 'Eligible birth dates in order', 'general'],
             [activeCategories().length, 'At least one active category', 'categories'],
             [draft.sections.some(s => included(s) && (fields('questions', s.id).length || fields('documents', s.id).length)),
                 'At least one visible question or document', 'builder'],
@@ -403,8 +400,9 @@ function paInitConfigApplication() {
             <h2>${escape(draft.title || 'Untitled application')}</h2>
             <p>${escape(draft.description)}</p>
             <div class="cfg-grid">
-                <div><h3>Application window</h3><p>${escape(draft.applications_open_date || 'Unset')} – ${escape(draft.applications_close_date || 'Unset')}</p></div>
-                <div><h3>Eligible birth dates</h3><p>${escape(draft.cutoff_dob_lower || 'Unset')} – ${escape(draft.cutoff_dob_upper || 'Unset')}</p></div>
+                <div><h3>Eligibility cutoff</h3><p>${escape(paElement('cfgEligibility').textContent)}</p></div>
+                <div><h3>Applications close</h3><p>${escape(paElement('cfgClose').textContent)}</p></div>
+                <div><h3>Current round DOB cutoff</h3><p>${escape(paElement('cfgDobCutoff').textContent)}</p></div>
             </div>
             <p>Rank up to ${escape(draft.max_school_preferences || '—')} schools in order of preference.</p>
             <fieldset><legend>Admission categories *</legend><div class="cfg-grid">
@@ -482,18 +480,10 @@ function paInitConfigApplication() {
         });
     }
     function validSettings() {
-        const invalid = (start, end) => draft[start] && draft[end] && draft[start] > draft[end];
-        let message = '';
-        if (invalid('applications_open_date', 'applications_close_date')) {
-            message = 'Applications must close on or after the opening date.';
-        } else if (invalid('cutoff_dob_lower', 'cutoff_dob_upper')) {
-            message = 'The latest birth date must be on or after the earliest birth date.';
-        } else if (general.elements.max_school_preferences.value && !general.elements.max_school_preferences.validity.valid) {
-            message = 'Enter a school preference limit from 1 to 20.';
-        }
-        if (!message) return true;
+        const limit = general.elements.max_school_preferences;
+        if (!limit.value || limit.validity.valid) return true;
         showTab('general');
-        warn(message);
+        warn('Enter a school preference limit from 1 to 20.');
         alert.scrollIntoView({block: 'nearest'});
         return false;
     }

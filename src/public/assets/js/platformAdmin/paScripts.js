@@ -82,11 +82,16 @@ async function paPost(action, formData) {
     }
 }
 
-function paReadResponse(response) {
+async function paReadResponse(response) {
     if (response.status === 401) {
         window.location.replace('/login');
     }
-    return response.json();
+    try {
+        return await response.json();
+    } catch (error) {
+        console.error('Invalid Platform Admin API response', response.status, error);
+        return { success: false, message: 'The server returned an invalid response. Please reload the page.' };
+    }
 }
 
 function paShowAlert(container, type, message) {
@@ -185,18 +190,18 @@ function paInitDashboard() {
 
     paLoadDashboard(isAllView, query, page);
 
-    const rollover = paElement('paCycleRollover');
+    const rollover = paElement('paRoundRollover');
     if (!rollover) return;
 
     rollover.addEventListener('submit', async (event) => {
         event.preventDefault();
         const button = rollover.querySelector('button');
-        if (button.disabled || !window.confirm(button.textContent.trim() + ' with the same quotas?')) return;
+        if (button.disabled || !window.confirm(button.textContent.trim() + ' with the same quotas and dates moved forward one year?')) return;
 
-        const alertBox = paElement('paCycleRolloverAlert');
+        const alertBox = paElement('paRoundRolloverAlert');
         paClearAlert(alertBox);
         button.disabled = true;
-        const result = await paPost('admission_cycle_rollover', new FormData(rollover));
+        const result = await paPost('admission_round_rollover', new FormData(rollover));
         if (result.success) {
             window.location.assign('/platform/dashboard');
             return;
@@ -468,7 +473,10 @@ function paInitGlobalRules() {
         paConfirmRuleChange(schedule, 'admission_dates_save', 'paAdmissionDatesAlert', 'Confirm admission dates');
     }
 
-    paInitQuotaForm();
+    const cutoff = paElement('paDobCutoffForm');
+    if (!cutoff) return;
+    paConfirmRuleChange(cutoff, 'dob_cutoff_save', 'paDobCutoffAlert', 'Confirm DOB cutoff and school limit');
+    paInitQuotaForm(paElement('paGlobalRulesForm'));
 }
 
 function paConfirmRuleChange(form, action, alertId, title, afterSave) {
@@ -498,8 +506,8 @@ function paConfirmRuleChange(form, action, alertId, title, afterSave) {
             if (dialog.returnValue !== 'save' || !approved.checked) return;
 
             formData.set('ministry_approved', 'yes');
-            const editableInputs = [...form.querySelectorAll('input:not([type="hidden"])')]
-                .filter((input) => !input.disabled && !input.readOnly);
+            const editableInputs = [...form.elements]
+                .filter((input) => !input.disabled && !input.readOnly && input.type !== 'hidden');
             paSetDisabled(editableInputs, true);
             button.disabled = true;
 
@@ -508,58 +516,83 @@ function paConfirmRuleChange(form, action, alertId, title, afterSave) {
 
             paSetDisabled(editableInputs, false);
             button.disabled = false;
-            afterSave?.();
+            afterSave?.(result);
         }, { once: true });
 
         dialog.showModal();
     });
 }
 
-async function paInitQuotaForm() {
-    const form = paElement('paGlobalRulesForm');
-    if (!form) return;
-
-    const inputs = form.querySelectorAll('.quota-input');
-    const totalValue = paElement('paQuotaTotal');
-    const locked = form.dataset.locked === 'yes';
-    const submitButton = paElement('paQuotaSubmit');
+async function paInitQuotaForm(form) {
+    const grid = paElement('paQuotaGrid');
+    const add = paElement('paAddCategory');
+    const total = paElement('paQuotaTotal');
+    const submit = paElement('paQuotaSubmit');
     const alertBox = paElement('paGlobalRulesAlert');
 
-    function updateTotal() {
-        let sum = 0;
-        let valid = true;
+    const locked = form.dataset.locked === 'yes';
 
-        for (const input of inputs) {
-            sum += input.valueAsNumber || 0;
-            if (!input.validity.valid) valid = false;
+    function updateTotal() {
+        add.disabled = locked || grid.querySelector('.quota-name') !== null;
+        let sum = 0;
+        for (const input of grid.querySelectorAll('.quota-input')) {
+            sum += Math.round((input.valueAsNumber || 0) * 100);
         }
-        valid = valid && sum === 100;
-        totalValue.textContent = `${sum}%`;
-        totalValue.className = valid ? 'quota-total-value ok' : 'quota-total-value warn';
-        submitButton.disabled = locked || !valid;
+        const valid = sum === 10000 && form.checkValidity();
+        total.textContent = `${sum / 100}%`;
+        total.className = valid ? 'quota-total-value ok' : 'quota-total-value warn';
+        submit.disabled = locked || !valid;
+    }
+
+    function appendCard(category) {
+        const card = paElement('paQuotaCard').content.firstElementChild.cloneNode(true);
+        const label = card.querySelector('label');
+        const input = card.querySelector('.quota-input');
+        label.textContent = category ? category.name : 'New category percentage';
+        label.htmlFor = input.id = 'paQuota-' + (category?.id ?? 'new');
+        input.name = category ? `quota[${category.id}]` : 'new_percentage';
+        input.value = Number(category?.percentage ?? 0);
+        input.disabled = locked;
+        if (!category) {
+            card.append(paElement('paNewCategory').content.cloneNode(true));
+            card.querySelector('button').addEventListener('click', () => {
+                card.remove();
+                updateTotal();
+                add.focus();
+            });
+        }
+        grid.append(card);
+    }
+
+    function render(categories) {
+        grid.replaceChildren();
+        categories.forEach(appendCard);
+        updateTotal();
     }
 
     try {
         const result = await paGet('global_rules_get');
-        if (!result.success) {
-            totalValue.textContent = 'Unavailable';
-            paShowAlert(alertBox, 'error', result.message || 'Could not load global rules.');
-            return;
+        if (!result.success) throw new Error(result.message);
+        if (String(result.data.admission_round_id) !== form.elements.admission_round_id.value) {
+            throw new Error('The round has changed. Reload the page.');
         }
-
-        for (const input of inputs) {
-            input.value = result.data[input.name];
-            input.disabled = locked;
-            input.addEventListener('input', updateTotal);
-        }
-        updateTotal();
+        render(result.data.categories);
     } catch (error) {
-        totalValue.textContent = 'Unavailable';
-        paShowAlert(alertBox, 'error', 'Could not load global rules. Reload the page to try again.');
+        total.textContent = 'Unavailable';
+        paShowAlert(alertBox, 'error', error.message || 'Could not load category quotas.');
         return;
     }
 
-    paConfirmRuleChange(form, 'global_rules_save', 'paGlobalRulesAlert', 'Confirm quota changes', updateTotal);
+    add.addEventListener('click', () => {
+        appendCard();
+        updateTotal();
+        grid.querySelector('.quota-name').focus();
+    });
+    grid.addEventListener('input', updateTotal);
+    paConfirmRuleChange(form, 'global_rules_save', 'paGlobalRulesAlert', 'Confirm quota changes', (result) => {
+        if (result.success) render(result.data.categories);
+        else updateTotal();
+    });
 }
 
 // Cross-school deduplication

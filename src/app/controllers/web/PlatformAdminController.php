@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionCycle.php';
+require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
 require_once __DIR__ . '/../../models/platformAdmin/PaHelp.php';
 require_once __DIR__ . '/../../models/platformAdmin/PaSettings.php';
 
@@ -27,7 +27,7 @@ class PlatformAdminController {
     }
 
     public function configApplication(array $params): void {
-        $this->render('config-application', 'Configure Application');
+        $this->renderAdmissionPage('config-application', 'Configure Application');
     }
 
     public function help(array $params): void {
@@ -50,7 +50,7 @@ class PlatformAdminController {
 
     private function renderAdmissionPage(string $page, string $title): void {
         Auth::requireRole('platform_admin');
-        $this->renderPage($page, $title, ['admission' => PaAdmissionCycle::summary(Database::connect())]);
+        $this->renderPage($page, $title, ['admission' => PaAdmissionRound::summary(Database::connect())]);
     }
 
     private function renderPage(string $page, string $title, array $data): void {
