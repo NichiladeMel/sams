@@ -531,6 +531,33 @@ CREATE TABLE IF NOT EXISTS session_application_signoff (
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
+CREATE TABLE IF NOT EXISTS review_history (
+    history_id     INT AUTO_INCREMENT PRIMARY KEY,
+    session_id     INT NOT NULL,
+    application_id INT NOT NULL,
+    field_id       INT NULL,            -- NULL for application-wide actions
+    action         VARCHAR(20) NOT NULL,
+    reason         TEXT NULL,
+    entered_value  DECIMAL(8,2) NULL,   -- e.g. distance in km
+    actor_id       INT NOT NULL,
+    created_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id),
+    FOREIGN KEY (actor_id) REFERENCES board_member(id),
+
+    CHECK (action IN ('flagged', 'flag_removed', 'dismissed',
+                      'value_entered', 'review_completed', 'comment_changed')),
+    CHECK ((field_id IS NULL) = (action IN ('review_completed', 'comment_changed'))),
+    CHECK (action NOT IN ('flagged', 'dismissed')
+           OR (reason IS NOT NULL AND TRIM(reason) <> '')),
+    CHECK (action <> 'value_entered'
+           OR (entered_value IS NOT NULL AND entered_value >= 0)),
+
+    INDEX idx_history_lookup (application_id, field_id, history_id)
+);
+
 CREATE TABLE IF NOT EXISTS institution_preference (
     application_id INT NOT NULL,
     institution_id INT NOT NULL,

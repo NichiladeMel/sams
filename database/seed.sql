@@ -253,6 +253,14 @@ INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
 INSERT INTO session_verifies_field (session_id, application_id, field_id, verification, note, note_visibility) VALUES
 (1, 1, 3, 'verified', 'Certificate matches submitted details.', 'internal');
 
+INSERT INTO review_history
+    (session_id, application_id, field_id, action, reason, actor_id, created_at)
+VALUES
+    (1, 1, 3,    'flagged',          'Certificate name does not match.', 4, '2025-10-01 09:20:00'),
+    (1, 1, NULL, 'review_completed', NULL,                               4, '2025-10-01 09:25:00'),
+    (1, 1, 3,    'dismissed',        'Spelling variant, same child.',    3, '2025-10-01 09:40:00'),
+    (1, 2, NULL, 'review_completed', NULL,                               4, '2025-10-01 09:45:00');
+
 -- ---------- institution_preference ----------
 INSERT INTO institution_preference (application_id, institution_id, preference_number, score, status) VALUES
 (1, 1, 1, NULL, 'pending'),
