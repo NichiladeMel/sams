@@ -5,15 +5,15 @@ $pageTitle = 'Intake Config | SAMS';
 $sharedCss = '../../../frontend-new/shared/css/';
 
 $menuItems = [
-    ['Dashboard', 'ia-dashboard.php', 'fa-table-cells-large'],
-    ['Institution Profile', 'ia-institution-profile.php', 'fa-building'],
-    ['Intake Config', 'ia-intake-config.php', 'fa-sliders'],
-    ['Board Member Onboarding', 'ia-board-member-onboarding.php', 'fa-user-plus'],
-    ['Board Member Management', 'ia-board-member-management.php', 'fa-users'],
-    ['Stage Pipeline', 'ia-stage-pipeline.php', 'fa-clock'],
-    ['Interview Scheduling', 'ia-interview-scheduling.php', 'fa-calendar-days'],
-    ['List Generation', 'ia-list-generation.php', 'fa-list'],
-    ['MIS Integration', 'mis.php', 'fa-link'],
+    ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
+    ['Institution Profile', '/institution/institution-profile', 'fa-building'],
+    ['Intake Config', '/institution/intake-config', 'fa-sliders'],
+    ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+    ['Board Member Management', '/institution/board-member-management', 'fa-users'],
+    ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
+    ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
+    ['List Generation', '/institution/list-generation', 'fa-list'],
+    ['MIS Integration', '/institution/mis', 'fa-link'],
 ];
 
 $religiousQuotas = [
@@ -51,271 +51,126 @@ $religiousQuotas = [
 <body data-ia-page="intake-config">
     <div class="shell">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="brand">
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                SAMS
-            </div>
-
-            <div class="nav-label">MAIN MENU</div>
-
-            <?php foreach ($menuItems as [$label, $url, $icon]): ?>
-                <?php $active = $url === 'ia-intake-config.php'; ?>
-
-                <a
-                    href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-                    class="nav-item<?= $active ? ' active' : '' ?>"
-                    <?= $active ? 'aria-current="page"' : '' ?>
-                >
-                    <i
-                        class="icon fa-solid <?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?>"
-                        aria-hidden="true"
-                    ></i>
-
-                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
-                </a>
-            <?php endforeach; ?>
-
-            <div class="nav-label">ACCOUNT</div>
-
-            <a href="#" class="nav-item" id="settingsNavBtn">
-                <i class="icon fa-solid fa-gear" aria-hidden="true"></i>
-                Settings
-            </a>
-
-            <a href="#" class="nav-item">
-                <i class="icon fa-solid fa-circle-question" aria-hidden="true"></i>
-                Help &amp; support
-            </a>
-
-            <div class="sidebar-spacer"></div>
-
-            <div class="sidebar-footer">
-                <a href="#" class="footer-user" id="profileFooterBtn">
-                    <div class="footer-avatar js-admin-avatar">IA</div>
-
-                    <div>
-                        <div class="name js-admin-name">&nbsp;</div>
-                        <div class="role js-admin-role">&nbsp;</div>
-                    </div>
-                </a>
-
-                <a href="../../login.html" class="signout">
-                    <i
-                        class="icon fa-solid fa-right-from-bracket"
-                        aria-hidden="true"
-                    ></i>
-                    Sign out
-                </a>
-            </div>
-        </aside>
+      
 
         <div class="main">
 
-            <!-- Top bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button
-                        class="hamburger-btn"
-                        id="sidebarToggle"
-                        type="button"
-                        aria-label="Toggle menu"
-                    >
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M3 6h18M3 12h18M3 18h18"></path>
-                        </svg>
-                    </button>
-
-                    <div class="breadcrumb">
-                        SAMS &gt; <b>Intake Config</b>
-                    </div>
-                </div>
-
-                <div class="topbar-right">
-                    <div class="bell">
-                        <svg
-                            class="icon"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                    </div>
-                </div>
-            </header>
 
             <!-- Page content -->
-            <main class="content">
-                <div class="page-head">
-                    <h1>Intake Configuration</h1>
-
-                    <p>
-                        Define classroom capacity and religious quota rules
-                        for the upcoming admission round.
-                    </p>
-                </div>
-
-                <!-- Seat capacity form -->
-                <form
-                    class="panel"
-                    id="iaSeatsForm"
-                    method="post"
-                    action="institution-admin-controller.php"
-                >
-                    <input type="hidden" name="action" value="seats_update">
-
-                    <div class="panel-header">
-                        <h2 class="panel-title">Seat Capacity</h2>
-                    </div>
-
-                    <div
-                        id="iaSeatsAlert"
-                        role="status"
-                        aria-live="polite"
-                        style="display: none;"
-                    ></div>
-
-                    <div class="quota-grid">
-                        <div class="quota-card">
-                            <label
-                                class="quota-card-label"
-                                for="iaTotalClasses"
-                            >
-                                Total Classes
-                            </label>
-
-                            <div class="quota-card-input-row">
-                                <input
-                                    type="number"
-                                    name="total_classes"
-                                    id="iaTotalClasses"
-                                    class="quota-input"
-                                    min="0"
-                                    step="1"
-                                    required
-                                >
-
-                                <span class="quota-unit">classes</span>
-                            </div>
+                    <main class="content">
+                        <div class="page-head">
+                            <h1>Intake Configuration</h1>
+                            <p>Configure your institution’s seat capacity.</p>
                         </div>
 
-                        <div class="quota-card">
-                            <label
-                                class="quota-card-label"
-                                for="iaTotalSeats"
-                            >
-                                Calculated Total Seats
-                                <br>
-
-                                <span
-                                    style="font-weight: 400; font-size: 12px; color: var(--text-muted);"
-                                >
-                                    (Excluding Armed Forces Quota)
-                                </span>
-                            </label>
-
-                            <div class="quota-card-input-row">
-                                <input
-                                    type="number"
-                                    class="quota-input"
-                                    id="iaTotalSeats"
-                                    readonly
-                                    style="background: var(--page-bg); cursor: not-allowed;"
-                                >
-
-                                <span class="quota-unit">seats</span>
+                        <form class="panel" id="iaSeatsForm">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Seat Capacity</h2>
                             </div>
-                        </div>
-                    </div>
 
-                    <button type="submit" class="btn btn-primary mt-4">
-                        Update Seats
-                    </button>
-                </form>
+                            <p
+                                id="iaSeatsAlert"
+                                role="status"
+                                aria-live="polite"
+                            >Loading seat capacity…</p>
 
-                <!-- Religious quotas form -->
-                <form
-                    class="panel"
-                    id="iaQuotasForm"
-                    method="post"
-                    action="institution-admin-controller.php"
-                >
-                    <input type="hidden" name="action" value="quotas_update">
+                            <fieldset
+                                id="iaSeatsFields"
+                                disabled
+                                style="border: 0; padding: 0; margin: 0; min-width: 0;"
+                            >
+                                <div class="quota-grid">
+                                    <div class="quota-card">
+                                        <label
+                                            class="quota-card-label"
+                                            for="iaTotalSeats"
+                                        >
+                                            Total Seats
+                                        </label>
 
-                    <div class="panel-header">
-                        <h2 class="panel-title">Religious Quotas</h2>
-                    </div>
+                                        <div class="quota-card-input-row">
+                                            <input
+                                                type="number"
+                                                name="total_seats"
+                                                id="iaTotalSeats"
+                                                class="quota-input"
+                                                min="0"
+                                                max="2147483647"
+                                                step="1"
+                                                required
+                                            >
 
-                    <div
-                        id="iaQuotasAlert"
-                        role="status"
-                        aria-live="polite"
-                        style="display: none;"
-                    ></div>
+                                            <span class="quota-unit">seats</span>
+                                        </div>
 
-                    <div class="quota-grid">
-                        <?php foreach ($religiousQuotas as [$id, $label]): ?>
-                            <div class="quota-card">
-                                <label
-                                    class="quota-card-label"
-                                    for="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"
-                                >
-                                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
-                                </label>
+                                        <p>Includes Armed Forces seats.</p>
+                                    </div>
 
-                                <div class="quota-card-input-row">
-                                    <input
-                                        type="number"
-                                        id="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"
-                                        name="<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>"
-                                        class="quota-input"
-                                        min="0"
-                                        max="100"
-                                        step="any"
-                                        required
-                                    >
+                                    <div class="quota-card">
+                                        <span class="quota-card-label">
+                                            Armed Forces Seats
+                                        </span>
 
-                                    <span class="quota-unit">%</span>
+                                        <p id="iaIntakeArmedForcesSeats">—</p>
+                                        <p>Managed in Institution Profile.</p>
+                                    </div>
                                 </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
 
-                    <div class="quota-total-row">
-                        <span>Total Quota Calculated:</span>
+                                <button
+                                    type="submit"
+                                    class="btn btn-primary mt-4"
+                                    id="iaSeatsSaveBtn"
+                                >
+                                    Update Seats
+                                </button>
+                            </fieldset>
+                        </form>
 
-                        <span
-                            class="quota-total-value"
-                            id="quotaTotalDisplay"
-                            aria-live="polite"
-                        >0.00%</span>
-                    </div>
+                        <form class="panel" id="iaQuotasForm" style="margin-top: 24px;">
+                                        <div class="panel-header">
+                                            <h2 class="panel-title">Religious Quotas</h2>
+                                        </div>
 
-                    <button
-                        type="submit"
-                        class="btn btn-primary mt-4"
-                        id="quotaSubmitBtn"
-                        disabled
-                    >
-                        Update Quotas
-                    </button>
-                </form>
-            </main>
+                                        <p id="iaQuotasAlert" role="status">Loading religious quotas…</p>
+
+                                        <fieldset id="iaQuotaFields" disabled
+                                                style="border: 0; padding: 0; margin: 0; min-width: 0;">
+                                            <div class="quota-grid">
+                                                <?php foreach ([
+                                                    'B' => 'Buddhist',
+                                                    'C' => 'Christian / Roman Catholic',
+                                                    'M' => 'Islam',
+                                                    'H' => 'Hinduism',
+                                                    'O' => 'Others',
+                                                ] as $code => $label): ?>
+                                                    <div class="quota-card">
+                                                        <label class="quota-card-label" for="iaQuota<?= $code ?>">
+                                                            <?= $label ?>
+                                                        </label>
+                                                        <div class="quota-card-input-row">
+                                                            <input class="quota-input"
+                                                                id="iaQuota<?= $code ?>"
+                                                                name="<?= $code ?>"
+                                                                type="number" min="0" max="100"
+                                                                step="0.01" required>
+                                                            <span class="quota-unit">%</span>
+                                                        </div>
+                                                    </div>
+                                                <?php endforeach; ?>
+                                            </div>
+
+                                            <p class="mt-4">Total: <output id="iaQuotaTotal">0.00%</output></p>
+                                            <button type="submit" class="btn btn-primary mt-4">
+                                                Update Quotas
+                                            </button>
+
+                                            <button type="button" class="btn btn-primary mt-4"
+                                               id="iaClearQuotasBtn" disabled>
+                                               Clear Quotas
+                                            </button>
+                                        </fieldset>
+                                    </form>
+                    </main>
         </div>
     </div>
 
@@ -591,7 +446,6 @@ $religiousQuotas = [
         </div>
     </div>
 
-    <!-- Handles loading, saving, and quota totals -->
-    <script src="institution-admin.js" defer></script>
+    
 </body>
 </html>

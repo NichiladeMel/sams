@@ -1,17 +1,80 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/Database.php';
+
 class BoardMember
 {
     public static function findInstitutionId(int $officialUserId): ?int
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare('SELECT institution_id FROM board_member WHERE id = :id');
+
+        $stmt = $pdo->prepare(
+            'SELECT institution_id
+             FROM board_member
+             WHERE id = :id'
+        );
+
         $stmt->execute(['id' => $officialUserId]);
         $row = $stmt->fetch();
-        return $row ? (int) $row['institution_id'] : null; // null if the ID doesn't belong to a board/ not found.
+
+        return $row ? (int) $row['institution_id'] : null;
     }
 
+    public static function listForInstitution(
+        int $institutionId,
+        int $page = 1,
+        int $pageSize = 20
+    ): array {
+        $pdo = Database::connect();
+
+        $countStmt = $pdo->prepare(
+            'SELECT COUNT(*)
+             FROM board_member bm
+             INNER JOIN official_user ou ON ou.id = bm.id
+             WHERE bm.institution_id = :institution_id
+               AND ou.role_id = 2
+               AND ou.is_deleted = 0'
+        );
+
+        $countStmt->execute([
+            'institution_id' => $institutionId,
+        ]);
+
+        $total = (int) $countStmt->fetchColumn();
+        $offset = ($page - 1) * $pageSize;
+
+        $stmt = $pdo->prepare(
+            'SELECT ou.id, ou.name, ou.nic, ou.email,
+                    ou.phone, ou.is_active
+             FROM board_member bm
+             INNER JOIN official_user ou ON ou.id = bm.id
+             WHERE bm.institution_id = :institution_id
+               AND ou.role_id = 2
+               AND ou.is_deleted = 0
+             ORDER BY ou.name ASC, ou.id ASC
+             LIMIT :page_size OFFSET :offset'
+        );
+
+        $stmt->bindValue(
+            ':institution_id',
+            $institutionId,
+            PDO::PARAM_INT
+        );
+        $stmt->bindValue(':page_size', $pageSize, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return [
+            'members' => $stmt->fetchAll(),
+            'pagination' => [
+                'page' => $page,
+                'page_size' => $pageSize,
+                'total' => $total,
+                'total_pages' => (int) ceil($total / $pageSize),
+            ],
+        ];
+    }
         public static function createForInstitution(
         int $institutionId,
         array $data,
@@ -70,62 +133,6 @@ class BoardMember
             throw $exception;
         }
     }
-
-    public static function listForInstitution(
-        int $institutionId,
-        int $page = 1,
-        int $pageSize = 20
-    ): array {
-        $pdo = Database::connect();
-
-        $countStmt = $pdo->prepare(
-            'SELECT COUNT(*)
-             FROM board_member bm
-             INNER JOIN official_user ou ON ou.id = bm.id
-             WHERE bm.institution_id = :institution_id
-               AND ou.role_id = 2
-               AND ou.is_deleted = 0'
-        );
-
-        $countStmt->execute([
-            'institution_id' => $institutionId,
-        ]);
-
-        $total = (int) $countStmt->fetchColumn();
-        $offset = ($page - 1) * $pageSize;
-
-        $stmt = $pdo->prepare(
-            'SELECT ou.id, ou.name, ou.nic, ou.email,
-                    ou.phone, ou.is_active
-             FROM board_member bm
-             INNER JOIN official_user ou ON ou.id = bm.id
-             WHERE bm.institution_id = :institution_id
-               AND ou.role_id = 2
-               AND ou.is_deleted = 0
-             ORDER BY ou.name ASC, ou.id ASC
-             LIMIT :page_size OFFSET :offset'
-        );
-
-        $stmt->bindValue(
-            ':institution_id',
-            $institutionId,
-            PDO::PARAM_INT
-        );
-        $stmt->bindValue(':page_size', $pageSize, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-
-        return [
-            'members' => $stmt->fetchAll(),
-            'pagination' => [
-                'page' => $page,
-                'page_size' => $pageSize,
-                'total' => $total,
-                'total_pages' => (int) ceil($total / $pageSize),
-            ],
-        ];
-    }
-
         public static function updateForInstitution(
         int $institutionId,
         int $memberId,
@@ -194,7 +201,6 @@ class BoardMember
             throw $exception;
         }
     }
-
     public static function removeForInstitution(
         int $institutionId,
         int $memberId
@@ -222,5 +228,3 @@ class BoardMember
         return $stmt->rowCount() > 0;
     }
     }
-}
-?>

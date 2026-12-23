@@ -9,6 +9,72 @@ require_once __DIR__ . '/../../models/BoardMember.php';
 
 class InstitutionBoardMemberApiController
 {
+    public function index(array $params): void
+    {
+        header('Cache-Control: no-store');
+
+        $user = Auth::requireApiRole(['institution_admin']);
+
+        $page = filter_var(
+            $_GET['page'] ?? '1',
+            FILTER_VALIDATE_INT,
+            ['options' => [
+                'min_range' => 1,
+                'max_range' => 100000,
+            ]]
+        );
+
+        if ($page === false) {
+            Response::json(
+                422,
+                false,
+                null,
+                'Page must be a whole number between 1 and 100000.'
+            );
+            return;
+        }
+
+        try {
+            // Resolve the institution from the authenticated account.
+            $institutionId = InstitutionAdmin::findInstitutionId(
+                (int) $user['sub']
+            );
+
+            if ($institutionId === null) {
+                Response::json(
+                    403,
+                    false,
+                    null,
+                    'Your account has no assigned institution.'
+                );
+                return;
+            }
+
+            $data = BoardMember::listForInstitution(
+                $institutionId,
+                $page
+            );
+
+            Response::json(
+                200,
+                true,
+                $data,
+                'Board members loaded.'
+            );
+        } catch (\PDOException $exception) {
+            error_log(
+                'Board member listing failed: '
+                . $exception->getMessage()
+            );
+
+            Response::json(
+                500,
+                false,
+                null,
+                'Unable to load board members.'
+            );
+        }
+    }
     public function store(array $params): void
     {
         header('Cache-Control: no-store');
@@ -232,74 +298,6 @@ class InstitutionBoardMemberApiController
             );
         }
     }
-
-    public function index(array $params): void
-    {
-        header('Cache-Control: no-store');
-
-        $user = Auth::requireApiRole(['institution_admin']);
-
-        $page = filter_var(
-            $_GET['page'] ?? '1',
-            FILTER_VALIDATE_INT,
-            ['options' => [
-                'min_range' => 1,
-                'max_range' => 100000,
-            ]]
-        );
-
-        if ($page === false) {
-            Response::json(
-                422,
-                false,
-                null,
-                'Page must be a whole number between 1 and 100000.'
-            );
-            return;
-        }
-
-        try {
-            // Resolve the institution from the authenticated account.
-            $institutionId = InstitutionAdmin::findInstitutionId(
-                (int) $user['sub']
-            );
-
-            if ($institutionId === null) {
-                Response::json(
-                    403,
-                    false,
-                    null,
-                    'Your account has no assigned institution.'
-                );
-                return;
-            }
-
-            $data = BoardMember::listForInstitution(
-                $institutionId,
-                $page
-            );
-
-            Response::json(
-                200,
-                true,
-                $data,
-                'Board members loaded.'
-            );
-        } catch (\PDOException $exception) {
-            error_log(
-                'Board member listing failed: '
-                . $exception->getMessage()
-            );
-
-            Response::json(
-                500,
-                false,
-                null,
-                'Unable to load board members.'
-            );
-        }
-    }
-
        public function update(array $params): void
     {
         header('Cache-Control: no-store');
@@ -496,7 +494,6 @@ class InstitutionBoardMemberApiController
             );
         }
     }
-
     public function destroy(array $params): void
     {
         header('Cache-Control: no-store');
@@ -638,4 +635,3 @@ class InstitutionBoardMemberApiController
         }
     }
     }
-}

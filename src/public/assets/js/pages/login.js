@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         return;
 
                     case 'institution_admin':
-                        window.location.href = '/frontend/pages/institution-admin/ia-dashboard.html';
+                        window.location.href = '/institution/dashboard';
                         return;
 
                     case 'board_member':

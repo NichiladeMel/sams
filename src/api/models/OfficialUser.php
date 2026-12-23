@@ -22,7 +22,7 @@ class OfficialUser
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'SELECT id, name, email, phone, password_hash
+            'SELECT id, nic, name, email, phone, password_hash
              FROM official_user
              WHERE id = :id AND is_deleted = FALSE'
         );
@@ -60,5 +60,22 @@ class OfficialUser
             'id' => $id,
         ]);
     }
-}
+           public static function isActiveAccount(int $id): bool
+    {
+        $pdo = Database::connect();
+
+        $stmt = $pdo->prepare(
+            'SELECT id
+             FROM official_user
+             WHERE id = :id
+               AND is_active = 1
+               AND is_deleted = 0
+             LIMIT 1'
+        );
+
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetchColumn() !== false;
+    }
+    }
 ?>

@@ -3,21 +3,104 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/Jwt.php';
 require_once __DIR__ . '/Response.php';
+require_once __DIR__ . '/Database.php';
+require_once __DIR__ . '/../../api/models/OfficialUser.php';
 
 class Auth {
-    /** Returns the token payload, or null when not logged in. */
-    public static function user(): ?array {
+        /** Returns the token payload, or null when authentication fails. */
+    public static function user(): ?array
+    {
         $secret = getenv('JWT_SECRET');
-        if ($secret === false) {
-            Response::json(500, false, null, 'Server misconfiguration.');
+
+        if ($secret === false || $secret === '') {
+            Response::json(
+                500,
+                false,
+                null,
+                'Server misconfiguration.'
+            );
             exit;
         }
 
         $token = $_COOKIE['auth_token'] ?? null;
-        if (!is_string($token)) {
+
+        if (!is_string($token) || $token === '') {
             return null;
         }
-        return Jwt::decode($token, $secret);
+
+        $payload = Jwt::decode($token, $secret);
+
+        if ($payload === null) {
+            return null;
+        }
+
+        $roles = $payload['roles'] ?? [];
+
+        if (!is_array($roles)) {
+            return null;
+        }
+
+        $officialRoles = [
+            'board_member',
+            'institution_admin',
+            'platform_admin',
+        ];
+
+        $isOfficial = array_intersect(
+            $officialRoles,
+            $roles
+        ) !== [];
+
+        if ($isOfficial) {
+            $rawId = $payload['sub'] ?? null;
+
+            $officialId = is_int($rawId) || is_string($rawId)
+                ? filter_var(
+                    $rawId,
+                    FILTER_VALIDATE_INT,
+                    ['options' => ['min_range' => 1]]
+                )
+                : false;
+
+            if ($officialId === false) {
+                return null;
+            }
+
+            try {
+                $active = OfficialUser::isActiveAccount(
+                    $officialId
+                );
+            } catch (\PDOException $exception) {
+                error_log(
+                    'Authentication account check failed: '
+                    . $exception->getMessage()
+                );
+
+                Response::json(
+                    503,
+                    false,
+                    null,
+                    'Unable to verify your account. Please try again.'
+                );
+                exit;
+            }
+
+            if (!$active) {
+                setcookie('auth_token', '', [
+                    'expires' => time() - 3600,
+                    'path' => '/',
+                    'httponly' => true,
+                    'secure' => false,
+                    'samesite' => 'Lax',
+                ]);
+
+                unset($_COOKIE['auth_token']);
+
+                return null;
+            }
+        }
+
+        return $payload;
     }
 
     /** For pages: redirect to /login if not logged in, 403 if the role is wrong. */

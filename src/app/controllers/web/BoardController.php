@@ -18,6 +18,8 @@ class BoardController {
         ], 'board');
     }
 
+    
+
     public function dashboard(array $params): void {
         $user     = Auth::requireRole('board_member');
         $official = $this->official($user);

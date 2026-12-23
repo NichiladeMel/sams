@@ -62,6 +62,7 @@ class AuthApiController {
 
         Response::json(200, true, [
             'name'  => $user['name'],
+            'nic'   => $user['nic'],
             'email' => $user['email'],
             'phone' => $user['phone'],
         ], 'OK');

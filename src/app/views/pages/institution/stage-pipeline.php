@@ -5,15 +5,15 @@ $pageTitle = 'Stage Pipeline | SAMS';
 $sharedCss = '../../../frontend-new/shared/css/';
 
 $menuItems = [
-    ['Dashboard', 'ia-dashboard.php', 'fa-table-cells-large'],
-    ['Institution Profile', 'ia-institution-profile.php', 'fa-building'],
-    ['Intake Config', 'ia-intake-config.php', 'fa-sliders'],
-    ['Board Member Onboarding', 'ia-board-member-onboarding.php', 'fa-user-plus'],
-    ['Board Member Management', 'ia-board-member-management.php', 'fa-users'],
-    ['Stage Pipeline', 'ia-stage-pipeline.php', 'fa-clock'],
-    ['Interview Scheduling', 'ia-interview-scheduling.php', 'fa-calendar-days'],
-    ['List Generation', 'ia-list-generation.php', 'fa-list'],
-    ['MIS Integration', 'mis.php', 'fa-link'],
+    ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
+    ['Institution Profile', '/institution/institution-profile', 'fa-building'],
+    ['Intake Config', '/institution/intake-config', 'fa-sliders'],
+    ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+    ['Board Member Management', '/institution/board-member-management', 'fa-users'],
+    ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
+    ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
+    ['List Generation', '/institution/list-generation', 'fa-list'],
+    ['MIS Integration', '/institution/mis', 'fa-link'],
 ];
 
 // Sample pipeline states retained from the original page.
@@ -72,90 +72,10 @@ $stageNotifications = [
 <body data-ia-page="stage-pipeline">
     <div class="shell">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="brand">
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                SAMS
-            </div>
-
-            <div class="nav-label">MAIN MENU</div>
-
-            <?php foreach ($menuItems as [$label, $url, $icon]): ?>
-                <?php $active = $url === 'ia-stage-pipeline.php'; ?>
-
-                <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-                   class="nav-item<?= $active ? ' active' : '' ?>"
-                   <?= $active ? 'aria-current="page"' : '' ?>>
-                    <i class="icon fa-solid <?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?>"
-                       aria-hidden="true"></i>
-                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
-                </a>
-            <?php endforeach; ?>
-
-            <div class="nav-label">ACCOUNT</div>
-
-            <a href="#" class="nav-item" id="settingsNavBtn">
-                <i class="icon fa-solid fa-gear" aria-hidden="true"></i>
-                Settings
-            </a>
-
-            <a href="#" class="nav-item">
-                <i class="icon fa-solid fa-circle-question" aria-hidden="true"></i>
-                Help &amp; support
-            </a>
-
-            <div class="sidebar-spacer"></div>
-
-            <div class="sidebar-footer">
-                <a href="#" class="footer-user" id="profileFooterBtn">
-                    <div class="footer-avatar js-admin-avatar">IA</div>
-                    <div>
-                        <div class="name js-admin-name">&nbsp;</div>
-                        <div class="role js-admin-role">&nbsp;</div>
-                    </div>
-                </a>
-
-                <a href="../../login.html" class="signout">
-                    <i class="icon fa-solid fa-right-from-bracket"
-                       aria-hidden="true"></i>
-                    Sign out
-                </a>
-            </div>
-        </aside>
+        
 
         <div class="main">
 
-            <!-- Top bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button class="hamburger-btn" id="sidebarToggle"
-                            type="button" aria-label="Toggle menu">
-                        <svg viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M3 6h18M3 12h18M3 18h18"></path>
-                        </svg>
-                    </button>
-
-                    <div class="breadcrumb">
-                        SAMS &gt; <b>Stage Pipeline</b>
-                    </div>
-                </div>
-
-                <div class="topbar-right">
-                    <div class="bell">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                    </div>
-                </div>
-            </header>
 
             <main class="content">
                 <div class="page-head">
@@ -174,9 +94,29 @@ $stageNotifications = [
                         </h2>
                     </div>
 
-                    <p class="stat-subtext">Sample pipeline preview</p>
+                    <p id="iaStagePipelineStatus" role="status">Loading admission round…</p>
 
-                    <div class="ia-pipeline-track">
+                    <form id="iaStagePipelineForm">
+                        <fieldset disabled>
+                            <label for="iaPipelineStage">Current pipeline stage</label>
+                            <select id="iaPipelineStage" required>
+                                <option value="">Select a stage</option>
+                                <option value="intake_config">Intake Config</option>
+                                <option value="applications_open">Applications Open</option>
+                                <option value="verification">Verification</option>
+                                <option value="interviews">Interviews</option>
+                                <option value="list_generation">List Generation</option>
+                                <option value="enrollment">Enrollment</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary">Save Stage</button>
+                            <button type="button" id="iaClearPipelineStage" class="btn btn-primary" disabled>
+                                Clear Stage
+                            </button>
+                        </fieldset>
+                    </form>
+
+
+                    <div class="ia-pipeline-track" id="iaStagePipelineTrack" hidden>
                         <?php foreach ($pipelineSteps as $index => [$label, $state]): ?>
                             <?php if ($index > 0): ?>
                                 <div
@@ -206,52 +146,39 @@ $stageNotifications = [
                         </h2>
                     </div>
 
-                    <p style="color: var(--text-secondary); margin-top: 0;">
-                        In this sample preview, verification is in progress.
+                    <p id="iaVerificationStatus"
+                    style="color: var(--text-secondary); margin-top: 0;"
+                    role="status">
+                        Loading verification stage status...
                     </p>
 
-                    <p class="stat-subtext" id="recalculateScoresNote">
-                        Score recalculation will be available
-                        after the backend is connected.
-                    </p>
-
-                    <button type="button" class="btn btn-primary"
+                    <p class="stat-subtext" id="recalculateScoresNote" role="status"></p>
+                    <button type="button" class="btn btn-primary" id="iaRecalculateScores"
                             aria-describedby="recalculateScoresNote" disabled>
                         Recalculate Scores
                     </button>
+
+                
                 </section>
 
                 <!-- Sample notification rows -->
                 <section class="panel" aria-labelledby="notificationsTitle">
                     <div class="panel-header">
-                        <h2 class="panel-title" id="notificationsTitle">
-                            Stage Notifications
-                        </h2>
+                        <h2 class="panel-title" id="notificationsTitle">Stage Notifications</h2>
                     </div>
 
-                    <p class="stat-subtext">
-                        Sample notifications and statuses
-                    </p>
+                    <p id="iaStageNotificationsStatus" role="status">Loading stage notifications…</p>
 
                     <table class="data-table">
                         <thead>
                             <tr>
                                 <th scope="col">Stage</th>
                                 <th scope="col">Notification</th>
-                                <th scope="col" style="text-align: right;">Status</th>
+                                <th scope="col">Created</th>
+                                <th scope="col">In-app records</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <?php foreach ($stageNotifications as [$stage, $message, $status, $color]): ?>
-                                <tr>
-                                    <td><?= htmlspecialchars($stage, ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></td>
-                                    <td style="text-align: right; font-weight: 600; color: <?= htmlspecialchars($color, ENT_QUOTES, 'UTF-8') ?>;">
-                                        <?= htmlspecialchars($status, ENT_QUOTES, 'UTF-8') ?>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        </tbody>
+                        <tbody id="iaStageNotificationRows"></tbody>
                     </table>
                 </section>
             </main>

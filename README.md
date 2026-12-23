@@ -250,3 +250,10 @@ The project is being moved from the old structure (`src/api/` and `src/frontend*
 | Board detail, sessions, notifications, settings | Placeholders only |
 | Applicant, institution admin, platform admin pages | Not moved (still in `src/frontend/`) |
 | Applicant, MIS consumer, webhook, enrollment, public API routes | Not moved (still served by `src/api/`) |
+
+Run these files in the `sams` MySQL database in this order:
+
+1. `database/schema.sql`
+2. `database/stage_pipeline_and_list_generation.sql`
+3. `database/interview_scheduling.sql`
+4. `database/seed.sql`

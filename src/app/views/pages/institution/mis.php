@@ -5,15 +5,15 @@ $pageTitle = 'MIS Integration | SAMS';
 $sharedCss = '../../../frontend-new/shared/css/';
 
 $menuItems = [
-    ['Dashboard', 'ia-dashboard.php', 'fa-table-cells-large'],
-    ['Institution Profile', 'ia-institution-profile.php', 'fa-building'],
-    ['Intake Config', 'ia-intake-config.php', 'fa-sliders'],
-    ['Board Member Onboarding', 'ia-board-member-onboarding.php', 'fa-user-plus'],
-    ['Board Member Management', 'ia-board-member-management.php', 'fa-users'],
-    ['Stage Pipeline', 'ia-stage-pipeline.php', 'fa-clock'],
-    ['Interview Scheduling', 'ia-interview-scheduling.php', 'fa-calendar-days'],
-    ['List Generation', 'ia-list-generation.php', 'fa-list'],
-    ['MIS Integration', 'mis.php', 'fa-link'],
+    ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
+    ['Institution Profile', '/institution/institution-profile', 'fa-building'],
+    ['Intake Config', '/institution/intake-config', 'fa-sliders'],
+    ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
+    ['Board Member Management', '/institution/board-member-management', 'fa-users'],
+    ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
+    ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
+    ['List Generation', '/institution/list-generation', 'fa-list'],
+    ['MIS Integration', '/institution/mis', 'fa-link'],
 ];
 ?>
 
@@ -41,92 +41,11 @@ $menuItems = [
 <body data-ia-page="mis">
     <div class="shell">
 
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="brand">
-                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                SAMS
-            </div>
-
-            <div class="nav-label">MAIN MENU</div>
-
-            <?php foreach ($menuItems as [$label, $url, $icon]): ?>
-                <?php $active = $url === 'mis.php'; ?>
-
-                <a href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
-                   class="nav-item<?= $active ? ' active' : '' ?>"
-                   <?= $active ? 'aria-current="page"' : '' ?>>
-                    <i class="icon fa-solid <?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8') ?>"
-                       aria-hidden="true"></i>
-                    <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
-                </a>
-            <?php endforeach; ?>
-
-            <div class="nav-label">ACCOUNT</div>
-
-            <a href="#" class="nav-item" id="settingsNavBtn">
-                <i class="icon fa-solid fa-gear" aria-hidden="true"></i>
-                Settings
-            </a>
-
-            <a href="#" class="nav-item">
-                <i class="icon fa-solid fa-circle-question" aria-hidden="true"></i>
-                Help &amp; support
-            </a>
-
-            <div class="sidebar-spacer"></div>
-
-            <div class="sidebar-footer">
-                <a href="#" class="footer-user" id="profileFooterBtn">
-                    <div class="footer-avatar js-admin-avatar">IA</div>
-
-                    <div>
-                        <div class="name js-admin-name">&nbsp;</div>
-                        <div class="role js-admin-role">&nbsp;</div>
-                    </div>
-                </a>
-
-                <a href="../../login.html" class="signout">
-                    <i class="icon fa-solid fa-right-from-bracket"
-                       aria-hidden="true"></i>
-                    Sign out
-                </a>
-            </div>
-        </aside>
+        
 
         <div class="main">
 
-            <!-- Top bar -->
-            <header class="topbar">
-                <div class="topbar-left">
-                    <button class="hamburger-btn" id="sidebarToggle"
-                            type="button" aria-label="Toggle menu">
-                        <svg viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M3 6h18M3 12h18M3 18h18"></path>
-                        </svg>
-                    </button>
-
-                    <div class="breadcrumb">
-                        SAMS &gt; <b>MIS Integration</b>
-                    </div>
-                </div>
-
-                <div class="topbar-right">
-                    <div class="bell">
-                        <svg class="icon" viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2"
-                             stroke-linecap="round" stroke-linejoin="round"
-                             aria-hidden="true">
-                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                        </svg>
-                    </div>
-                </div>
-            </header>
-
+            
             <!-- Page content -->
             <main class="content">
                 <div class="page-head">
