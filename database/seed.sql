@@ -233,10 +233,6 @@ INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
 (1, 3, 'verify'),
 (2, 1, 'score');
 
--- ---------- session_verifies_field ----------
-INSERT INTO session_verifies_field (session_id, application_id, field_id, verification, note, note_visibility) VALUES
-(1, 1, 3, 'verified', 'Certificate matches submitted details.', 'internal');
-
 INSERT INTO review_history
     (session_id, application_id, field_id, action, reason, actor_id, created_at)
 VALUES
