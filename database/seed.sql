@@ -87,9 +87,23 @@ INSERT INTO application_template (id, title, description, is_deleted, created_at
 (2, 'Grade 1 Admission 2027', 'Standard Grade 1 admission template for the 2027 intake.', FALSE, '2025-06-15 09:05:00', '2025-06-15 09:05:00', NULL);
 
 -- ---------- admission_round ----------
-INSERT INTO admission_round (admission_round_id, max_school_preferences, cutoff_dob_upper, cutoff_dob_lower, applications_open_date, applications_close_date, is_admission_round_complete, application_template_id, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 3, '2019-12-31', '2019-01-01', '2025-09-01', '2025-10-31', FALSE, 1, FALSE, '2025-06-20 09:00:00', '2025-06-20 09:00:00', NULL),
-(2, 3, '2020-12-31', '2020-01-01', '2026-09-01', '2026-10-31', FALSE, 2, FALSE, '2025-06-20 09:05:00', '2025-06-20 09:05:00', NULL);
+INSERT INTO admission_round (
+    admission_round_id, admission_year, max_school_preferences, applications_open_date,
+    applications_close_date, application_template_id, created_at, updated_at
+) VALUES (1, 2026, 4, '2025-09-01', '2025-10-31', 1, '2025-06-20 09:00:00', '2025-06-20 09:00:00');
+
+-- The 2027 intake has deadlines in 2026. No application opening date was supplied.
+INSERT INTO admission_round (
+    admission_round_id, admission_year, max_school_preferences, dob_cutoff,
+    eligibility_cutoff_date, applications_close_date, interview_cutoff_date,
+    provisional_list_date, appeals_close_date, appeal_review_open_date,
+    appeal_review_close_date, final_list_date, application_template_id, created_at, updated_at
+) VALUES (
+    2, 2027, 4, '2027-01-31',
+    '2026-06-30', '2026-07-30', '2026-09-30',
+    '2026-10-15', '2026-10-31', '2026-11-16',
+    '2026-12-13', '2026-12-20', 2, '2025-06-20 09:05:00', '2025-06-20 09:05:00'
+);
 
 -- ---------- application ----------
 INSERT INTO application (application_id, child_id, admission_round_id, enrolled_institution_id, is_marked_fraud, marked_fraud_by, is_deleted, created_at, submitted_at, updated_at, deleted_at) VALUES
@@ -173,6 +187,25 @@ INSERT INTO form (form_id, name, is_required, application_template_id, is_common
 INSERT INTO category (id, name, description, percentage, form_id, is_deleted, created_at, updated_at, deleted_at) VALUES
 (1, 'General Category', 'Standard proximity/general merit quota.', 70.00, 1, FALSE, '2025-06-16 09:01:00', '2025-06-16 09:01:00', NULL),
 (2, 'Religious Quota',   'Reserved seats under religious affiliation quota.', 30.00, 2, FALSE, '2025-06-16 09:06:00', '2025-06-16 09:06:00', NULL);
+
+-- The 2027 template has its own category forms. Keep 2026 category IDs intact.
+INSERT INTO form (form_id, name, application_template_id, created_at, updated_at) VALUES
+(3, 'School proximity', 2, NOW(), NOW()),
+(4, 'Past pupils', 2, NOW(), NOW()),
+(5, 'Siblings', 2, NOW(), NOW()),
+(6, 'Education staff', 2, NOW(), NOW()),
+(7, 'Transferred officers', 2, NOW(), NOW()),
+(8, 'Returning from abroad', 2, NOW(), NOW()),
+(9, 'Other', 2, NOW(), NOW());
+
+INSERT INTO category (name, percentage, form_id, created_at, updated_at) VALUES
+('School proximity', 50, 3, NOW(), NOW()),
+('Past pupils', 25, 4, NOW(), NOW()),
+('Siblings', 15, 5, NOW(), NOW()),
+('Education staff', 5, 6, NOW(), NOW()),
+('Transferred officers', 4, 7, NOW(), NOW()),
+('Returning from abroad', 1, 8, NOW(), NOW()),
+('Other', 0, 9, NOW(), NOW());
 
 -- ---------- field ----------
 INSERT INTO field (field_id, field_type, label, description, field_order, max_score, scoring_criteria, scoring_type, is_deleted, created_at, updated_at, deleted_at) VALUES

@@ -183,13 +183,21 @@ CREATE TABLE IF NOT EXISTS application_template (
 );
 
 CREATE TABLE IF NOT EXISTS admission_round (
-	admission_round_id INT AUTO_increment PRIMARY KEY,
-    -- admission_round_code CHAR(7),   -- year_num, 2026_01
+    -- can we seperate the addmission round and the cycle
+	admission_round_id INT AUTO_increment PRIMARY KEY, -- seperate this ?
+    admission_year SMALLINT UNSIGNED NOT NULL,
     max_school_preferences INT,
-    cutoff_dob_upper DATE,
-    cutoff_dob_lower DATE,
+    dob_cutoff DATE, -- dob upper and lower cutoff removed(no mention of upper cutoff )
+    -- there will be some errors for current applicant code please look 
+    eligibility_cutoff_date DATE,
     applications_open_date DATE,
     applications_close_date DATE,
+    interview_cutoff_date DATE,
+    provisional_list_date DATE,
+    appeals_close_date DATE,
+    appeal_review_open_date DATE,
+    appeal_review_close_date DATE,
+    final_list_date DATE,
     is_admission_round_complete BOOLEAN NOT NULL DEFAULT FALSE,
     application_template_id INT,
     is_deleted BOOLEAN not null default false,
@@ -374,7 +382,7 @@ CREATE TABLE IF NOT EXISTS category (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    percentage DECIMAL(5,2),
+    percentage DECIMAL(5,2) CHECK (percentage BETWEEN 0 AND 100),
     form_id INT NOT NULL,
     is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
     created_at DATETIME,
@@ -524,6 +532,25 @@ CREATE TABLE IF NOT EXISTS institution_preference (
     PRIMARY KEY (application_id, institution_id),
     FOREIGN KEY (application_id) REFERENCES application(application_id),
     FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
+);
+
+-- Lower preference offers removed during deduplication
+-- most likely this will be removed
+CREATE TABLE IF NOT EXISTS pa_removed_offers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    round_id INT NOT NULL,
+    application_id INT NOT NULL,
+    removed_school_id INT NOT NULL,
+    kept_school_id INT NOT NULL,
+    next_application_id INT, -- NULL if no one is waiting
+    admin_id INT NOT NULL,
+    removed_at DATETIME NOT NULL,
+    FOREIGN KEY (round_id) REFERENCES admission_round(admission_round_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (removed_school_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (kept_school_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (next_application_id) REFERENCES application(application_id),
+    FOREIGN KEY (admin_id) REFERENCES platform_admin(id)
 );
 
 CREATE TABLE IF NOT EXISTS enrollment (

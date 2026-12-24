@@ -28,7 +28,46 @@
               </span>
             </div>
           </div>
+
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Current Admission Round</span>
+              <span class="stat-number"><?= e($admission['admission_year'] ?? 'Unavailable') ?></span>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-left">
+              <span class="stat-label">Next Deadline</span>
+              <?php if (isset($admission['next_date'])): ?>
+                <time class="stat-number" datetime="<?= e($admission['next_date']) ?>">
+                  <?= e(str_replace('-', '.', $admission['next_date'])) ?>
+                </time>
+                <span class="stat-subtext"><?= e($admission['next_label']) ?></span>
+              <?php else: ?>
+                <span class="stat-number"><?= $admission === null ? 'Unavailable' : 'None scheduled' ?></span>
+              <?php endif; ?>
+            </div>
+          </div>
         </div>
+
+        <?php if ($admission['can_roll_over'] ?? false): ?>
+          <section class="form-alert pa-cycle-notice">
+            <div class="pa-cycle-notice-row">
+              <div>
+                <strong>The <?= e($admission['admission_year']) ?> admission round has reached its final deadline.</strong>
+                <p>Final list publication was the last deadline on
+                  <time datetime="<?= e($admission['final_list_date']) ?>"><?= e(str_replace('-', '.', $admission['final_list_date'])) ?></time>.
+                </p>
+              </div>
+              <form id="paRoundRollover" method="post">
+                <input type="hidden" name="admission_round_id" value="<?= e($admission['admission_round_id']) ?>">
+                <button type="submit" class="btn-change">End <?= e($admission['admission_year']) ?> and start <?= e((int) $admission['admission_year'] + 1) ?></button>
+              </form>
+            </div>
+            <div id="paRoundRolloverAlert" class="pa-cycle-alert" role="status" style="display:none;"></div>
+          </section>
+        <?php endif; ?>
 
         <div class="panel">
           <div class="panel-header">
@@ -36,10 +75,13 @@
               <h2 class="panel-title" id="paPanelTitle">Institutions</h2>
             </div>
 
-            <form id="paSearchForm" class="search-form" style="display:none;">
+            <form id="paSearchForm" class="search-form" action="/platform/dashboard" method="get" style="display:none;">
+              <input type="hidden" name="view" value="all">
               <input
                 type="text"
                 id="paSearchInput"
+                name="q"
+                aria-label="Search institutions"
                 class="search-input"
                 placeholder="Search name, address, phone..."
               >

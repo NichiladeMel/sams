@@ -68,7 +68,8 @@ $methods = [
     'whoami' => 'GET', 'dashboard' => 'GET', 'global_rules_get' => 'GET',
     'onboard_institution' => 'POST', 'manage_search' => 'POST',
     'manage_update' => 'POST', 'manage_delete' => 'POST',
-    'global_rules_save' => 'POST', 'run_deduplication' => 'POST',
+    'global_rules_save' => 'POST', 'deduplication' => 'GET', 'run_deduplication' => 'POST',
+    'dob_cutoff_save' => 'POST', 'admission_dates_save' => 'POST', 'admission_round_rollover' => 'POST',
 ];
 if (isset($methods[$action]) && $_SERVER['REQUEST_METHOD'] !== $methods[$action]) {
     Response::json(405, false, null, 'Method not allowed.');
@@ -89,7 +90,8 @@ switch ($action) {
         if ($action === 'whoami') {
             Response::json(200, true, $adminInfo, 'OK');
         } else {
-            paHandleDashboard($pdo, $adminInfo);
+            require_once __DIR__ . '/../../models/platformAdmin/PaDashboard.php';
+            PaDashboard::get($pdo, $adminInfo, $_GET);
         }
         break;
 
@@ -119,138 +121,62 @@ switch ($action) {
     // --------------------------------------------------------
     // Global Rules
     // --------------------------------------------------------
+    case 'dob_cutoff_save':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::saveDobCutoff($pdo, $_POST);
+        break;
+
+    case 'admission_dates_save':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::saveDates($pdo, $_POST);
+        break;
+
+    case 'admission_round_rollover':
+        require_once __DIR__ . '/../../models/platformAdmin/PaAdmissionRound.php';
+        PaAdmissionRound::rollOver($pdo, $_POST);
+        break;
+
     case 'global_rules_get':
-        paHandleGlobalRulesGet();
+        require_once __DIR__ . '/../../models/platformAdmin/PaGlobalRules.php';
+        PaGlobalRules::get($pdo);
         break;
 
     case 'global_rules_save':
-        paHandleGlobalRulesSave();
+        require_once __DIR__ . '/../../models/platformAdmin/PaGlobalRules.php';
+        PaGlobalRules::save($pdo, $_POST);
         break;
 
     // --------------------------------------------------------
     // Deduplication
     // --------------------------------------------------------
+    case 'deduplication':
     case 'run_deduplication':
-        paHandleRunDeduplication();
+        require_once __DIR__ . '/../../models/platformAdmin/PaDeduplication.php';
+        try {
+            $token = hash_hmac('sha256', 'pa-deduplication:' . $_COOKIE['auth_token'], getenv('JWT_SECRET'));
+            $round = filter_var($_GET['round'] ?? $_POST['round'] ?? 0, FILTER_VALIDATE_INT);
+            if ($action === 'run_deduplication') {
+                if (!is_string($_POST['token'] ?? null) || !hash_equals($token, $_POST['token'])) {
+                    Response::json(403, false, null, 'Reload the page before running deduplication.');
+                    break;
+                }
+                if ($round < 1) {
+                    Response::json(422, false, null, 'Select an admission round.');
+                    break;
+                }
+                PaDeduplication::run($pdo, $round, (int) $payload['sub']);
+            }
+            $summary = PaDeduplication::summary($pdo, (int) $round);
+            Response::json(200, true, $summary + ['token' => $token], 'Offers loaded.');
+        } catch (DomainException $error) {
+            Response::json(409, false, null, $error->getMessage());
+        } catch (PDOException $error) {
+            error_log('SAMS deduplication failed: ' . $error->getMessage());
+            Response::json(500, false, null, 'Could not load the offer results. Reload the page to check the latest status.');
+        }
         break;
 
     default:
         Response::json(404, false, null, 'Unknown action.');
         break;
-}
-
-//
-//     ACTION HANDLERS
-//
-
-function paHandleDashboard(PDO $pdo, array $adminInfo): void
-{
-    $countAppStmt = $pdo->prepare(
-        'SELECT COUNT(DISTINCT c.id) AS total
-         FROM child c
-         INNER JOIN application a ON a.child_id = c.id
-         WHERE c.is_deleted = 0 AND a.is_deleted = 0'
-    );
-    $countAppStmt->execute();
-    $totalApplicants = (int) $countAppStmt->fetch()['total'];
-
-    $countInstStmt = $pdo->prepare('SELECT COUNT(*) AS total FROM institution WHERE is_deleted = 0');
-    $countInstStmt->execute();
-    $totalInstitutions = (int) $countInstStmt->fetch()['total'];
-
-    $isAllView = isset($_GET['view']) && $_GET['view'] === 'all';
-    $searchQuery = isset($_GET['q']) ? trim((string) $_GET['q']) : '';
-
-    $where = 'WHERE i.is_deleted = 0';
-    $params = [];
-    if ($isAllView && $searchQuery !== '') {
-        $where .= ' AND (i.name LIKE :name OR i.address LIKE :address OR i.phone LIKE :phone)';
-        $searchTerm = "%{$searchQuery}%";
-        $params = ['name' => $searchTerm, 'address' => $searchTerm, 'phone' => $searchTerm];
-    }
-
-    $perPage = $isAllView ? 20 : 5;
-    $totalPages = 1;
-    if ($isAllView) {
-        $count = $pdo->prepare("SELECT COUNT(*) FROM institution i {$where}");
-        $count->execute($params);
-        $totalPages = max(1, (int) ceil((int) $count->fetchColumn() / $perPage));
-    }
-    $page = min($totalPages, max(1, (int) ($_GET['page'] ?? 1)));
-    $offset = ($page - 1) * $perPage;
-
-    $stmt = $pdo->prepare("
-        SELECT i.institution_id, i.name, i.address, i.phone, i.total_seats,
-               COUNT(DISTINCT CASE WHEN a.is_deleted = 0 THEN ip.application_id END) AS applicants_count
-        FROM institution i
-        LEFT JOIN institution_preference ip ON i.institution_id = ip.institution_id
-        LEFT JOIN application a ON a.application_id = ip.application_id
-        {$where}
-        GROUP BY i.institution_id, i.name, i.address, i.phone, i.total_seats
-        ORDER BY applicants_count DESC, i.name ASC, i.institution_id ASC
-        LIMIT {$perPage} OFFSET {$offset}
-    ");
-    $stmt->execute($params);
-    $institutions = $stmt->fetchAll();
-
-    Response::json(200, true, [
-        'admin' => $adminInfo,
-        'total_applicants' => $totalApplicants,
-        'total_institutions' => $totalInstitutions,
-        'is_all_view' => $isAllView,
-        'search_query' => $searchQuery,
-        'page' => $page,
-        'total_pages' => $totalPages,
-        'institutions' => $institutions,
-    ], 'Dashboard data retrieved.');
-}
-
-function paHandleGlobalRulesGet(): void
-{
-    // !! STUDY NOTE !!
-    // No global_rules table exists yet in schema.sql, so these are
-    // fixed defaults matching the original static form. Once a
-    // table is added, replace this with a real SELECT.
-    Response::json(200, true, [
-        'quota_proximity' => 50,
-        'quota_past_pupils' => 25,
-        'quota_siblings' => 15,
-        'quota_staff' => 5,
-        'quota_transferred' => 4,
-        'quota_returnee' => 1,
-    ], 'OK');
-}
-
-function paHandleGlobalRulesSave(): void
-{
-    $fields = [
-        'quota_proximity',
-        'quota_past_pupils',
-        'quota_siblings',
-        'quota_staff',
-        'quota_transferred',
-        'quota_returnee',
-    ];
-
-    $values = [];
-    $sum = 0;
-    foreach ($fields as $field) {
-        $value = (int) ($_POST[$field] ?? 0);
-        $values[$field] = $value;
-        $sum += $value;
-    }
-
-    if ($sum !== 100) {
-        Response::json(422, false, null, 'Quota percentages must add up to exactly 100%.');
-        return;
-    }
-
-    // The schema has no global rules table, so report the missing backend honestly.
-    Response::json(501, false, $values, 'Global rules cannot be saved yet. No global rules storage exists.');
-}
-
-function paHandleRunDeduplication(): void
-{
-    // No deduplication routine exists yet. Do not claim that work was queued.
-    Response::json(501, false, null, 'Deduplication is not available yet. No process was started.');
 }
