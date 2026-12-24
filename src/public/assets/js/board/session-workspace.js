@@ -20,15 +20,19 @@
     let saveCurrentReview = null;
     let currentReviewDirty = false;
     const applicationId = id => 'SAMS-' + String(id).padStart(6, '0');
-    const statusLane = app => app.signed_off ? 2 : Number(app.verified_field_count || 0) > 0 ? 1 : 0;
+    const statusLane = app => ({
+        not_reviewed: 0,
+        pending_verification: 1,
+        verified: 2,
+        rejected: 2,
+    }[app.lane] ?? 0);
     const queueUrl = `/api/board/boards/${board.id}/sessions/${sessionId}/applications`;
     const search = document.getElementById('review-search');
     const lanes = document.querySelectorAll('.review-lane');
 
     function card(app, selected = false, sidePane = false) {
         const query = new URLSearchParams({board: board.id, session_id: sessionId, application: app.application_id});
-        const target = sidePane ? '' : ' target="_blank" rel="noopener"';
-        return `<li class="review-card"><a href="?${query}"${target}${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span></div></a></li>`;
+        return `<li class="review-card"><a href="?${query}"${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span></div></a></li>`;
     }
 
     function renderQueue() {

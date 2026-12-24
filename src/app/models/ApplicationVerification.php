@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/Session.php';
 
 /** Database CRUD for the board application-verification workspace. */
 class ApplicationVerification
@@ -15,8 +16,7 @@ class ApplicationVerification
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
                         AS applicant_name,
                     COUNT(DISTINCT r.field_id) AS response_count,
-                    COUNT(DISTINCT CASE WHEN rh.history_id IS NOT NULL THEN r.field_id END) AS verified_field_count,
-                    MAX(sas.application_id IS NOT NULL) AS signed_off
+                    COUNT(DISTINCT r.field_id) AS verified_field_count
              FROM session s
              JOIN application_board_allocation aba
                ON aba.board_id = s.board_id AND aba.evaluation_level_id = s.evaluation_level_id
@@ -32,14 +32,25 @@ class ApplicationVerification
                ON rh.session_id = s.session_id
               AND rh.application_id = a.application_id
               AND rh.field_id = r.field_id
-             LEFT JOIN session_application_signoff sas
-               ON sas.session_id = s.session_id AND sas.application_id = a.application_id
              WHERE s.session_id = ? AND s.board_id = ? AND s.is_deleted = FALSE AND a.is_deleted = FALSE
              GROUP BY a.application_id, ac.applicant_id, ap.full_name
              ORDER BY applicant_name, a.application_id'
         );
         $stmt->execute([$sessionId, $boardId]);
-        return $stmt->fetchAll();
+        $applications = $stmt->fetchAll();
+
+        $level = Session::find($sessionId, $boardId)['evaluation_level_id'] ?? null;
+        foreach ($applications as &$application) {
+            $lane = $level === null
+                ? ['lane' => 'not_reviewed', 'flag_count' => 0]
+                : Session::applicationLane($boardId, (int) $level, (int) $application['application_id']);
+            $application['lane'] = $lane['lane'];
+            $application['flag_count'] = $lane['flag_count'];
+            $application['signed_off'] = in_array($lane['lane'], ['verified', 'rejected'], true);
+        }
+        unset($application);
+
+        return $applications;
     }
     public static function workspace(int $boardId, int $sessionId, int $applicationId, int $memberId): ?array
     {
@@ -214,14 +225,29 @@ class ApplicationVerification
         }
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
         $check = $pdo->prepare(
-            'SELECT 1
-             FROM response
-             WHERE application_id = :application_id
-               AND field_id = :field_id'
+            'SELECT ef.type
+             FROM response r
+             JOIN evaluate_field ef
+               ON ef.field_id = r.field_id
+             JOIN session s
+               ON s.session_id = :session_id
+             WHERE r.application_id = :application_id
+               AND r.field_id = :field_id
+               AND ef.evaluation_level_id = s.evaluation_level_id'
         );
-        $check->execute(['application_id' => $applicationId, 'field_id' => $fieldId]);
+        $check->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+        ]);
         if (!$check->fetchColumn()) return false;
-        $action = $verification === 'verified' ? 'flag_removed' : 'flagged';
+
+        $isPresident = self::isPresident($pdo, $boardId, $memberId);
+        $action = $verification === 'verified'
+            ? ($isPresident ? 'dismissed' : 'flag_removed')
+            : 'flagged';
+
+        if ($action === 'dismissed' && $note === null) return false;
         $stmt = $pdo->prepare(
             'INSERT INTO review_history
                 (session_id, application_id, field_id, action, reason, actor_id)
@@ -252,6 +278,7 @@ class ApplicationVerification
         $pdo = Database::connect();
         if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true)
             || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return null;
+        $visibility = 'board';
         $stmt = $pdo->prepare(
             'INSERT INTO comments
                 (board_id, application_id, created_by, comment, visibility, created_at, updated_at)
@@ -259,7 +286,9 @@ class ApplicationVerification
                 (?, ?, ?, ?, ?, NOW(), NOW())'
         );
         $stmt->execute([$boardId, $applicationId, $memberId, $text, $visibility]);
-        return (int)$pdo->lastInsertId();
+        $id = (int) $pdo->lastInsertId();
+        self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $id;
     }
 
     public static function updateRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): bool
@@ -278,8 +307,10 @@ class ApplicationVerification
                AND created_by = ?
                AND is_deleted = FALSE'
         );
-        $stmt->execute([$text, $visibility, $id, $boardId, $applicationId, $memberId]);
-        return $stmt->rowCount() > 0;
+        $stmt->execute([$text, 'board', $id, $boardId, $applicationId, $memberId]);
+        $changed = $stmt->rowCount() > 0;
+        if ($changed) self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $changed;
     }
 
     public static function deleteRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId): bool
@@ -298,7 +329,28 @@ class ApplicationVerification
                AND is_deleted = FALSE'
         );
         $stmt->execute([$id, $boardId, $applicationId, $memberId]);
-        return $stmt->rowCount() > 0;
+        $changed = $stmt->rowCount() > 0;
+        if ($changed) self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $changed;
+    }
+
+    private static function recordCommentChange(PDO $pdo, int $sessionId, int $applicationId, int $memberId): void
+    {
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history (session_id, application_id, field_id, action, actor_id)
+             VALUES (?, ?, NULL, "comment_changed", ?)'
+        );
+        $stmt->execute([$sessionId, $applicationId, $memberId]);
+    }
+
+    private static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM review_board
+             WHERE board_id = ? AND president_id = ? AND is_deleted = FALSE'
+        );
+        $stmt->execute([$boardId, $memberId]);
+        return (bool) $stmt->fetchColumn();
     }
 
     private static function remarksFor(PDO $pdo, int $boardId, int $applicationId, int $memberId): array
@@ -334,9 +386,12 @@ class ApplicationVerification
                   AND s.opened_at IS NOT NULL AND s.ended_at IS NULL
                   AND s.signed_off_at IS NULL AND s.is_deleted = FALSE';
         if ($writerOnly) {
-            $sql .= ' AND EXISTS (SELECT 1 FROM session_writers sw
+            $sql .= ' AND (EXISTS (SELECT 1 FROM session_writers sw
                                   WHERE sw.session_id = s.session_id
-                                    AND sw.board_member_id = :writer_id)';
+                                    AND sw.board_member_id = :writer_id)
+                       OR EXISTS (SELECT 1 FROM review_board rb
+                                  WHERE rb.board_id = s.board_id
+                                    AND rb.president_id = :writer_id))';
         }
         $statement = $pdo->prepare($sql);
         $params = ['member_id' => $memberId, 'session_id' => $sessionId, 'board_id' => $boardId];
