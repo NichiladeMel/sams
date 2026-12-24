@@ -7,53 +7,104 @@ class Session
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'SELECT
-                COUNT(*) AS assigned,
-                SUM(CASE WHEN NOT EXISTS (
-                    SELECT 1
-                    FROM session_verifies_field svf
-                    JOIN session vs ON vs.session_id = svf.session_id
-                    WHERE svf.application_id = aba.application_id
-                      AND vs.board_id = aba.board_id
-                      AND vs.evaluation_level_id = aba.evaluation_level_id
-                ) THEN 1 ELSE 0 END) AS not_reviewed,
-                SUM(CASE WHEN EXISTS (
-                    SELECT 1
-                    FROM session_verifies_field svf
-                    JOIN session vs ON vs.session_id = svf.session_id
-                    WHERE svf.application_id = aba.application_id
-                      AND vs.board_id = aba.board_id
-                      AND vs.evaluation_level_id = aba.evaluation_level_id
-                ) AND NOT EXISTS (
-                    SELECT 1
-                    FROM session_application_signoff sas
-                    JOIN session ss ON ss.session_id = sas.session_id
-                    WHERE sas.application_id = aba.application_id
-                      AND ss.board_id = aba.board_id
-                      AND ss.evaluation_level_id = aba.evaluation_level_id
-                ) THEN 1 ELSE 0 END) AS pending_signoff,
-                SUM(CASE WHEN EXISTS (
-                    SELECT 1
-                    FROM session_application_signoff sas
-                    JOIN session ss ON ss.session_id = sas.session_id
-                    WHERE sas.application_id = aba.application_id
-                      AND ss.board_id = aba.board_id
-                      AND ss.evaluation_level_id = aba.evaluation_level_id
-                ) THEN 1 ELSE 0 END) AS verified
+            'SELECT aba.application_id, aba.evaluation_level_id
              FROM application_board_allocation aba
              JOIN application a ON a.application_id = aba.application_id
-             WHERE aba.board_id = :board_id
-               AND a.is_deleted = FALSE'
+             WHERE aba.board_id = :board_id AND a.is_deleted = FALSE'
         );
         $stmt->execute(['board_id' => $boardId]);
-        $summary = $stmt->fetch() ?: [];
 
-        return [
-            'assigned' => (int) ($summary['assigned'] ?? 0),
-            'not_reviewed' => (int) ($summary['not_reviewed'] ?? 0),
-            'pending_signoff' => (int) ($summary['pending_signoff'] ?? 0),
-            'verified' => (int) ($summary['verified'] ?? 0),
+        $summary = [
+            'assigned' => 0,
+            'not_reviewed' => 0,
+            'pending_signoff' => 0,
+            'verified' => 0,
+            'rejected' => 0,
         ];
+
+        foreach ($stmt->fetchAll() as $allocation) {
+            $summary['assigned']++;
+            $result = self::applicationLane(
+                $boardId,
+                (int) $allocation['evaluation_level_id'],
+                (int) $allocation['application_id']
+            );
+
+            if ($result['lane'] === 'not_reviewed') {
+                $summary['not_reviewed']++;
+            } elseif ($result['lane'] === 'pending_verification') {
+                $summary['pending_signoff']++;
+            } elseif ($result['lane'] === 'rejected') {
+                $summary['rejected']++;
+            } else {
+                $summary['verified']++;
+            }
+        }
+
+        return $summary;
+    }
+
+    /** Return the lane and currently open flag count across every session of a board/level. */
+    public static function applicationLane(int $boardId, int $evaluationLevelId, int $applicationId): array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT
+                (SELECT COUNT(*) FROM review_history h
+                 JOIN session s ON s.session_id = h.session_id
+                 WHERE h.application_id = :application_id AND h.field_id IS NOT NULL
+                   AND s.board_id = :board_id AND s.evaluation_level_id = :evaluation_level_id
+                   AND h.action = "flagged"
+                   AND NOT EXISTS (
+                       SELECT 1 FROM review_history newer
+                       JOIN session ns ON ns.session_id = newer.session_id
+                       WHERE newer.application_id = h.application_id AND newer.field_id = h.field_id
+                         AND ns.board_id = s.board_id AND ns.evaluation_level_id = s.evaluation_level_id
+                         AND newer.history_id > h.history_id
+                         AND newer.action IN ("flagged", "flag_removed", "dismissed")
+                   )) AS flag_count,
+                EXISTS (SELECT 1 FROM review_history h JOIN session s ON s.session_id = h.session_id
+                        WHERE h.application_id = :application_id_2 AND h.field_id IS NULL
+                          AND h.action = "review_completed" AND s.board_id = :board_id_2
+                          AND s.evaluation_level_id = :evaluation_level_id_2) AS reviewed,
+                (SELECT MAX(h.history_id) FROM review_history h JOIN session s ON s.session_id = h.session_id
+                 WHERE h.application_id = :application_id_3 AND s.board_id = :board_id_3
+                   AND s.evaluation_level_id = :evaluation_level_id_3) AS latest_change,
+                (SELECT MAX(sas.last_history_id) FROM session_application_signoff sas JOIN session s ON s.session_id = sas.session_id
+                 WHERE sas.application_id = :application_id_4 AND s.board_id = :board_id_4
+                   AND s.evaluation_level_id = :evaluation_level_id_4) AS latest_signoff'
+        );
+
+        $params = [
+            'application_id' => $applicationId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+            'application_id_2' => $applicationId,
+            'board_id_2' => $boardId,
+            'evaluation_level_id_2' => $evaluationLevelId,
+            'application_id_3' => $applicationId,
+            'board_id_3' => $boardId,
+            'evaluation_level_id_3' => $evaluationLevelId,
+            'application_id_4' => $applicationId,
+            'board_id_4' => $boardId,
+            'evaluation_level_id_4' => $evaluationLevelId,
+        ];
+
+        $stmt->execute($params);
+        $row = $stmt->fetch() ?: [];
+        $flags = (int) ($row['flag_count'] ?? 0);
+
+        if (!(bool) ($row['reviewed'] ?? false)) {
+            $lane = 'not_reviewed';
+        }
+        elseif ($row['latest_signoff'] !== null && $row['latest_signoff'] >= $row['latest_change']) {
+            $lane = $flags > 0 ? 'rejected' : 'verified';
+        }
+        else {
+            $lane = 'pending_verification';
+        }
+
+        return ['lane' => $lane, 'flag_count' => $flags];
     }
 
     public static function allForBoard(int $boardId): array
@@ -283,25 +334,54 @@ class Session
         if (!self::isBoardMember($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'You are not a member of this board.'];
         if (!self::isPresident($pdo, $boardId, $memberId)) return ['ok' => false, 'message' => 'Only the board president can end a session.'];
 
-        $state = $pdo->prepare('SELECT opened_at, ended_at, signed_off_at FROM session WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE');
+        $state = $pdo->prepare(
+            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
+             FROM session
+             WHERE session_id = ?
+               AND board_id = ?
+               AND is_deleted = FALSE'
+        );
+
         $state->execute([$sessionId, $boardId]);
         $session = $state->fetch();
-        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) return ['ok' => false, 'message' => 'Session is not live.'];
 
-        $pending = $pdo->prepare(
-            'SELECT COUNT(*) FROM (
-                SELECT DISTINCT aba.application_id
-                FROM session s
-                JOIN application_board_allocation aba
-                  ON aba.board_id = s.board_id AND aba.evaluation_level_id = s.evaluation_level_id
-                LEFT JOIN session_application_signoff sas
-                  ON sas.session_id = s.session_id AND sas.application_id = aba.application_id
-                WHERE s.session_id = :session_id AND sas.application_id IS NULL
-            ) pending'
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
+            return ['ok' => false, 'message' => 'Session is not live.'];
+        }
+
+        $allocations = $pdo->prepare(
+            'SELECT application_id
+             FROM application_board_allocation
+             WHERE board_id = ?
+               AND evaluation_level_id = (
+                   SELECT evaluation_level_id
+                   FROM session
+                   WHERE session_id = ?
+               )'
         );
-        $pending->execute(['session_id' => $sessionId]);
-        $pendingCount = (int) $pending->fetchColumn();
-        if ($pendingCount > 0) return ['ok' => false, 'message' => "$pendingCount reviewed application(s) still require president sign-off.", 'pending' => $pendingCount];
+
+        $allocations->execute([$boardId, $sessionId]);
+        $pendingCount = 0;
+
+        foreach ($allocations->fetchAll() as $allocation) {
+            $lane = self::applicationLane(
+                $boardId,
+                (int) $session['evaluation_level_id'],
+                (int) $allocation['application_id']
+            )['lane'];
+
+            if ($lane === 'pending_verification') {
+                $pendingCount++;
+            }
+        }
+
+        if ($pendingCount > 0) {
+            return [
+                'ok' => false,
+                'message' => "$pendingCount reviewed application(s) still require president sign-off.",
+                'pending' => $pendingCount,
+            ];
+        }
 
         $stmt = $pdo->prepare(
             'UPDATE session
@@ -321,24 +401,42 @@ class Session
         $pdo = Database::connect();
         if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) return false;
         $check = $pdo->prepare(
-            'SELECT 1
-             FROM session_verifies_field
-             WHERE session_id = :session_id
-               AND application_id = :application_id
+            'SELECT h.history_id
+             FROM review_history h
+             JOIN session s ON s.session_id = h.session_id
+             WHERE h.application_id = :application_id
+               AND s.board_id = :board_id
+               AND s.evaluation_level_id = (
+                   SELECT evaluation_level_id
+                   FROM session
+                   WHERE session_id = :session_id
+               )
+             ORDER BY h.history_id DESC
              LIMIT 1'
         );
-        $check->execute(['session_id' => $sessionId, 'application_id' => $applicationId]);
-        if (!$check->fetch()) return false;
+        $check->execute([
+            'application_id' => $applicationId,
+            'board_id' => $boardId,
+            'session_id' => $sessionId,
+        ]);
+        $lastHistoryId = $check->fetchColumn();
+
+        if ($lastHistoryId === false) {
+            return false;
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO session_application_signoff
-                (session_id, application_id, signed_off_at, signed_off_by)
+                (session_id, application_id, last_history_id, signed_off_at, signed_off_by)
              VALUES
-                (:session_id, :application_id, NOW(), :signed_off_by)
-             ON DUPLICATE KEY UPDATE
-                signed_off_at = NOW(),
-                signed_off_by = VALUES(signed_off_by)'
+                (:session_id, :application_id, :last_history_id, NOW(), :signed_off_by)'
         );
-        return $stmt->execute(['session_id' => $sessionId, 'application_id' => $applicationId, 'signed_off_by' => $memberId]);
+        return $stmt->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+            'last_history_id' => $lastHistoryId,
+            'signed_off_by' => $memberId,
+        ]);
     }
 
     public static function isBoardMember(PDO $pdo, int $boardId, int $memberId): bool
@@ -376,7 +474,15 @@ class Session
 
     private static function isSessionWriter(PDO $pdo, int $sessionId, int $memberId): bool
     {
-        $stmt = $pdo->prepare('SELECT 1 FROM session_writers sw JOIN session s ON s.session_id = sw.session_id WHERE sw.session_id = :session_id AND sw.board_member_id = :member_id AND s.is_deleted = FALSE LIMIT 1');
+        $stmt = $pdo->prepare(
+            'SELECT 1
+             FROM session_writers sw JOIN session s
+                ON s.session_id = sw.session_id
+            WHERE sw.session_id = :session_id
+                AND sw.board_member_id = :member_id
+                AND s.is_deleted = FALSE
+            LIMIT 1'
+        );
         $stmt->execute(['session_id' => $sessionId, 'member_id' => $memberId]);
         return (bool) $stmt->fetchColumn();
     }
