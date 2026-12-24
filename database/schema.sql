@@ -475,18 +475,6 @@ CREATE TABLE IF NOT EXISTS evaluate_field (
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
-CREATE TABLE IF NOT EXISTS session_verifies_field (
-    session_id INT NOT NULL,
-    application_id INT NOT NULL,
-    field_id INT NOT NULL,
-    verification VARCHAR(30),
-    note TEXT,
-    note_visibility VARCHAR(20),
-    PRIMARY KEY (session_id, application_id, field_id),
-    FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
-);
-
 CREATE TABLE IF NOT EXISTS review_history (
     history_id     INT AUTO_INCREMENT PRIMARY KEY,
     session_id     INT NOT NULL,
