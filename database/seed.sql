@@ -249,7 +249,8 @@ INSERT INTO application_category (application_id, category_id, score) VALUES
 INSERT INTO response (application_id, field_id, final_verification) VALUES
 (1, 1, 'verified'),
 (1, 3, 'verified'),
-(2, 1, 'pending');
+(2, 1, 'pending'),
+(2, 3, 'pending');
 
 -- ---------- data_response ----------
 INSERT INTO data_response (application_id, field_id, value) VALUES
@@ -257,16 +258,13 @@ INSERT INTO data_response (application_id, field_id, value) VALUES
 
 -- ---------- document_response ----------
 INSERT INTO document_response (application_id, field_id, file_path, mime_type, uploaded_at) VALUES
-(1, 3, '/uploads/applications/1/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00');
+(1, 3, 'uploads/applications/1/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(2, 3, 'uploads/applications/2/birth_certificate.pdf', 'application/pdf', '2025-09-06 11:15:00');
 
 -- ---------- evaluate_field ----------
 INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
 (1, 3, 'verify'),
 (2, 1, 'score');
-
--- ---------- session_verifies_field ----------
-INSERT INTO session_verifies_field (session_id, application_id, field_id, verification, note, note_visibility) VALUES
-(1, 1, 3, 'verified', 'Certificate matches submitted details.', 'internal');
 
 INSERT INTO review_history
     (session_id, application_id, field_id, action, reason, actor_id, created_at)

@@ -3,7 +3,7 @@ USE sams;
 
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
-    nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
+    nic VARCHAR(15) not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
     phone VARCHAR(10), 
     address VARCHAR(255), -- do we break this down as line 1 line 2
@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS applicant (
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME
+    deleted_at DATETIME,
+    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL)))
 );
 
 CREATE TABLE applicant_contact_verification (
@@ -482,29 +483,6 @@ CREATE TABLE IF NOT EXISTS evaluate_field (
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
-CREATE TABLE IF NOT EXISTS session_verifies_field (
-    session_id INT NOT NULL,
-    application_id INT NOT NULL,
-    field_id INT NOT NULL,
-    verification VARCHAR(30),
-    note TEXT,
-    note_visibility VARCHAR(20),
-    PRIMARY KEY (session_id, application_id, field_id),
-    FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
-);
-
-CREATE TABLE IF NOT EXISTS session_application_signoff (
-    session_id INT NOT NULL,
-    application_id INT NOT NULL,
-    signed_off_at DATETIME NOT NULL,
-    signed_off_by INT NOT NULL,
-    PRIMARY KEY (session_id, application_id),
-    FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id),
-    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
-);
-
 CREATE TABLE IF NOT EXISTS review_history (
     history_id     INT AUTO_INCREMENT PRIMARY KEY,
     session_id     INT NOT NULL,
@@ -530,6 +508,19 @@ CREATE TABLE IF NOT EXISTS review_history (
            OR (entered_value IS NOT NULL AND entered_value >= 0)),
 
     INDEX idx_history_lookup (application_id, field_id, history_id)
+);
+
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    signoff_id      INT AUTO_INCREMENT PRIMARY KEY,
+    session_id      INT NOT NULL,
+    application_id  INT NOT NULL,
+    last_history_id INT NOT NULL,
+    signed_off_at   DATETIME NOT NULL,
+    signed_off_by   INT NOT NULL,
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (last_history_id) REFERENCES review_history(history_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS institution_preference (
