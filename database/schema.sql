@@ -3,7 +3,7 @@ USE sams;
 
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
-    nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
+    nic VARCHAR(15) not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
     phone VARCHAR(10), 
     address VARCHAR(255), -- do we break this down as line 1 line 2
@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS applicant (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME
+    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL)))
 );
 
 CREATE TABLE applicant_contact_verification (
