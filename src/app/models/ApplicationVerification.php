@@ -86,8 +86,112 @@ class ApplicationVerification
         );
         $fields->execute(['session_id' => $sessionId, 'application_id' => $applicationId]);
 
-        return ['application' => $application, 'fields' => $fields->fetchAll(),
-                'remarks' => self::remarksFor($pdo, $boardId, $applicationId, $memberId)];
+        return [
+            'application' => $application,
+            'fields' => $fields->fetchAll(),
+            'remarks' => self::remarksFor($pdo, $boardId, $applicationId, $memberId),
+            'earlier_levels' => self::earlierLevelRead($pdo, $boardId, $sessionId, $applicationId, $memberId),
+        ];
+    }
+
+    private static function earlierLevelRead(
+        PDO $pdo,
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $memberId
+    ): array {
+        $context = $pdo->prepare(
+            'SELECT s.evaluation_level_id, iar.institution_id
+             FROM session s
+             JOIN review_board rb
+               ON rb.board_id = s.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE s.session_id = :session_id
+               AND s.board_id = :board_id
+             LIMIT 1'
+        );
+        $context->execute([
+            'session_id' => $sessionId,
+            'board_id' => $boardId,
+        ]);
+        $current = $context->fetch();
+
+        if (!$current) {
+            return ['entries' => [], 'comments' => []];
+        }
+
+        $entries = $pdo->prepare(
+            'SELECT h.history_id, h.session_id, h.application_id, h.field_id,
+                    h.action, h.reason, h.entered_value, h.actor_id, h.created_at,
+                    s.evaluation_level_id, el.name AS evaluation_level_name,
+                    s.board_id, rb.name AS board_name
+             FROM review_history h
+             JOIN session s
+               ON s.session_id = h.session_id
+             JOIN review_board rb
+               ON rb.board_id = s.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             JOIN evaluation_level el
+               ON el.evaluation_level_id = s.evaluation_level_id
+             WHERE h.application_id = :application_id
+               AND iar.institution_id = :institution_id
+               AND el.admission_round_id = (
+                   SELECT admission_round_id
+                   FROM evaluation_level
+                   WHERE evaluation_level_id = :current_level_id
+               )
+               AND s.evaluation_level_id < :current_level_id_2
+               AND s.is_deleted = FALSE
+             ORDER BY h.created_at ASC, h.history_id ASC'
+        );
+        $entries->execute([
+            'application_id' => $applicationId,
+            'institution_id' => $current['institution_id'],
+            'current_level_id' => $current['evaluation_level_id'],
+            'current_level_id_2' => $current['evaluation_level_id'],
+        ]);
+
+        $comments = $pdo->prepare(
+            'SELECT DISTINCT c.id, c.application_id, c.created_by, c.comment,
+                    c.visibility, c.created_at, c.updated_at,
+                    c.board_id, rb.name AS board_name,
+                    s.evaluation_level_id, el.name AS evaluation_level_name
+             FROM comments c
+             JOIN review_board rb
+               ON rb.board_id = c.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             JOIN session s
+               ON s.board_id = c.board_id
+             JOIN evaluation_level el
+               ON el.evaluation_level_id = s.evaluation_level_id
+             WHERE c.application_id = :application_id
+               AND c.is_deleted = FALSE
+               AND iar.institution_id = :institution_id
+               AND el.admission_round_id = (
+                   SELECT admission_round_id
+                   FROM evaluation_level
+                   WHERE evaluation_level_id = :current_level_id
+               )
+               AND s.evaluation_level_id < :current_level_id_2
+               AND (c.visibility <> "hidden" OR c.created_by = :member_id)
+             ORDER BY c.created_at ASC, c.id ASC'
+        );
+        $comments->execute([
+            'application_id' => $applicationId,
+            'institution_id' => $current['institution_id'],
+            'current_level_id' => $current['evaluation_level_id'],
+            'current_level_id_2' => $current['evaluation_level_id'],
+            'member_id' => $memberId,
+        ]);
+
+        return [
+            'entries' => $entries->fetchAll(),
+            'comments' => $comments->fetchAll(),
+        ];
     }
 
     public static function saveField(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, string $verification, ?string $note, string $visibility): bool
