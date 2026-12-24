@@ -52,6 +52,50 @@ class ApplicationVerificationApiController
         Response::json(200, true, $data, 'Application workspace retrieved.');
     }
 
+    public function document(array $params): void
+    {
+        $user = Auth::requireApiRole(['board_member']);
+        $boardId = $this->id($params['boardId'] ?? null);
+        $sessionId = $this->id($params['sessionId'] ?? null);
+        $applicationId = $this->id($params['applicationId'] ?? null);
+        $fieldId = $this->id($params['fieldId'] ?? null);
+
+        if ($boardId === null || $sessionId === null || $applicationId === null || $fieldId === null) {
+            Response::json(422, false, null, 'Invalid document address.');
+            return;
+        }
+
+        $document = ApplicationVerification::documentPath(
+            $boardId,
+            $sessionId,
+            $applicationId,
+            $fieldId,
+            (int) $user['sub']
+        );
+
+        if ($document === null) {
+            Response::json(404, false, null, 'Document not found.');
+            return;
+        }
+
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($document['path']);
+        if (!in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
+            Response::json(415, false, null, 'Document type is not supported.');
+            return;
+        }
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: ' . $mime);
+        header('Content-Length: ' . filesize($document['path']));
+        header('Content-Disposition: inline');
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, no-store');
+        readfile($document['path']);
+        exit;
+    }
+
     public function saveField(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);

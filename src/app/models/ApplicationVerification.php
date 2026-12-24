@@ -116,6 +116,61 @@ class ApplicationVerification
         ];
     }
 
+    public static function documentPath(
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $fieldId,
+        int $memberId
+    ): ?array {
+        $pdo = Database::connect();
+
+        $stmt = $pdo->prepare(
+            'SELECT dr.file_path, dr.mime_type
+             FROM document_response dr
+             JOIN field f ON f.field_id = dr.field_id AND f.field_type = "document"
+             JOIN session s ON s.session_id = :session_id
+             JOIN review_board_members rbm
+               ON rbm.board_id = s.board_id
+              AND rbm.board_member_id = :member_id
+              AND rbm.removed_at IS NULL
+             JOIN application_board_allocation aba
+               ON aba.board_id = s.board_id
+              AND aba.evaluation_level_id = s.evaluation_level_id
+              AND aba.application_id = dr.application_id
+             WHERE s.session_id = :session_id_2
+               AND s.board_id = :board_id
+               AND dr.application_id = :application_id
+               AND dr.field_id = :field_id
+             LIMIT 1'
+        );
+        $stmt->execute([
+            'session_id' => $sessionId,
+            'member_id' => $memberId,
+            'session_id_2' => $sessionId,
+            'board_id' => $boardId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+        ]);
+        $document = $stmt->fetch();
+
+        if (!$document || empty($document['file_path'])) {
+            return null;
+        }
+
+        $root = dirname(__DIR__, 2);
+        $relative = ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $document['file_path']), DIRECTORY_SEPARATOR);
+        $uploadsRoot = realpath($root . DIRECTORY_SEPARATOR . 'uploads');
+        $absolute = realpath($root . DIRECTORY_SEPARATOR . $relative);
+        $prefix = $uploadsRoot ? rtrim($uploadsRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR : '';
+
+        if (!$absolute || !$uploadsRoot || !is_file($absolute) || !str_starts_with($absolute, $prefix)) {
+            return null;
+        }
+
+        return ['path' => $absolute, 'mime_type' => $document['mime_type']];
+    }
+
     private static function earlierLevelRead(
         PDO $pdo,
         int $boardId,

@@ -63,3 +63,68 @@ body.is-reviewer .board-app,body.is-reviewer .board-main { display:block; margin
 .reviewer-action-status { margin:8px 0 0; color:#52637a; font-size:13px; }
 .reviewer-action-status:empty { display:none; }
 @media(max-width:900px) { .reviewer-content { grid-template-columns:minmax(0,1fr); } }
+.reviewer-document-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0;
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #dce4ef;
+  border-radius: 0.35rem;
+  background: #fff;
+  color: #365c9b;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.document-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: rgb(0 0 0 / 65%);
+}
+
+.document-modal-card {
+  position: relative;
+  width: min(92vw, 900px);
+  height: min(90vh, 760px);
+  padding: 2.5rem 0.75rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.document-modal-viewer {
+  width: 100%;
+  height: 100%;
+}
+
+.document-modal-viewer iframe,
+.document-modal-viewer img {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.document-modal-viewer img {
+  object-fit: contain;
+}
+
+.document-modal-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.75rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.75rem;
+}
+
+.document-modal-error {
+  padding: 2rem;
+  color: #991b1b;
+  text-align: center;
+}

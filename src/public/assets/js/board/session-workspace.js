@@ -211,9 +211,28 @@
         workspace.fields.forEach(field => {
             const row = document.createElement('div');
             const label = document.createElement('dt'); label.textContent = field.label;
-            const value = document.createElement('dd'); value.textContent = field.value || field.file_path || 'Not supplied';
+            const value = document.createElement('dd');
+            if (!field.file_path) {
+                const valueText = document.createElement('span');
+                valueText.textContent = field.value || 'Not supplied';
+                value.append(valueText);
+            }
             const controls = addFlag({...field, application_id: id}, value, reasonSection, reasonFields);
-            value.append(controls.flag); row.append(label, value); fields.append(row);
+            if (field.file_path) {
+                const documentButton = document.createElement('button');
+                documentButton.type = 'button';
+                documentButton.className = 'reviewer-document-button';
+                const documentLabel = `Open ${field.label}`;
+                documentButton.innerHTML = '<span aria-hidden="true">📄</span>';
+                documentButton.append(document.createTextNode(documentLabel));
+                documentButton.title = documentLabel;
+                documentButton.setAttribute('aria-label', documentLabel);
+                documentButton.onclick = () => openDocument(field.field_id, field.label);
+                value.append(documentButton);
+            }
+            value.append(controls.flag);
+            row.append(label, value);
+            fields.append(row);
         });
         section.append(fields); form.append(section);
         reasonSection.hidden = !reasonFields.querySelector('div:not([hidden])');
@@ -266,6 +285,33 @@
                 document.querySelector('.reviewer-action-status').textContent = 'Signed off.';
             };
         });
+    }
+
+    function openDocument(fieldId, label) {
+        const modal = document.createElement('div');
+        modal.className = 'document-modal';
+        const card = document.createElement('div');
+        card.className = 'document-modal-card';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-label', label);
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'document-modal-close';
+        closeButton.setAttribute('aria-label', 'Close document');
+        closeButton.textContent = '×';
+        const viewer = document.createElement('div');
+        viewer.className = 'document-modal-viewer';
+        card.append(closeButton, viewer);
+        modal.append(card);
+        const close = () => { modal.remove(); };
+        closeButton.onclick = close;
+        modal.onclick = event => { if (event.target === modal) close(); };
+        document.body.append(modal);
+        const frame = document.createElement('iframe');
+        frame.title = label;
+        frame.src = `${queueUrl}/${currentApplicationId}/documents/${fieldId}`;
+        viewer.append(frame);
     }
 
     document.getElementById('review-end').hidden = !board.isPresident;
