@@ -246,11 +246,22 @@
             button.onclick = async () => {
                 if (button.dataset.reviewAction !== 'Signoff') {
                     await saveCurrentReview();
+                    await api(`${queueUrl}/${id}/complete`, {method: 'POST'});
                     await loadWorkspace(id);
                     document.querySelector('.reviewer-action-status').textContent = 'Review saved.';
                     return;
                 }
-                await api(`/api/board/boards/${board.id}/sessions/${sessionId}/signoff`, {method: 'POST', body: JSON.stringify({application_id: Number(id)})});
+                const hasOpenFlag = workspace.fields.some(field =>
+                    ['flagged', 'rejected', 'fraud'].includes(field.verification)
+                );
+                await api(`/api/board/boards/${board.id}/sessions/${sessionId}/signoff`, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        application_id: Number(id),
+                        decision: hasOpenFlag ? 'rejected' : 'verified',
+                        last_history_id: Number(application.last_history_id),
+                    }),
+                });
                 await loadQueue(); await loadWorkspace(id);
                 document.querySelector('.reviewer-action-status').textContent = 'Signed off.';
             };

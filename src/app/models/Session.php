@@ -396,10 +396,57 @@ class Session
         return ['ok' => $stmt->rowCount() > 0, 'message' => $stmt->rowCount() > 0 ? '' : 'Session cannot be ended.'];
     }
 
-    public static function signOffApplication(int $sessionId, int $boardId, int $applicationId, int $memberId): bool
+    public static function signOffApplication(
+        int $sessionId,
+        int $boardId,
+        int $applicationId,
+        int $memberId,
+        string $decision,
+        int $expectedHistoryId
+    ): bool
     {
         $pdo = Database::connect();
-        if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) return false;
+        if (!self::isBoardMember($pdo, $boardId, $memberId)
+            || !self::isPresident($pdo, $boardId, $memberId)
+            || !in_array($decision, ['verified', 'rejected'], true)) {
+            return false;
+        }
+
+        $state = $pdo->prepare(
+            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
+             FROM session
+             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
+        );
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
+            return false;
+        }
+
+        $allocation = $pdo->prepare(
+            'SELECT 1
+             FROM application_board_allocation
+             WHERE board_id = ? AND evaluation_level_id = ? AND application_id = ?'
+        );
+        $allocation->execute([$boardId, $session['evaluation_level_id'], $applicationId]);
+
+        if (!$allocation->fetchColumn()) {
+            return false;
+        }
+
+        $lane = self::applicationLane($boardId, (int) $session['evaluation_level_id'], $applicationId);
+
+        if ($lane['lane'] !== 'pending_verification') {
+            return false;
+        }
+
+        $expectedDecision = $lane['flag_count'] > 0 ? 'rejected' : 'verified';
+
+        if ($decision !== $expectedDecision) {
+            return false;
+        }
+
         $check = $pdo->prepare(
             'SELECT h.history_id
              FROM review_history h
@@ -422,6 +469,10 @@ class Session
         $lastHistoryId = $check->fetchColumn();
 
         if ($lastHistoryId === false) {
+            return false;
+        }
+
+        if ((int) $lastHistoryId !== $expectedHistoryId) {
             return false;
         }
 

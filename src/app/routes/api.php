@@ -46,6 +46,7 @@ return [
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications', 'ApplicationVerificationApiController', 'queue'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}', 'ApplicationVerificationApiController', 'workspace'],
     ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/fields', 'ApplicationVerificationApiController', 'saveField'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/complete', 'ApplicationVerificationApiController', 'completeReview'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'remarks'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'createRemark'],
     ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks/{remarkId}', 'ApplicationVerificationApiController', 'updateRemark'],

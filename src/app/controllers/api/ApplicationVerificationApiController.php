@@ -103,6 +103,32 @@ class ApplicationVerificationApiController
         Response::json(200, true, ApplicationVerification::remarks($boardId, $sessionId, $applicationId, (int) $user['sub']), 'Remarks retrieved.');
     }
 
+    public function completeReview(array $params): void
+    {
+        $user = Auth::requireApiRole(['board_member']);
+        $ids = $this->ids($params);
+
+        if ($ids === null) {
+            Response::json(422, false, null, 'Invalid board, session, or application ID.');
+            return;
+        }
+
+        [$boardId, $sessionId, $applicationId] = $ids;
+        $completed = ApplicationVerification::completeReview(
+            $boardId,
+            $sessionId,
+            $applicationId,
+            (int) $user['sub']
+        );
+
+        Response::json(
+            $completed ? 200 : 403,
+            $completed,
+            null,
+            $completed ? 'Review marked complete.' : 'Review cannot be completed.'
+        );
+    }
+
     public function createRemark(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);

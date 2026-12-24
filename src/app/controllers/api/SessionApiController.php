@@ -198,7 +198,12 @@ class SessionApiController
         $sessionId = $this->id($params['sessionId'] ?? null);
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
         $applicationId = $this->id($body['application_id'] ?? null);
-        if ($boardId === null || $sessionId === null || $applicationId === null || !Session::signOffApplication($sessionId, $boardId, $applicationId, (int) $user['sub'])) {
+        $decision = $body['decision'] ?? null;
+        $lastHistoryId = $this->id($body['last_history_id'] ?? null);
+        if ($boardId === null || $sessionId === null || $applicationId === null
+            || $lastHistoryId === null
+            || !is_string($decision)
+            || !Session::signOffApplication($sessionId, $boardId, $applicationId, (int) $user['sub'], $decision, $lastHistoryId)) {
             Response::json(403, false, null, 'Application cannot be signed off.'); return;
         }
         Response::json(200, true, null, 'Application signed off.');

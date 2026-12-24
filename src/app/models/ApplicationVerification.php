@@ -60,8 +60,10 @@ class ApplicationVerification
         $app = $pdo->prepare(
             'SELECT a.application_id,
                     ac.applicant_id,
-                    COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
-                        AS applicant_name
+                    COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id)) AS applicant_name,
+                    (SELECT MAX(history_id)
+                     FROM review_history
+                     WHERE application_id = a.application_id) AS last_history_id
              FROM application a
              LEFT JOIN applicant_child ac
                ON ac.child_id = a.child_id AND ac.is_primary_guardian = TRUE
@@ -104,7 +106,7 @@ class ApplicationVerification
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
-        $fields->execute(['session_id' => $sessionId, 'application_id' => $applicationId]);
+        $fields->execute(['application_id' => $applicationId]);
 
         return [
             'application' => $application,
@@ -273,6 +275,28 @@ class ApplicationVerification
         return self::remarksFor($pdo, $boardId, $applicationId, $memberId);
     }
 
+    public static function completeReview(
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $memberId
+    ): bool {
+        $pdo = Database::connect();
+
+        if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) {
+            return false;
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, actor_id)
+             VALUES
+                (?, ?, NULL, "review_completed", ?)'
+        );
+
+        return $stmt->execute([$sessionId, $applicationId, $memberId]);
+    }
+
     public static function createRemark(int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): ?int
     {
         $pdo = Database::connect();
@@ -388,14 +412,17 @@ class ApplicationVerification
         if ($writerOnly) {
             $sql .= ' AND (EXISTS (SELECT 1 FROM session_writers sw
                                   WHERE sw.session_id = s.session_id
-                                    AND sw.board_member_id = :writer_id)
+                                    AND sw.board_member_id = :session_writer_id)
                        OR EXISTS (SELECT 1 FROM review_board rb
                                   WHERE rb.board_id = s.board_id
-                                    AND rb.president_id = :writer_id))';
+                                    AND rb.president_id = :board_president_id))';
         }
         $statement = $pdo->prepare($sql);
         $params = ['member_id' => $memberId, 'session_id' => $sessionId, 'board_id' => $boardId];
-        if ($writerOnly) $params['writer_id'] = $memberId;
+        if ($writerOnly) {
+            $params['session_writer_id'] = $memberId;
+            $params['board_president_id'] = $memberId;
+        }
         $statement->execute($params);
         return (bool) $statement->fetchColumn();
     }
