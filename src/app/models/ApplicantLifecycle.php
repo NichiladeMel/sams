@@ -14,7 +14,7 @@ SELECT a.application_id, a.submitted_at, a.created_at, a.updated_at, a.is_marked
        ar.is_admission_round_complete,
        (CURRENT_DATE BETWEEN ar.applications_open_date AND ar.applications_close_date) AS round_open,
        EXISTS(SELECT 1 FROM application_board_allocation ba WHERE ba.application_id = a.application_id) AS has_board_allocation,
-       EXISTS(SELECT 1 FROM session_verifies_field sv WHERE sv.application_id = a.application_id) AS has_verification,
+       EXISTS(SELECT 1 FROM review_history rh WHERE rh.application_id = a.application_id) AS has_verification,
        EXISTS(SELECT 1 FROM response r WHERE r.application_id = a.application_id AND r.final_verification IS NOT NULL) AS has_final_verification,
        EXISTS(SELECT 1 FROM application_category acat WHERE acat.application_id = a.application_id AND acat.score IS NOT NULL) AS has_category_scores,
        EXISTS(SELECT 1 FROM institution_preference ip WHERE ip.application_id = a.application_id AND

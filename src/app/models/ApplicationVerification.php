@@ -15,7 +15,7 @@ class ApplicationVerification
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
                         AS applicant_name,
                     COUNT(DISTINCT r.field_id) AS response_count,
-                    SUM(svf.verification IS NOT NULL) AS verified_field_count,
+                    COUNT(DISTINCT CASE WHEN rh.history_id IS NOT NULL THEN r.field_id END) AS verified_field_count,
                     MAX(sas.application_id IS NOT NULL) AS signed_off
              FROM session s
              JOIN application_board_allocation aba
@@ -28,8 +28,10 @@ class ApplicationVerification
                ON ap.id = ac.applicant_id
              LEFT JOIN response r
                ON r.application_id = a.application_id
-             LEFT JOIN session_verifies_field svf
-               ON svf.session_id = s.session_id AND svf.application_id = a.application_id AND svf.field_id = r.field_id
+             LEFT JOIN review_history rh
+               ON rh.session_id = s.session_id
+              AND rh.application_id = a.application_id
+              AND rh.field_id = r.field_id
              LEFT JOIN session_application_signoff sas
                ON sas.session_id = s.session_id AND sas.application_id = a.application_id
              WHERE s.session_id = ? AND s.board_id = ? AND s.is_deleted = FALSE AND a.is_deleted = FALSE
@@ -69,7 +71,9 @@ class ApplicationVerification
         if (!$application) return null;
 
         $fields = $pdo->prepare(
-            'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type, svf.verification, svf.note, svf.note_visibility
+            'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type,
+                    latest.action AS verification, latest.reason AS note,
+                    NULL AS note_visibility
              FROM response r
              JOIN field f
                ON f.field_id = r.field_id
@@ -77,10 +81,15 @@ class ApplicationVerification
                ON dr.application_id = r.application_id AND dr.field_id = r.field_id
              LEFT JOIN document_response doc
                ON doc.application_id = r.application_id AND doc.field_id = r.field_id
-             LEFT JOIN session_verifies_field svf
-               ON svf.session_id = :session_id
-              AND svf.application_id = r.application_id
-              AND svf.field_id = r.field_id
+             LEFT JOIN review_history latest
+               ON latest.history_id = (
+                   SELECT h.history_id
+                   FROM review_history h
+                   WHERE h.application_id = r.application_id
+                     AND h.field_id = r.field_id
+                   ORDER BY h.history_id DESC
+                   LIMIT 1
+               )
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
@@ -212,32 +221,21 @@ class ApplicationVerification
         );
         $check->execute(['application_id' => $applicationId, 'field_id' => $fieldId]);
         if (!$check->fetchColumn()) return false;
+        $action = $verification === 'verified' ? 'flag_removed' : 'flagged';
         $stmt = $pdo->prepare(
-            'INSERT INTO session_verifies_field
-                (session_id, application_id, field_id, verification, note, note_visibility)
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, reason, actor_id)
              VALUES
-                (:session_id, :application_id, :field_id, :verification, :note, :visibility)
-             ON DUPLICATE KEY UPDATE
-                verification = VALUES(verification),
-                note = VALUES(note),
-                note_visibility = VALUES(note_visibility)'
+                (:session_id, :application_id, :field_id, :action, :reason, :actor_id)'
         );
         $saved = $stmt->execute([
             'session_id' => $sessionId,
             'application_id' => $applicationId,
             'field_id' => $fieldId,
-            'verification' => $verification,
-            'note' => $note,
-            'visibility' => $visibility,
+            'action' => $action,
+            'reason' => $note,
+            'actor_id' => $memberId,
         ]);
-        if ($saved) {
-            $pdo->prepare(
-                'DELETE FROM session_application_signoff
-                 WHERE session_id = ?
-                   AND application_id = ?'
-            )
-                ->execute([$sessionId, $applicationId]);
-        }
         return $saved;
     }
 

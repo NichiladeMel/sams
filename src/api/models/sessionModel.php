@@ -38,10 +38,11 @@ class SessionModel {
 
     public function getSessionLogs(): array {
         $stmt = $this->pdo->query("
-            SELECT svf.session_id, a.application_id AS applicant_id, f.label AS field_name, svf.verification, svf.note
-            FROM session_verifies_field svf
-            JOIN application a ON svf.application_id = a.application_id
-            JOIN field f ON svf.field_id = f.field_id
+            SELECT rh.session_id, a.application_id AS applicant_id, f.label AS field_name,
+                   rh.action AS verification, rh.reason AS note
+            FROM review_history rh
+            JOIN application a ON rh.application_id = a.application_id
+            LEFT JOIN field f ON rh.field_id = f.field_id
         ");
         return $stmt->fetchAll();
     }
