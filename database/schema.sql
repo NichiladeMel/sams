@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS applicant (
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME
+    deleted_at DATETIME,
     UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL)))
 );
 
@@ -309,7 +309,7 @@ CREATE TABLE IF NOT EXISTS session (
     FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
 
     INDEX idx_session_board_deleted
-        (board_id, is_deleted);
+        (board_id, is_deleted)
 );
 
 CREATE TABLE IF NOT EXISTS session_writers (
