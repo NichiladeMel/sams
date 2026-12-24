@@ -486,17 +486,6 @@ CREATE TABLE IF NOT EXISTS session_verifies_field (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
-CREATE TABLE IF NOT EXISTS session_application_signoff (
-    session_id INT NOT NULL,
-    application_id INT NOT NULL,
-    signed_off_at DATETIME NOT NULL,
-    signed_off_by INT NOT NULL,
-    PRIMARY KEY (session_id, application_id),
-    FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id),
-    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
-);
-
 CREATE TABLE IF NOT EXISTS review_history (
     history_id     INT AUTO_INCREMENT PRIMARY KEY,
     session_id     INT NOT NULL,
@@ -522,6 +511,19 @@ CREATE TABLE IF NOT EXISTS review_history (
            OR (entered_value IS NOT NULL AND entered_value >= 0)),
 
     INDEX idx_history_lookup (application_id, field_id, history_id)
+);
+
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    signoff_id      INT AUTO_INCREMENT PRIMARY KEY,
+    session_id      INT NOT NULL,
+    application_id  INT NOT NULL,
+    last_history_id INT NOT NULL,
+    signed_off_at   DATETIME NOT NULL,
+    signed_off_by   INT NOT NULL,
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (last_history_id) REFERENCES review_history(history_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS institution_preference (
