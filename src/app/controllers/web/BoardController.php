@@ -242,13 +242,10 @@ class BoardController {
                 $mapped = $this->mapSession($session);
 
                 $board['sessions'][] = $mapped;
-
-                if ($mapped['status'] !== 'completed') {
-                    $sessions[] = array_merge($mapped, [
-                        'boardId' => $board['id'],
-                        'boardName' => $board['name'],
-                    ]);
-                }
+                $sessions[] = array_merge($mapped, [
+                    'boardId' => $board['id'],
+                    'boardName' => $board['name'],
+                ]);
             }
 
             $boards[] = $board;
@@ -425,10 +422,16 @@ class BoardController {
 
     private static function sessionTabData(array $board): array
     {
+        $boardId = (int) $board['id'];
         $sessions = [];
-        $summary = Session::verificationSummary((int) $board['id']);
+        $summary = Session::verificationSummary($boardId);
 
-        foreach (Session::allForBoard((int) $board['id']) as $session) {
+        $evaluationLevelId = Session::evaluationLevelForBoard($boardId);
+        $roundCompletion = $evaluationLevelId === null ? null : Session::roundCompletion($boardId, $evaluationLevelId);
+        $roundReady = $evaluationLevelId !== null && $roundCompletion === null
+            && Session::roundReadyToComplete($boardId, $evaluationLevelId);
+
+        foreach (Session::allForBoard($boardId) as $session) {
             $scheduled = new DateTimeImmutable($session['scheduled_for']);
 
             if (!empty($session['ended_at']) || !empty($session['signed_off_at'])) {
@@ -461,6 +464,11 @@ class BoardController {
             'progress' => $summary['assigned'] > 0
                 ? (int) round(($summary['verified'] / $summary['assigned']) * 100)
                 : 0,
+            'roundReady' => $roundReady,
+            'roundCompletedAt' => $roundCompletion !== null
+                ? (new DateTimeImmutable($roundCompletion['completed_at']))->format('j M Y, g:i A')
+                : null,
+            'roundCompletedBy' => $roundCompletion['completed_by_name'] ?? null,
         ];
     }
 

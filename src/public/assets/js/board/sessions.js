@@ -102,7 +102,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const status = getSelectedValue('session-status');
 
         return rows
-            .filter((row) => row.dataset.status !== 'completed')
             .filter((row) => board === 'all' || row.dataset.boardId === board)
             .filter((row) => status === 'all' || row.dataset.status === status)
             .filter((row) => !query || row.dataset.search.includes(query))

@@ -69,7 +69,13 @@ class ApplicationVerification
                         WHERE rh.application_id = a.application_id
                           AND rh.session_id = s.session_id
                           AND rh.action = "review_completed"
-                    ) AS review_completed
+                    ) AS review_completed,
+                    EXISTS (
+                        SELECT 1 FROM review_board_assignment rba
+                        WHERE rba.board_id = s.board_id
+                          AND rba.evaluation_level_id = s.evaluation_level_id
+                          AND rba.completed_at IS NOT NULL
+                    ) AS round_completed
              FROM application a
              LEFT JOIN applicant_child ac
                ON ac.child_id = a.child_id AND ac.is_primary_guardian = TRUE
@@ -514,7 +520,11 @@ class ApplicationVerification
                                     AND sw.board_member_id = :session_writer_id)
                        OR EXISTS (SELECT 1 FROM review_board rb
                                   WHERE rb.board_id = s.board_id
-                                    AND rb.president_id = :board_president_id))';
+                                    AND rb.president_id = :board_president_id))
+                       AND NOT EXISTS (SELECT 1 FROM review_board_assignment rba
+                                        WHERE rba.board_id = s.board_id
+                                          AND rba.evaluation_level_id = s.evaluation_level_id
+                                          AND rba.completed_at IS NOT NULL)';
         }
         $statement = $pdo->prepare($sql);
         $params = ['member_id' => $memberId, 'session_id' => $sessionId, 'board_id' => $boardId];

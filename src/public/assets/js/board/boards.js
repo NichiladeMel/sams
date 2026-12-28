@@ -330,11 +330,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = document.getElementById('complete-verification-round');
     if (!button) return;
     const feedback = document.getElementById('verification-round-feedback');
+    const boardId = document.getElementById('sessions-table-body')?.dataset.boardId;
     button.addEventListener('click', () => {
-        if (!window.confirm('Confirm that verification is complete and notify the institution admin?')) return;
+        if (!window.confirm('Confirm that verification is complete? This locks flags, comments and values for this board and level.')) return;
         button.disabled = true;
-        button.textContent = 'Round complete';
-        feedback.hidden = false;
-        feedback.textContent = 'Institution admin notification simulated.';
+
+        fetch('/api/board/boards/' + encodeURIComponent(boardId) + '/complete-round', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        }).then(response => response.json().then(body => {
+            if (!response.ok || body.success === false) {
+                throw new Error(body.message || 'The verification round could not be completed.');
+            }
+            return body;
+        })).then(body => {
+            button.textContent = 'Verification round complete';
+            feedback.hidden = false;
+            feedback.textContent = body.message;
+        }).catch(error => {
+            button.disabled = false;
+            feedback.hidden = false;
+            feedback.textContent = error.message;
+        });
     });
 });

@@ -587,11 +587,86 @@ class Session
             'SELECT evaluation_level_id
              FROM review_board_assignment
              WHERE board_id = :board_id
+             ORDER BY (completed_at IS NULL) DESC, evaluation_level_id DESC
              LIMIT 1'
         );
         $stmt->execute(['board_id' => $boardId]);
         $row = $stmt->fetch();
         return $row ? (int) $row['evaluation_level_id'] : null;
+    }
+
+    /** Whether flags, comments and values for this board/level are locked by a completed verification round. */
+    public static function roundLocked(int $boardId, int $evaluationLevelId): bool
+    {
+        return self::roundCompletion($boardId, $evaluationLevelId) !== null;
+    }
+
+    public static function roundCompletion(int $boardId, int $evaluationLevelId): ?array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT rba.completed_at, rba.completed_by, ou.name AS completed_by_name
+             FROM review_board_assignment rba
+             LEFT JOIN official_user ou ON ou.id = rba.completed_by
+             WHERE rba.board_id = :board_id AND rba.evaluation_level_id = :evaluation_level_id'
+        );
+        $stmt->execute(['board_id' => $boardId, 'evaluation_level_id' => $evaluationLevelId]);
+        $row = $stmt->fetch();
+        return ($row && $row['completed_at'] !== null) ? $row : null;
+    }
+
+    /** True only when every application allocated to this board at this level is Verified or Rejected. */
+    public static function roundReadyToComplete(int $boardId, int $evaluationLevelId): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT aba.application_id
+             FROM application_board_allocation aba
+             JOIN application a ON a.application_id = aba.application_id
+             WHERE aba.board_id = :board_id
+               AND aba.evaluation_level_id = :evaluation_level_id
+               AND a.is_deleted = FALSE'
+        );
+        $stmt->execute(['board_id' => $boardId, 'evaluation_level_id' => $evaluationLevelId]);
+        $applicationIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        if ($applicationIds === []) {
+            return false;
+        }
+
+        foreach ($applicationIds as $applicationId) {
+            $lane = self::applicationLane($boardId, $evaluationLevelId, (int) $applicationId);
+            if (!in_array($lane['lane'], ['verified', 'rejected'], true)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static function completeRound(int $boardId, int $evaluationLevelId, int $memberId): bool
+    {
+        $pdo = Database::connect();
+
+        if (!self::isPresident($pdo, $boardId, $memberId)
+            || self::roundLocked($boardId, $evaluationLevelId)
+            || !self::roundReadyToComplete($boardId, $evaluationLevelId)) {
+            return false;
+        }
+
+        $stmt = $pdo->prepare(
+            'UPDATE review_board_assignment
+             SET completed_by = :member_id, completed_at = NOW()
+             WHERE board_id = :board_id
+               AND evaluation_level_id = :evaluation_level_id
+               AND completed_at IS NULL'
+        );
+        $stmt->execute([
+            'member_id' => $memberId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 
     private static function setWriter(

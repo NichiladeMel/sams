@@ -307,8 +307,18 @@ body.is-reviewer .board-main {
   overflow-wrap:anywhere;
 }
 
-.reviewer-form h1 { 
+.reviewer-form h1 {
   margin:4px 0;
+}
+
+.reviewer-round-locked {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .reviewer-form h2 { 

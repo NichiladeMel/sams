@@ -199,7 +199,7 @@
         renderWorkspace(workspace);
     }
 
-    function addFlag(field, row, reasonSection, reasonFields) {
+    function addFlag(field, row, reasonSection, reasonFields, allowWrite) {
         field.flagged = field.verification === 'flagged';
         field.savedNote = field.flagged ? String(field.note || '') : '';
         row.classList.toggle('is-flagged', field.flagged);
@@ -221,7 +221,7 @@
         flag.setAttribute('aria-label', 'Flag ' + field.label);
         flag.title = 'Flag ' + field.label;
         flag.setAttribute('aria-pressed', String(field.flagged));
-        flag.hidden = !canWrite;
+        flag.hidden = !allowWrite;
         flag.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>';
         const saveFlag = async (verification, note) => {
             await api(`${queueUrl}/${field.application_id}/fields`, {
@@ -306,6 +306,8 @@
     async function renderWorkspace(workspace) {
         const application = workspace.application;
         const id = application.application_id;
+        const roundLocked = Number(application.round_completed) === 1;
+        const allowWrite = canWrite && !roundLocked;
         currentApplicationId = String(id);
         currentReviewDirty = false;
         document.body.classList.add('is-reviewer');
@@ -317,6 +319,12 @@
         heading.id = 'reviewer-applicant';
         heading.textContent = application.applicant_name;
         form.append(heading, Object.assign(document.createElement('p'), {textContent: applicationId(id)}));
+        if (roundLocked) {
+            form.append(Object.assign(document.createElement('p'), {
+                className: 'reviewer-round-locked',
+                textContent: 'This verification round is complete. Applications are read-only.',
+            }));
+        }
         const section = document.createElement('section');
         section.innerHTML = '<h2>Application fields</h2>';
         const fields = document.createElement('dl');
@@ -334,7 +342,7 @@
                 value.append(valueText);
             }
             field.application_id = id;
-            const controls = addFlag(field, row, reasonSection, reasonFields);
+            const controls = addFlag(field, row, reasonSection, reasonFields, allowWrite);
             if (field.field_type === 'document') {
                 const documentButton = document.createElement('button');
                 documentButton.type = 'button';
@@ -449,8 +457,8 @@
         const remarks = document.getElementById('reviewer-remarks');
         const remarksLabel = document.querySelector('label[for="reviewer-remarks"]');
         remarks.value = '';
-        remarks.hidden = !canWrite;
-        remarksLabel.hidden = !canWrite;
+        remarks.hidden = !allowWrite;
+        remarksLabel.hidden = !allowWrite;
         remarks.onchange = async () => {
             if (!remarks.value.trim()) return;
             try {
@@ -514,10 +522,10 @@
         const reviewCompleteButton = document.querySelector('[data-review-action="Review complete"]');
         const verifyButton = document.querySelector('[data-review-action="Verify"]');
         const rejectButton = document.querySelector('[data-review-action="Reject"]');
-        reviewCompleteButton.hidden = !canWrite;
+        reviewCompleteButton.hidden = !allowWrite;
         reviewCompleteButton.disabled = Number(application.review_completed) === 1;
-        verifyButton.hidden = !board.isPresident || currentLane !== 'pending_verification';
-        rejectButton.hidden = !board.isPresident || currentLane !== 'pending_verification';
+        verifyButton.hidden = !board.isPresident || currentLane !== 'pending_verification' || roundLocked;
+        rejectButton.hidden = !board.isPresident || currentLane !== 'pending_verification' || roundLocked;
         verifyButton.disabled = flagCount > 0;
         rejectButton.disabled = flagCount === 0;
     }

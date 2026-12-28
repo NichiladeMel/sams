@@ -32,7 +32,8 @@ return [
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
     ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
-    //Session    
+    ['POST', '/api/board/boards/{boardId}/complete-round', 'BoardApiController', 'completeRound'],
+    //Session
     ['GET', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'index'],
     ['POST', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'store'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'show'],

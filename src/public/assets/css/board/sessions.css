@@ -740,3 +740,16 @@
 .session-status.status-live .session-status-dot {
     display: none;
 }
+
+/* Completed: neutral text, no bullet */
+.session-status.status-completed {
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    color: #64748b;
+    background: transparent;
+}
+
+.session-status.status-completed .session-status-dot {
+    display: none;
+}
