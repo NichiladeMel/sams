@@ -87,6 +87,7 @@ class ApplicationVerification
             'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type,
                     CASE WHEN ef.field_id IS NULL THEN 0 ELSE 1 END AS configured,
                     latest.action AS verification, latest.reason AS note,
+                    latest.entered_value AS entered_value,
                     NULL AS note_visibility
              FROM response r
              JOIN field f
@@ -120,7 +121,26 @@ class ApplicationVerification
         ]);
         $fieldRows = $fields->fetchAll();
 
+        $history = $pdo->prepare(
+            'SELECT h.field_id, h.action, h.reason, h.actor_id, ou.name AS actor_name, h.created_at
+             FROM review_history h
+             LEFT JOIN official_user ou ON ou.id = h.actor_id
+             WHERE h.session_id = :session_id
+               AND h.application_id = :application_id
+               AND h.field_id IS NOT NULL
+             ORDER BY h.created_at ASC, h.history_id ASC'
+        );
+        $history->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+        ]);
+        $historyByField = [];
+        foreach ($history->fetchAll() as $entry) {
+            $historyByField[(int) $entry['field_id']][] = $entry;
+        }
+
         foreach ($fieldRows as &$fieldRow) {
+            $fieldRow['history'] = $historyByField[(int) $fieldRow['field_id']] ?? [];
             if (
                 $fieldRow['field_type'] === 'document'
                 && self::documentPath($boardId, $sessionId, $applicationId, (int) $fieldRow['field_id'], $memberId) === null

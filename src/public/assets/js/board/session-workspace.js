@@ -240,13 +240,77 @@
                 }
                 value.append(documentButton);
             }
+
+            if (field.label.toLowerCase().includes('residence')) {
+                const distanceLabel = document.createElement('label');
+                distanceLabel.className = 'reviewer-distance-label';
+                distanceLabel.textContent = 'Displacement from school (km)';
+                const distanceInput = document.createElement('input');
+                distanceInput.className = 'reviewer-distance-input';
+                distanceInput.type = 'number';
+                distanceInput.min = '0';
+                distanceInput.step = '0.01';
+                distanceInput.inputMode = 'decimal';
+                distanceInput.value = field.entered_value ?? '';
+                distanceInput.setAttribute('aria-label', 'Displacement from school in kilometres');
+                distanceLabel.append(distanceInput);
+                value.append(distanceLabel);
+            }
+
             if (controls.flag) {
                 value.append(controls.flag);
             }
             row.append(label, value);
+
+            const fieldHistory = document.createElement('div');
+            fieldHistory.className = 'reviewer-field-history';
+            (field.history || []).forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'reviewer-history-entry';
+                const title = document.createElement('strong');
+                title.textContent = entry.action === 'dismissed'
+                    ? 'Flag dismissed'
+                    : entry.action === 'flagged' ? 'Flag raised' : entry.action;
+                const detail = document.createElement('span');
+                detail.textContent = [entry.reason, entry.actor_name, entry.created_at]
+                    .filter(Boolean).join(' · ');
+                item.append(title, detail);
+                fieldHistory.append(item);
+            });
+            const earlierEntries = (workspace.earlier_levels?.entries || [])
+                .filter(entry => Number(entry.field_id) === Number(field.field_id));
+            if (earlierEntries.length) {
+                const earlier = document.createElement('div');
+                earlier.className = 'reviewer-earlier-history';
+                const heading = document.createElement('strong');
+                heading.textContent = 'Earlier level history';
+                earlier.append(heading);
+                earlierEntries.forEach(entry => {
+                    const item = document.createElement('div');
+                    item.textContent = `${entry.evaluation_level_name}: ${entry.action}${entry.reason ? ` · ${entry.reason}` : ''}`;
+                    earlier.append(item);
+                });
+                fieldHistory.append(earlier);
+            }
+            if (fieldHistory.childElementCount) {
+                row.append(fieldHistory);
+            }
             fields.append(row);
         });
         section.append(fields); form.append(section);
+
+        const earlierComments = workspace.earlier_levels?.comments || [];
+        if (earlierComments.length) {
+            const commentsSection = document.createElement('section');
+            commentsSection.className = 'reviewer-earlier-comments';
+            commentsSection.innerHTML = '<h2>Earlier level comments</h2>';
+            earlierComments.forEach(comment => {
+                const item = document.createElement('p');
+                item.textContent = `${comment.evaluation_level_name}: ${comment.comment}`;
+                commentsSection.append(item);
+            });
+            form.append(commentsSection);
+        }
         reasonSection.hidden = !reasonFields.querySelector('div:not([hidden])');
 
         const remarks = document.getElementById('reviewer-remarks');
