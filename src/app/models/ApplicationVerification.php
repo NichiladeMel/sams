@@ -85,6 +85,7 @@ class ApplicationVerification
 
         $fields = $pdo->prepare(
             'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type,
+                    CASE WHEN ef.field_id IS NULL THEN 0 ELSE 1 END AS configured,
                     latest.action AS verification, latest.reason AS note,
                     NULL AS note_visibility
              FROM response r
@@ -94,6 +95,13 @@ class ApplicationVerification
                ON dr.application_id = r.application_id AND dr.field_id = r.field_id
              LEFT JOIN document_response doc
                ON doc.application_id = r.application_id AND doc.field_id = r.field_id
+             LEFT JOIN evaluate_field ef
+               ON ef.field_id = r.field_id
+              AND ef.evaluation_level_id = (
+                  SELECT evaluation_level_id
+                  FROM session
+                  WHERE session_id = :session_id
+              )
              LEFT JOIN review_history latest
                ON latest.history_id = (
                    SELECT h.history_id
@@ -106,7 +114,10 @@ class ApplicationVerification
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
-        $fields->execute(['application_id' => $applicationId]);
+        $fields->execute([
+            'application_id' => $applicationId,
+            'session_id' => $sessionId,
+        ]);
         $fieldRows = $fields->fetchAll();
 
         foreach ($fieldRows as &$fieldRow) {

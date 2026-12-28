@@ -219,7 +219,9 @@
                 valueText.textContent = field.value || 'Not supplied';
                 value.append(valueText);
             }
-            const controls = addFlag({...field, application_id: id}, value, reasonSection, reasonFields);
+            const controls = Number(field.configured) === 1
+                ? addFlag({...field, application_id: id}, value, reasonSection, reasonFields)
+                : {flag: null};
             if (field.field_type === 'document') {
                 const documentButton = document.createElement('button');
                 documentButton.type = 'button';
@@ -238,7 +240,9 @@
                 }
                 value.append(documentButton);
             }
-            value.append(controls.flag);
+            if (controls.flag) {
+                value.append(controls.flag);
+            }
             row.append(label, value);
             fields.append(row);
         });
