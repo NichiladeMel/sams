@@ -5,9 +5,9 @@
   <div data-details></div>
   <div class="session-drawer-actions"></div>
   <div data-form></div>
-  <p role="status"></p>
 </dialog>
 <dialog id="session-action-dialog" aria-labelledby="session-action-title">
   <h2 id="session-action-title">Session action</h2>
+  <p class="session-action-error" role="alert" hidden></p>
   <div data-action-form></div>
 </dialog>

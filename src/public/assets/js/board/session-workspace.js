@@ -20,6 +20,44 @@
         setTimeout(() => toast.remove(), 10000);
     }
 
+    function showConfirm(message, confirmLabel, onConfirm) {
+        return new Promise(resolve => {
+            const dialog = document.createElement('dialog');
+            dialog.className = 'workspace-confirm-dialog';
+            dialog.innerHTML = '<p>' + message + '</p>'
+                + '<p class="workspace-confirm-error" role="alert" hidden></p>'
+                + '<div class="workspace-confirm-actions">'
+                + '<button type="button" class="board-secondary-button" data-choice="cancel">Cancel</button>'
+                + '<button type="button" class="board-primary-button" data-choice="confirm">' + confirmLabel + '</button>'
+                + '</div>';
+            document.body.append(dialog);
+            const errorText = dialog.querySelector('.workspace-confirm-error');
+            const confirmButton = dialog.querySelector('[data-choice="confirm"]');
+            dialog.addEventListener('click', async event => {
+                const choice = event.target.closest('[data-choice]')?.dataset.choice;
+                if (choice === 'cancel') {
+                    dialog.close();
+                    return;
+                }
+                if (choice !== 'confirm') return;
+                confirmButton.disabled = true;
+                try {
+                    await onConfirm();
+                    dialog.close();
+                } catch (error) {
+                    errorText.textContent = error.message;
+                    errorText.hidden = false;
+                    confirmButton.disabled = false;
+                }
+            });
+            dialog.addEventListener('close', () => {
+                dialog.remove();
+                resolve();
+            });
+            dialog.showModal();
+        });
+    }
+
     const api = (url, options = {}) => fetch(url, {
         credentials: 'same-origin',
         headers: {Accept: 'application/json', 'Content-Type': 'application/json'},
@@ -100,7 +138,10 @@
                 option.textContent = `${label} (${count})`;
                 option.setAttribute('aria-current', String(index === reviewerLane));
                 option.onclick = async () => {
-                    if (index === reviewerLane) { menu.remove(); return; }
+                    if (index === reviewerLane) {
+                        menu.remove();
+                        return;
+                    }
                     try {
                         if (saveCurrentReview) await saveCurrentReview();
                         reviewerLane = index;
@@ -509,11 +550,10 @@
     }
 
     document.getElementById('review-end').hidden = !board.isPresident;
-    document.getElementById('review-end').onclick = async () => {
-        if (!window.confirm('End this session?')) return;
-        try { await api(`/api/board/boards/${board.id}/sessions/${sessionId}/end`, {method: 'POST'}); location.href = `/board/boards/${board.id}?tab=sessions`; }
-        catch (error) { window.alert(error.message); }
-    };
+    document.getElementById('review-end').onclick = () => showConfirm('End this session now?', 'End session', async () => {
+        await api(`/api/board/boards/${board.id}/sessions/${sessionId}/end`, {method: 'POST'});
+        location.href = `/board/boards/${board.id}?tab=sessions`;
+    });
     search.addEventListener('input', renderQueue);
     document.addEventListener('visibilitychange', async () => {
         if (document.visibilityState !== 'visible') return;

@@ -5,11 +5,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const drawer = document.getElementById('session-review-drawer');
     const actionDialog = document.getElementById('session-action-dialog');
     const actionFormSlot = actionDialog.querySelector('[data-action-form]');
+    const actionError = actionDialog.querySelector('.session-action-error');
     const formSlot = drawer.querySelector('[data-form]');
-    const notice = drawer.querySelector('[role=status]');
     const boards = JSON.parse(document.getElementById('session-board-data').textContent);
     let row;
     const cell = index => row.cells[columns[index]];
+
+    function showToast(message, isError = false) {
+        let container = document.getElementById('workspace-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'workspace-toast-container';
+            container.setAttribute('role', 'status');
+            container.setAttribute('aria-live', 'polite');
+            document.body.append(container);
+        }
+        const toast = document.createElement('div');
+        toast.className = 'workspace-toast' + (isError ? ' is-error' : '');
+        toast.textContent = message;
+        container.append(toast);
+        setTimeout(() => toast.remove(), 10000);
+    }
 
     const board = () => {
         const currentBoardId = String(boardId || row.dataset.boardId);
@@ -107,7 +123,6 @@ document.addEventListener('DOMContentLoaded', () => {
     body.addEventListener('click', event => {
         row = event.target.closest('tr[data-session-row]');
         if (!row) return;
-        notice.textContent = '';
         render();
         drawer.showModal();
     });
@@ -146,7 +161,10 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (action === 'writer') {
             const available = board().members.filter(member => !text(5).split(', ').includes(member.name));
-            if (!available.length) { notice.textContent = 'All board members are already assigned as writers.'; return; }
+            if (!available.length) {
+                showToast('All board members are already assigned as writers.', true);
+                return;
+            }
             form.elements.writer.append(...available.map(member => new Option(member.name, member.id)));
         }
         
@@ -161,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         actionFormSlot.replaceChildren(form);
         actionDialog.querySelector('#session-action-title').textContent = labels[action];
+        actionError.hidden = true;
         actionDialog.showModal();
         (form.querySelector('input,select') || form.querySelector('button')).focus();
     });
@@ -198,7 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(result.message || 'Could not save the session change.');
                 }
             } catch (error) {
-                notice.textContent = error.message;
+                actionError.textContent = error.message;
+                actionError.hidden = false;
                 if (submitButton) submitButton.disabled = false;
                 return;
             }
@@ -230,7 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         row.dataset.search = [text(1),text(2),text(5)].join(' ').toLowerCase();
         search?.dispatchEvent(new Event('input'));
         render();
-        notice.textContent = {start:'Session started.',end:'Session ended.',writer:'Writer added.',reschedule:'Session rescheduled.'}[action];
+        showToast({start:'Session started.',end:'Session ended.',writer:'Writer added.',reschedule:'Session rescheduled.'}[action]);
         actionDialog.close();
         drawer.querySelector('[data-close]').focus();
     });
