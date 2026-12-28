@@ -31,6 +31,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusText = {live:'Live now',scheduled:'Scheduled',completed:'Ended'};
     const canStart = () => board().isPresident || String(row.dataset.writerIds || '').split(',').includes(String(board().currentMemberId));
 
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            window.location.reload();
+        }
+    });
+
     function render() {
         const status = row.dataset.status;
         drawer.querySelector('h2').textContent = text(1);

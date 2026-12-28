@@ -452,6 +452,7 @@ class BoardController {
             'pending' => $summary['not_reviewed'],
             'pendingSignoff' => $summary['pending_signoff'],
             'verified' => $summary['verified'],
+            'rejected' => $summary['rejected'],
             'progress' => $summary['assigned'] > 0
                 ? (int) round(($summary['verified'] / $summary['assigned']) * 100)
                 : 0,

@@ -3,6 +3,7 @@ $statusCounts = [
     'Not reviewed' => $pending,
     'Pending Signoff' => $pendingSignoff,
     'Verified' => $verified,
+    'Rejected' => $rejected,
 ];
 ?>
 <section class="review-kanban board-session-summary<?= $board['isPresident'] ? ' has-round-action' : '' ?>" aria-label="Application progress" tabindex="0">

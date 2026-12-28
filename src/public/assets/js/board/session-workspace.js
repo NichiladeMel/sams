@@ -24,7 +24,7 @@
         not_reviewed: 0,
         pending_verification: 1,
         verified: 2,
-        rejected: 2,
+        rejected: 3,
     }[app.lane] ?? 0);
     const queueUrl = `/api/board/boards/${board.id}/sessions/${sessionId}/applications`;
     const search = document.getElementById('review-search');
@@ -32,7 +32,9 @@
 
     function card(app, selected = false, sidePane = false) {
         const query = new URLSearchParams({board: board.id, session_id: sessionId, application: app.application_id});
-        return `<li class="review-card"><a href="?${query}"${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span></div></a></li>`;
+        const flagged = Number(app.flag_count || 0) > 0;
+        const flagBadge = flagged ? `<span class="review-flag-badge">Flagged · ${app.flag_count}</span>` : '';
+        return `<li class="review-card"><a href="?${query}"${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span>${flagBadge}</div></a></li>`;
     }
 
     function renderQueue() {
@@ -52,8 +54,8 @@
             }
             const source = lanes[reviewerLane];
             const lane = source.cloneNode(true);
-            lane.style.setProperty('--lane', ['#f9eac7', '#dceafd', '#d8efe4'][reviewerLane]);
-            lane.style.setProperty('--lane-text', ['#654812', '#234b7c', '#225b47'][reviewerLane]);
+            lane.style.setProperty('--lane', ['#f9eac7', '#dceafd', '#d8efe4', '#f7d8d8'][reviewerLane]);
+            lane.style.setProperty('--lane-text', ['#654812', '#234b7c', '#225b47', '#7d2424'][reviewerLane]);
             const rows = applications.filter(app => statusLane(app) === reviewerLane);
             const statusToggle = document.createElement('label');
             statusToggle.className = 'reviewer-status-toggle';
@@ -70,7 +72,7 @@
             menu.style.maxWidth = '220px';
             menu.style.whiteSpace = 'nowrap';
             statusToggle.style.overflow = 'visible';
-            ['Not reviewed', 'Pending Signoff', 'Verified'].forEach((label, index) => {
+            ['Not reviewed', 'Pending Signoff', 'Verified', 'Rejected'].forEach((label, index) => {
                 const count = applications.filter(app => statusLane(app) === index).length;
                 const option = document.createElement('button');
                 option.type = 'button';
@@ -327,6 +329,12 @@
         catch (error) { window.alert(error.message); }
     };
     search.addEventListener('input', renderQueue);
+    document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState !== 'visible') return;
+        await loadQueue();
+        const id = new URLSearchParams(location.search).get('application');
+        if (id) await loadWorkspace(id);
+    });
     loadQueue().then(() => { const id = params.get('application'); if (id) return loadWorkspace(id); }).catch(error => { document.getElementById('review-results').textContent = error.message; });
     return;
 

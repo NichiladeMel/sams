@@ -18,6 +18,10 @@
       <header><h2 id="review-verified">Verified <span></span></h2></header>
       <ul></ul>
     </section>
+    <section class="review-lane" aria-labelledby="review-rejected">
+      <header><h2 id="review-rejected">Rejected <span></span></h2></header>
+      <ul></ul>
+    </section>
   </div>
 </main>
 <main class="reviewer" hidden>
