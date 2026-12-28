@@ -1,4 +1,4 @@
-<script id="session-board-data" type="application/json"><?= json_encode(['board' => $board, 'session' => $sessionName, 'sessionId' => $sessionId], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
+<script id="session-board-data" type="application/json"><?= json_encode(['board' => $board, 'session' => $sessionName, 'sessionId' => $sessionId, 'writerIds' => $sessionWriterIds ?? []], JSON_HEX_TAG | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) ?></script>
 <main class="board-page-content review-workspace">
   <div class="review-heading">
     <h1 id="review-session-name"></h1>
@@ -37,6 +37,7 @@
       <article class="reviewer-form" aria-labelledby="reviewer-applicant"></article>
       <aside class="reviewer-remarks" aria-labelledby="reviewer-remarks-heading">
         <h2 id="reviewer-remarks-heading">Review remarks</h2>
+        <div id="reviewer-remarks-list" class="reviewer-remarks-list"></div>
         <section id="reviewer-flag-reasons" aria-labelledby="reviewer-flag-reasons-heading" hidden>
           <h3 id="reviewer-flag-reasons-heading">Reasons for flagged values</h3>
           <div id="reviewer-flag-reason-fields"></div>
@@ -44,10 +45,10 @@
         <label for="reviewer-remarks">Additional remarks</label>
         <textarea id="reviewer-remarks" rows="5" placeholder="Add any notes about this application"></textarea>
         <div class="reviewer-remarks-actions">
-          <button class="board-secondary-button" type="button" data-review-action="Review complete">Review complete</button>
-          <button class="board-primary-button" type="button" data-review-action="Signoff">Signoff</button>
+          <button class="board-primary-button" type="button" data-review-action="Review complete">Review complete</button>
+          <button class="board-primary-button" type="button" data-review-action="Verify">Verify</button>
+          <button class="board-primary-button" type="button" data-review-action="Reject">Reject</button>
         </div>
-        <p class="reviewer-action-status" role="status"></p>
       </aside>
     </div>
   </div>

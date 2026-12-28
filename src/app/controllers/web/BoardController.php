@@ -350,6 +350,10 @@ class BoardController {
         }
 
         $sessionName = $session['title'];
+        $sessionWriterIds = array_values(array_filter(array_map(
+            'intval',
+            explode(',', (string) ($session['writer_ids'] ?? ''))
+        )));
 
         $this->renderBoard($user, 'board/session-workspace', [
             'title' => $sessionName,
@@ -366,6 +370,7 @@ class BoardController {
             'board' => $board,
             'sessionName' => $sessionName,
             'sessionId' => (int) $session['session_id'],
+            'sessionWriterIds' => $sessionWriterIds,
             'styles' => [
                 '/assets/css/board/boards.css',
                 '/assets/css/board/review-lanes.css',

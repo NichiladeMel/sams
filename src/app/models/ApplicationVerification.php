@@ -63,7 +63,13 @@ class ApplicationVerification
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id)) AS applicant_name,
                     (SELECT MAX(history_id)
                      FROM review_history
-                     WHERE application_id = a.application_id) AS last_history_id
+                     WHERE application_id = a.application_id) AS last_history_id,
+                    EXISTS (
+                        SELECT 1 FROM review_history rh
+                        WHERE rh.application_id = a.application_id
+                          AND rh.session_id = s.session_id
+                          AND rh.action = "review_completed"
+                    ) AS review_completed
              FROM application a
              LEFT JOIN applicant_child ac
                ON ac.child_id = a.child_id AND ac.is_primary_guardian = TRUE
@@ -85,7 +91,6 @@ class ApplicationVerification
 
         $fields = $pdo->prepare(
             'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type,
-                    CASE WHEN ef.field_id IS NULL THEN 0 ELSE 1 END AS configured,
                     latest.action AS verification, latest.reason AS note,
                     latest.entered_value AS entered_value,
                     NULL AS note_visibility
@@ -96,13 +101,6 @@ class ApplicationVerification
                ON dr.application_id = r.application_id AND dr.field_id = r.field_id
              LEFT JOIN document_response doc
                ON doc.application_id = r.application_id AND doc.field_id = r.field_id
-             LEFT JOIN evaluate_field ef
-               ON ef.field_id = r.field_id
-              AND ef.evaluation_level_id = (
-                  SELECT evaluation_level_id
-                  FROM session
-                  WHERE session_id = :session_id
-              )
              LEFT JOIN review_history latest
                ON latest.history_id = (
                    SELECT h.history_id
@@ -117,7 +115,6 @@ class ApplicationVerification
         );
         $fields->execute([
             'application_id' => $applicationId,
-            'session_id' => $sessionId,
         ]);
         $fieldRows = $fields->fetchAll();
 
@@ -323,27 +320,11 @@ class ApplicationVerification
             return false;
         }
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
-        $check = $pdo->prepare(
-            'SELECT ef.type
-             FROM response r
-             JOIN evaluate_field ef
-               ON ef.field_id = r.field_id
-             JOIN session s
-               ON s.session_id = :session_id
-             WHERE r.application_id = :application_id
-               AND r.field_id = :field_id
-               AND ef.evaluation_level_id = s.evaluation_level_id'
-        );
-        $check->execute([
-            'session_id' => $sessionId,
-            'application_id' => $applicationId,
-            'field_id' => $fieldId,
-        ]);
-        if (!$check->fetchColumn()) return false;
 
         $isPresident = self::isPresident($pdo, $boardId, $memberId);
+        $isFlagged = self::isFieldFlagged($pdo, $applicationId, $fieldId);
         $action = $verification === 'verified'
-            ? ($isPresident ? 'dismissed' : 'flag_removed')
+            ? ($isPresident && $isFlagged ? 'dismissed' : 'flag_removed')
             : 'flagged';
 
         if ($action === 'dismissed' && $note === null) return false;
@@ -474,16 +455,37 @@ class ApplicationVerification
         return (bool) $stmt->fetchColumn();
     }
 
+    private static function isFieldFlagged(PDO $pdo, int $applicationId, int $fieldId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT action FROM review_history
+             WHERE application_id = ? AND field_id = ?
+             ORDER BY history_id DESC
+             LIMIT 1'
+        );
+        $stmt->execute([$applicationId, $fieldId]);
+        return $stmt->fetchColumn() === 'flagged';
+    }
+
+    public static function fieldLabel(int $fieldId): string
+    {
+        $stmt = Database::connect()->prepare('SELECT label FROM field WHERE field_id = ? LIMIT 1');
+        $stmt->execute([$fieldId]);
+        return (string) ($stmt->fetchColumn() ?: "Field {$fieldId}");
+    }
+
     private static function remarksFor(PDO $pdo, int $boardId, int $applicationId, int $memberId): array
     {
         $stmt = $pdo->prepare(
-            'SELECT id, application_id, created_by, comment, visibility, created_at, updated_at
-             FROM comments
-             WHERE board_id = ?
-               AND application_id = ?
-               AND is_deleted = FALSE
-               AND (visibility = "board" OR created_by = ?)
-             ORDER BY created_at ASC, id ASC'
+            'SELECT c.id, c.application_id, c.created_by, ou.name AS author_name,
+                    c.comment, c.visibility, c.created_at, c.updated_at
+             FROM comments c
+             LEFT JOIN official_user ou ON ou.id = c.created_by
+             WHERE c.board_id = ?
+               AND c.application_id = ?
+               AND c.is_deleted = FALSE
+               AND (c.visibility = "board" OR c.created_by = ?)
+             ORDER BY c.created_at ASC, c.id ASC'
         );
         $stmt->execute([$boardId, $applicationId, $memberId]);
         return $stmt->fetchAll();

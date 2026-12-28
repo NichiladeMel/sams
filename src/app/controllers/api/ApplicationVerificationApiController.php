@@ -130,7 +130,9 @@ class ApplicationVerificationApiController
             $saved ? 200 : 403,
             $saved,
             null,
-            $saved ? 'Field verification saved.' : 'You are not an authorized writer.'
+            $saved
+                ? 'Field verification saved.'
+                : 'Cannot save “' . ApplicationVerification::fieldLabel($fieldId) . '”: you are not allowed to edit this field right now.'
         );
     }
 

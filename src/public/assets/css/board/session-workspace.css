@@ -459,12 +459,45 @@ body.is-reviewer .board-main {
   color:#172554;
 }
 
-.reviewer-remarks h2 { 
+.reviewer-remarks h2 {
   margin:0 0 12px;
   font-size:15px;
 }
 
-#reviewer-flag-reasons { 
+.reviewer-remarks-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 12px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.reviewer-remarks-list[hidden] {
+  display: none;
+}
+
+.reviewer-remark {
+  padding: 8px 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+}
+
+.reviewer-remark strong {
+  display: block;
+  color: #365c9b;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.reviewer-remark p {
+  margin: 4px 0 0;
+  color: #172554;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+#reviewer-flag-reasons {
   margin-bottom:12px;
   padding-bottom:10px;
   border-bottom:1px solid #e2e8f0;
@@ -505,14 +538,40 @@ body.is-reviewer .board-main {
   margin-top:10px;
 }
 
-.reviewer-action-status { 
-  margin:8px 0 0;
-  color:#52637a;
-  font-size:13px;
+#workspace-toast-container {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
 }
 
-.reviewer-action-status:empty { 
-  display:none;
+.workspace-toast {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #dceafd;
+  border: 1px solid #a9c7f5;
+  color: #234b7c;
+  font-size: 13px;
+  box-shadow: 0 8px 22px #17255433;
+  pointer-events: auto;
+}
+
+.workspace-toast.is-error {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.reviewer-field-row.is-flagged dt,
+.reviewer-field-row.is-flagged dd {
+  color: #991b1b;
+  font-weight: 600;
 }
 
 
