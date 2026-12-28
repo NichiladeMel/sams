@@ -587,7 +587,7 @@ class Session
             'SELECT evaluation_level_id
              FROM review_board_assignment
              WHERE board_id = :board_id
-             ORDER BY (completed_at IS NULL) DESC, evaluation_level_id DESC
+             ORDER BY (completed_at IS NULL) DESC, evaluation_level_id ASC
              LIMIT 1'
         );
         $stmt->execute(['board_id' => $boardId]);
@@ -617,8 +617,33 @@ class Session
     /** True only when every application allocated to this board at this level is Verified or Rejected. */
     public static function roundReadyToComplete(int $boardId, int $evaluationLevelId): bool
     {
-        $pdo = Database::connect();
-        $stmt = $pdo->prepare(
+        $applicationIds = self::allocatedApplicationIds($boardId, $evaluationLevelId);
+
+        if ($applicationIds === []) {
+            return false;
+        }
+
+        return self::roundUndecidedCount($boardId, $evaluationLevelId) === 0;
+    }
+
+    /** Count of allocated applications at this board/level that are neither Verified nor Rejected. */
+    public static function roundUndecidedCount(int $boardId, int $evaluationLevelId): int
+    {
+        $count = 0;
+
+        foreach (self::allocatedApplicationIds($boardId, $evaluationLevelId) as $applicationId) {
+            $lane = self::applicationLane($boardId, $evaluationLevelId, (int) $applicationId);
+            if (!in_array($lane['lane'], ['verified', 'rejected'], true)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    private static function allocatedApplicationIds(int $boardId, int $evaluationLevelId): array
+    {
+        $stmt = Database::connect()->prepare(
             'SELECT aba.application_id
              FROM application_board_allocation aba
              JOIN application a ON a.application_id = aba.application_id
@@ -627,20 +652,7 @@ class Session
                AND a.is_deleted = FALSE'
         );
         $stmt->execute(['board_id' => $boardId, 'evaluation_level_id' => $evaluationLevelId]);
-        $applicationIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        if ($applicationIds === []) {
-            return false;
-        }
-
-        foreach ($applicationIds as $applicationId) {
-            $lane = self::applicationLane($boardId, $evaluationLevelId, (int) $applicationId);
-            if (!in_array($lane['lane'], ['verified', 'rejected'], true)) {
-                return false;
-            }
-        }
-
-        return true;
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
     }
 
     public static function completeRound(int $boardId, int $evaluationLevelId, int $memberId): bool

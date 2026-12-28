@@ -66,9 +66,11 @@ class ApplicationVerification
                      WHERE application_id = a.application_id) AS last_history_id,
                     EXISTS (
                         SELECT 1 FROM review_history rh
+                        JOIN session rs ON rs.session_id = rh.session_id
                         WHERE rh.application_id = a.application_id
-                          AND rh.session_id = s.session_id
                           AND rh.action = "review_completed"
+                          AND rs.board_id = s.board_id
+                          AND rs.evaluation_level_id = s.evaluation_level_id
                     ) AS review_completed,
                     EXISTS (
                         SELECT 1 FROM review_board_assignment rba
@@ -127,13 +129,18 @@ class ApplicationVerification
         $history = $pdo->prepare(
             'SELECT h.field_id, h.action, h.reason, h.actor_id, ou.name AS actor_name, h.created_at
              FROM review_history h
+             JOIN session hs ON hs.session_id = h.session_id
              LEFT JOIN official_user ou ON ou.id = h.actor_id
-             WHERE h.session_id = :session_id
+             WHERE hs.board_id = :board_id
+               AND hs.evaluation_level_id = (
+                   SELECT evaluation_level_id FROM session WHERE session_id = :session_id
+               )
                AND h.application_id = :application_id
                AND h.field_id IS NOT NULL
              ORDER BY h.created_at ASC, h.history_id ASC'
         );
         $history->execute([
+            'board_id' => $boardId,
             'session_id' => $sessionId,
             'application_id' => $applicationId,
         ]);

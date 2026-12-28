@@ -430,6 +430,9 @@ class BoardController {
         $roundCompletion = $evaluationLevelId === null ? null : Session::roundCompletion($boardId, $evaluationLevelId);
         $roundReady = $evaluationLevelId !== null && $roundCompletion === null
             && Session::roundReadyToComplete($boardId, $evaluationLevelId);
+        $roundUndecided = ($evaluationLevelId !== null && $roundCompletion === null && !$roundReady)
+            ? Session::roundUndecidedCount($boardId, $evaluationLevelId)
+            : 0;
 
         foreach (Session::allForBoard($boardId) as $session) {
             $scheduled = new DateTimeImmutable($session['scheduled_for']);
@@ -465,6 +468,7 @@ class BoardController {
                 ? (int) round(($summary['verified'] / $summary['assigned']) * 100)
                 : 0,
             'roundReady' => $roundReady,
+            'roundUndecided' => $roundUndecided,
             'roundCompletedAt' => $roundCompletion !== null
                 ? (new DateTimeImmutable($roundCompletion['completed_at']))->format('j M Y, g:i A')
                 : null,

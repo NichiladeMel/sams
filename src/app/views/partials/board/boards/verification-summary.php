@@ -19,14 +19,16 @@ $statusCounts = [
             <?php if ($roundCompletedAt !== null): ?>
                 <p>Completed by <?= e($roundCompletedBy ?? 'a board member') ?> on <?= e($roundCompletedAt) ?>.</p>
                 <button type="button" class="board-primary-button" id="complete-verification-round" disabled>Verification round complete</button>
-            <?php else: ?>
+            <?php elseif ($roundReady): ?>
                 <p>Notify the institution admin when verification is complete.</p>
-                <button
-                    type="button"
-                    class="board-primary-button"
-                    id="complete-verification-round"
-                    <?= $roundReady ? '' : 'disabled' ?>
-                >Complete verification round</button>
+                <button type="button" class="board-primary-button" id="complete-verification-round">Complete verification round</button>
+            <?php else: ?>
+                <p>
+                    <?= $roundUndecided === 1
+                        ? '1 application still needs a decision (not reviewed or pending sign-off) before this round can be completed.'
+                        : e((string) $roundUndecided) . ' applications still need a decision (not reviewed or pending sign-off) before this round can be completed.' ?>
+                </p>
+                <button type="button" class="board-primary-button" id="complete-verification-round" disabled>Complete verification round</button>
             <?php endif; ?>
             <p id="verification-round-feedback" role="status" hidden></p>
         </div>
