@@ -63,7 +63,9 @@ class SessionApiController
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
         if ($boardId !== null) {
-            $body['evaluation_level_id'] ??= Session::evaluationLevelForBoard($boardId);
+            // Sessions are always scheduled for the board's current (earliest incomplete) level —
+            // whatever the client sent for evaluation_level_id is ignored.
+            $body['evaluation_level_id'] = Session::currentLevelForBoard($boardId);
         }
 
         $errors = $this->validate($body);
@@ -73,6 +75,10 @@ class SessionApiController
         }
         if ($boardId !== null && !Session::memberOfBoard($boardId, (int) $user['sub'])) {
             Response::json(403, false, null, 'You are not a member of this board.'); return;
+        }
+        if ($boardId !== null && $body['evaluation_level_id'] === null) {
+            Response::json(422, false, null, 'This institution has no current evaluation level to schedule a session for.');
+            return;
         }
 
         if ($errors !== []) {

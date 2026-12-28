@@ -424,9 +424,10 @@ class BoardController {
     {
         $boardId = (int) $board['id'];
         $sessions = [];
-        $summary = Session::verificationSummary($boardId);
+        $evaluationLevelId = Session::currentLevelForBoard($boardId);
+        // null means every level is complete for this institution - nothing is "current" to count.
+        $summary = Session::verificationSummary($boardId, $evaluationLevelId ?? 0);
 
-        $evaluationLevelId = Session::evaluationLevelForBoard($boardId);
         $roundCompletion = $evaluationLevelId === null ? null : Session::roundCompletion($boardId, $evaluationLevelId);
         $roundReady = $evaluationLevelId !== null && $roundCompletion === null
             && Session::roundReadyToComplete($boardId, $evaluationLevelId);

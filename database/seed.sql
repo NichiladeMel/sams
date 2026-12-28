@@ -130,9 +130,9 @@ INSERT INTO review_board_members (board_id, board_member_id, joined_at, removed_
 (2, 5, '2025-08-26 09:05:00', NULL);
 
 -- ---------- evaluation_level ----------
-INSERT INTO evaluation_level (evaluation_level_id, admission_round_id, name, interview_allocation_mode, description, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 1, 'Document Verification', NULL, 'Verification of submitted documents against declared data.', FALSE, '2025-08-27 09:00:00', '2025-08-27 09:00:00', NULL),
-(2, 1, 'Interview',             'M',  'In-person interview and scoring stage.',                        FALSE, '2025-08-27 09:05:00', '2025-08-27 09:05:00', NULL);
+INSERT INTO evaluation_level (evaluation_level_id, admission_round_id, level_order, name, interview_allocation_mode, description, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 1, 1, 'Document Verification', NULL, 'Verification of submitted documents against declared data.', FALSE, '2025-08-27 09:00:00', '2025-08-27 09:00:00', NULL),
+(2, 1, 2, 'Interview',             'M',  'In-person interview and scoring stage.',                        FALSE, '2025-08-27 09:05:00', '2025-08-27 09:05:00', NULL);
 
 -- ---------- session ----------
 -- Board A (president = member 3). Session 1 (level 1) is live; sessions 2 and 3 (level 2) are scheduled.

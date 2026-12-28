@@ -15,9 +15,9 @@ class BoardApiController {
             return;
         }
 
-        $evaluationLevelId = Session::evaluationLevelForBoard($boardId);
+        $evaluationLevelId = Session::currentLevelForBoard($boardId);
         if ($evaluationLevelId === null) {
-            Response::json(404, false, null, 'This board has no evaluation level assigned.');
+            Response::json(404, false, null, 'This board has no current evaluation level.');
             return;
         }
 

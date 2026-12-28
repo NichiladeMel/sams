@@ -3,16 +3,20 @@ declare(strict_types=1);
 
 class Session
 {
-    public static function verificationSummary(int $boardId): array
+    public static function verificationSummary(int $boardId, ?int $evaluationLevelId = null): array
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT aba.application_id, aba.evaluation_level_id
-             FROM application_board_allocation aba
-             JOIN application a ON a.application_id = aba.application_id
-             WHERE aba.board_id = :board_id AND a.is_deleted = FALSE'
-        );
-        $stmt->execute(['board_id' => $boardId]);
+        $sql = 'SELECT aba.application_id, aba.evaluation_level_id
+                FROM application_board_allocation aba
+                JOIN application a ON a.application_id = aba.application_id
+                WHERE aba.board_id = :board_id AND a.is_deleted = FALSE';
+        $params = ['board_id' => $boardId];
+        if ($evaluationLevelId !== null) {
+            $sql .= ' AND aba.evaluation_level_id = :evaluation_level_id';
+            $params['evaluation_level_id'] = $evaluationLevelId;
+        }
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
 
         $summary = [
             'assigned' => 0,
@@ -314,6 +318,18 @@ class Session
                 && !self::isSessionWriter($pdo, $sessionId, $memberId))) {
             return false;
         }
+
+        $level = $pdo->prepare(
+            'SELECT evaluation_level_id FROM session WHERE session_id = ? AND board_id = ?'
+        );
+        $level->execute([$sessionId, $boardId]);
+        $sessionLevel = $level->fetchColumn();
+        $currentLevel = self::currentLevelForBoard($boardId);
+
+        if ($sessionLevel === false || $currentLevel === null || (int) $sessionLevel > $currentLevel) {
+            return false;
+        }
+
         $stmt = $pdo->prepare(
             'UPDATE session
              SET opened_at = NOW(),
@@ -581,18 +597,100 @@ class Session
         return true;
     }
 
-    public static function evaluationLevelForBoard(int $boardId): ?int
+    /** The institution+admission round a board belongs to, via its institution_admission_round. */
+    private static function institutionContextForBoard(int $boardId): ?array
     {
         $stmt = Database::connect()->prepare(
-            'SELECT evaluation_level_id
-             FROM review_board_assignment
-             WHERE board_id = :board_id
-             ORDER BY (completed_at IS NULL) DESC, evaluation_level_id ASC
-             LIMIT 1'
+            'SELECT iar.institution_id, iar.admission_round_id
+             FROM review_board rb
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE rb.board_id = :board_id
+               AND rb.is_deleted = FALSE'
         );
         $stmt->execute(['board_id' => $boardId]);
         $row = $stmt->fetch();
-        return $row ? (int) $row['evaluation_level_id'] : null;
+        return $row ?: null;
+    }
+
+    /**
+     * A level is complete when every board of the institution with applications allocated at that
+     * level has completed its verification round there. A level nobody has been assigned work at
+     * is not complete.
+     */
+    public static function isLevelCompleteForInstitution(int $institutionId, int $admissionRoundId, int $evaluationLevelId): bool
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT
+                EXISTS (
+                    SELECT 1 FROM application_board_allocation aba
+                    WHERE aba.board_id = rb.board_id AND aba.evaluation_level_id = :level_id
+                ) AS has_work,
+                EXISTS (
+                    SELECT 1 FROM review_board_assignment rba
+                    WHERE rba.board_id = rb.board_id
+                      AND rba.evaluation_level_id = :level_id_2
+                      AND rba.completed_at IS NOT NULL
+                ) AS is_done
+             FROM review_board rb
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE iar.institution_id = :institution_id
+               AND iar.admission_round_id = :admission_round_id
+               AND rb.is_deleted = FALSE'
+        );
+        $stmt->execute([
+            'level_id' => $evaluationLevelId,
+            'level_id_2' => $evaluationLevelId,
+            'institution_id' => $institutionId,
+            'admission_round_id' => $admissionRoundId,
+        ]);
+
+        $boardsWithWork = array_filter($stmt->fetchAll(), static fn(array $row): bool => (bool) $row['has_work']);
+
+        if ($boardsWithWork === []) {
+            return false;
+        }
+
+        foreach ($boardsWithWork as $row) {
+            if (!$row['is_done']) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** The earliest evaluation level of this admission round that is not yet complete for the institution. */
+    public static function currentLevelForInstitution(int $institutionId, int $admissionRoundId): ?int
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT evaluation_level_id
+             FROM evaluation_level
+             WHERE admission_round_id = :admission_round_id
+               AND is_deleted = FALSE
+             ORDER BY level_order ASC'
+        );
+        $stmt->execute(['admission_round_id' => $admissionRoundId]);
+
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $levelId) {
+            if (!self::isLevelCompleteForInstitution($institutionId, $admissionRoundId, (int) $levelId)) {
+                return (int) $levelId;
+            }
+        }
+
+        return null;
+    }
+
+    /** The current evaluation level for this board's institution, or null once every level is complete. */
+    public static function currentLevelForBoard(int $boardId): ?int
+    {
+        $context = self::institutionContextForBoard($boardId);
+        if ($context === null) {
+            return null;
+        }
+
+        return self::currentLevelForInstitution((int) $context['institution_id'], (int) $context['admission_round_id']);
     }
 
     /** Whether flags, comments and values for this board/level are locked by a completed verification round. */
