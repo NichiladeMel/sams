@@ -212,22 +212,28 @@
             const row = document.createElement('div');
             const label = document.createElement('dt'); label.textContent = field.label;
             const value = document.createElement('dd');
-            if (!field.file_path) {
+            if (!field.file_path && field.field_type !== 'document') {
                 const valueText = document.createElement('span');
                 valueText.textContent = field.value || 'Not supplied';
                 value.append(valueText);
             }
             const controls = addFlag({...field, application_id: id}, value, reasonSection, reasonFields);
-            if (field.file_path) {
+            if (field.field_type === 'document') {
                 const documentButton = document.createElement('button');
                 documentButton.type = 'button';
                 documentButton.className = 'reviewer-document-button';
-                const documentLabel = `Open ${field.label}`;
+                const hasDocument = Boolean(field.file_path);
+                const documentLabel = hasDocument
+                    ? `Open ${field.label}`
+                    : 'Document not available';
                 documentButton.innerHTML = '<span aria-hidden="true">📄</span>';
                 documentButton.append(document.createTextNode(documentLabel));
                 documentButton.title = documentLabel;
                 documentButton.setAttribute('aria-label', documentLabel);
-                documentButton.onclick = () => openDocument(field.field_id, field.label);
+                documentButton.disabled = !hasDocument;
+                if (hasDocument) {
+                    documentButton.onclick = () => openDocument(field.field_id, field.label);
+                }
                 value.append(documentButton);
             }
             value.append(controls.flag);

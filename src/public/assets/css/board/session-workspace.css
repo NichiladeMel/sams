@@ -78,6 +78,11 @@ body.is-reviewer .board-app,body.is-reviewer .board-main { display:block; margin
   font-size: 0.8rem;
 }
 
+.reviewer-document-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .document-modal {
   position: fixed;
   inset: 0;

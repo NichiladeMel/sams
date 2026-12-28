@@ -107,10 +107,21 @@ class ApplicationVerification
              ORDER BY f.field_order, r.field_id'
         );
         $fields->execute(['application_id' => $applicationId]);
+        $fieldRows = $fields->fetchAll();
+
+        foreach ($fieldRows as &$fieldRow) {
+            if (
+                $fieldRow['field_type'] === 'document'
+                && self::documentPath($boardId, $sessionId, $applicationId, (int) $fieldRow['field_id'], $memberId) === null
+            ) {
+                $fieldRow['file_path'] = null;
+            }
+        }
+        unset($fieldRow);
 
         return [
             'application' => $application,
-            'fields' => $fields->fetchAll(),
+            'fields' => $fieldRows,
             'remarks' => self::remarksFor($pdo, $boardId, $applicationId, $memberId),
             'earlier_levels' => self::earlierLevelRead($pdo, $boardId, $sessionId, $applicationId, $memberId),
         ];
