@@ -3,8 +3,39 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../models/Announcement.php';
+require_once __DIR__ . '/../../models/Session.php';
 
 class BoardApiController {
+    public function completeRound(array $params): void {
+        $user = Auth::requireApiRole(['board_member']);
+
+        $boardId = filter_var($params['boardId'], FILTER_VALIDATE_INT);
+        if ($boardId === false || $boardId < 1) {
+            Response::json(404, false, null, 'Board not found.');
+            return;
+        }
+
+        $evaluationLevelId = Session::currentLevelForBoard($boardId);
+        if ($evaluationLevelId === null) {
+            Response::json(404, false, null, 'This board has no current evaluation level.');
+            return;
+        }
+
+        $completed = Session::completeRound($boardId, $evaluationLevelId, (int) $user['sub']);
+        if (!$completed) {
+            Response::json(
+                403,
+                false,
+                null,
+                'The verification round cannot be completed yet. Every allocated application must be Verified or Rejected.'
+            );
+            return;
+        }
+
+        $record = Session::roundCompletion($boardId, $evaluationLevelId);
+        Response::json(200, true, $record, 'Verification round completed.');
+    }
+
     public function createAnnouncement(array $params): void {
         $user = Auth::requireApiRole(['board_member']);
         

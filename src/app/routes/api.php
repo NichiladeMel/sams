@@ -32,7 +32,8 @@ return [
     ['POST', '/api/auth/change-password', 'AuthApiController', 'changePassword'],
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
     ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
-    //Session    
+    ['POST', '/api/board/boards/{boardId}/complete-round', 'BoardApiController', 'completeRound'],
+    //Session
     ['GET', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'index'],
     ['POST', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'store'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}', 'SessionApiController', 'show'],
@@ -45,7 +46,9 @@ return [
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/writer', 'SessionApiController', 'writer'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications', 'ApplicationVerificationApiController', 'queue'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}', 'ApplicationVerificationApiController', 'workspace'],
+    ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/documents/{fieldId}', 'ApplicationVerificationApiController', 'document'],
     ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/fields', 'ApplicationVerificationApiController', 'saveField'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/complete', 'ApplicationVerificationApiController', 'completeReview'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'remarks'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks', 'ApplicationVerificationApiController', 'createRemark'],
     ['PUT', '/api/board/boards/{boardId}/sessions/{sessionId}/applications/{applicationId}/remarks/{remarkId}', 'ApplicationVerificationApiController', 'updateRemark'],

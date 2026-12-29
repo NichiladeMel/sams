@@ -273,7 +273,7 @@ $formatSessionTime = static function (string $time): string {
                             <td>
                                 <span class="session-status status-<?= e($session['status']) ?>">
                                     <span class="session-status-dot"></span>
-                                    <?= $session['status'] === 'live' ? 'Live now' : 'Scheduled' ?>
+                                    <?= ['live' => 'Live now', 'completed' => 'Completed'][$session['status']] ?? 'Scheduled' ?>
                                 </span>
                             </td>
                         </tr>

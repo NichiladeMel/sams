@@ -270,6 +270,7 @@ CREATE TABLE IF NOT EXISTS review_board_members (
 CREATE TABLE IF NOT EXISTS evaluation_level (
     evaluation_level_id INT AUTO_INCREMENT PRIMARY KEY,
     admission_round_id INT NOT NULL,
+    level_order INT NOT NULL,
     name VARCHAR(50),
     interview_allocation_mode CHAR(1), -- M-manual A-automated
     description TEXT,
@@ -277,6 +278,7 @@ CREATE TABLE IF NOT EXISTS evaluation_level (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
+    UNIQUE KEY uq_evaluation_level_order (admission_round_id, level_order),
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 
@@ -323,9 +325,12 @@ CREATE TABLE IF NOT EXISTS session_writers (
 CREATE TABLE IF NOT EXISTS review_board_assignment (
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
+    completed_by INT NULL,
+    completed_at DATETIME NULL,
     PRIMARY KEY (board_id, evaluation_level_id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
+    FOREIGN KEY (completed_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS application_board_allocation (

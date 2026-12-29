@@ -63,7 +63,9 @@ class SessionApiController
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
 
         if ($boardId !== null) {
-            $body['evaluation_level_id'] ??= Session::evaluationLevelForBoard($boardId);
+            // Sessions are always scheduled for the board's current (earliest incomplete) level —
+            // whatever the client sent for evaluation_level_id is ignored.
+            $body['evaluation_level_id'] = Session::currentLevelForBoard($boardId);
         }
 
         $errors = $this->validate($body);
@@ -73,6 +75,10 @@ class SessionApiController
         }
         if ($boardId !== null && !Session::memberOfBoard($boardId, (int) $user['sub'])) {
             Response::json(403, false, null, 'You are not a member of this board.'); return;
+        }
+        if ($boardId !== null && $body['evaluation_level_id'] === null) {
+            Response::json(422, false, null, 'This institution has no current evaluation level to schedule a session for.');
+            return;
         }
 
         if ($errors !== []) {
@@ -198,7 +204,12 @@ class SessionApiController
         $sessionId = $this->id($params['sessionId'] ?? null);
         $body = json_decode(file_get_contents('php://input'), true) ?? [];
         $applicationId = $this->id($body['application_id'] ?? null);
-        if ($boardId === null || $sessionId === null || $applicationId === null || !Session::signOffApplication($sessionId, $boardId, $applicationId, (int) $user['sub'])) {
+        $decision = $body['decision'] ?? null;
+        $lastHistoryId = $this->id($body['last_history_id'] ?? null);
+        if ($boardId === null || $sessionId === null || $applicationId === null
+            || $lastHistoryId === null
+            || !is_string($decision)
+            || !Session::signOffApplication($sessionId, $boardId, $applicationId, (int) $user['sub'], $decision, $lastHistoryId)) {
             Response::json(403, false, null, 'Application cannot be signed off.'); return;
         }
         Response::json(200, true, null, 'Application signed off.');

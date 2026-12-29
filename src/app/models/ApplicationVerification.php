@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../core/Database.php';
+require_once __DIR__ . '/Session.php';
 
 /** Database CRUD for the board application-verification workspace. */
 class ApplicationVerification
@@ -15,8 +16,7 @@ class ApplicationVerification
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
                         AS applicant_name,
                     COUNT(DISTINCT r.field_id) AS response_count,
-                    SUM(svf.verification IS NOT NULL) AS verified_field_count,
-                    MAX(sas.application_id IS NOT NULL) AS signed_off
+                    COUNT(DISTINCT r.field_id) AS verified_field_count
              FROM session s
              JOIN application_board_allocation aba
                ON aba.board_id = s.board_id AND aba.evaluation_level_id = s.evaluation_level_id
@@ -28,16 +28,29 @@ class ApplicationVerification
                ON ap.id = ac.applicant_id
              LEFT JOIN response r
                ON r.application_id = a.application_id
-             LEFT JOIN session_verifies_field svf
-               ON svf.session_id = s.session_id AND svf.application_id = a.application_id AND svf.field_id = r.field_id
-             LEFT JOIN session_application_signoff sas
-               ON sas.session_id = s.session_id AND sas.application_id = a.application_id
+             LEFT JOIN review_history rh
+               ON rh.session_id = s.session_id
+              AND rh.application_id = a.application_id
+              AND rh.field_id = r.field_id
              WHERE s.session_id = ? AND s.board_id = ? AND s.is_deleted = FALSE AND a.is_deleted = FALSE
              GROUP BY a.application_id, ac.applicant_id, ap.full_name
              ORDER BY applicant_name, a.application_id'
         );
         $stmt->execute([$sessionId, $boardId]);
-        return $stmt->fetchAll();
+        $applications = $stmt->fetchAll();
+
+        $level = Session::find($sessionId, $boardId)['evaluation_level_id'] ?? null;
+        foreach ($applications as &$application) {
+            $lane = $level === null
+                ? ['lane' => 'not_reviewed', 'flag_count' => 0]
+                : Session::applicationLane($boardId, (int) $level, (int) $application['application_id']);
+            $application['lane'] = $lane['lane'];
+            $application['flag_count'] = $lane['flag_count'];
+            $application['signed_off'] = in_array($lane['lane'], ['verified', 'rejected'], true);
+        }
+        unset($application);
+
+        return $applications;
     }
     public static function workspace(int $boardId, int $sessionId, int $applicationId, int $memberId): ?array
     {
@@ -47,8 +60,27 @@ class ApplicationVerification
         $app = $pdo->prepare(
             'SELECT a.application_id,
                     ac.applicant_id,
-                    COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id))
-                        AS applicant_name
+                    COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id)) AS applicant_name,
+                    (SELECT MAX(h.history_id)
+                     FROM review_history h
+                     JOIN session hs ON hs.session_id = h.session_id
+                     WHERE h.application_id = a.application_id
+                       AND hs.board_id = s.board_id
+                       AND hs.evaluation_level_id = s.evaluation_level_id) AS last_history_id,
+                    EXISTS (
+                        SELECT 1 FROM review_history rh
+                        JOIN session rs ON rs.session_id = rh.session_id
+                        WHERE rh.application_id = a.application_id
+                          AND rh.action = "review_completed"
+                          AND rs.board_id = s.board_id
+                          AND rs.evaluation_level_id = s.evaluation_level_id
+                    ) AS review_completed,
+                    EXISTS (
+                        SELECT 1 FROM review_board_assignment rba
+                        WHERE rba.board_id = s.board_id
+                          AND rba.evaluation_level_id = s.evaluation_level_id
+                          AND rba.completed_at IS NOT NULL
+                    ) AS round_completed
              FROM application a
              LEFT JOIN applicant_child ac
                ON ac.child_id = a.child_id AND ac.is_primary_guardian = TRUE
@@ -69,7 +101,10 @@ class ApplicationVerification
         if (!$application) return null;
 
         $fields = $pdo->prepare(
-            'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type, svf.verification, svf.note, svf.note_visibility
+            'SELECT r.field_id, f.label, f.field_type, f.value_prompt, dr.value, doc.file_path, doc.mime_type,
+                    latest.action AS verification, latest.reason AS note,
+                    latest.entered_value AS entered_value,
+                    NULL AS note_visibility
              FROM response r
              JOIN field f
                ON f.field_id = r.field_id
@@ -77,17 +112,225 @@ class ApplicationVerification
                ON dr.application_id = r.application_id AND dr.field_id = r.field_id
              LEFT JOIN document_response doc
                ON doc.application_id = r.application_id AND doc.field_id = r.field_id
-             LEFT JOIN session_verifies_field svf
-               ON svf.session_id = :session_id
-              AND svf.application_id = r.application_id
-              AND svf.field_id = r.field_id
+             LEFT JOIN review_history latest
+               ON latest.history_id = (
+                   SELECT h.history_id
+                   FROM review_history h
+                   JOIN session hs ON hs.session_id = h.session_id
+                   WHERE h.application_id = r.application_id
+                     AND h.field_id = r.field_id
+                     AND hs.board_id = :board_id
+                     AND hs.evaluation_level_id = (
+                         SELECT evaluation_level_id FROM session WHERE session_id = :session_id
+                     )
+                   ORDER BY h.history_id DESC
+                   LIMIT 1
+               )
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
-        $fields->execute(['session_id' => $sessionId, 'application_id' => $applicationId]);
+        $fields->execute([
+            'board_id' => $boardId,
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+        ]);
+        $fieldRows = $fields->fetchAll();
 
-        return ['application' => $application, 'fields' => $fields->fetchAll(),
-                'remarks' => self::remarksFor($pdo, $boardId, $applicationId, $memberId)];
+        $history = $pdo->prepare(
+            'SELECT h.field_id, h.action, h.reason, h.actor_id, ou.name AS actor_name, h.created_at
+             FROM review_history h
+             JOIN session hs ON hs.session_id = h.session_id
+             LEFT JOIN official_user ou ON ou.id = h.actor_id
+             WHERE hs.board_id = :board_id
+               AND hs.evaluation_level_id = (
+                   SELECT evaluation_level_id FROM session WHERE session_id = :session_id
+               )
+               AND h.application_id = :application_id
+               AND h.field_id IS NOT NULL
+             ORDER BY h.created_at ASC, h.history_id ASC'
+        );
+        $history->execute([
+            'board_id' => $boardId,
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+        ]);
+        $historyByField = [];
+        foreach ($history->fetchAll() as $entry) {
+            $historyByField[(int) $entry['field_id']][] = $entry;
+        }
+
+        foreach ($fieldRows as &$fieldRow) {
+            $fieldRow['history'] = $historyByField[(int) $fieldRow['field_id']] ?? [];
+            if (
+                $fieldRow['field_type'] === 'document'
+                && self::documentPath($boardId, $sessionId, $applicationId, (int) $fieldRow['field_id'], $memberId) === null
+            ) {
+                $fieldRow['file_path'] = null;
+            }
+        }
+        unset($fieldRow);
+
+        return [
+            'application' => $application,
+            'fields' => $fieldRows,
+            'remarks' => self::remarksFor($pdo, $boardId, $applicationId, $memberId),
+            'earlier_levels' => self::earlierLevelRead($pdo, $boardId, $sessionId, $applicationId, $memberId),
+        ];
+    }
+
+    public static function documentPath(
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $fieldId,
+        int $memberId
+    ): ?array {
+        $pdo = Database::connect();
+
+        $stmt = $pdo->prepare(
+            'SELECT dr.file_path, dr.mime_type
+             FROM document_response dr
+             JOIN field f ON f.field_id = dr.field_id AND f.field_type = "document"
+             JOIN session s ON s.session_id = :session_id
+             JOIN review_board_members rbm
+               ON rbm.board_id = s.board_id
+              AND rbm.board_member_id = :member_id
+              AND rbm.removed_at IS NULL
+             JOIN application_board_allocation aba
+               ON aba.board_id = s.board_id
+              AND aba.evaluation_level_id = s.evaluation_level_id
+              AND aba.application_id = dr.application_id
+             WHERE s.session_id = :session_id_2
+               AND s.board_id = :board_id
+               AND dr.application_id = :application_id
+               AND dr.field_id = :field_id
+             LIMIT 1'
+        );
+        $stmt->execute([
+            'session_id' => $sessionId,
+            'member_id' => $memberId,
+            'session_id_2' => $sessionId,
+            'board_id' => $boardId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+        ]);
+        $document = $stmt->fetch();
+
+        if (!$document || empty($document['file_path'])) {
+            return null;
+        }
+
+        $root = dirname(__DIR__, 2);
+        $relative = ltrim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $document['file_path']), DIRECTORY_SEPARATOR);
+        $uploadsRoot = realpath($root . DIRECTORY_SEPARATOR . 'uploads');
+        $absolute = realpath($root . DIRECTORY_SEPARATOR . $relative);
+        $prefix = $uploadsRoot ? rtrim($uploadsRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR : '';
+
+        if (!$absolute || !$uploadsRoot || !is_file($absolute) || !str_starts_with($absolute, $prefix)) {
+            return null;
+        }
+
+        return ['path' => $absolute, 'mime_type' => $document['mime_type']];
+    }
+
+    private static function earlierLevelRead(
+        PDO $pdo,
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $memberId
+    ): array {
+        $context = $pdo->prepare(
+            'SELECT s.evaluation_level_id, iar.institution_id
+             FROM session s
+             JOIN review_board rb
+               ON rb.board_id = s.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE s.session_id = :session_id
+               AND s.board_id = :board_id
+             LIMIT 1'
+        );
+        $context->execute([
+            'session_id' => $sessionId,
+            'board_id' => $boardId,
+        ]);
+        $current = $context->fetch();
+
+        if (!$current) {
+            return ['entries' => [], 'comments' => []];
+        }
+
+        $entries = $pdo->prepare(
+            'SELECT h.history_id, h.session_id, h.application_id, h.field_id,
+                    h.action, h.reason, h.entered_value, h.actor_id, h.created_at,
+                    s.evaluation_level_id, el.name AS evaluation_level_name,
+                    s.board_id, rb.name AS board_name
+             FROM review_history h
+             JOIN session s
+               ON s.session_id = h.session_id
+             JOIN review_board rb
+               ON rb.board_id = s.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             JOIN evaluation_level el
+               ON el.evaluation_level_id = s.evaluation_level_id
+             WHERE h.application_id = :application_id
+               AND iar.institution_id = :institution_id
+               AND el.admission_round_id = (
+                   SELECT admission_round_id
+                   FROM evaluation_level
+                   WHERE evaluation_level_id = :current_level_id
+               )
+               AND s.evaluation_level_id < :current_level_id_2
+               AND s.is_deleted = FALSE
+             ORDER BY h.created_at ASC, h.history_id ASC'
+        );
+        $entries->execute([
+            'application_id' => $applicationId,
+            'institution_id' => $current['institution_id'],
+            'current_level_id' => $current['evaluation_level_id'],
+            'current_level_id_2' => $current['evaluation_level_id'],
+        ]);
+
+        $comments = $pdo->prepare(
+            'SELECT DISTINCT c.id, c.application_id, c.created_by, c.comment,
+                    c.visibility, c.created_at, c.updated_at,
+                    c.board_id, rb.name AS board_name,
+                    s.evaluation_level_id, el.name AS evaluation_level_name
+             FROM comments c
+             JOIN review_board rb
+               ON rb.board_id = c.board_id
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             JOIN session s
+               ON s.board_id = c.board_id
+             JOIN evaluation_level el
+               ON el.evaluation_level_id = s.evaluation_level_id
+             WHERE c.application_id = :application_id
+               AND c.is_deleted = FALSE
+               AND iar.institution_id = :institution_id
+               AND el.admission_round_id = (
+                   SELECT admission_round_id
+                   FROM evaluation_level
+                   WHERE evaluation_level_id = :current_level_id
+               )
+               AND s.evaluation_level_id < :current_level_id_2
+               AND (c.visibility <> "hidden" OR c.created_by = :member_id)
+             ORDER BY c.created_at ASC, c.id ASC'
+        );
+        $comments->execute([
+            'application_id' => $applicationId,
+            'institution_id' => $current['institution_id'],
+            'current_level_id' => $current['evaluation_level_id'],
+            'current_level_id_2' => $current['evaluation_level_id'],
+            'member_id' => $memberId,
+        ]);
+
+        return [
+            'entries' => $entries->fetchAll(),
+            'comments' => $comments->fetchAll(),
+        ];
     }
 
     public static function saveField(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, string $verification, ?string $note, string $visibility): bool
@@ -100,41 +343,50 @@ class ApplicationVerification
             return false;
         }
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
-        $check = $pdo->prepare(
-            'SELECT 1
-             FROM response
-             WHERE application_id = :application_id
-               AND field_id = :field_id'
-        );
-        $check->execute(['application_id' => $applicationId, 'field_id' => $fieldId]);
-        if (!$check->fetchColumn()) return false;
+
+        $isPresident = self::isPresident($pdo, $boardId, $memberId);
+        $isFlagged = self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId);
+        $action = $verification === 'verified'
+            ? ($isPresident && $isFlagged ? 'dismissed' : 'flag_removed')
+            : 'flagged';
+
+        if ($action === 'dismissed' && $note === null) return false;
         $stmt = $pdo->prepare(
-            'INSERT INTO session_verifies_field
-                (session_id, application_id, field_id, verification, note, note_visibility)
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, reason, actor_id)
              VALUES
-                (:session_id, :application_id, :field_id, :verification, :note, :visibility)
-             ON DUPLICATE KEY UPDATE
-                verification = VALUES(verification),
-                note = VALUES(note),
-                note_visibility = VALUES(note_visibility)'
+                (:session_id, :application_id, :field_id, :action, :reason, :actor_id)'
         );
         $saved = $stmt->execute([
             'session_id' => $sessionId,
             'application_id' => $applicationId,
             'field_id' => $fieldId,
-            'verification' => $verification,
-            'note' => $note,
-            'visibility' => $visibility,
+            'action' => $action,
+            'reason' => $note,
+            'actor_id' => $memberId,
         ]);
-        if ($saved) {
-            $pdo->prepare(
-                'DELETE FROM session_application_signoff
-                 WHERE session_id = ?
-                   AND application_id = ?'
-            )
-                ->execute([$sessionId, $applicationId]);
-        }
         return $saved;
+    }
+
+    public static function saveDistance(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, float $distance): bool
+    {
+        $pdo = Database::connect();
+        if ($distance < 0) return false;
+        if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, entered_value, actor_id)
+             VALUES
+                (:session_id, :application_id, :field_id, "value_entered", :entered_value, :actor_id)'
+        );
+        return $stmt->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+            'entered_value' => $distance,
+            'actor_id' => $memberId,
+        ]);
     }
 
     public static function remarks(int $boardId, int $sessionId, int $applicationId, int $memberId): array
@@ -145,11 +397,70 @@ class ApplicationVerification
         return self::remarksFor($pdo, $boardId, $applicationId, $memberId);
     }
 
+    public static function completeReview(
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $memberId
+    ): bool {
+        $pdo = Database::connect();
+
+        if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) {
+            return false;
+        }
+
+        if (self::valuePromptFieldsMissingValue($pdo, $boardId, $sessionId, $applicationId)) {
+            return false;
+        }
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, actor_id)
+             VALUES
+                (?, ?, NULL, "review_completed", ?)'
+        );
+
+        return $stmt->execute([$sessionId, $applicationId, $memberId]);
+    }
+
+    private static function valuePromptFieldsMissingValue(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT r.field_id
+             FROM response r
+             JOIN field f ON f.field_id = r.field_id
+             WHERE r.application_id = ? AND f.value_prompt IS NOT NULL AND f.value_prompt <> ""'
+        );
+        $stmt->execute([$applicationId]);
+        $fieldIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        foreach ($fieldIds as $fieldId) {
+            $fieldId = (int) $fieldId;
+            if (self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId)) {
+                continue;
+            }
+            $check = $pdo->prepare(
+                'SELECT 1 FROM review_history h
+                 JOIN session hs ON hs.session_id = h.session_id
+                 WHERE h.application_id = ? AND h.field_id = ? AND h.action = "value_entered"
+                   AND hs.board_id = ?
+                   AND hs.evaluation_level_id = (SELECT evaluation_level_id FROM session WHERE session_id = ?)
+                 LIMIT 1'
+            );
+            $check->execute([$applicationId, $fieldId, $boardId, $sessionId]);
+            if (!$check->fetchColumn()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static function createRemark(int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): ?int
     {
         $pdo = Database::connect();
         if (!self::sessionAccess($pdo, $boardId, $sessionId, $memberId, true)
             || !self::sessionApplication($pdo, $boardId, $sessionId, $applicationId)) return null;
+        $visibility = 'board';
         $stmt = $pdo->prepare(
             'INSERT INTO comments
                 (board_id, application_id, created_by, comment, visibility, created_at, updated_at)
@@ -157,7 +468,9 @@ class ApplicationVerification
                 (?, ?, ?, ?, ?, NOW(), NOW())'
         );
         $stmt->execute([$boardId, $applicationId, $memberId, $text, $visibility]);
-        return (int)$pdo->lastInsertId();
+        $id = (int) $pdo->lastInsertId();
+        self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $id;
     }
 
     public static function updateRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): bool
@@ -176,8 +489,10 @@ class ApplicationVerification
                AND created_by = ?
                AND is_deleted = FALSE'
         );
-        $stmt->execute([$text, $visibility, $id, $boardId, $applicationId, $memberId]);
-        return $stmt->rowCount() > 0;
+        $stmt->execute([$text, 'board', $id, $boardId, $applicationId, $memberId]);
+        $changed = $stmt->rowCount() > 0;
+        if ($changed) self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $changed;
     }
 
     public static function deleteRemark(int $id, int $boardId, int $sessionId, int $applicationId, int $memberId): bool
@@ -196,19 +511,66 @@ class ApplicationVerification
                AND is_deleted = FALSE'
         );
         $stmt->execute([$id, $boardId, $applicationId, $memberId]);
-        return $stmt->rowCount() > 0;
+        $changed = $stmt->rowCount() > 0;
+        if ($changed) self::recordCommentChange($pdo, $sessionId, $applicationId, $memberId);
+        return $changed;
+    }
+
+    private static function recordCommentChange(PDO $pdo, int $sessionId, int $applicationId, int $memberId): void
+    {
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history (session_id, application_id, field_id, action, actor_id)
+             VALUES (?, ?, NULL, "comment_changed", ?)'
+        );
+        $stmt->execute([$sessionId, $applicationId, $memberId]);
+    }
+
+    private static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT 1 FROM review_board
+             WHERE board_id = ? AND president_id = ? AND is_deleted = FALSE'
+        );
+        $stmt->execute([$boardId, $memberId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    private static function isFieldFlagged(PDO $pdo, int $boardId, int $sessionId, int $applicationId, int $fieldId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT h.action FROM review_history h
+             JOIN session hs ON hs.session_id = h.session_id
+             WHERE h.application_id = ? AND h.field_id = ?
+               AND hs.board_id = ?
+               AND hs.evaluation_level_id = (
+                   SELECT evaluation_level_id FROM session WHERE session_id = ?
+               )
+             ORDER BY h.history_id DESC
+             LIMIT 1'
+        );
+        $stmt->execute([$applicationId, $fieldId, $boardId, $sessionId]);
+        return $stmt->fetchColumn() === 'flagged';
+    }
+
+    public static function fieldLabel(int $fieldId): string
+    {
+        $stmt = Database::connect()->prepare('SELECT label FROM field WHERE field_id = ? LIMIT 1');
+        $stmt->execute([$fieldId]);
+        return (string) ($stmt->fetchColumn() ?: "Field {$fieldId}");
     }
 
     private static function remarksFor(PDO $pdo, int $boardId, int $applicationId, int $memberId): array
     {
         $stmt = $pdo->prepare(
-            'SELECT id, application_id, created_by, comment, visibility, created_at, updated_at
-             FROM comments
-             WHERE board_id = ?
-               AND application_id = ?
-               AND is_deleted = FALSE
-               AND (visibility = "board" OR created_by = ?)
-             ORDER BY created_at ASC, id ASC'
+            'SELECT c.id, c.application_id, c.created_by, ou.name AS author_name,
+                    c.comment, c.visibility, c.created_at, c.updated_at
+             FROM comments c
+             LEFT JOIN official_user ou ON ou.id = c.created_by
+             WHERE c.board_id = ?
+               AND c.application_id = ?
+               AND c.is_deleted = FALSE
+               AND (c.visibility = "board" OR c.created_by = ?)
+             ORDER BY c.created_at ASC, c.id ASC'
         );
         $stmt->execute([$boardId, $applicationId, $memberId]);
         return $stmt->fetchAll();
@@ -232,13 +594,23 @@ class ApplicationVerification
                   AND s.opened_at IS NOT NULL AND s.ended_at IS NULL
                   AND s.signed_off_at IS NULL AND s.is_deleted = FALSE';
         if ($writerOnly) {
-            $sql .= ' AND EXISTS (SELECT 1 FROM session_writers sw
+            $sql .= ' AND (EXISTS (SELECT 1 FROM session_writers sw
                                   WHERE sw.session_id = s.session_id
-                                    AND sw.board_member_id = :writer_id)';
+                                    AND sw.board_member_id = :session_writer_id)
+                       OR EXISTS (SELECT 1 FROM review_board rb
+                                  WHERE rb.board_id = s.board_id
+                                    AND rb.president_id = :board_president_id))
+                       AND NOT EXISTS (SELECT 1 FROM review_board_assignment rba
+                                        WHERE rba.board_id = s.board_id
+                                          AND rba.evaluation_level_id = s.evaluation_level_id
+                                          AND rba.completed_at IS NOT NULL)';
         }
         $statement = $pdo->prepare($sql);
         $params = ['member_id' => $memberId, 'session_id' => $sessionId, 'board_id' => $boardId];
-        if ($writerOnly) $params['writer_id'] = $memberId;
+        if ($writerOnly) {
+            $params['session_writer_id'] = $memberId;
+            $params['board_president_id'] = $memberId;
+        }
         $statement->execute($params);
         return (bool) $statement->fetchColumn();
     }

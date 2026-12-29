@@ -130,16 +130,16 @@ INSERT INTO review_board_members (board_id, board_member_id, joined_at, removed_
 (2, 5, '2025-08-26 09:05:00', NULL);
 
 -- ---------- evaluation_level ----------
-INSERT INTO evaluation_level (evaluation_level_id, admission_round_id, name, interview_allocation_mode, description, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 1, 'Document Verification', NULL, 'Verification of submitted documents against declared data.', FALSE, '2025-08-27 09:00:00', '2025-08-27 09:00:00', NULL),
-(2, 1, 'Interview',             'M',  'In-person interview and scoring stage.',                        FALSE, '2025-08-27 09:05:00', '2025-08-27 09:05:00', NULL);
+INSERT INTO evaluation_level (evaluation_level_id, admission_round_id, level_order, name, interview_allocation_mode, description, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 1, 1, 'Document Verification', NULL, 'Verification of submitted documents against declared data.', FALSE, '2025-08-27 09:00:00', '2025-08-27 09:00:00', NULL),
+(2, 1, 2, 'Interview',             'M',  'In-person interview and scoring stage.',                        FALSE, '2025-08-27 09:05:00', '2025-08-27 09:05:00', NULL);
 
 -- ---------- session ----------
--- Board A (president = member 3). Session 1 is completed but not yet signed off, session 2 is live, session 3 is scheduled.
+-- Board A (president = member 3). Session 1 (level 1) is live; sessions 2 and 3 (level 2) are scheduled.
 INSERT INTO session (session_id, title, scheduled_for, scheduled_by, opened_at, ended_at, signed_off_at, opened_by, signed_off_by, board_id, evaluation_level_id) VALUES
-(1, 'Verification batch 1', '2025-10-01 09:00:00', 3, '2025-10-01 09:05:00', '2025-10-01 12:30:00', NULL, 3, NULL, 1, 1),
-(2, 'Interview batch 1',    '2025-10-05 09:00:00', 3, '2025-10-05 09:00:00', NULL,                  NULL, 3, NULL, 1, 2),
-(3, 'Interview batch 2',    '2025-10-12 09:00:00', 3, NULL,                  NULL,                  NULL, NULL, NULL, 1, 2);
+(1, 'Verification batch 1', '2025-10-01 09:00:00', 3, '2025-10-01 09:05:00', NULL, NULL, 3,    NULL, 1, 1),
+(2, 'Interview batch 1',    '2025-10-05 09:00:00', 3, NULL,                  NULL, NULL, NULL, NULL, 1, 2),
+(3, 'Interview batch 2',    '2025-10-12 09:00:00', 3, NULL,                  NULL, NULL, NULL, NULL, 1, 2);
 
 -- ---------- session_writers ----------
 INSERT INTO session_writers (session_id, board_member_id) VALUES
@@ -157,8 +157,10 @@ INSERT INTO review_board_assignment (board_id, evaluation_level_id) VALUES
 -- ---------- application_board_allocation ----------
 INSERT INTO application_board_allocation (id, evaluation_level_id, application_id, board_id, allocated_at) VALUES
 (1, 1, 1, 1, '2025-10-01 09:10:00'),
-(2, 1, 2, 1, '2025-10-01 09:15:00'),
-(3, 2, 1, 1, '2025-10-05 09:10:00');
+(2, 1, 2, 1, '2025-10-01 09:10:00'),
+(3, 1, 3, 1, '2025-10-01 09:10:00'),
+(4, 1, 4, 1, '2025-10-01 09:10:00'),
+(5, 1, 5, 1, '2025-10-01 09:10:00');
 
 -- ---------- comments ----------
 INSERT INTO comments (id, board_id, application_id, comment, visibility, is_deleted, created_at, updated_at, deleted_at) VALUES
@@ -179,17 +181,23 @@ INSERT INTO field (field_id, field_type, label, description, field_order, max_sc
 (1, 'data',     'Full Name of Child',              NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:02:00', '2025-06-16 09:02:00', NULL),
 (2, 'data',     'Religion',                        NULL, 2, NULL, NULL, NULL, FALSE, '2025-06-16 09:03:00', '2025-06-16 09:03:00', NULL),
 (3, 'document', 'Birth Certificate',               NULL, 3, NULL, NULL, NULL, FALSE, '2025-06-16 09:04:00', '2025-06-16 09:04:00', NULL),
-(4, 'document', 'Religious/Baptismal Certificate',  NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:07:00', '2025-06-16 09:07:00', NULL);
+(4, 'document', 'Religious/Baptismal Certificate',  NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:07:00', '2025-06-16 09:07:00', NULL),
+(5, 'data',     'Date of Birth',                   NULL, 4, NULL, NULL, NULL, FALSE, '2025-06-16 09:08:00', '2025-06-16 09:08:00', NULL),
+(6, 'data',     'Home Address',                    'Verifier enters the straight-line distance to the school in km.', 5, NULL, NULL, NULL, FALSE, '2025-06-16 09:09:00', '2025-06-16 09:09:00', NULL),
+(7, 'document', 'Proof of Residence',              NULL, 6, NULL, NULL, NULL, FALSE, '2025-06-16 09:10:00', '2025-06-16 09:10:00', NULL);
 
 -- ---------- data_field ----------
 INSERT INTO data_field (field_id, field_type, data_type, data_constraints) VALUES
 (1, 'data', 'text',   'max:150'),
-(2, 'data', 'select', 'ref:religion');
+(2, 'data', 'select', 'ref:religion'),
+(5, 'data', 'date',   NULL),
+(6, 'data', 'text',   'max:255');
 
 -- ---------- document_field ----------
 INSERT INTO document_field (field_id, field_type, document_type) VALUES
 (3, 'document', 'pdf,jpg,png'),
-(4, 'document', 'pdf,jpg,png');
+(4, 'document', 'pdf,jpg,png'),
+(7, 'document', 'pdf,jpg,png');
 
 -- ---------- options ----------
 INSERT INTO options (option_id, field_id, field_type, display_order, text) VALUES
@@ -204,7 +212,10 @@ INSERT INTO form_field (form_id, field_id) VALUES
 (1, 1),
 (1, 2),
 (1, 3),
-(2, 4);
+(2, 4),
+(1, 5),
+(1, 6),
+(1, 7);
 
 -- ---------- application_category ----------
 INSERT INTO application_category (application_id, category_id, score) VALUES
@@ -214,38 +225,91 @@ INSERT INTO application_category (application_id, category_id, score) VALUES
 
 -- ---------- response ----------
 INSERT INTO response (application_id, field_id, final_verification) VALUES
-(1, 1, 'verified'),
-(1, 3, 'verified'),
+(1, 1, 'pending'),
+(1, 2, 'pending'),
+(1, 3, 'pending'),
+(1, 5, 'pending'),
+(1, 6, 'pending'),
+(1, 7, 'pending'),
 (2, 1, 'pending'),
-(2, 3, 'pending');
+(2, 2, 'pending'),
+(2, 3, 'pending'),
+(2, 5, 'pending'),
+(2, 6, 'pending'),
+(2, 7, 'pending'),
+(3, 1, 'pending'),
+(3, 2, 'pending'),
+(3, 3, 'pending'),
+(3, 5, 'pending'),
+(3, 6, 'pending'),
+(3, 7, 'pending'),
+(4, 1, 'pending'),
+(4, 2, 'pending'),
+(4, 3, 'pending'),
+(4, 5, 'pending'),
+(4, 6, 'pending'),
+(4, 7, 'pending'),
+(5, 1, 'pending'),
+(5, 2, 'pending'),
+(5, 3, 'pending'),
+(5, 5, 'pending'),
+(5, 6, 'pending'),
+(5, 7, 'pending');
 
 -- ---------- data_response ----------
 INSERT INTO data_response (application_id, field_id, value) VALUES
-(1, 1, 'Sithum Perera');
+(1, 1, 'Sithum Perera'),
+(1, 2, 'Buddhist'),
+(1, 5, '2019-05-12'),
+(1, 6, 'No. 12, Galle Road, Colombo 03'),
+(2, 1, 'Dilini Silva'),
+(2, 2, 'Christian'),
+(2, 5, '2019-08-20'),
+(2, 6, 'No. 45, Kandy Road, Kadawatha'),
+(3, 1, 'Kavindu Fernando'),
+(3, 2, 'Muslim'),
+(3, 5, '2019-01-15'),
+(3, 6, 'No. 7, Lake Road, Negombo'),
+(4, 1, 'Senuli Jayasuriya'),
+(4, 2, 'Hindu'),
+(4, 5, '2019-11-02'),
+(4, 6, 'No. 88, Temple Road, Nugegoda'),
+(5, 1, 'Tharindu Bandara'),
+(5, 2, 'Other'),
+(5, 5, '2019-03-25'),
+(5, 6, 'No. 3, Station Road, Gampaha');
 
 -- ---------- document_response ----------
 INSERT INTO document_response (application_id, field_id, file_path, mime_type, uploaded_at) VALUES
 (1, 3, 'uploads/applications/1/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
-(2, 3, 'uploads/applications/2/birth_certificate.pdf', 'application/pdf', '2025-09-06 11:15:00');
+(1, 7, 'uploads/applications/1/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(2, 3, 'uploads/applications/2/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(2, 7, 'uploads/applications/2/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(3, 3, 'uploads/applications/3/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(3, 7, 'uploads/applications/3/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(4, 3, 'uploads/applications/4/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(4, 7, 'uploads/applications/4/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(5, 3, 'uploads/applications/5/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
+(5, 7, 'uploads/applications/5/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00');
 
 -- ---------- evaluate_field ----------
 INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
+(1, 1, 'verify'),
 (1, 3, 'verify'),
-(2, 1, 'score');
+(1, 5, 'verify'),
+(1, 6, 'value'),
+(1, 7, 'verify');
 
-INSERT INTO review_history
-    (session_id, application_id, field_id, action, reason, actor_id, created_at)
-VALUES
-    (1, 1, 3,    'flagged',          'Certificate name does not match.', 4, '2025-10-01 09:20:00'),
-    (1, 1, NULL, 'review_completed', NULL,                               4, '2025-10-01 09:25:00'),
-    (1, 1, 3,    'dismissed',        'Spelling variant, same child.',    3, '2025-10-01 09:40:00'),
-    (1, 2, NULL, 'review_completed', NULL,                               4, '2025-10-01 09:45:00');
+-- review_history starts empty, so all five applications begin in Not reviewed.
 
 -- ---------- institution_preference ----------
 INSERT INTO institution_preference (application_id, institution_id, preference_number, score, status) VALUES
 (1, 1, 1, NULL, 'pending'),
 (1, 2, 2, NULL, 'pending'),
-(2, 1, 1, NULL, 'pending');
+(2, 1, 1, NULL, 'pending'),
+(3, 1, 1, NULL, 'pending'),
+(4, 1, 1, NULL, 'pending'),
+(5, 1, 1, NULL, 'pending');
 
 -- ---------- enrollment ----------
 INSERT INTO enrollment (application_id, institution_admission_round_id, enrollment_timestamp) VALUES
