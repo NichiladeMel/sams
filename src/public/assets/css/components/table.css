@@ -1,0 +1,100 @@
+/*
+ * Standard data table module, generalized from the board/president
+ * frontend (src/public/assets/css/board/boards.css
+ * .board-sessions-table / .board-members-table), which is the reference
+ * style for all four frontends.
+ *
+ * Not linked by any layout yet. Wire this in by adding the .data-table
+ * class (and the row/cell classes below) to your existing tables.
+ */
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    text-align: left;
+    font-size: var(--text-sm, 13px);
+}
+
+.data-table thead {
+    background: #f8fafc;
+}
+
+.data-table th {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-subtle-border, #e2e8f0);
+    color: var(--color-muted, #64748b);
+    font-size: var(--text-xs, 12px);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--color-subtle-border, #e2e8f0);
+    color: #475569;
+    font-size: var(--text-sm, 13px);
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.data-table tbody tr[data-row-clickable] {
+    cursor: pointer;
+}
+
+/* Emphasized primary cell value (e.g. a title or name column) */
+.data-table .is-emphasis {
+    color: var(--color-brand-900, #0b2e5c);
+    font-weight: 600;
+}
+
+/* Secondary line within a cell (e.g. date/time subtext) */
+.data-table .cell-subtext {
+    color: #94a3b8;
+}
+
+/* Status label variants */
+.status-label {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: var(--text-xs, 12px);
+    font-weight: 500;
+}
+
+.status-label.is-neutral {
+    padding: 0;
+    color: var(--color-muted, #64748b);
+    background: transparent;
+}
+
+.status-label.is-info {
+    padding: 0;
+    color: var(--color-brand-600, #1354c6);
+    background: transparent;
+}
+
+.status-label.is-success {
+    color: #047857;
+    background: #d1fae5;
+}
+
+.status-label.is-danger {
+    color: #a62936;
+    background: #fef2f2;
+}
+
+/* Responsive table scrolling wrapper */
+@media (max-width: 767px) {
+    .data-table {
+        min-width: 420px;
+    }
+}

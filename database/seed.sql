@@ -177,14 +177,14 @@ INSERT INTO category (id, name, description, percentage, form_id, is_deleted, cr
 (2, 'Religious Quota',   'Reserved seats under religious affiliation quota.', 30.00, 2, FALSE, '2025-06-16 09:06:00', '2025-06-16 09:06:00', NULL);
 
 -- ---------- field ----------
-INSERT INTO field (field_id, field_type, label, description, field_order, max_score, scoring_criteria, scoring_type, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 'data',     'Full Name of Child',              NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:02:00', '2025-06-16 09:02:00', NULL),
-(2, 'data',     'Religion',                        NULL, 2, NULL, NULL, NULL, FALSE, '2025-06-16 09:03:00', '2025-06-16 09:03:00', NULL),
-(3, 'document', 'Birth Certificate',               NULL, 3, NULL, NULL, NULL, FALSE, '2025-06-16 09:04:00', '2025-06-16 09:04:00', NULL),
-(4, 'document', 'Religious/Baptismal Certificate',  NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:07:00', '2025-06-16 09:07:00', NULL),
-(5, 'data',     'Date of Birth',                   NULL, 4, NULL, NULL, NULL, FALSE, '2025-06-16 09:08:00', '2025-06-16 09:08:00', NULL),
-(6, 'data',     'Home Address',                    'Verifier enters the straight-line distance to the school in km.', 5, NULL, NULL, NULL, FALSE, '2025-06-16 09:09:00', '2025-06-16 09:09:00', NULL),
-(7, 'document', 'Proof of Residence',              NULL, 6, NULL, NULL, NULL, FALSE, '2025-06-16 09:10:00', '2025-06-16 09:10:00', NULL);
+INSERT INTO field (field_id, field_type, label, description, value_prompt, field_order, max_score, scoring_criteria, scoring_type, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 'data',     'Full Name of Child',              NULL, NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:02:00', '2025-06-16 09:02:00', NULL),
+(2, 'data',     'Religion',                        NULL, NULL, 2, NULL, NULL, NULL, FALSE, '2025-06-16 09:03:00', '2025-06-16 09:03:00', NULL),
+(3, 'document', 'Birth Certificate',               NULL, NULL, 3, NULL, NULL, NULL, FALSE, '2025-06-16 09:04:00', '2025-06-16 09:04:00', NULL),
+(4, 'document', 'Religious/Baptismal Certificate',  NULL, NULL, 1, NULL, NULL, NULL, FALSE, '2025-06-16 09:07:00', '2025-06-16 09:07:00', NULL),
+(5, 'data',     'Date of Birth',                   NULL, NULL, 4, NULL, NULL, NULL, FALSE, '2025-06-16 09:08:00', '2025-06-16 09:08:00', NULL),
+(6, 'data',     'Home Address',                    NULL, 'Straight-line distance from this address to the school (km)', 5, NULL, NULL, NULL, FALSE, '2025-06-16 09:09:00', '2025-06-16 09:09:00', NULL),
+(7, 'document', 'Proof of Residence',              NULL, NULL, 6, NULL, NULL, NULL, FALSE, '2025-06-16 09:10:00', '2025-06-16 09:10:00', NULL);
 
 -- ---------- data_field ----------
 INSERT INTO data_field (field_id, field_type, data_type, data_constraints) VALUES
@@ -291,14 +291,6 @@ INSERT INTO document_response (application_id, field_id, file_path, mime_type, u
 (4, 7, 'uploads/applications/4/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00'),
 (5, 3, 'uploads/applications/5/birth_certificate.pdf', 'application/pdf', '2025-09-05 10:20:00'),
 (5, 7, 'uploads/applications/5/proof_of_residence.pdf', 'application/pdf', '2025-09-05 10:20:00');
-
--- ---------- evaluate_field ----------
-INSERT INTO evaluate_field (evaluation_level_id, field_id, type) VALUES
-(1, 1, 'verify'),
-(1, 3, 'verify'),
-(1, 5, 'verify'),
-(1, 6, 'value'),
-(1, 7, 'verify');
 
 -- review_history starts empty, so all five applications begin in Not reviewed.
 
