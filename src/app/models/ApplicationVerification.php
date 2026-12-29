@@ -101,7 +101,7 @@ class ApplicationVerification
         if (!$application) return null;
 
         $fields = $pdo->prepare(
-            'SELECT r.field_id, f.label, f.field_type, dr.value, doc.file_path, doc.mime_type,
+            'SELECT r.field_id, f.label, f.field_type, f.value_prompt, dr.value, doc.file_path, doc.mime_type,
                     latest.action AS verification, latest.reason AS note,
                     latest.entered_value AS entered_value,
                     NULL AS note_visibility
@@ -409,7 +409,7 @@ class ApplicationVerification
             return false;
         }
 
-        if (self::residenceFieldsMissingDistance($pdo, $boardId, $sessionId, $applicationId)) {
+        if (self::valuePromptFieldsMissingValue($pdo, $boardId, $sessionId, $applicationId)) {
             return false;
         }
 
@@ -423,13 +423,13 @@ class ApplicationVerification
         return $stmt->execute([$sessionId, $applicationId, $memberId]);
     }
 
-    private static function residenceFieldsMissingDistance(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
+    private static function valuePromptFieldsMissingValue(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
     {
         $stmt = $pdo->prepare(
             'SELECT r.field_id
              FROM response r
              JOIN field f ON f.field_id = r.field_id
-             WHERE r.application_id = ? AND f.label LIKE "%residence%"'
+             WHERE r.application_id = ? AND f.value_prompt IS NOT NULL AND f.value_prompt <> ""'
         );
         $stmt->execute([$applicationId]);
         $fieldIds = $stmt->fetchAll(PDO::FETCH_COLUMN);

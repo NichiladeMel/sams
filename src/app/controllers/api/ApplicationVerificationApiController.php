@@ -189,7 +189,7 @@ class ApplicationVerificationApiController
             $completed ? 200 : 403,
             $completed,
             null,
-            $completed ? 'Review marked complete.' : 'Review cannot be completed: enter the displacement from school, or flag the residence field, before completing.'
+            $completed ? 'Review marked complete.' : 'Review cannot be completed: enter the requested value for each field that asks for one, or flag that field, before completing.'
         );
     }
 

@@ -362,10 +362,10 @@
                 value.append(documentButton);
             }
 
-            if (field.label.toLowerCase().includes('residence')) {
+            if (field.value_prompt) {
                 const distanceLabel = document.createElement('label');
                 distanceLabel.className = 'reviewer-distance-label';
-                distanceLabel.textContent = 'Displacement from school (km)';
+                distanceLabel.textContent = field.value_prompt;
                 const distanceInput = document.createElement('input');
                 distanceInput.className = 'reviewer-distance-input';
                 distanceInput.type = 'number';
@@ -374,7 +374,7 @@
                 distanceInput.inputMode = 'decimal';
                 distanceInput.value = field.entered_value ?? '';
                 distanceInput.disabled = !allowWrite;
-                distanceInput.setAttribute('aria-label', 'Displacement from school in kilometres');
+                distanceInput.setAttribute('aria-label', field.value_prompt);
                 distanceInput.addEventListener('change', async () => {
                     const value = distanceInput.value.trim();
                     if (value === '') return;
@@ -385,7 +385,7 @@
                         });
                         field.entered_value = value;
                     } catch (error) {
-                        showToast(`Cannot save displacement for "${field.label}": ${error.message}`, true);
+                        showToast(`Cannot save "${field.label}": ${error.message}`, true);
                     }
                 });
                 distanceLabel.append(distanceInput);

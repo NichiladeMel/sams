@@ -26,12 +26,12 @@ Check in this order. The first match wins.
 | Pending verification | Review was marked complete at some point |
 | Not reviewed | Everything else |
 
-## Distance and earlier levels
+## Value fields and earlier levels
 
-- A residence field has a distance input beside its flag button. The writer enters the straight-line distance in kilometres from the applicant’s house to the board’s school. It is required before “Review complete” unless the address is flagged. When an institution admin triggers score calculation, the system calculates it from verified data.
-- The distance belongs to that school only. Another school reviewing the same application records its own.
-- Changing the distance on a Verified or Rejected application returns it to Pending verification.
-- A later evaluation level shows all flags, reasons, dismissals, comments and distances from earlier levels of the same school, with the level, person and time.
+- A field can carry a `value_prompt` set by the platform admin when the field is created. If empty, the field is ordinary. If set, boards see that text as a prompt next to its flag button, with an input beside it for the writer to fill in (for example, the straight-line distance in kilometres from the applicant’s house to the school for the "Home Address" field). It is required before “Review complete” unless that field is flagged.
+- A value belongs to that school only. Another school reviewing the same application records its own.
+- Changing a field’s value on a Verified or Rejected application returns it to Pending verification.
+- A later evaluation level shows all flags, reasons, dismissals, comments and values from earlier levels of the same school, with the level, person and time.
 - Earlier entries are read-only and do not decide the lane at the later level. The writer can always enter a newer value at the later level.
 
 ## Not added yet:
