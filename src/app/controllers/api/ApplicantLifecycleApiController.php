@@ -2,11 +2,14 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantLifecycle.php';
 
 /** Lifecycle API belongs to the Applicant stakeholder; official boards remain read-only. */
 final class ApplicantLifecycleApiController
 {
+    use ValidatesId;
+
     public function show(array $params): void
     {
         header('Cache-Control: private, no-store');
@@ -28,12 +31,6 @@ final class ApplicantLifecycleApiController
             error_log('Applicant lifecycle read: ' . $exception->getMessage());
             Response::json(500, false, null, 'Unable to load application stages.');
         }
-    }
-
-    private function positiveId(mixed $value): ?int
-    {
-        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        return ($id === false || $id === null) ? null : (int)$id;
     }
 
     private function csrfToken(): string

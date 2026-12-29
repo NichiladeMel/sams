@@ -3,17 +3,20 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantApplication.php';
 
 /** Read-only Applicant application APIs. */
 final class ApplicantApplicationApiController
 {
+    use ValidatesId;
+
     public function details(array $params): void
     {
         header('Cache-Control: no-store');
         $user = Auth::requireApiRole(['applicant']);
-        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($id === false || $id === null) {
+        $id = $this->positiveId($params['id'] ?? null);
+        if ($id === null) {
             Response::json(400, false, null, 'Invalid application ID.');
             return;
         }

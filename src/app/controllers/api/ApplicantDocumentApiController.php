@@ -3,17 +3,20 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantApplication.php';
 
 /** Streams Applicant-owned documents from private src/uploads only. */
 final class ApplicantDocumentApiController
 {
+    use ValidatesId;
+
     public function view(array $params): void
     {
         header('Cache-Control: private, no-store');
         $user = Auth::requireApiRole(['applicant']);
-        $appId = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $fieldId = filter_var($_GET['field_id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $appId = $this->positiveId($params['id'] ?? null);
+        $fieldId = $this->positiveId($_GET['field_id'] ?? null);
         if (!$appId || !$fieldId) {
             Response::json(400, false, null, 'Invalid document request.');
             return;

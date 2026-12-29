@@ -111,6 +111,48 @@ class Session
         return ['lane' => $lane, 'flag_count' => $flags];
     }
 
+    /** Highest review_history id for an application, scoped to one board + evaluation level. */
+    public static function lastHistoryId(PDO $pdo, int $boardId, int $evaluationLevelId, int $applicationId): ?int
+    {
+        $stmt = $pdo->prepare(
+            'SELECT MAX(h.history_id) FROM review_history h
+             JOIN session s ON s.session_id = h.session_id
+             WHERE h.application_id = :application_id
+               AND s.board_id = :board_id
+               AND s.evaluation_level_id = :evaluation_level_id'
+        );
+        $stmt->execute([
+            'application_id' => $applicationId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+        $id = $stmt->fetchColumn();
+        return $id !== null && $id !== false ? (int) $id : null;
+    }
+
+    /** Latest review_history row for one field, scoped to one board + evaluation level. */
+    public static function latestFieldHistory(PDO $pdo, int $boardId, int $evaluationLevelId, int $applicationId, int $fieldId): ?array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT h.* FROM review_history h
+             JOIN session s ON s.session_id = h.session_id
+             WHERE h.application_id = :application_id
+               AND h.field_id = :field_id
+               AND s.board_id = :board_id
+               AND s.evaluation_level_id = :evaluation_level_id
+             ORDER BY h.history_id DESC
+             LIMIT 1'
+        );
+        $stmt->execute([
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public static function allForBoard(int $boardId): array
     {
         $pdo = Database::connect();
@@ -463,32 +505,9 @@ class Session
             return false;
         }
 
-        $check = $pdo->prepare(
-            'SELECT h.history_id
-             FROM review_history h
-             JOIN session s ON s.session_id = h.session_id
-             WHERE h.application_id = :application_id
-               AND s.board_id = :board_id
-               AND s.evaluation_level_id = (
-                   SELECT evaluation_level_id
-                   FROM session
-                   WHERE session_id = :session_id
-               )
-             ORDER BY h.history_id DESC
-             LIMIT 1'
-        );
-        $check->execute([
-            'application_id' => $applicationId,
-            'board_id' => $boardId,
-            'session_id' => $sessionId,
-        ]);
-        $lastHistoryId = $check->fetchColumn();
+        $lastHistoryId = self::lastHistoryId($pdo, $boardId, (int) $session['evaluation_level_id'], $applicationId);
 
-        if ($lastHistoryId === false) {
-            return false;
-        }
-
-        if ((int) $lastHistoryId !== $expectedHistoryId) {
+        if ($lastHistoryId === null || $lastHistoryId !== $expectedHistoryId) {
             return false;
         }
 
@@ -525,7 +544,7 @@ class Session
         return self::isBoardMember(Database::connect(), $boardId, $memberId);
     }
 
-    private static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
+    public static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
     {
         $stmt = $pdo->prepare(
             'SELECT 1

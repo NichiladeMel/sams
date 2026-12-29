@@ -2,11 +2,14 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantApplicationEdit.php';
 
 /** Applicant-only Full Edit endpoint. The request never chooses the applicant ID. */
 final class ApplicantApplicationEditApiController
 {
+    use ValidatesId;
+
     public function configuration(array $params): void
     {
         header('Cache-Control: private, no-store');
@@ -92,12 +95,6 @@ final class ApplicantApplicationEditApiController
             $values[$id] = trim($value);
         }
         return $values;
-    }
-
-    private function positiveId(mixed $value): ?int
-    {
-        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        return ($id === false || $id === null) ? null : (int)$id;
     }
 
     private function csrfToken(): string
