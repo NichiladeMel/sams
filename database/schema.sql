@@ -393,6 +393,7 @@ CREATE TABLE IF NOT EXISTS field (
     field_type VARCHAR(20) NOT NULL,       -- 'data' or 'document'
     label VARCHAR(150) NOT NULL,
     description TEXT,
+    value_prompt VARCHAR(255) NULL,        -- shown to boards only; empty = ordinary field, text = boards see a value input with this prompt
     field_order INT,
     max_score DECIMAL(5,2),
     scoring_criteria TEXT,
@@ -469,15 +470,6 @@ CREATE TABLE IF NOT EXISTS document_response (
     uploaded_at DATETIME,
     PRIMARY KEY (application_id, field_id),
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
-);
-
-CREATE TABLE IF NOT EXISTS evaluate_field (
-    evaluation_level_id INT NOT NULL,
-    field_id INT NOT NULL,
-    type VARCHAR(30),
-    PRIMARY KEY (evaluation_level_id, field_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
-    FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
 CREATE TABLE IF NOT EXISTS review_history (
