@@ -61,9 +61,12 @@ class ApplicationVerification
             'SELECT a.application_id,
                     ac.applicant_id,
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id)) AS applicant_name,
-                    (SELECT MAX(history_id)
-                     FROM review_history
-                     WHERE application_id = a.application_id) AS last_history_id,
+                    (SELECT MAX(h.history_id)
+                     FROM review_history h
+                     JOIN session hs ON hs.session_id = h.session_id
+                     WHERE h.application_id = a.application_id
+                       AND hs.board_id = s.board_id
+                       AND hs.evaluation_level_id = s.evaluation_level_id) AS last_history_id,
                     EXISTS (
                         SELECT 1 FROM review_history rh
                         JOIN session rs ON rs.session_id = rh.session_id
@@ -113,8 +116,13 @@ class ApplicationVerification
                ON latest.history_id = (
                    SELECT h.history_id
                    FROM review_history h
+                   JOIN session hs ON hs.session_id = h.session_id
                    WHERE h.application_id = r.application_id
                      AND h.field_id = r.field_id
+                     AND hs.board_id = :board_id
+                     AND hs.evaluation_level_id = (
+                         SELECT evaluation_level_id FROM session WHERE session_id = :session_id
+                     )
                    ORDER BY h.history_id DESC
                    LIMIT 1
                )
@@ -122,6 +130,8 @@ class ApplicationVerification
              ORDER BY f.field_order, r.field_id'
         );
         $fields->execute([
+            'board_id' => $boardId,
+            'session_id' => $sessionId,
             'application_id' => $applicationId,
         ]);
         $fieldRows = $fields->fetchAll();
@@ -335,7 +345,7 @@ class ApplicationVerification
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
 
         $isPresident = self::isPresident($pdo, $boardId, $memberId);
-        $isFlagged = self::isFieldFlagged($pdo, $applicationId, $fieldId);
+        $isFlagged = self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId);
         $action = $verification === 'verified'
             ? ($isPresident && $isFlagged ? 'dismissed' : 'flag_removed')
             : 'flagged';
@@ -468,15 +478,20 @@ class ApplicationVerification
         return (bool) $stmt->fetchColumn();
     }
 
-    private static function isFieldFlagged(PDO $pdo, int $applicationId, int $fieldId): bool
+    private static function isFieldFlagged(PDO $pdo, int $boardId, int $sessionId, int $applicationId, int $fieldId): bool
     {
         $stmt = $pdo->prepare(
-            'SELECT action FROM review_history
-             WHERE application_id = ? AND field_id = ?
-             ORDER BY history_id DESC
+            'SELECT h.action FROM review_history h
+             JOIN session hs ON hs.session_id = h.session_id
+             WHERE h.application_id = ? AND h.field_id = ?
+               AND hs.board_id = ?
+               AND hs.evaluation_level_id = (
+                   SELECT evaluation_level_id FROM session WHERE session_id = ?
+               )
+             ORDER BY h.history_id DESC
              LIMIT 1'
         );
-        $stmt->execute([$applicationId, $fieldId]);
+        $stmt->execute([$applicationId, $fieldId, $boardId, $sessionId]);
         return $stmt->fetchColumn() === 'flagged';
     }
 
