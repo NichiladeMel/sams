@@ -1,7 +1,62 @@
 (() => {
     const params = new URLSearchParams(location.search);
-    const {board, session, sessionId} = JSON.parse(document.getElementById('session-board-data').textContent);
+    const {board, session, sessionId, writerIds = []} = JSON.parse(document.getElementById('session-board-data').textContent);
     document.getElementById('review-session-name').textContent = session;
+    const canWrite = board.isPresident || writerIds.map(String).includes(String(board.currentMemberId));
+
+    function showToast(message, isError = false) {
+        let container = document.getElementById('workspace-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'workspace-toast-container';
+            container.setAttribute('role', 'status');
+            container.setAttribute('aria-live', 'polite');
+            document.body.append(container);
+        }
+        const toast = document.createElement('div');
+        toast.className = 'workspace-toast' + (isError ? ' is-error' : '');
+        toast.textContent = message;
+        container.append(toast);
+        setTimeout(() => toast.remove(), 10000);
+    }
+
+    function showConfirm(message, confirmLabel, onConfirm) {
+        return new Promise(resolve => {
+            const dialog = document.createElement('dialog');
+            dialog.className = 'workspace-confirm-dialog';
+            dialog.innerHTML = '<p>' + message + '</p>'
+                + '<p class="workspace-confirm-error" role="alert" hidden></p>'
+                + '<div class="workspace-confirm-actions">'
+                + '<button type="button" class="board-secondary-button" data-choice="cancel">Cancel</button>'
+                + '<button type="button" class="board-primary-button" data-choice="confirm">' + confirmLabel + '</button>'
+                + '</div>';
+            document.body.append(dialog);
+            const errorText = dialog.querySelector('.workspace-confirm-error');
+            const confirmButton = dialog.querySelector('[data-choice="confirm"]');
+            dialog.addEventListener('click', async event => {
+                const choice = event.target.closest('[data-choice]')?.dataset.choice;
+                if (choice === 'cancel') {
+                    dialog.close();
+                    return;
+                }
+                if (choice !== 'confirm') return;
+                confirmButton.disabled = true;
+                try {
+                    await onConfirm();
+                    dialog.close();
+                } catch (error) {
+                    errorText.textContent = error.message;
+                    errorText.hidden = false;
+                    confirmButton.disabled = false;
+                }
+            });
+            dialog.addEventListener('close', () => {
+                dialog.remove();
+                resolve();
+            });
+            dialog.showModal();
+        });
+    }
 
     const api = (url, options = {}) => fetch(url, {
         credentials: 'same-origin',
@@ -20,15 +75,21 @@
     let saveCurrentReview = null;
     let currentReviewDirty = false;
     const applicationId = id => 'SAMS-' + String(id).padStart(6, '0');
-    const statusLane = app => app.signed_off ? 2 : Number(app.verified_field_count || 0) > 0 ? 1 : 0;
+    const statusLane = app => ({
+        not_reviewed: 0,
+        pending_verification: 1,
+        verified: 2,
+        rejected: 3,
+    }[app.lane] ?? 0);
     const queueUrl = `/api/board/boards/${board.id}/sessions/${sessionId}/applications`;
     const search = document.getElementById('review-search');
     const lanes = document.querySelectorAll('.review-lane');
 
     function card(app, selected = false, sidePane = false) {
         const query = new URLSearchParams({board: board.id, session_id: sessionId, application: app.application_id});
-        const target = sidePane ? '' : ' target="_blank" rel="noopener"';
-        return `<li class="review-card"><a href="?${query}"${target}${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span></div></a></li>`;
+        const flagged = Number(app.flag_count || 0) > 0;
+        const flagBadge = flagged ? `<span class="review-flag-badge">Flagged · ${app.flag_count}</span>` : '';
+        return `<li class="review-card"><a href="?${query}"${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span>${flagBadge}</div></a></li>`;
     }
 
     function renderQueue() {
@@ -48,8 +109,8 @@
             }
             const source = lanes[reviewerLane];
             const lane = source.cloneNode(true);
-            lane.style.setProperty('--lane', ['#f9eac7', '#dceafd', '#d8efe4'][reviewerLane]);
-            lane.style.setProperty('--lane-text', ['#654812', '#234b7c', '#225b47'][reviewerLane]);
+            lane.style.setProperty('--lane', ['#f9eac7', '#dceafd', '#d8efe4', '#f7d8d8'][reviewerLane]);
+            lane.style.setProperty('--lane-text', ['#654812', '#234b7c', '#225b47', '#7d2424'][reviewerLane]);
             const rows = applications.filter(app => statusLane(app) === reviewerLane);
             const statusToggle = document.createElement('label');
             statusToggle.className = 'reviewer-status-toggle';
@@ -66,7 +127,7 @@
             menu.style.maxWidth = '220px';
             menu.style.whiteSpace = 'nowrap';
             statusToggle.style.overflow = 'visible';
-            ['Not reviewed', 'Pending Signoff', 'Verified'].forEach((label, index) => {
+            ['Not reviewed', 'Pending Signoff', 'Verified', 'Rejected'].forEach((label, index) => {
                 const count = applications.filter(app => statusLane(app) === index).length;
                 const option = document.createElement('button');
                 option.type = 'button';
@@ -77,7 +138,10 @@
                 option.textContent = `${label} (${count})`;
                 option.setAttribute('aria-current', String(index === reviewerLane));
                 option.onclick = async () => {
-                    if (index === reviewerLane) { menu.remove(); return; }
+                    if (index === reviewerLane) {
+                        menu.remove();
+                        return;
+                    }
                     try {
                         if (saveCurrentReview) await saveCurrentReview();
                         reviewerLane = index;
@@ -85,7 +149,7 @@
                         renderQueue();
                     } catch (error) {
                         menu.remove();
-                        document.querySelector('.reviewer-action-status').textContent = error.message;
+                        showToast(error.message, true);
                     }
                 };
                 menu.append(option);
@@ -117,7 +181,7 @@
                         await saveCurrentReview();
                         window.location.href = link.href;
                     } catch (error) {
-                        document.querySelector('.reviewer-action-status').textContent = error.message;
+                        showToast(error.message, true);
                     }
                 };
             });
@@ -135,8 +199,11 @@
         renderWorkspace(workspace);
     }
 
-    function addFlag(field, value, reasonSection, reasonFields) {
-        field.flagged = ['rejected', 'fraud'].includes(field.verification);
+    function addFlag(field, row, reasonSection, reasonFields, allowWrite) {
+        field.flagged = field.verification === 'flagged';
+        field.savedNote = field.flagged ? String(field.note || '') : '';
+        row.classList.toggle('is-flagged', field.flagged);
+        let mode = null; // 'flagging' while raising a flag, 'dismissing' while the president removes one
         const reason = document.createElement('div');
         const input = document.createElement('textarea');
         input.rows = 2;
@@ -145,7 +212,7 @@
         label.textContent = 'Why was this field flagged?';
         label.append(input);
         reason.append(label);
-        reason.hidden = !['rejected', 'fraud'].includes(field.verification);
+        reason.hidden = !field.flagged;
         reasonFields.append(reason);
 
         const flag = document.createElement('button');
@@ -153,24 +220,59 @@
         flag.className = 'reviewer-flag';
         flag.setAttribute('aria-label', 'Flag ' + field.label);
         flag.title = 'Flag ' + field.label;
-        flag.setAttribute('aria-pressed', String(['rejected', 'fraud'].includes(field.verification)));
+        flag.setAttribute('aria-pressed', String(field.flagged));
+        flag.hidden = !allowWrite;
         flag.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>';
         const saveFlag = async (verification, note) => {
-            await api(`${queueUrl}/${field.application_id || new URLSearchParams(location.search).get('application')}/fields`, {
+            await api(`${queueUrl}/${field.application_id}/fields`, {
                 method: 'PUT', body: JSON.stringify({field_id: Number(field.field_id), verification, note, note_visibility: 'private'})
             });
+            field.savedNote = note;
             await loadQueue();
-            await loadWorkspace(new URLSearchParams(location.search).get('application'));
+            await loadWorkspace(field.application_id);
         };
         flag.addEventListener('click', async () => {
-            const flagged = flag.getAttribute('aria-pressed') !== 'true';
+            const wasFlagged = flag.getAttribute('aria-pressed') === 'true';
+            const flagged = !wasFlagged;
             field.flagged = flagged;
             currentReviewDirty = true;
             flag.setAttribute('aria-pressed', String(flagged));
-            reason.hidden = !flagged;
+            row.classList.toggle('is-flagged', flagged);
+
+            if (flagged) {
+                mode = 'flagging';
+                label.firstChild.textContent = 'Why was this field flagged?';
+                reason.hidden = false;
+                reasonSection.hidden = false;
+                input.focus();
+                return;
+            }
+
+            if (board.isPresident && wasFlagged) {
+                // The president must give a reason before a flag can be dismissed.
+                mode = 'dismissing';
+                label.firstChild.textContent = 'Why are you removing this flag?';
+                input.value = '';
+                field.note = '';
+                reason.hidden = false;
+                reasonSection.hidden = false;
+                input.focus();
+                return;
+            }
+
+            mode = null;
+            reason.hidden = true;
             reasonSection.hidden = !reasonFields.querySelector('div:not([hidden])');
-            if (flagged) input.focus();
-            else await saveFlag('verified', '');
+            try {
+                await saveFlag('verified', '');
+            } catch (error) {
+                field.flagged = true;
+                flag.setAttribute('aria-pressed', 'true');
+                reason.hidden = false;
+                row.classList.add('is-flagged');
+                reasonSection.hidden = false;
+                showToast(`Cannot save "${field.label}": ${error.message}`, true);
+            }
         });
         input.addEventListener('input', () => {
             field.note = input.value;
@@ -178,7 +280,25 @@
         });
         input.addEventListener('change', async () => {
             const note = input.value.trim();
-            if (note && flag.getAttribute('aria-pressed') === 'true') await saveFlag('rejected', note);
+            if (!note) return;
+            if (mode === 'flagging' && flag.getAttribute('aria-pressed') === 'true') {
+                try {
+                    await saveFlag('rejected', note);
+                    mode = null;
+                } catch (error) {
+                    showToast(`Cannot save "${field.label}": ${error.message}`, true);
+                }
+            } else if (mode === 'dismissing' && flag.getAttribute('aria-pressed') === 'false') {
+                try {
+                    await saveFlag('verified', note);
+                    mode = null;
+                } catch (error) {
+                    field.flagged = true;
+                    flag.setAttribute('aria-pressed', 'true');
+                    row.classList.add('is-flagged');
+                    showToast(`Cannot save "${field.label}": ${error.message}`, true);
+                }
+            }
         });
         return {flag, reason};
     }
@@ -186,9 +306,10 @@
     async function renderWorkspace(workspace) {
         const application = workspace.application;
         const id = application.application_id;
+        const roundLocked = Number(application.round_completed) === 1;
+        const allowWrite = canWrite && !roundLocked;
         currentApplicationId = String(id);
         currentReviewDirty = false;
-        document.querySelector('.reviewer-action-status').textContent = '';
         document.body.classList.add('is-reviewer');
         document.querySelector('.reviewer').hidden = false;
         document.title = application.applicant_name + ' | Application Reviewer';
@@ -198,6 +319,12 @@
         heading.id = 'reviewer-applicant';
         heading.textContent = application.applicant_name;
         form.append(heading, Object.assign(document.createElement('p'), {textContent: applicationId(id)}));
+        if (roundLocked) {
+            form.append(Object.assign(document.createElement('p'), {
+                className: 'reviewer-round-locked',
+                textContent: 'This verification round is complete. Applications are read-only.',
+            }));
+        }
         const section = document.createElement('section');
         section.innerHTML = '<h2>Application fields</h2>';
         const fields = document.createElement('dl');
@@ -206,60 +333,256 @@
         reasonFields.replaceChildren();
         workspace.fields.forEach(field => {
             const row = document.createElement('div');
+            row.className = 'reviewer-field-row';
             const label = document.createElement('dt'); label.textContent = field.label;
-            const value = document.createElement('dd'); value.textContent = field.value || field.file_path || 'Not supplied';
-            const controls = addFlag({...field, application_id: id}, value, reasonSection, reasonFields);
-            value.append(controls.flag); row.append(label, value); fields.append(row);
+            const value = document.createElement('dd');
+            if (!field.file_path && field.field_type !== 'document') {
+                const valueText = document.createElement('span');
+                valueText.textContent = field.value || 'Not supplied';
+                value.append(valueText);
+            }
+            field.application_id = id;
+            const controls = addFlag(field, row, reasonSection, reasonFields, allowWrite);
+            if (field.field_type === 'document') {
+                const documentButton = document.createElement('button');
+                documentButton.type = 'button';
+                documentButton.className = 'reviewer-document-button';
+                const hasDocument = Boolean(field.file_path);
+                const documentLabel = hasDocument
+                    ? `Open ${field.label}`
+                    : 'Document not available';
+                documentButton.innerHTML = '<span aria-hidden="true">📄</span>';
+                documentButton.append(document.createTextNode(documentLabel));
+                documentButton.title = documentLabel;
+                documentButton.setAttribute('aria-label', documentLabel);
+                documentButton.disabled = !hasDocument;
+                if (hasDocument) {
+                    documentButton.onclick = () => openDocument(field.field_id, field.label);
+                }
+                value.append(documentButton);
+            }
+
+            if (field.value_prompt) {
+                const distanceLabel = document.createElement('label');
+                distanceLabel.className = 'reviewer-distance-label';
+                distanceLabel.textContent = field.value_prompt;
+                const distanceInput = document.createElement('input');
+                distanceInput.className = 'reviewer-distance-input';
+                distanceInput.type = 'number';
+                distanceInput.min = '0';
+                distanceInput.step = '0.01';
+                distanceInput.inputMode = 'decimal';
+                distanceInput.value = field.entered_value ?? '';
+                distanceInput.disabled = !allowWrite;
+                distanceInput.setAttribute('aria-label', field.value_prompt);
+                distanceInput.addEventListener('change', async () => {
+                    const value = distanceInput.value.trim();
+                    if (value === '') return;
+                    try {
+                        await api(`${queueUrl}/${field.application_id}/fields`, {
+                            method: 'PUT',
+                            body: JSON.stringify({field_id: Number(field.field_id), entered_value: Number(value)})
+                        });
+                        field.entered_value = value;
+                    } catch (error) {
+                        showToast(`Cannot save "${field.label}": ${error.message}`, true);
+                    }
+                });
+                distanceLabel.append(distanceInput);
+                value.append(distanceLabel);
+            }
+
+            if (controls.flag) {
+                value.append(controls.flag);
+            }
+            row.append(label, value);
+
+            const fieldHistory = document.createElement('div');
+            fieldHistory.className = 'reviewer-field-history';
+            (field.history || []).forEach(entry => {
+                const item = document.createElement('div');
+                item.className = 'reviewer-history-entry';
+                const title = document.createElement('strong');
+                title.textContent = entry.action === 'dismissed'
+                    ? 'Flag dismissed'
+                    : entry.action === 'flagged' ? 'Flag raised' : entry.action;
+                const detail = document.createElement('span');
+                detail.textContent = [entry.reason, entry.actor_name, entry.created_at]
+                    .filter(Boolean).join(' · ');
+                item.append(title, detail);
+                fieldHistory.append(item);
+            });
+            const earlierEntries = (workspace.earlier_levels?.entries || [])
+                .filter(entry => Number(entry.field_id) === Number(field.field_id));
+            if (earlierEntries.length) {
+                const earlier = document.createElement('div');
+                earlier.className = 'reviewer-earlier-history';
+                const heading = document.createElement('strong');
+                heading.textContent = 'Earlier level history';
+                earlier.append(heading);
+                earlierEntries.forEach(entry => {
+                    const item = document.createElement('div');
+                    item.textContent = `${entry.evaluation_level_name}: ${entry.action}${entry.reason ? ` · ${entry.reason}` : ''}`;
+                    earlier.append(item);
+                });
+                fieldHistory.append(earlier);
+            }
+            if (fieldHistory.childElementCount) {
+                row.append(fieldHistory);
+            }
+            fields.append(row);
         });
         section.append(fields); form.append(section);
-        reasonSection.hidden = !reasonFields.querySelector('div:not([hidden])');
+
+        const earlierComments = workspace.earlier_levels?.comments || [];
+        if (earlierComments.length) {
+            const commentsSection = document.createElement('section');
+            commentsSection.className = 'reviewer-earlier-comments';
+            commentsSection.innerHTML = '<h2>Earlier level comments</h2>';
+            earlierComments.forEach(comment => {
+                const item = document.createElement('p');
+                item.textContent = `${comment.evaluation_level_name}: ${comment.comment}`;
+                commentsSection.append(item);
+            });
+            form.append(commentsSection);
+        }
+        reasonSection.hidden = Number(application.review_completed) === 1
+            || !reasonFields.querySelector('div:not([hidden])');
+
+        const remarksList = document.getElementById('reviewer-remarks-list');
+        const savedRemarks = workspace.remarks || [];
+        remarksList.replaceChildren();
+        if (savedRemarks.length) {
+            savedRemarks.forEach(remark => {
+                const item = document.createElement('div');
+                item.className = 'reviewer-remark';
+                const meta = document.createElement('strong');
+                const author = Number(remark.created_by) === Number(board.currentMemberId)
+                    ? 'You' : (remark.author_name || 'Board member');
+                meta.textContent = `${author} · ${remark.created_at}`;
+                const text = document.createElement('p');
+                text.textContent = remark.comment;
+                item.append(meta, text);
+                remarksList.append(item);
+            });
+        }
+        remarksList.hidden = savedRemarks.length === 0;
 
         const remarks = document.getElementById('reviewer-remarks');
+        const remarksLabel = document.querySelector('label[for="reviewer-remarks"]');
         remarks.value = '';
+        remarks.hidden = !allowWrite;
+        remarksLabel.hidden = !allowWrite;
         remarks.onchange = async () => {
             if (!remarks.value.trim()) return;
-            currentReviewDirty = true;
-            await api(`${queueUrl}/${id}/remarks`, {method: 'POST', body: JSON.stringify({comment: remarks.value, visibility: 'private'})});
-            document.querySelector('.reviewer-action-status').textContent = 'Remark saved.';
+            try {
+                await api(`${queueUrl}/${id}/remarks`, {method: 'POST', body: JSON.stringify({comment: remarks.value, visibility: 'private'})});
+                showToast('Remark saved.');
+                await loadWorkspace(id);
+            } catch (error) {
+                showToast(error.message, true);
+            }
         };
         saveCurrentReview = async () => {
             if (!currentReviewDirty) return;
             const flaggedFields = workspace.fields.filter(field => field.flagged);
             const missingReason = flaggedFields.find(field => !String(field.note || '').trim());
             if (missingReason) {
-                throw new Error('Every flagged field requires a reason before saving the review.');
+                throw new Error(`"${missingReason.label}" needs a reason before you can continue.`);
             }
-            for (const field of workspace.fields) {
+            for (const field of flaggedFields) {
+                const note = String(field.note).trim();
+                if (note === field.savedNote) continue;
                 await api(`${queueUrl}/${id}/fields`, {
                     method: 'PUT',
-                    body: JSON.stringify({field_id: Number(field.field_id), verification: field.flagged ? 'rejected' : 'verified', note: field.flagged ? String(field.note).trim() : '', note_visibility: 'private'})
+                    body: JSON.stringify({field_id: Number(field.field_id), verification: 'rejected', note, note_visibility: 'private'})
                 });
+                field.savedNote = note;
             }
             await loadQueue();
             currentReviewDirty = false;
         };
         document.querySelectorAll('[data-review-action]').forEach(button => {
             button.onclick = async () => {
-                if (button.dataset.reviewAction !== 'Signoff') {
+                try {
+                    if (button.dataset.reviewAction === 'Review complete') {
+                        await saveCurrentReview();
+                        await api(`${queueUrl}/${id}/complete`, {method: 'POST'});
+                        await loadQueue();
+                        await loadWorkspace(id);
+                        showToast('Review marked complete.');
+                        return;
+                    }
                     await saveCurrentReview();
+                    await api(`/api/board/boards/${board.id}/sessions/${sessionId}/signoff`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            application_id: Number(id),
+                            decision: button.dataset.reviewAction === 'Reject' ? 'rejected' : 'verified',
+                            last_history_id: Number(application.last_history_id),
+                        }),
+                    });
+                    await loadQueue();
                     await loadWorkspace(id);
-                    document.querySelector('.reviewer-action-status').textContent = 'Review saved.';
-                    return;
+                    showToast(button.dataset.reviewAction === 'Reject' ? 'Application rejected.' : 'Application verified.');
+                } catch (error) {
+                    showToast(error.message, true);
                 }
-                await api(`/api/board/boards/${board.id}/sessions/${sessionId}/signoff`, {method: 'POST', body: JSON.stringify({application_id: Number(id)})});
-                await loadQueue(); await loadWorkspace(id);
-                document.querySelector('.reviewer-action-status').textContent = 'Signed off.';
             };
         });
+
+        const currentLane = applications.find(app => String(app.application_id) === String(id))?.lane;
+        const flagCount = Number(applications.find(app => String(app.application_id) === String(id))?.flag_count || 0);
+        const reviewCompleteButton = document.querySelector('[data-review-action="Review complete"]');
+        const verifyButton = document.querySelector('[data-review-action="Verify"]');
+        const rejectButton = document.querySelector('[data-review-action="Reject"]');
+        reviewCompleteButton.hidden = !allowWrite;
+        reviewCompleteButton.disabled = Number(application.review_completed) === 1;
+        verifyButton.hidden = !board.isPresident || currentLane !== 'pending_verification' || roundLocked;
+        rejectButton.hidden = !board.isPresident || currentLane !== 'pending_verification' || roundLocked;
+        verifyButton.disabled = flagCount > 0;
+        rejectButton.disabled = flagCount === 0;
+    }
+
+    function openDocument(fieldId, label) {
+        const modal = document.createElement('div');
+        modal.className = 'document-modal';
+        const card = document.createElement('div');
+        card.className = 'document-modal-card';
+        card.setAttribute('role', 'dialog');
+        card.setAttribute('aria-modal', 'true');
+        card.setAttribute('aria-label', label);
+        const closeButton = document.createElement('button');
+        closeButton.type = 'button';
+        closeButton.className = 'document-modal-close';
+        closeButton.setAttribute('aria-label', 'Close document');
+        closeButton.textContent = '×';
+        const viewer = document.createElement('div');
+        viewer.className = 'document-modal-viewer';
+        card.append(closeButton, viewer);
+        modal.append(card);
+        const close = () => { modal.remove(); };
+        closeButton.onclick = close;
+        modal.onclick = event => { if (event.target === modal) close(); };
+        document.body.append(modal);
+        const frame = document.createElement('iframe');
+        frame.title = label;
+        frame.src = `${queueUrl}/${currentApplicationId}/documents/${fieldId}`;
+        viewer.append(frame);
     }
 
     document.getElementById('review-end').hidden = !board.isPresident;
-    document.getElementById('review-end').onclick = async () => {
-        if (!window.confirm('End this session?')) return;
-        try { await api(`/api/board/boards/${board.id}/sessions/${sessionId}/end`, {method: 'POST'}); location.href = `/board/boards/${board.id}?tab=sessions`; }
-        catch (error) { window.alert(error.message); }
-    };
+    document.getElementById('review-end').onclick = () => showConfirm('End this session now?', 'End session', async () => {
+        await api(`/api/board/boards/${board.id}/sessions/${sessionId}/end`, {method: 'POST'});
+        location.href = `/board/boards/${board.id}?tab=sessions`;
+    });
     search.addEventListener('input', renderQueue);
+    document.addEventListener('visibilitychange', async () => {
+        if (document.visibilityState !== 'visible') return;
+        await loadQueue();
+        const id = new URLSearchParams(location.search).get('application');
+        if (id) await loadWorkspace(id);
+    });
     loadQueue().then(() => { const id = params.get('application'); if (id) return loadWorkspace(id); }).catch(error => { document.getElementById('review-results').textContent = error.message; });
     return;
 

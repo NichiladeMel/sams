@@ -3,16 +3,20 @@ declare(strict_types=1);
 
 class Session
 {
-    public static function verificationSummary(int $boardId): array
+    public static function verificationSummary(int $boardId, ?int $evaluationLevelId = null): array
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare(
-            'SELECT aba.application_id, aba.evaluation_level_id
-             FROM application_board_allocation aba
-             JOIN application a ON a.application_id = aba.application_id
-             WHERE aba.board_id = :board_id AND a.is_deleted = FALSE'
-        );
-        $stmt->execute(['board_id' => $boardId]);
+        $sql = 'SELECT aba.application_id, aba.evaluation_level_id
+                FROM application_board_allocation aba
+                JOIN application a ON a.application_id = aba.application_id
+                WHERE aba.board_id = :board_id AND a.is_deleted = FALSE';
+        $params = ['board_id' => $boardId];
+        if ($evaluationLevelId !== null) {
+            $sql .= ' AND aba.evaluation_level_id = :evaluation_level_id';
+            $params['evaluation_level_id'] = $evaluationLevelId;
+        }
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
 
         $summary = [
             'assigned' => 0,
@@ -314,6 +318,18 @@ class Session
                 && !self::isSessionWriter($pdo, $sessionId, $memberId))) {
             return false;
         }
+
+        $level = $pdo->prepare(
+            'SELECT evaluation_level_id FROM session WHERE session_id = ? AND board_id = ?'
+        );
+        $level->execute([$sessionId, $boardId]);
+        $sessionLevel = $level->fetchColumn();
+        $currentLevel = self::currentLevelForBoard($boardId);
+
+        if ($sessionLevel === false || $currentLevel === null || (int) $sessionLevel > $currentLevel) {
+            return false;
+        }
+
         $stmt = $pdo->prepare(
             'UPDATE session
              SET opened_at = NOW(),
@@ -396,10 +412,57 @@ class Session
         return ['ok' => $stmt->rowCount() > 0, 'message' => $stmt->rowCount() > 0 ? '' : 'Session cannot be ended.'];
     }
 
-    public static function signOffApplication(int $sessionId, int $boardId, int $applicationId, int $memberId): bool
+    public static function signOffApplication(
+        int $sessionId,
+        int $boardId,
+        int $applicationId,
+        int $memberId,
+        string $decision,
+        int $expectedHistoryId
+    ): bool
     {
         $pdo = Database::connect();
-        if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) return false;
+        if (!self::isBoardMember($pdo, $boardId, $memberId)
+            || !self::isPresident($pdo, $boardId, $memberId)
+            || !in_array($decision, ['verified', 'rejected'], true)) {
+            return false;
+        }
+
+        $state = $pdo->prepare(
+            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
+             FROM session
+             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
+        );
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
+            return false;
+        }
+
+        $allocation = $pdo->prepare(
+            'SELECT 1
+             FROM application_board_allocation
+             WHERE board_id = ? AND evaluation_level_id = ? AND application_id = ?'
+        );
+        $allocation->execute([$boardId, $session['evaluation_level_id'], $applicationId]);
+
+        if (!$allocation->fetchColumn()) {
+            return false;
+        }
+
+        $lane = self::applicationLane($boardId, (int) $session['evaluation_level_id'], $applicationId);
+
+        if ($lane['lane'] !== 'pending_verification') {
+            return false;
+        }
+
+        $expectedDecision = $lane['flag_count'] > 0 ? 'rejected' : 'verified';
+
+        if ($decision !== $expectedDecision) {
+            return false;
+        }
+
         $check = $pdo->prepare(
             'SELECT h.history_id
              FROM review_history h
@@ -422,6 +485,10 @@ class Session
         $lastHistoryId = $check->fetchColumn();
 
         if ($lastHistoryId === false) {
+            return false;
+        }
+
+        if ((int) $lastHistoryId !== $expectedHistoryId) {
             return false;
         }
 
@@ -530,17 +597,186 @@ class Session
         return true;
     }
 
-    public static function evaluationLevelForBoard(int $boardId): ?int
+    /** The institution+admission round a board belongs to, via its institution_admission_round. */
+    private static function institutionContextForBoard(int $boardId): ?array
     {
         $stmt = Database::connect()->prepare(
-            'SELECT evaluation_level_id
-             FROM review_board_assignment
-             WHERE board_id = :board_id
-             LIMIT 1'
+            'SELECT iar.institution_id, iar.admission_round_id
+             FROM review_board rb
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE rb.board_id = :board_id
+               AND rb.is_deleted = FALSE'
         );
         $stmt->execute(['board_id' => $boardId]);
         $row = $stmt->fetch();
-        return $row ? (int) $row['evaluation_level_id'] : null;
+        return $row ?: null;
+    }
+
+    /**
+     * A level is complete when every board of the institution with applications allocated at that
+     * level has completed its verification round there. A level nobody has been assigned work at
+     * is not complete.
+     */
+    public static function isLevelCompleteForInstitution(int $institutionId, int $admissionRoundId, int $evaluationLevelId): bool
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT
+                EXISTS (
+                    SELECT 1 FROM application_board_allocation aba
+                    WHERE aba.board_id = rb.board_id AND aba.evaluation_level_id = :level_id
+                ) AS has_work,
+                EXISTS (
+                    SELECT 1 FROM review_board_assignment rba
+                    WHERE rba.board_id = rb.board_id
+                      AND rba.evaluation_level_id = :level_id_2
+                      AND rba.completed_at IS NOT NULL
+                ) AS is_done
+             FROM review_board rb
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             WHERE iar.institution_id = :institution_id
+               AND iar.admission_round_id = :admission_round_id
+               AND rb.is_deleted = FALSE'
+        );
+        $stmt->execute([
+            'level_id' => $evaluationLevelId,
+            'level_id_2' => $evaluationLevelId,
+            'institution_id' => $institutionId,
+            'admission_round_id' => $admissionRoundId,
+        ]);
+
+        $boardsWithWork = array_filter($stmt->fetchAll(), static fn(array $row): bool => (bool) $row['has_work']);
+
+        if ($boardsWithWork === []) {
+            return false;
+        }
+
+        foreach ($boardsWithWork as $row) {
+            if (!$row['is_done']) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /** The earliest evaluation level of this admission round that is not yet complete for the institution. */
+    public static function currentLevelForInstitution(int $institutionId, int $admissionRoundId): ?int
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT evaluation_level_id
+             FROM evaluation_level
+             WHERE admission_round_id = :admission_round_id
+               AND is_deleted = FALSE
+             ORDER BY level_order ASC'
+        );
+        $stmt->execute(['admission_round_id' => $admissionRoundId]);
+
+        foreach ($stmt->fetchAll(PDO::FETCH_COLUMN) as $levelId) {
+            if (!self::isLevelCompleteForInstitution($institutionId, $admissionRoundId, (int) $levelId)) {
+                return (int) $levelId;
+            }
+        }
+
+        return null;
+    }
+
+    /** The current evaluation level for this board's institution, or null once every level is complete. */
+    public static function currentLevelForBoard(int $boardId): ?int
+    {
+        $context = self::institutionContextForBoard($boardId);
+        if ($context === null) {
+            return null;
+        }
+
+        return self::currentLevelForInstitution((int) $context['institution_id'], (int) $context['admission_round_id']);
+    }
+
+    /** Whether flags, comments and values for this board/level are locked by a completed verification round. */
+    public static function roundLocked(int $boardId, int $evaluationLevelId): bool
+    {
+        return self::roundCompletion($boardId, $evaluationLevelId) !== null;
+    }
+
+    public static function roundCompletion(int $boardId, int $evaluationLevelId): ?array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT rba.completed_at, rba.completed_by, ou.name AS completed_by_name
+             FROM review_board_assignment rba
+             LEFT JOIN official_user ou ON ou.id = rba.completed_by
+             WHERE rba.board_id = :board_id AND rba.evaluation_level_id = :evaluation_level_id'
+        );
+        $stmt->execute(['board_id' => $boardId, 'evaluation_level_id' => $evaluationLevelId]);
+        $row = $stmt->fetch();
+        return ($row && $row['completed_at'] !== null) ? $row : null;
+    }
+
+    /** True only when every application allocated to this board at this level is Verified or Rejected. */
+    public static function roundReadyToComplete(int $boardId, int $evaluationLevelId): bool
+    {
+        $applicationIds = self::allocatedApplicationIds($boardId, $evaluationLevelId);
+
+        if ($applicationIds === []) {
+            return false;
+        }
+
+        return self::roundUndecidedCount($boardId, $evaluationLevelId) === 0;
+    }
+
+    /** Count of allocated applications at this board/level that are neither Verified nor Rejected. */
+    public static function roundUndecidedCount(int $boardId, int $evaluationLevelId): int
+    {
+        $count = 0;
+
+        foreach (self::allocatedApplicationIds($boardId, $evaluationLevelId) as $applicationId) {
+            $lane = self::applicationLane($boardId, $evaluationLevelId, (int) $applicationId);
+            if (!in_array($lane['lane'], ['verified', 'rejected'], true)) {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    private static function allocatedApplicationIds(int $boardId, int $evaluationLevelId): array
+    {
+        $stmt = Database::connect()->prepare(
+            'SELECT aba.application_id
+             FROM application_board_allocation aba
+             JOIN application a ON a.application_id = aba.application_id
+             WHERE aba.board_id = :board_id
+               AND aba.evaluation_level_id = :evaluation_level_id
+               AND a.is_deleted = FALSE'
+        );
+        $stmt->execute(['board_id' => $boardId, 'evaluation_level_id' => $evaluationLevelId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    public static function completeRound(int $boardId, int $evaluationLevelId, int $memberId): bool
+    {
+        $pdo = Database::connect();
+
+        if (!self::isPresident($pdo, $boardId, $memberId)
+            || self::roundLocked($boardId, $evaluationLevelId)
+            || !self::roundReadyToComplete($boardId, $evaluationLevelId)) {
+            return false;
+        }
+
+        $stmt = $pdo->prepare(
+            'UPDATE review_board_assignment
+             SET completed_by = :member_id, completed_at = NOW()
+             WHERE board_id = :board_id
+               AND evaluation_level_id = :evaluation_level_id
+               AND completed_at IS NULL'
+        );
+        $stmt->execute([
+            'member_id' => $memberId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+
+        return $stmt->rowCount() > 0;
     }
 
     private static function setWriter(

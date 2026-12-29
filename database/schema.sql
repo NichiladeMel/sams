@@ -270,6 +270,7 @@ CREATE TABLE IF NOT EXISTS review_board_members (
 CREATE TABLE IF NOT EXISTS evaluation_level (
     evaluation_level_id INT AUTO_INCREMENT PRIMARY KEY,
     admission_round_id INT NOT NULL,
+    level_order INT NOT NULL,
     name VARCHAR(50),
     interview_allocation_mode CHAR(1), -- M-manual A-automated
     description TEXT,
@@ -277,6 +278,7 @@ CREATE TABLE IF NOT EXISTS evaluation_level (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
+    UNIQUE KEY uq_evaluation_level_order (admission_round_id, level_order),
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 

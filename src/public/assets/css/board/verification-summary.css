@@ -1,11 +1,11 @@
 .board-session-summary {
-    grid-template-columns: repeat(3, minmax(155px, 1fr));
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
     align-items: stretch;
     margin-bottom: 16px;
     padding-bottom: 4px;
 }
 .board-session-summary.has-round-action {
-    grid-template-columns: repeat(3, minmax(155px, 1fr)) minmax(215px, 1.25fr);
+    grid-template-columns: repeat(4, minmax(120px, 1fr)) minmax(215px, 1.25fr);
 }
 .board-session-summary .review-lane h2 {
     min-height: 32px;
