@@ -101,20 +101,38 @@ class ApplicationVerificationApiController
         $user = Auth::requireApiRole(['board_member']);
         $ids = $this->ids($params);
         $body = $this->body();
+        $fieldId = $this->id($body['field_id'] ?? null);
+
+        if ($ids === null || $fieldId === null) {
+            Response::json(422, false, null, 'Field verification data is invalid.');
+            return;
+        }
+        [$boardId, $sessionId, $applicationId] = $ids;
+
+        if (array_key_exists('entered_value', $body)) {
+            $distance = is_numeric($body['entered_value']) ? (float) $body['entered_value'] : null;
+            $saved = $distance !== null && $distance >= 0
+                && ApplicationVerification::saveDistance($boardId, $sessionId, $applicationId, $fieldId, (int) $user['sub'], $distance);
+            Response::json(
+                $saved ? 200 : 403,
+                $saved,
+                null,
+                $saved ? 'Displacement saved.' : 'Cannot save the displacement value.'
+            );
+            return;
+        }
+
         $verification = (string) ($body['verification'] ?? '');
         $visibility = (string) ($body['note_visibility'] ?? 'private');
-        $fieldId = $this->id($body['field_id'] ?? null);
         $note = trim((string) ($body['note'] ?? ''));
 
-        if ($ids === null || $fieldId === null
-            || !in_array($verification, ['pending', 'verified', 'rejected', 'fraud'], true)
+        if (!in_array($verification, ['pending', 'verified', 'rejected', 'fraud'], true)
             || !in_array($visibility, ['private', 'board'], true)
             || (in_array($verification, ['rejected', 'fraud'], true) && $note === '')) {
             Response::json(422, false, null, 'Field verification data is invalid.');
             return;
         }
 
-        [$boardId, $sessionId, $applicationId] = $ids;
         $saved = ApplicationVerification::saveField(
             $boardId,
             $sessionId,
@@ -171,7 +189,7 @@ class ApplicationVerificationApiController
             $completed ? 200 : 403,
             $completed,
             null,
-            $completed ? 'Review marked complete.' : 'Review cannot be completed.'
+            $completed ? 'Review marked complete.' : 'Review cannot be completed: enter the displacement from school, or flag the residence field, before completing.'
         );
     }
 

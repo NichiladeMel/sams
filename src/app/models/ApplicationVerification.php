@@ -368,6 +368,27 @@ class ApplicationVerification
         return $saved;
     }
 
+    public static function saveDistance(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, float $distance): bool
+    {
+        $pdo = Database::connect();
+        if ($distance < 0) return false;
+        if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
+
+        $stmt = $pdo->prepare(
+            'INSERT INTO review_history
+                (session_id, application_id, field_id, action, entered_value, actor_id)
+             VALUES
+                (:session_id, :application_id, :field_id, "value_entered", :entered_value, :actor_id)'
+        );
+        return $stmt->execute([
+            'session_id' => $sessionId,
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+            'entered_value' => $distance,
+            'actor_id' => $memberId,
+        ]);
+    }
+
     public static function remarks(int $boardId, int $sessionId, int $applicationId, int $memberId): array
     {
         $pdo = Database::connect();
@@ -388,6 +409,10 @@ class ApplicationVerification
             return false;
         }
 
+        if (self::residenceFieldsMissingDistance($pdo, $boardId, $sessionId, $applicationId)) {
+            return false;
+        }
+
         $stmt = $pdo->prepare(
             'INSERT INTO review_history
                 (session_id, application_id, field_id, action, actor_id)
@@ -396,6 +421,38 @@ class ApplicationVerification
         );
 
         return $stmt->execute([$sessionId, $applicationId, $memberId]);
+    }
+
+    private static function residenceFieldsMissingDistance(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
+    {
+        $stmt = $pdo->prepare(
+            'SELECT r.field_id
+             FROM response r
+             JOIN field f ON f.field_id = r.field_id
+             WHERE r.application_id = ? AND f.label LIKE "%residence%"'
+        );
+        $stmt->execute([$applicationId]);
+        $fieldIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+        foreach ($fieldIds as $fieldId) {
+            $fieldId = (int) $fieldId;
+            if (self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId)) {
+                continue;
+            }
+            $check = $pdo->prepare(
+                'SELECT 1 FROM review_history h
+                 JOIN session hs ON hs.session_id = h.session_id
+                 WHERE h.application_id = ? AND h.field_id = ? AND h.action = "value_entered"
+                   AND hs.board_id = ?
+                   AND hs.evaluation_level_id = (SELECT evaluation_level_id FROM session WHERE session_id = ?)
+                 LIMIT 1'
+            );
+            $check->execute([$applicationId, $fieldId, $boardId, $sessionId]);
+            if (!$check->fetchColumn()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static function createRemark(int $boardId, int $sessionId, int $applicationId, int $memberId, string $text, string $visibility): ?int

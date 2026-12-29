@@ -373,7 +373,21 @@
                 distanceInput.step = '0.01';
                 distanceInput.inputMode = 'decimal';
                 distanceInput.value = field.entered_value ?? '';
+                distanceInput.disabled = !allowWrite;
                 distanceInput.setAttribute('aria-label', 'Displacement from school in kilometres');
+                distanceInput.addEventListener('change', async () => {
+                    const value = distanceInput.value.trim();
+                    if (value === '') return;
+                    try {
+                        await api(`${queueUrl}/${field.application_id}/fields`, {
+                            method: 'PUT',
+                            body: JSON.stringify({field_id: Number(field.field_id), entered_value: Number(value)})
+                        });
+                        field.entered_value = value;
+                    } catch (error) {
+                        showToast(`Cannot save displacement for "${field.label}": ${error.message}`, true);
+                    }
+                });
                 distanceLabel.append(distanceInput);
                 value.append(distanceLabel);
             }
