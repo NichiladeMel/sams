@@ -1,0 +1,100 @@
+/*
+ * Standard side panel / drawer module, generalized from the board/
+ * president frontend (src/public/assets/css/board/
+ * session-details-drawer.css #session-review-drawer), which is the
+ * reference style for all four frontends.
+ *
+ * Not linked by any layout yet. Wire this in by adding the classes below
+ * to your own slide-in panels.
+ */
+
+.side-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(410px, 100%);
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 24px;
+    border: 0;
+    border-left: 1px solid var(--color-subtle-border, #e2e8f0);
+    background: var(--color-bg-card, #fff);
+    color: var(--color-text-main, #172554);
+    overflow: auto;
+    box-shadow: var(--shadow-drawer, -12px 0 32px rgba(23, 37, 84, 0.13));
+}
+
+.side-panel::backdrop {
+    background: rgba(23, 37, 84, 0.21);
+}
+
+.side-panel-title {
+    margin: 8px 0 10px;
+    font-size: var(--text-2xl, 23px);
+}
+
+.side-panel-header,
+.side-panel-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.side-panel-actions {
+    justify-content: flex-start;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-subtle-border, #e2e8f0);
+}
+
+.side-panel-fields {
+    display: grid;
+    gap: 14px;
+    margin: 22px 0;
+}
+
+.side-panel-fields dt {
+    color: #475569;
+    font-size: var(--text-sm, 13px);
+}
+
+.side-panel-fields dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+}
+
+.side-panel form {
+    margin-top: 16px;
+}
+
+.side-panel form label {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+
+.side-panel input,
+.side-panel select {
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.side-panel-close {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-main, #172554);
+}
+
+/* Destructive action variant (e.g. end/cancel) */
+.side-panel-action-danger {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #a62936;
+}
+
+.side-panel-action-danger:hover {
+    background: #fee2e2;
+}

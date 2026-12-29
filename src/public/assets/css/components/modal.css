@@ -1,0 +1,185 @@
+/*
+ * Standard modal / popup / card-dialog module, generalized from the
+ * board/president frontend (src/public/assets/css/board/dashboard.css
+ * .notification-popover and session-details-drawer.css
+ * #session-action-dialog), which is the reference style for all four
+ * frontends.
+ *
+ * Not linked by any layout yet. Wire this in by adding the classes below
+ * to your own popups/dialogs.
+ */
+
+/* Full-screen dim backdrop behind a centered dialog */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(23, 37, 84, 0.4);
+}
+
+.modal-overlay[hidden] {
+    display: none !important;
+}
+
+/* Centered card dialog (e.g. confirm/action dialogs) */
+.modal {
+    box-sizing: border-box;
+    width: min(420px, calc(100% - 32px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--color-subtle-border, #e2e8f0);
+    border-radius: 12px;
+    background: var(--color-bg-card, #fff);
+    color: var(--color-text-main, #0f172a);
+    font-family: var(--font-family-standard, Inter, sans-serif);
+    box-shadow: var(--shadow-popover, 0 18px 60px rgba(23, 37, 84, 0.25));
+}
+
+.modal-title {
+    margin: 0 0 16px;
+    font-size: var(--text-2xl, 20px);
+    font-weight: 700;
+    color: var(--color-brand-900, #0b2e5c);
+}
+
+.modal-body {
+    font-size: var(--text-base, 14px);
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-subtle-border, #e2e8f0);
+}
+
+.modal-close-button {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-main, #172554);
+    cursor: pointer;
+}
+
+/* Anchored popover (e.g. a notification dropdown attached to a header icon) */
+.popover {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 60;
+    display: flex;
+    width: min(380px, calc(100vw - 32px));
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-subtle-border, #e2e8f0);
+    border-radius: 14px;
+    background: var(--color-bg-card, #fff);
+    box-shadow: var(--shadow-popover, 0 16px 40px rgba(11, 46, 92, 0.16));
+}
+
+.popover[hidden] {
+    display: none !important;
+}
+
+.popover-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px 20px 13px;
+}
+
+.popover-heading h2 {
+    margin: 0;
+    color: var(--color-brand-900, #0b2e5c);
+    font-size: var(--text-lg, 17px);
+    font-weight: 700;
+}
+
+.popover-list {
+    max-height: 360px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.popover-row {
+    border-bottom: 1px solid var(--color-hairline, #f1f5f9);
+}
+
+.popover-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 14px;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.15s ease;
+}
+
+.popover-item:hover {
+    background: #f8fafc;
+}
+
+.popover-row.is-unread .popover-item {
+    background: #f5f8ff;
+}
+
+.popover-empty {
+    padding: 32px 20px;
+    color: var(--color-muted, #64748b);
+    font-size: var(--text-sm, 13px);
+    text-align: center;
+}
+
+.popover-footer {
+    padding: 12px 20px;
+    border-top: 1px solid var(--color-subtle-border, #e2e8f0);
+    text-align: center;
+}
+
+@media (max-width: 480px) {
+    .popover {
+        position: fixed;
+        top: 68px;
+        right: 12px;
+        width: calc(100vw - 24px);
+    }
+}
+
+/* Toast notifications */
+.toast-stack {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    pointer-events: none;
+}
+
+.toast {
+    padding: 10px 16px;
+    border-radius: 12px;
+    background: var(--color-bg-card, #fff);
+    border: 1px solid var(--color-subtle-border, #e2e8f0);
+    color: var(--color-brand-600, #1354c6);
+    font-size: var(--text-sm, 13px);
+    font-weight: 600;
+    box-shadow: var(--shadow-popover, 0 18px 60px rgba(23, 37, 84, 0.25));
+    pointer-events: auto;
+}
+
+.toast.is-error {
+    border-color: var(--color-danger, #dc2626);
+    color: var(--color-danger, #dc2626);
+}
