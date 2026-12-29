@@ -207,6 +207,20 @@ class SessionApiController
         Response::json(200, true, null, 'Application signed off.');
     }
 
+    public function signoffAll(array $params): void
+    {
+        $user = Auth::requireApiRole(['board_member']);
+        $ids = $this->requireIds($params, ['boardId', 'sessionId'], 'Invalid session or board ID.');
+        if ($ids === null) return;
+        [$boardId, $sessionId] = $ids;
+
+        $count = Session::signOffAllVerified($sessionId, $boardId, (int) $user['sub']);
+
+        Response::json(200, true, ['verified' => $count], $count > 0
+            ? "Verified {$count} application" . ($count === 1 ? '' : 's') . '.'
+            : 'No applications are ready to verify.');
+    }
+
     public function reschedule(array $params): void
     {
         $user = Auth::requireApiRole(['board_member']);

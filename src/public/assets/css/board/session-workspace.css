@@ -30,6 +30,12 @@
   list-style: none;
 }
 
+.review-verify-all {
+  display: block;
+  width: calc(100% - 16px);
+  margin: 8px 8px 0;
+}
+
 .review-card {
   border: 1px solid #e2e8f0;
   border-radius: 11px;

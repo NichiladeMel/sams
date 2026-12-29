@@ -470,17 +470,8 @@ class Session
             return false;
         }
 
-        $state = $pdo->prepare(
-            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
-             FROM session
-             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
-        );
-        $state->execute([$sessionId, $boardId]);
-        $session = $state->fetch();
-
-        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
-            return false;
-        }
+        $session = self::openSession($pdo, $sessionId, $boardId);
+        if ($session === null) return false;
 
         $allocation = $pdo->prepare(
             'SELECT 1
@@ -511,6 +502,66 @@ class Session
             return false;
         }
 
+        return self::recordSignoff($pdo, $sessionId, $applicationId, $lastHistoryId, $memberId);
+    }
+
+    /** Verify every application in the session's board/level that is pending verification with no open flag. Returns how many were verified. */
+    public static function signOffAllVerified(int $sessionId, int $boardId, int $memberId): int
+    {
+        $pdo = Database::connect();
+        if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) {
+            return 0;
+        }
+
+        $session = self::openSession($pdo, $sessionId, $boardId);
+        if ($session === null) return 0;
+        $evaluationLevelId = (int) $session['evaluation_level_id'];
+
+        $applications = $pdo->prepare(
+            'SELECT a.application_id
+             FROM application_board_allocation aba
+             JOIN application a ON a.application_id = aba.application_id
+             WHERE aba.board_id = ? AND aba.evaluation_level_id = ? AND a.is_deleted = FALSE'
+        );
+        $applications->execute([$boardId, $evaluationLevelId]);
+
+        $verified = 0;
+        foreach ($applications->fetchAll(PDO::FETCH_COLUMN) as $applicationId) {
+            $applicationId = (int) $applicationId;
+            $lane = self::applicationLane($boardId, $evaluationLevelId, $applicationId);
+            if ($lane['lane'] !== 'pending_verification' || $lane['flag_count'] > 0) {
+                continue;
+            }
+
+            $lastHistoryId = self::lastHistoryId($pdo, $boardId, $evaluationLevelId, $applicationId);
+            if ($lastHistoryId !== null
+                && self::recordSignoff($pdo, $sessionId, $applicationId, $lastHistoryId, $memberId)) {
+                $verified++;
+            }
+        }
+
+        return $verified;
+    }
+
+    /** The session row, or null unless it is currently open (started, not ended, not signed off). */
+    private static function openSession(PDO $pdo, int $sessionId, int $boardId): ?array
+    {
+        $state = $pdo->prepare(
+            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
+             FROM session
+             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
+        );
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
+            return null;
+        }
+        return $session;
+    }
+
+    private static function recordSignoff(PDO $pdo, int $sessionId, int $applicationId, int $lastHistoryId, int $memberId): bool
+    {
         $stmt = $pdo->prepare(
             'INSERT INTO session_application_signoff
                 (session_id, application_id, last_history_id, signed_off_at, signed_off_by)
