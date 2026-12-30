@@ -39,67 +39,71 @@ class BoardController {
 
     public function dashboard(array $params): void {
         $user = Auth::requireRole('board_member');
+        $memberId = (int) $user['sub'];
         $official = $this->official($user);
 
-        // MOCK DATA: each block below gets replaced by a real model query, one per iteration.
-        // Paste the definitions from the old dashboard.php here, unchanged:
-        // $roundStages, $currentStageIndex, $currentStageClosesOn,
-        // $boardProgress, $activeSession, $upcomingSessions
+        $boards = ReviewBoard::findBoardsForMember($memberId);
 
-        $roundStages = [
-            'Screening',
-            'Verification',
-            'Interview',
-            'Scoring',
-            'Results',
-        ];
+        // A member can sit on multiple boards; the stage stepper shows the admission
+        // round of their first board (most members serve within a single round).
+        $stages = $boards === [] ? ['names' => [], 'currentIndex' => 0] : Session::stagesForBoard((int) $boards[0]['id']);
+        $roundStages = $stages['names'];
+        $currentStageIndex = $stages['currentIndex'];
 
-        $currentStageIndex = 1;
-        $currentStageClosesOn = '28 February 2026';
+        $boardProgress = [];
+        $activeSession = null;
+        $upcomingSessions = [];
 
-        $boardProgress = [
-            ['name' => 'Board A', 'total' => 156, 'completed' => 89],
-            ['name' => 'Board B', 'total' => 98, 'completed' => 42],
-        ];
+        foreach ($boards as $board) {
+            $boardId = (int) $board['id'];
+            $evaluationLevelId = Session::currentLevelForBoard($boardId);
+            $summary = Session::verificationSummary($boardId, $evaluationLevelId);
 
-        $activeSession = [
-            'board' => 'Board A',
-            'title' => 'Verification batch 2',
-            'openedAgo' => '2h 14m',
-            'since' => '7:12 AM',
-            'writer' => 'Mr. A. Fernando',
-        ];
+            $boardProgress[] = [
+                'name' => $board['name'],
+                'total' => $summary['assigned'],
+                'completed' => $summary['verified'],
+            ];
 
-        $upcomingSessions = [
-            [
-                'id' => 's3',
-                'month' => 'Feb',
-                'day' => '17',
-                'weekday' => 'Mon',
-                'time' => '9:00 AM',
-                'title' => 'Verification batch 3',
-                'board' => 'Board A',
-            ],
-            [
-                'id' => 's4',
-                'month' => 'Feb',
-                'day' => '19',
-                'weekday' => 'Wed',
-                'time' => '9:00 AM',
-                'title' => 'Verification batch 2',
-                'board' => 'Board B',
-            ],
-            [
-                'id' => 's5',
-                'month' => 'Feb',
-                'day' => '21',
-                'weekday' => 'Fri',
-                'time' => '10:30 AM',
-                'title' => 'Verification batch 4',
-                'board' => 'Board A',
-            ],
-        ];
+            foreach (Session::allForBoard($boardId) as $session) {
+                $isScheduled = empty($session['opened_at']);
+                $isLive = !$isScheduled && empty($session['ended_at']) && empty($session['signed_off_at']);
 
+                if ($isLive && $activeSession === null) {
+                    $openedAt = new DateTimeImmutable($session['opened_at']);
+                    $minutesSince = max(0, (int) floor((time() - $openedAt->getTimestamp()) / 60));
+
+                    $activeSession = [
+                        'board' => $board['name'],
+                        'title' => $session['title'],
+                        'openedAgo' => sprintf('%dh %dm', intdiv($minutesSince, 60), $minutesSince % 60),
+                        'since' => $openedAt->format('g:i A'),
+                        'writer' => $session['writer_name'] ?? 'Not assigned',
+                    ];
+                }
+
+                if ($isScheduled) {
+                    $scheduled = new DateTimeImmutable($session['scheduled_for']);
+
+                    $upcomingSessions[] = [
+                        'sortKey' => $scheduled->format('Y-m-d H:i:s'),
+                        'id' => (string) $session['session_id'],
+                        'month' => $scheduled->format('M'),
+                        'day' => $scheduled->format('j'),
+                        'weekday' => $scheduled->format('D'),
+                        'time' => $scheduled->format('g:i A'),
+                        'title' => $session['title'],
+                        'board' => $board['name'],
+                    ];
+                }
+            }
+        }
+
+        usort($upcomingSessions, static fn(array $a, array $b): int => strcmp($a['sortKey'], $b['sortKey']));
+        $upcomingSessions = array_map(static function (array $session): array {
+            unset($session['sortKey']);
+            return $session;
+        }, $upcomingSessions);
 
         $this->renderBoard($user, 'board/dashboard', [
             'title' => 'Dashboard',
@@ -112,7 +116,6 @@ class BoardController {
             ],
             'roundStages' => $roundStages,
             'currentStageIndex' => $currentStageIndex,
-            'currentStageClosesOn' => $currentStageClosesOn,
             'boardProgress' => $boardProgress,
             'activeSession' => $activeSession,
             'upcomingSessions' => $upcomingSessions,

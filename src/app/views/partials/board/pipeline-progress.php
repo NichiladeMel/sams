@@ -2,7 +2,7 @@
 <?php
 require_once __DIR__ . '/icons.php';
 
-$currentStage = $roundStages[$currentStageIndex] ?? 'Verification';
+$currentStage = $roundStages[$currentStageIndex] ?? null;
 $totalApplications = array_sum(array_column($boardProgress, 'total'));
 $completedApplications = array_sum(array_column($boardProgress, 'completed'));
 ?>
@@ -40,17 +40,22 @@ $completedApplications = array_sum(array_column($boardProgress, 'completed'));
 
     <div class="pipeline-summary">
         <p class="pipeline-eyebrow">
-            Current stage — Stage <?= $currentStageIndex + 1 ?>
-            of <?= count($roundStages) ?>
+            <?php if ($currentStage !== null): ?>
+                Current stage — Stage <?= $currentStageIndex + 1 ?>
+                of <?= count($roundStages) ?>
+            <?php else: ?>
+                All stages complete
+            <?php endif; ?>
         </p>
 
-        <h2 id="pipeline-heading"><?= e($currentStage) ?> in progress</h2>
+        <h2 id="pipeline-heading">
+            <?= $currentStage !== null ? e($currentStage) . ' in progress' : 'Pipeline complete' ?>
+        </h2>
 
         <p class="pipeline-description">
             <strong><?= number_format($completedApplications) ?>
                 of <?= number_format($totalApplications) ?></strong>
-            applications done across your boards. This stage closes on
-            <?= e($currentStageClosesOn) ?>.
+            applications done across your boards.
         </p>
     </div>
 
@@ -70,7 +75,7 @@ $completedApplications = array_sum(array_column($boardProgress, 'completed'));
                 <div
                     class="progress-track"
                     role="progressbar"
-                    aria-label="<?= e($board['name'] . ' ' . $currentStage . ' progress') ?>"
+                    aria-label="<?= e($board['name'] . ' ' . ($currentStage ?? 'pipeline') . ' progress') ?>"
                     aria-valuenow="<?= $percent ?>"
                     aria-valuemin="0"
                     aria-valuemax="100"

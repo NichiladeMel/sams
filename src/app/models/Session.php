@@ -763,6 +763,45 @@ class Session
         return self::currentLevelForInstitution((int) $context['institution_id'], (int) $context['admission_round_id']);
     }
 
+    /**
+     * Ordered stage names for a board's admission round, plus the index of the current
+     * (first incomplete) stage. The index equals count($names) once every stage is complete.
+     */
+    public static function stagesForBoard(int $boardId): array
+    {
+        $context = self::institutionContextForBoard($boardId);
+        if ($context === null) {
+            return ['names' => [], 'currentIndex' => 0];
+        }
+
+        $stmt = Database::connect()->prepare(
+            'SELECT evaluation_level_id, name
+             FROM evaluation_level
+             WHERE admission_round_id = :admission_round_id
+               AND is_deleted = FALSE
+             ORDER BY level_order ASC'
+        );
+        $stmt->execute(['admission_round_id' => $context['admission_round_id']]);
+        $levels = $stmt->fetchAll();
+
+        $currentLevelId = self::currentLevelForInstitution(
+            (int) $context['institution_id'],
+            (int) $context['admission_round_id']
+        );
+
+        $names = array_column($levels, 'name');
+        $currentIndex = count($names);
+
+        foreach ($levels as $index => $level) {
+            if ((int) $level['evaluation_level_id'] === $currentLevelId) {
+                $currentIndex = $index;
+                break;
+            }
+        }
+
+        return ['names' => $names, 'currentIndex' => $currentIndex];
+    }
+
     /** Whether flags, comments and values for this board/level are locked by a completed verification round. */
     public static function roundLocked(int $boardId, int $evaluationLevelId): bool
     {
