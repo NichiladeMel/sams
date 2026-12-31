@@ -1,7 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     const body = document.querySelector('#session-table-body, #sessions-table-body');
     const boardId = body.dataset.boardId;
-    const columns = boardId ? [0,2,-1,1,1,3,5] : [0,1,2,3,4,5,6];
+    const columns = boardId ? [0,2,-1,1,1,3,4] : [0,1,2,3,4,5,6];
     const drawer = document.getElementById('session-review-drawer');
     const actionDialog = document.getElementById('session-action-dialog');
     const actionFormSlot = actionDialog.querySelector('[data-action-form]');
@@ -66,15 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const saved = (currentBoard.sessions || []).find(
-            session => String(session.id) === String(row.dataset.sessionId)
-        );
-        
         const fields = [
             ['Board', text(2)], ['Your role', board().isPresident ? 'President' : 'Board member'],
             ['Institution', board().institution], ['Admission stage', board().stage],
             ['Scheduled date', text(3)], ['Scheduled start time', text(4)], ['Writers', text(5)],
-            ['Applications reviewed', boardId ? row.cells[4].textContent.trim() : saved?.reviewed ?? (status === 'scheduled' ? '—' : 0)]
         ];
         if (row.dataset.opened) fields.push(['Opened at', row.dataset.opened]);
         if (row.dataset.ended) fields.push(['Ended at', row.dataset.ended]);

@@ -33,6 +33,7 @@ return [
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
     ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
     ['POST', '/api/board/boards/{boardId}/complete-round', 'BoardApiController', 'completeRound'],
+    ['POST', '/api/board/announcements/{announcementId}/read', 'BoardApiController', 'markAnnouncementRead'],
     //Session
     ['GET', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'index'],
     ['POST', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'store'],

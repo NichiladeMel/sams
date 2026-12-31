@@ -14,11 +14,17 @@ class BoardController {
         $memberId = (int) $user['sub'];
 
         $boards = array_map(
-            static function (array $board): array {
+            static function (array $board) use ($memberId): array {
+                $boardId = (int) $board['id'];
+                $unread = count(array_filter(
+                    self::announcementItems($memberId, $boardId),
+                    static fn(array $item): bool => !empty($item['unread'])
+                ));
+
                 return $board + [
-                    'unread' => 0,
+                    'unread' => $unread,
                     'session' => [
-                        'active' => self::isSessionActiveForBoard((int) $board['id']),
+                        'active' => self::isSessionActiveForBoard($boardId),
                     ],
                 ];
             },
@@ -150,10 +156,14 @@ class BoardController {
         }
 
         $databaseBoardId = $board['id'] ?? null;
-        $announcements = $databaseBoardId === null || $tab !== 'announcements'
+        $boardAnnouncements = $databaseBoardId === null
             ? []
             : self::announcementItems((int) $user['sub'], $databaseBoardId);
-        $unreadAnnouncements = 0;
+        $announcements = $tab === 'announcements' ? $boardAnnouncements : [];
+        $unreadAnnouncements = count(array_filter(
+            $boardAnnouncements,
+            static fn(array $item): bool => !empty($item['unread'])
+        ));
 
         $extra = [
             'members' => $databaseBoardId === null
@@ -313,7 +323,6 @@ class BoardController {
                 'writerId' => $session['writer_ids'] ?? null,
                 'writerIds' => $session['writer_ids'] ?? '',
             'status' => $status,
-            'reviewed' => null,
         ];
     }
 
@@ -466,7 +475,6 @@ class BoardController {
                 'time' => $scheduled->format('H:i'),
                 'writer' => $session['writer_name'] ?? 'Not assigned',
                 'status' => $status,
-                'reviewed' => null,
             ];
         }
 
@@ -508,7 +516,7 @@ class BoardController {
                 'boardName' => $row['board_name'] ?? '',
                 'canDelete' => $row['source'] === 'President'
                     && (int) $row['author_id'] === $viewerId,
-                'unread' => false,
+                'unread' => !$row['is_read'],
             ],
             Announcement::findForBoardMember($boardId, $viewerId)
         );

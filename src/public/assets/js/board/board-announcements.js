@@ -134,7 +134,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    const storageKey = 'sams-board-notifications-read-v1';
     const rows = Array.from(
         root.querySelectorAll('[data-board-announcement-item]')
     );
@@ -145,31 +144,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const empty = root.querySelector('[data-board-announcements-empty]');
 
     let filter = 'all';
-    let readIds = [];
-
-    try {
-        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        readIds = Array.isArray(saved) ? saved : [];
-    } catch (error) {
-        readIds = [];
-    }
-
-    function save() {
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(readIds));
-        } catch (error) {
-            // Continue if browser storage is unavailable.
-        }
-    }
 
     function update() {
         let unreadCount = 0;
         let visibleCount = 0;
 
         rows.forEach(function (row) {
-            const id = row.dataset.notificationId;
-            const unread = row.dataset.unread === '1'
-                && !readIds.includes(id);
+            const unread = row.dataset.unread === '1';
 
             row.classList.toggle('is-unread', unread);
 
@@ -200,11 +181,20 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    function markRead(id) {
-        if (id && !readIds.includes(id)) {
-            readIds.push(id);
-            save();
+    function markRead(row) {
+        const id = row.dataset.notificationId;
+
+        if (id && row.dataset.unread === '1') {
+            row.dataset.unread = '0';
+
+            fetch(`/api/board/announcements/${encodeURIComponent(id)}/read`, {
+                method: 'POST'
+            }).catch(function () {
+                // Best-effort; the row will re-sync from the server on next page load.
+            });
         }
+
+        update();
     }
 
     rows.forEach(function (row) {
@@ -212,7 +202,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (link) {
             link.addEventListener('click', function () {
-                markRead(row.dataset.notificationId);
+                markRead(row);
             });
         }
     });
@@ -228,10 +218,12 @@ document.addEventListener('DOMContentLoaded', function () {
         window.location.search
     ).get('announcement');
 
-    if (selectedId && rows.some(
+    const selectedRow = rows.find(
         row => row.dataset.notificationId === selectedId
-    )) {
-        markRead(selectedId);
+    );
+
+    if (selectedRow) {
+        markRead(selectedRow);
     }
 
     update();

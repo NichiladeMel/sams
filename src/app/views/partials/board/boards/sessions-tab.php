@@ -40,7 +40,6 @@
                             <th scope="col">Date</th>
                             <th scope="col">Session</th>
                             <th scope="col">Writer</th>
-                            <th scope="col" class="numeric-cell">Reviewed</th>
                             <th scope="col">Status</th>
                         </tr>
                     </thead>
@@ -93,7 +92,6 @@
                                 </td>
                                 <td class="session-title-cell"><?= e($session['title']) ?></td>
                                 <td><?= e($session['writer']) ?></td>
-                                <td class="numeric-cell"><?= $session['reviewed'] === null ? '—' : (int) $session['reviewed'] ?></td>
                                 <td>
                                     <span class="session-status-label is-<?= e($status) ?>">
                                         <span class="status-dot"></span>

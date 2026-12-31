@@ -94,6 +94,18 @@ class BoardApiController {
         Response::json(200, true, null, 'Announcement deleted.');
     }
 
+    public function markAnnouncementRead(array $params): void {
+        $user = Auth::requireApiRole(['board_member']);
+
+        $ids = $this->requireIds($params, ['announcementId'], 'Announcement not found.', 404);
+        if ($ids === null) return;
+        [$announcementId] = $ids;
+
+        Announcement::markRead($announcementId, (int) $user['sub']);
+
+        Response::json(200, true, null, 'Announcement marked as read.');
+    }
+
     private static function isValidText(mixed $value, int $maxLength): bool {
         if (!is_string($value)) {
             return false;
