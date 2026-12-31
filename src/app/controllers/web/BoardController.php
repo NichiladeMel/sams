@@ -18,7 +18,7 @@ class BoardController {
                 return $board + [
                     'unread' => 0,
                     'session' => [
-                        'active' => false,
+                        'active' => self::isSessionActiveForBoard((int) $board['id']),
                     ],
                 ];
             },
@@ -111,8 +111,6 @@ class BoardController {
             'currentPath' => '/board/dashboard',
             'officialUser' => $official + [
                 'greetingName' => $official['name'],
-                'school' => 'Royal College',
-                'cycle' => '2025/2026 Admission Cycle',
             ],
             'roundStages' => $roundStages,
             'currentStageIndex' => $currentStageIndex,
@@ -137,7 +135,7 @@ class BoardController {
 
         if ($board !== null) {
             $board['session'] = [
-                'active' => false,
+                'active' => self::isSessionActiveForBoard((int) $board['id']),
             ];
         }
 
@@ -206,6 +204,18 @@ class BoardController {
                 ...($tab === 'sessions' ? ['/assets/js/board/session-details-drawer.js'] : []),
             ],
         ] + $extra);
+    }
+
+    /** Whether any session on this board is currently open (opened, not yet ended/signed off). */
+    private static function isSessionActiveForBoard(int $boardId): bool
+    {
+        foreach (Session::allForBoard($boardId) as $session) {
+            if (!empty($session['opened_at']) && empty($session['ended_at']) && empty($session['signed_off_at'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function initials(string $name): string {
