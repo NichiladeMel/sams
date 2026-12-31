@@ -106,31 +106,10 @@
         menu.querySelectorAll('[data-notification-filter]')
     );
 
-    var storageKey = 'sams-board-notifications-read-v1';
     var activeFilter = 'all';
-    var readIds = [];
-
-    try {
-        readIds = JSON.parse(localStorage.getItem(storageKey) || '[]');
-
-        if (!Array.isArray(readIds)) {
-            readIds = [];
-        }
-    } catch (error) {
-        readIds = [];
-    }
-
-    function saveReadIds() {
-        try {
-            localStorage.setItem(storageKey, JSON.stringify(readIds));
-        } catch (error) {
-            // The dropdown still works if browser storage is unavailable.
-        }
-    }
 
     function updateRow(row) {
-        var id = row.dataset.notificationId;
-        var unread = row.dataset.unread === '1' && readIds.indexOf(id) === -1;
+        var unread = row.dataset.unread === '1';
         var indicator = row.querySelector('[data-unread-indicator]');
 
         row.dataset.unread = unread ? '1' : '0';
@@ -203,9 +182,14 @@
     function markRead(row) {
         var id = row.dataset.notificationId;
 
-        if (id && readIds.indexOf(id) === -1) {
-            readIds.push(id);
-            saveReadIds();
+        if (id && row.dataset.unread === '1') {
+            row.dataset.unread = '0';
+
+            fetch('/api/board/announcements/' + encodeURIComponent(id) + '/read', {
+                method: 'POST'
+            }).catch(function () {
+                // Best-effort; the row will re-sync from the server on next page load.
+            });
         }
 
         updateDisplay();
@@ -217,10 +201,6 @@
     }
 
     rows.forEach(function (row) {
-        if (readIds.indexOf(row.dataset.notificationId) !== -1) {
-            row.dataset.unread = '0';
-        }
-
         var link = row.querySelector('[data-notification-open]');
 
         if (link) {

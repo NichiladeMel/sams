@@ -2,18 +2,19 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/Announcement.php';
 require_once __DIR__ . '/../../models/Session.php';
 
 class BoardApiController {
+    use ValidatesId;
+
     public function completeRound(array $params): void {
         $user = Auth::requireApiRole(['board_member']);
 
-        $boardId = filter_var($params['boardId'], FILTER_VALIDATE_INT);
-        if ($boardId === false || $boardId < 1) {
-            Response::json(404, false, null, 'Board not found.');
-            return;
-        }
+        $ids = $this->requireIds($params, ['boardId'], 'Board not found.', 404);
+        if ($ids === null) return;
+        [$boardId] = $ids;
 
         $evaluationLevelId = Session::currentLevelForBoard($boardId);
         if ($evaluationLevelId === null) {
@@ -39,11 +40,9 @@ class BoardApiController {
     public function createAnnouncement(array $params): void {
         $user = Auth::requireApiRole(['board_member']);
         
-        $boardId = filter_var($params['boardId'], FILTER_VALIDATE_INT);
-        if ($boardId === false || $boardId < 1) {
-            Response::json(404, false, null, 'Board not found.');
-            return;
-        }
+        $ids = $this->requireIds($params, ['boardId'], 'Board not found.', 404);
+        if ($ids === null) return;
+        [$boardId] = $ids;
 
         $input = json_decode(file_get_contents('php://input'));
         if (!$input instanceof stdClass) {
@@ -83,17 +82,28 @@ class BoardApiController {
 
     public function deleteAnnouncement(array $params): void {
         $user = Auth::requireApiRole(['board_member']);
-        $idOptions = ['options' => ['min_range' => 1, 'max_range' => 2147483647]];
-        $boardId = filter_var($params['boardId'], FILTER_VALIDATE_INT, $idOptions);
-        $announcementId = filter_var($params['announcementId'], FILTER_VALIDATE_INT, $idOptions);
+        $ids = $this->ids($params, ['boardId', 'announcementId']);
+        [$boardId, $announcementId] = $ids ?? [null, null];
 
-        if ($boardId === false || $announcementId === false
+        if ($ids === null
             || !Announcement::deleteForAuthor($boardId, $announcementId, (int) $user['sub'])) {
             Response::json(404, false, null, 'Announcement not found.');
             return;
         }
 
         Response::json(200, true, null, 'Announcement deleted.');
+    }
+
+    public function markAnnouncementRead(array $params): void {
+        $user = Auth::requireApiRole(['board_member']);
+
+        $ids = $this->requireIds($params, ['announcementId'], 'Announcement not found.', 404);
+        if ($ids === null) return;
+        [$announcementId] = $ids;
+
+        Announcement::markRead($announcementId, (int) $user['sub']);
+
+        Response::json(200, true, null, 'Announcement marked as read.');
     }
 
     private static function isValidText(mixed $value, int $maxLength): bool {

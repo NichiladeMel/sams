@@ -2,8 +2,6 @@
 document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
-    const storageKey = 'sams-board-notifications-read-v1';
-
     const rows = Array.from(
         document.querySelectorAll('[data-page-notification]')
     );
@@ -23,34 +21,9 @@ document.addEventListener('DOMContentLoaded', function () {
     );
 
     let activeFilter = 'all';
-    let readIds = [];
-
-    try {
-        const saved = JSON.parse(
-            localStorage.getItem(storageKey) || '[]'
-        );
-
-        readIds = Array.isArray(saved) ? saved : [];
-    } catch (error) {
-        readIds = [];
-    }
-
-    function saveReadIds() {
-        try {
-            localStorage.setItem(
-                storageKey,
-                JSON.stringify(readIds)
-            );
-        } catch (error) {
-            // Continue working when browser storage is unavailable.
-        }
-    }
 
     function isUnread(row) {
-        const id = row.dataset.notificationId;
-
-        return row.dataset.unread === '1'
-            && !readIds.includes(id);
+        return row.dataset.unread === '1';
     }
 
     function updateDisplay() {
@@ -111,12 +84,16 @@ document.addEventListener('DOMContentLoaded', function () {
     function markRead(row) {
         const id = row.dataset.notificationId;
 
-        if (id && !readIds.includes(id)) {
-            readIds.push(id);
-            saveReadIds();
+        if (id && row.dataset.unread === '1') {
+            row.dataset.unread = '0';
+
+            fetch('/api/board/announcements/' + encodeURIComponent(id) + '/read', {
+                method: 'POST'
+            }).catch(function () {
+                // Best-effort; the row will re-sync from the server on next page load.
+            });
         }
 
-        row.dataset.unread = '0';
         updateDisplay();
     }
 

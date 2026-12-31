@@ -14,11 +14,17 @@ class BoardController {
         $memberId = (int) $user['sub'];
 
         $boards = array_map(
-            static function (array $board): array {
+            static function (array $board) use ($memberId): array {
+                $boardId = (int) $board['id'];
+                $unread = count(array_filter(
+                    self::announcementItems($memberId, $boardId),
+                    static fn(array $item): bool => !empty($item['unread'])
+                ));
+
                 return $board + [
-                    'unread' => 0,
+                    'unread' => $unread,
                     'session' => [
-                        'active' => false,
+                        'active' => self::isSessionActiveForBoard($boardId),
                     ],
                 ];
             },
@@ -39,67 +45,71 @@ class BoardController {
 
     public function dashboard(array $params): void {
         $user = Auth::requireRole('board_member');
+        $memberId = (int) $user['sub'];
         $official = $this->official($user);
 
-        // MOCK DATA: each block below gets replaced by a real model query, one per iteration.
-        // Paste the definitions from the old dashboard.php here, unchanged:
-        // $roundStages, $currentStageIndex, $currentStageClosesOn,
-        // $boardProgress, $activeSession, $upcomingSessions
+        $boards = ReviewBoard::findBoardsForMember($memberId);
 
-        $roundStages = [
-            'Screening',
-            'Verification',
-            'Interview',
-            'Scoring',
-            'Results',
-        ];
+        // A member can sit on multiple boards; the stage stepper shows the admission
+        // round of their first board (most members serve within a single round).
+        $stages = $boards === [] ? ['names' => [], 'currentIndex' => 0] : Session::stagesForBoard((int) $boards[0]['id']);
+        $roundStages = $stages['names'];
+        $currentStageIndex = $stages['currentIndex'];
 
-        $currentStageIndex = 1;
-        $currentStageClosesOn = '28 February 2026';
+        $boardProgress = [];
+        $activeSession = null;
+        $upcomingSessions = [];
 
-        $boardProgress = [
-            ['name' => 'Board A', 'total' => 156, 'completed' => 89],
-            ['name' => 'Board B', 'total' => 98, 'completed' => 42],
-        ];
+        foreach ($boards as $board) {
+            $boardId = (int) $board['id'];
+            $evaluationLevelId = Session::currentLevelForBoard($boardId);
+            $summary = Session::verificationSummary($boardId, $evaluationLevelId);
 
-        $activeSession = [
-            'board' => 'Board A',
-            'title' => 'Verification batch 2',
-            'openedAgo' => '2h 14m',
-            'since' => '7:12 AM',
-            'writer' => 'Mr. A. Fernando',
-        ];
+            $boardProgress[] = [
+                'name' => $board['name'],
+                'total' => $summary['assigned'],
+                'completed' => $summary['verified'],
+            ];
 
-        $upcomingSessions = [
-            [
-                'id' => 's3',
-                'month' => 'Feb',
-                'day' => '17',
-                'weekday' => 'Mon',
-                'time' => '9:00 AM',
-                'title' => 'Verification batch 3',
-                'board' => 'Board A',
-            ],
-            [
-                'id' => 's4',
-                'month' => 'Feb',
-                'day' => '19',
-                'weekday' => 'Wed',
-                'time' => '9:00 AM',
-                'title' => 'Verification batch 2',
-                'board' => 'Board B',
-            ],
-            [
-                'id' => 's5',
-                'month' => 'Feb',
-                'day' => '21',
-                'weekday' => 'Fri',
-                'time' => '10:30 AM',
-                'title' => 'Verification batch 4',
-                'board' => 'Board A',
-            ],
-        ];
+            foreach (Session::allForBoard($boardId) as $session) {
+                $isScheduled = empty($session['opened_at']);
+                $isLive = !$isScheduled && empty($session['ended_at']) && empty($session['signed_off_at']);
 
+                if ($isLive && $activeSession === null) {
+                    $openedAt = new DateTimeImmutable($session['opened_at']);
+                    $minutesSince = max(0, (int) floor((time() - $openedAt->getTimestamp()) / 60));
+
+                    $activeSession = [
+                        'board' => $board['name'],
+                        'title' => $session['title'],
+                        'openedAgo' => sprintf('%dh %dm', intdiv($minutesSince, 60), $minutesSince % 60),
+                        'since' => $openedAt->format('g:i A'),
+                        'writer' => $session['writer_name'] ?? 'Not assigned',
+                    ];
+                }
+
+                if ($isScheduled) {
+                    $scheduled = new DateTimeImmutable($session['scheduled_for']);
+
+                    $upcomingSessions[] = [
+                        'sortKey' => $scheduled->format('Y-m-d H:i:s'),
+                        'id' => (string) $session['session_id'],
+                        'month' => $scheduled->format('M'),
+                        'day' => $scheduled->format('j'),
+                        'weekday' => $scheduled->format('D'),
+                        'time' => $scheduled->format('g:i A'),
+                        'title' => $session['title'],
+                        'board' => $board['name'],
+                    ];
+                }
+            }
+        }
+
+        usort($upcomingSessions, static fn(array $a, array $b): int => strcmp($a['sortKey'], $b['sortKey']));
+        $upcomingSessions = array_map(static function (array $session): array {
+            unset($session['sortKey']);
+            return $session;
+        }, $upcomingSessions);
 
         $this->renderBoard($user, 'board/dashboard', [
             'title' => 'Dashboard',
@@ -107,12 +117,9 @@ class BoardController {
             'currentPath' => '/board/dashboard',
             'officialUser' => $official + [
                 'greetingName' => $official['name'],
-                'school' => 'Royal College',
-                'cycle' => '2025/2026 Admission Cycle',
             ],
             'roundStages' => $roundStages,
             'currentStageIndex' => $currentStageIndex,
-            'currentStageClosesOn' => $currentStageClosesOn,
             'boardProgress' => $boardProgress,
             'activeSession' => $activeSession,
             'upcomingSessions' => $upcomingSessions,
@@ -134,7 +141,7 @@ class BoardController {
 
         if ($board !== null) {
             $board['session'] = [
-                'active' => false,
+                'active' => self::isSessionActiveForBoard((int) $board['id']),
             ];
         }
 
@@ -149,10 +156,14 @@ class BoardController {
         }
 
         $databaseBoardId = $board['id'] ?? null;
-        $announcements = $databaseBoardId === null || $tab !== 'announcements'
+        $boardAnnouncements = $databaseBoardId === null
             ? []
             : self::announcementItems((int) $user['sub'], $databaseBoardId);
-        $unreadAnnouncements = 0;
+        $announcements = $tab === 'announcements' ? $boardAnnouncements : [];
+        $unreadAnnouncements = count(array_filter(
+            $boardAnnouncements,
+            static fn(array $item): bool => !empty($item['unread'])
+        ));
 
         $extra = [
             'members' => $databaseBoardId === null
@@ -203,6 +214,18 @@ class BoardController {
                 ...($tab === 'sessions' ? ['/assets/js/board/session-details-drawer.js'] : []),
             ],
         ] + $extra);
+    }
+
+    /** Whether any session on this board is currently open (opened, not yet ended/signed off). */
+    private static function isSessionActiveForBoard(int $boardId): bool
+    {
+        foreach (Session::allForBoard($boardId) as $session) {
+            if (!empty($session['opened_at']) && empty($session['ended_at']) && empty($session['signed_off_at'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static function initials(string $name): string {
@@ -300,7 +323,6 @@ class BoardController {
                 'writerId' => $session['writer_ids'] ?? null,
                 'writerIds' => $session['writer_ids'] ?? '',
             'status' => $status,
-            'reviewed' => null,
         ];
     }
 
@@ -453,7 +475,6 @@ class BoardController {
                 'time' => $scheduled->format('H:i'),
                 'writer' => $session['writer_name'] ?? 'Not assigned',
                 'status' => $status,
-                'reviewed' => null,
             ];
         }
 
@@ -495,7 +516,7 @@ class BoardController {
                 'boardName' => $row['board_name'] ?? '',
                 'canDelete' => $row['source'] === 'President'
                     && (int) $row['author_id'] === $viewerId,
-                'unread' => false,
+                'unread' => !$row['is_read'],
             ],
             Announcement::findForBoardMember($boardId, $viewerId)
         );

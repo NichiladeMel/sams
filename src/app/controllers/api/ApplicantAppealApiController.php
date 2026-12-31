@@ -2,11 +2,14 @@
 declare(strict_types=1);
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantAppeal.php';
 
 /** Applicant-only appeal API. No official decision mutations live here. */
 final class ApplicantAppealApiController
 {
+    use ValidatesId;
+
     public function index(array $params): void
     {
         header('Cache-Control: private, no-store');
@@ -50,8 +53,8 @@ final class ApplicantAppealApiController
     {
         header('Cache-Control: private, no-store');
         $user = Auth::requireApiRole(['applicant']);
-        $id = filter_var($params['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if ($id === false || $id === null) {
+        $id = $this->positiveId($params['id'] ?? null);
+        if ($id === null) {
             Response::json(400, false, null, 'Invalid appeal ID.');
             return;
         }

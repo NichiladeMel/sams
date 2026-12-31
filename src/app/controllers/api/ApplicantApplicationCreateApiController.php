@@ -3,11 +3,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantApplicationSubmission.php';
 
 /** Logged-in Applicant creation endpoint; mutation is protected by an auth-cookie-bound token. */
 final class ApplicantApplicationCreateApiController
 {
+    use ValidatesId;
+
     public function configuration(array $params): void
     {
         header('Cache-Control: private, no-store');
@@ -58,12 +61,6 @@ final class ApplicantApplicationCreateApiController
             error_log('Applicant submission: ' . $exception->getMessage());
             Response::json(500, false, null, 'Unable to submit the application.');
         }
-    }
-
-    private function positiveId(mixed $value): ?int
-    {
-        $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        return $id === false || $id === null ? null : (int)$id;
     }
 
     private function idList(string $name): array

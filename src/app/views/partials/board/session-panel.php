@@ -10,37 +10,44 @@
     </div>
 
     <div class="active-session-wrap">
-        <section class="active-session-card" aria-label="Current active session">
-            <div class="active-session-meta">
-                <span class="live-status">
-                    <span class="live-dot" aria-hidden="true"></span>
-                    Live now
-                </span>
-                <span class="session-since">Since <?= e($activeSession['since']) ?></span>
-            </div>
+        <?php if ($activeSession !== null): ?>
+            <section class="active-session-card" aria-label="Current active session">
+                <div class="active-session-meta">
+                    <span class="live-status">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        Live now
+                    </span>
+                    <span class="session-since">Since <?= e($activeSession['since']) ?></span>
+                </div>
 
-            <h3>
-                <?= e($activeSession['board']) ?>
-                <span aria-hidden="true">—</span>
-                <?= e($activeSession['title']) ?>
-            </h3>
+                <h3>
+                    <?= e($activeSession['board']) ?>
+                    <span aria-hidden="true">—</span>
+                    <?= e($activeSession['title']) ?>
+                </h3>
 
-            <p class="active-session-details">
-                Writer: <?= e($activeSession['writer']) ?>
-                <span aria-hidden="true">·</span>
-                <?= e($activeSession['openedAgo']) ?> running
-            </p>
+                <p class="active-session-details">
+                    Writer: <?= e($activeSession['writer']) ?>
+                    <span aria-hidden="true">·</span>
+                    <?= e($activeSession['openedAgo']) ?> running
+                </p>
 
-            <a class="enter-session-button" href="/board/sessions">
-                <?= renderBoardIcon('arrow-right', 'icon') ?>
-                <span>Enter Session</span>
-            </a>
-        </section>
+                <a class="enter-session-button" href="/board/sessions">
+                    <?= renderBoardIcon('arrow-right', 'icon') ?>
+                    <span>Enter Session</span>
+                </a>
+            </section>
+        <?php else: ?>
+            <p class="no-active-session">No session is currently live.</p>
+        <?php endif; ?>
 
         <h3 class="upcoming-label">Upcoming</h3>
     </div>
 
     <ul class="upcoming-session-list">
+        <?php if (empty($upcomingSessions)): ?>
+            <li class="no-upcoming-sessions">No upcoming sessions scheduled.</li>
+        <?php endif; ?>
         <?php foreach ($upcomingSessions as $session): ?>
             <li class="upcoming-session">
                 <div class="session-date">

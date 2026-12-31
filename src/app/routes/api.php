@@ -41,6 +41,7 @@ return [
     ['POST', '/api/board/boards/{boardId}/announcements', 'BoardApiController', 'createAnnouncement'],
     ['DELETE', '/api/board/boards/{boardId}/announcements/{announcementId}', 'BoardApiController', 'deleteAnnouncement'],
     ['POST', '/api/board/boards/{boardId}/complete-round', 'BoardApiController', 'completeRound'],
+    ['POST', '/api/board/announcements/{announcementId}/read', 'BoardApiController', 'markAnnouncementRead'],
     //Session
     ['GET', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'index'],
     ['POST', '/api/board/boards/{boardId}/sessions', 'SessionApiController', 'store'],
@@ -50,6 +51,7 @@ return [
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/start', 'SessionApiController', 'start'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/end', 'SessionApiController', 'end'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/signoff', 'SessionApiController', 'signoff'],
+    ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/signoff-all', 'SessionApiController', 'signoffAll'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/reschedule', 'SessionApiController', 'reschedule'],
     ['POST', '/api/board/boards/{boardId}/sessions/{sessionId}/writer', 'SessionApiController', 'writer'],
     ['GET', '/api/board/boards/{boardId}/sessions/{sessionId}/applications', 'ApplicationVerificationApiController', 'queue'],

@@ -111,6 +111,48 @@ class Session
         return ['lane' => $lane, 'flag_count' => $flags];
     }
 
+    /** Highest review_history id for an application, scoped to one board + evaluation level. */
+    public static function lastHistoryId(PDO $pdo, int $boardId, int $evaluationLevelId, int $applicationId): ?int
+    {
+        $stmt = $pdo->prepare(
+            'SELECT MAX(h.history_id) FROM review_history h
+             JOIN session s ON s.session_id = h.session_id
+             WHERE h.application_id = :application_id
+               AND s.board_id = :board_id
+               AND s.evaluation_level_id = :evaluation_level_id'
+        );
+        $stmt->execute([
+            'application_id' => $applicationId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+        $id = $stmt->fetchColumn();
+        return $id !== null && $id !== false ? (int) $id : null;
+    }
+
+    /** Latest review_history row for one field, scoped to one board + evaluation level. */
+    public static function latestFieldHistory(PDO $pdo, int $boardId, int $evaluationLevelId, int $applicationId, int $fieldId): ?array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT h.* FROM review_history h
+             JOIN session s ON s.session_id = h.session_id
+             WHERE h.application_id = :application_id
+               AND h.field_id = :field_id
+               AND s.board_id = :board_id
+               AND s.evaluation_level_id = :evaluation_level_id
+             ORDER BY h.history_id DESC
+             LIMIT 1'
+        );
+        $stmt->execute([
+            'application_id' => $applicationId,
+            'field_id' => $fieldId,
+            'board_id' => $boardId,
+            'evaluation_level_id' => $evaluationLevelId,
+        ]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public static function allForBoard(int $boardId): array
     {
         $pdo = Database::connect();
@@ -428,17 +470,8 @@ class Session
             return false;
         }
 
-        $state = $pdo->prepare(
-            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
-             FROM session
-             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
-        );
-        $state->execute([$sessionId, $boardId]);
-        $session = $state->fetch();
-
-        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
-            return false;
-        }
+        $session = self::openSession($pdo, $sessionId, $boardId);
+        if ($session === null) return false;
 
         $allocation = $pdo->prepare(
             'SELECT 1
@@ -463,35 +496,72 @@ class Session
             return false;
         }
 
-        $check = $pdo->prepare(
-            'SELECT h.history_id
-             FROM review_history h
-             JOIN session s ON s.session_id = h.session_id
-             WHERE h.application_id = :application_id
-               AND s.board_id = :board_id
-               AND s.evaluation_level_id = (
-                   SELECT evaluation_level_id
-                   FROM session
-                   WHERE session_id = :session_id
-               )
-             ORDER BY h.history_id DESC
-             LIMIT 1'
+        $lastHistoryId = self::lastHistoryId($pdo, $boardId, (int) $session['evaluation_level_id'], $applicationId);
+
+        if ($lastHistoryId === null || $lastHistoryId !== $expectedHistoryId) {
+            return false;
+        }
+
+        return self::recordSignoff($pdo, $sessionId, $applicationId, $lastHistoryId, $memberId);
+    }
+
+    /** Verify every application in the session's board/level that is pending verification with no open flag. Returns how many were verified. */
+    public static function signOffAllVerified(int $sessionId, int $boardId, int $memberId): int
+    {
+        $pdo = Database::connect();
+        if (!self::isBoardMember($pdo, $boardId, $memberId) || !self::isPresident($pdo, $boardId, $memberId)) {
+            return 0;
+        }
+
+        $session = self::openSession($pdo, $sessionId, $boardId);
+        if ($session === null) return 0;
+        $evaluationLevelId = (int) $session['evaluation_level_id'];
+
+        $applications = $pdo->prepare(
+            'SELECT a.application_id
+             FROM application_board_allocation aba
+             JOIN application a ON a.application_id = aba.application_id
+             WHERE aba.board_id = ? AND aba.evaluation_level_id = ? AND a.is_deleted = FALSE'
         );
-        $check->execute([
-            'application_id' => $applicationId,
-            'board_id' => $boardId,
-            'session_id' => $sessionId,
-        ]);
-        $lastHistoryId = $check->fetchColumn();
+        $applications->execute([$boardId, $evaluationLevelId]);
 
-        if ($lastHistoryId === false) {
-            return false;
+        $verified = 0;
+        foreach ($applications->fetchAll(PDO::FETCH_COLUMN) as $applicationId) {
+            $applicationId = (int) $applicationId;
+            $lane = self::applicationLane($boardId, $evaluationLevelId, $applicationId);
+            if ($lane['lane'] !== 'pending_verification' || $lane['flag_count'] > 0) {
+                continue;
+            }
+
+            $lastHistoryId = self::lastHistoryId($pdo, $boardId, $evaluationLevelId, $applicationId);
+            if ($lastHistoryId !== null
+                && self::recordSignoff($pdo, $sessionId, $applicationId, $lastHistoryId, $memberId)) {
+                $verified++;
+            }
         }
 
-        if ((int) $lastHistoryId !== $expectedHistoryId) {
-            return false;
-        }
+        return $verified;
+    }
 
+    /** The session row, or null unless it is currently open (started, not ended, not signed off). */
+    private static function openSession(PDO $pdo, int $sessionId, int $boardId): ?array
+    {
+        $state = $pdo->prepare(
+            'SELECT opened_at, ended_at, signed_off_at, evaluation_level_id
+             FROM session
+             WHERE session_id = ? AND board_id = ? AND is_deleted = FALSE'
+        );
+        $state->execute([$sessionId, $boardId]);
+        $session = $state->fetch();
+
+        if (!$session || !$session['opened_at'] || $session['ended_at'] || $session['signed_off_at']) {
+            return null;
+        }
+        return $session;
+    }
+
+    private static function recordSignoff(PDO $pdo, int $sessionId, int $applicationId, int $lastHistoryId, int $memberId): bool
+    {
         $stmt = $pdo->prepare(
             'INSERT INTO session_application_signoff
                 (session_id, application_id, last_history_id, signed_off_at, signed_off_by)
@@ -525,7 +595,7 @@ class Session
         return self::isBoardMember(Database::connect(), $boardId, $memberId);
     }
 
-    private static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
+    public static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
     {
         $stmt = $pdo->prepare(
             'SELECT 1
@@ -691,6 +761,45 @@ class Session
         }
 
         return self::currentLevelForInstitution((int) $context['institution_id'], (int) $context['admission_round_id']);
+    }
+
+    /**
+     * Ordered stage names for a board's admission round, plus the index of the current
+     * (first incomplete) stage. The index equals count($names) once every stage is complete.
+     */
+    public static function stagesForBoard(int $boardId): array
+    {
+        $context = self::institutionContextForBoard($boardId);
+        if ($context === null) {
+            return ['names' => [], 'currentIndex' => 0];
+        }
+
+        $stmt = Database::connect()->prepare(
+            'SELECT evaluation_level_id, name
+             FROM evaluation_level
+             WHERE admission_round_id = :admission_round_id
+               AND is_deleted = FALSE
+             ORDER BY level_order ASC'
+        );
+        $stmt->execute(['admission_round_id' => $context['admission_round_id']]);
+        $levels = $stmt->fetchAll();
+
+        $currentLevelId = self::currentLevelForInstitution(
+            (int) $context['institution_id'],
+            (int) $context['admission_round_id']
+        );
+
+        $names = array_column($levels, 'name');
+        $currentIndex = count($names);
+
+        foreach ($levels as $index => $level) {
+            if ((int) $level['evaluation_level_id'] === $currentLevelId) {
+                $currentIndex = $index;
+                break;
+            }
+        }
+
+        return ['names' => $names, 'currentIndex' => $currentIndex];
     }
 
     /** Whether flags, comments and values for this board/level are locked by a completed verification round. */

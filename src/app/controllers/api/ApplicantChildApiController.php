@@ -3,11 +3,14 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Database.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantChild.php';
 
 /** Applicant-only Child CRUD. Writes require a CSRF token bound to the auth cookie. */
 final class ApplicantChildApiController
 {
+    use ValidatesId;
+
     public function children(array $params): void
     {
         header('Cache-Control: no-store');
@@ -41,10 +44,8 @@ final class ApplicantChildApiController
             Response::json(400, false, null, 'Invalid child action.');
             return;
         }
-        $id = filter_var($_POST['child_id'] ?? null, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1],
-        ]);
-        if ($action !== 'add' && $id === false) {
+        $id = $this->positiveId($_POST['child_id'] ?? null);
+        if ($action !== 'add' && $id === null) {
             Response::json(422, false, null, 'Invalid child ID.');
             return;
         }
@@ -97,14 +98,12 @@ final class ApplicantChildApiController
     private function applicantId(): ?int
     {
         $user = Auth::requireApiRole(['applicant']);
-        $id = filter_var($user['sub'] ?? null, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1],
-        ]);
-        if ($id === false || $id === null) {
+        $id = $this->positiveId($user['sub'] ?? null);
+        if ($id === null) {
             Response::json(401, false, null, 'Invalid applicant session.');
             return null;
         }
-        return (int) $id;
+        return $id;
     }
 
     /** Token stays stable for the lifetime of the signed login cookie. */

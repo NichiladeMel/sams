@@ -92,6 +92,31 @@
         return `<li class="review-card"><a href="?${query}"${selected ? ' aria-current="page"' : ''}><div><h3>${app.applicant_name}</h3><p>${applicationId(app.application_id)}</p></div><div class="review-tags"><span>${app.response_count} fields</span>${flagBadge}</div></a></li>`;
     }
 
+    const PENDING_SIGNOFF_LANE = 1;
+
+    /** Adds the president's "Verify all" button to the Pending Signoff lane, replacing any stale one. */
+    function addVerifyAllButton(lane, laneIndex) {
+        lane.querySelector('.review-verify-all')?.remove();
+        if (laneIndex !== PENDING_SIGNOFF_LANE || !board.isPresident) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'review-verify-all board-primary-button';
+        button.textContent = 'Verify all';
+        button.onclick = async () => {
+            try {
+                const result = await api(`/api/board/boards/${board.id}/sessions/${sessionId}/signoff-all`, {method: 'POST'});
+                showToast(result.verified > 0
+                    ? `Verified ${result.verified} application${result.verified === 1 ? '' : 's'}.`
+                    : 'No applications are ready to verify.');
+                await loadQueue();
+            } catch (error) {
+                showToast(error.message, true);
+            }
+        };
+        lane.querySelector('ul').before(button);
+    }
+
     function renderQueue() {
         document.querySelectorAll('body > .reviewer-status-menu').forEach(menu => menu.remove());
         const query = search.value.trim().toLowerCase();
@@ -99,6 +124,7 @@
             const rows = applications.filter(app => statusLane(app) === index && app.applicant_name.toLowerCase().includes(query));
             lane.querySelector('h2 span').textContent = rows.length;
             lane.querySelector('ul').innerHTML = rows.length ? rows.map(app => card(app)).join('') : '<li class="review-empty">No matching applications</li>';
+            addVerifyAllButton(lane, index);
         });
         const reviewerQueue = document.getElementById('reviewer-queue-list');
         if (reviewerQueue) {
@@ -171,6 +197,7 @@
             lane.querySelector('ul').innerHTML = rows.length
                 ? rows.map(app => card(app, String(app.application_id) === params.get('application'), true)).join('')
                 : '<li class="review-empty">No applications</li>';
+            addVerifyAllButton(lane, reviewerLane);
             reviewerQueue.replaceChildren(lane);
             reviewerQueue.querySelectorAll('a[href]').forEach(link => {
                 link.onclick = async event => {
@@ -197,6 +224,28 @@
     async function loadWorkspace(id) {
         const workspace = await api(`${queueUrl}/${id}`);
         renderWorkspace(workspace);
+    }
+
+    /** After an action moves an application out of the reviewer's current lane, open the next one in that lane. */
+    async function openNextInLane(movedApplicationId) {
+        const next = applications.find(app =>
+            statusLane(app) === reviewerLane && String(app.application_id) !== String(movedApplicationId));
+
+        if (next) {
+            params.set('application', String(next.application_id));
+        } else {
+            params.delete('application');
+        }
+        history.replaceState(null, '', `?${params}`);
+        renderQueue();
+
+        if (next) {
+            await loadWorkspace(next.application_id);
+        } else {
+            currentApplicationId = null;
+            document.body.classList.remove('is-reviewer');
+            document.querySelector('.reviewer').hidden = true;
+        }
     }
 
     function addFlag(field, row, reasonSection, reasonFields, allowWrite) {
@@ -509,8 +558,8 @@
                         await saveCurrentReview();
                         await api(`${queueUrl}/${id}/complete`, {method: 'POST'});
                         await loadQueue();
-                        await loadWorkspace(id);
                         showToast('Review marked complete.');
+                        await openNextInLane(id);
                         return;
                     }
                     await saveCurrentReview();
@@ -523,8 +572,8 @@
                         }),
                     });
                     await loadQueue();
-                    await loadWorkspace(id);
                     showToast(button.dataset.reviewAction === 'Reject' ? 'Application rejected.' : 'Application verified.');
+                    await openNextInLane(id);
                 } catch (error) {
                     showToast(error.message, true);
                 }

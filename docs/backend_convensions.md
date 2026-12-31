@@ -274,7 +274,6 @@ Paste this document as context first. Then ask it to walk you through your speci
 | Login redirects for applicant, institution admin and platform admin point to pages that do not exist yet | Each role's first page is migrated |
 | Board member list stored in `sessionStorage` by `login.js` | Board pages read boards from the server |
 | Font Awesome loaded from a CDN on the forgot-password page | Replaced with inline SVG icons (needs supervisor decision) |
-| `src/tmp/cmp.sh` (migration comparison script, contains a seed password) | The last legacy route has moved |
 | `SetEnv JWT_SECRET` in `src/.htaccess` (Apache serves `src/public`, so this file is probably never read) | The secret is rotated and moved to a git-ignored `.env` |
 
 ## 13. Known issues to fix

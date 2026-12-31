@@ -3,19 +3,20 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Database.php';
+require_once __DIR__ . '/../../core/ValidatesId.php';
 require_once __DIR__ . '/../../models/ApplicantDashboard.php';
 
 /** Read-only dashboard endpoint; the client never supplies applicant_id. */
 final class ApplicantDashboardApiController
 {
+    use ValidatesId;
+
     public function dashboard(array $params): void
     {
         header('Cache-Control: no-store');
         $user = Auth::requireApiRole(['applicant']);
-        $applicantId = filter_var($user['sub'] ?? null, FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1],
-        ]);
-        if ($applicantId === false || $applicantId === null) {
+        $applicantId = $this->positiveId($user['sub'] ?? null);
+        if ($applicantId === null) {
             Response::json(401, false, null, 'Invalid applicant session.');
             return;
         }

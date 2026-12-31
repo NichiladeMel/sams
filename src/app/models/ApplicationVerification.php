@@ -344,7 +344,7 @@ class ApplicationVerification
         }
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
 
-        $isPresident = self::isPresident($pdo, $boardId, $memberId);
+        $isPresident = Session::isPresident($pdo, $boardId, $memberId);
         $isFlagged = self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId);
         $action = $verification === 'verified'
             ? ($isPresident && $isFlagged ? 'dismissed' : 'flag_removed')
@@ -425,6 +425,10 @@ class ApplicationVerification
 
     private static function valuePromptFieldsMissingValue(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
     {
+        $level = Session::find($sessionId, $boardId)['evaluation_level_id'] ?? null;
+        if ($level === null) return false;
+        $level = (int) $level;
+
         $stmt = $pdo->prepare(
             'SELECT r.field_id
              FROM response r
@@ -436,7 +440,8 @@ class ApplicationVerification
 
         foreach ($fieldIds as $fieldId) {
             $fieldId = (int) $fieldId;
-            if (self::isFieldFlagged($pdo, $boardId, $sessionId, $applicationId, $fieldId)) {
+            $latest = Session::latestFieldHistory($pdo, $boardId, $level, $applicationId, $fieldId);
+            if (($latest['action'] ?? null) === 'flagged') {
                 continue;
             }
             $check = $pdo->prepare(
@@ -444,10 +449,10 @@ class ApplicationVerification
                  JOIN session hs ON hs.session_id = h.session_id
                  WHERE h.application_id = ? AND h.field_id = ? AND h.action = "value_entered"
                    AND hs.board_id = ?
-                   AND hs.evaluation_level_id = (SELECT evaluation_level_id FROM session WHERE session_id = ?)
+                   AND hs.evaluation_level_id = ?
                  LIMIT 1'
             );
-            $check->execute([$applicationId, $fieldId, $boardId, $sessionId]);
+            $check->execute([$applicationId, $fieldId, $boardId, $level]);
             if (!$check->fetchColumn()) {
                 return true;
             }
@@ -525,31 +530,12 @@ class ApplicationVerification
         $stmt->execute([$sessionId, $applicationId, $memberId]);
     }
 
-    private static function isPresident(PDO $pdo, int $boardId, int $memberId): bool
-    {
-        $stmt = $pdo->prepare(
-            'SELECT 1 FROM review_board
-             WHERE board_id = ? AND president_id = ? AND is_deleted = FALSE'
-        );
-        $stmt->execute([$boardId, $memberId]);
-        return (bool) $stmt->fetchColumn();
-    }
-
     private static function isFieldFlagged(PDO $pdo, int $boardId, int $sessionId, int $applicationId, int $fieldId): bool
     {
-        $stmt = $pdo->prepare(
-            'SELECT h.action FROM review_history h
-             JOIN session hs ON hs.session_id = h.session_id
-             WHERE h.application_id = ? AND h.field_id = ?
-               AND hs.board_id = ?
-               AND hs.evaluation_level_id = (
-                   SELECT evaluation_level_id FROM session WHERE session_id = ?
-               )
-             ORDER BY h.history_id DESC
-             LIMIT 1'
-        );
-        $stmt->execute([$applicationId, $fieldId, $boardId, $sessionId]);
-        return $stmt->fetchColumn() === 'flagged';
+        $level = Session::find($sessionId, $boardId)['evaluation_level_id'] ?? null;
+        if ($level === null) return false;
+        $latest = Session::latestFieldHistory($pdo, $boardId, (int) $level, $applicationId, $fieldId);
+        return ($latest['action'] ?? null) === 'flagged';
     }
 
     public static function fieldLabel(int $fieldId): string
@@ -612,24 +598,6 @@ class ApplicationVerification
             $params['board_president_id'] = $memberId;
         }
         $statement->execute($params);
-        return (bool) $statement->fetchColumn();
-    }
-    private static function boardMember(PDO $pdo, int $boardId, int $memberId): bool
-    {
-        $statement = $pdo->prepare(
-            'SELECT 1 FROM review_board_members
-             WHERE board_id = ? AND board_member_id = ? AND removed_at IS NULL'
-        );
-        $statement->execute([$boardId, $memberId]);
-        return (bool) $statement->fetchColumn();
-    }
-    private static function applicationOnBoard(PDO $pdo, int $boardId, int $applicationId): bool
-    {
-        $statement = $pdo->prepare(
-            'SELECT 1 FROM application_board_allocation
-             WHERE board_id = ? AND application_id = ?'
-        );
-        $statement->execute([$boardId, $applicationId]);
         return (bool) $statement->fetchColumn();
     }
     private static function sessionApplication(PDO $pdo, int $boardId, int $sessionId, int $applicationId): bool
