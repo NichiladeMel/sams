@@ -3,6 +3,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../core/Auth.php';
 require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../models/ApplicantProfile.php';
+require_once __DIR__ . '/../../models/ApplicantContactVerification.php';
 /** Applicant-only profile routes; shared Auth and official account endpoints stay unchanged. */
 final class ApplicantProfileApiController
 {
@@ -37,6 +38,49 @@ final class ApplicantProfileApiController
         } catch (Throwable $exception) {
             error_log('Applicant profile update: ' . $exception->getMessage());
             Response::json(500, false, null, 'Unable to update profile.');
+        }
+    }
+
+    /** Confirms a pending email change with its OTP; writes the new email as already verified. */
+    public function confirmEmailChange(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        try {
+            if (!$this->validCsrf('profile')) { Response::json(403, false, null, 'Invalid CSRF token. Reload profile.'); return; }
+            $body = json_decode(file_get_contents('php://input'), true);
+            if (!is_array($body)) { Response::json(400, false, null, 'Invalid JSON body.'); return; }
+            $code = trim((string) ($body['code'] ?? ''));
+            if ($code === '') { Response::json(400, false, null, 'Verification code is required.'); return; }
+            $record = ApplicantProfile::confirmEmailChange((int)$user['sub'], $code);
+            if ($record === null) { Response::json(404, false, null, 'Account not found.'); return; }
+            Response::json(200, true, $record, 'Email address updated and verified.');
+        } catch (InvalidArgumentException $exception) {
+            Response::json(422, false, null, $exception->getMessage());
+        } catch (Throwable $exception) {
+            error_log('Applicant email change confirm: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to confirm email change.');
+        }
+    }
+
+    /** Resends the OTP for a pending email change, to the new (not yet verified) address. */
+    public function resendEmailChange(array $params): void
+    {
+        header('Cache-Control: private, no-store');
+        $user = Auth::requireApiRole(['applicant']);
+        try {
+            if (!$this->validCsrf('profile')) { Response::json(403, false, null, 'Invalid CSRF token. Reload profile.'); return; }
+            $applicantId = (int) $user['sub'];
+            $pendingEmail = ApplicantContactVerification::pendingValue($applicantId, 'email');
+            if ($pendingEmail === null) { Response::json(404, false, null, 'No pending email change to resend.'); return; }
+            if (!ApplicantContactVerification::canResend($applicantId, 'email')) {
+                Response::json(429, false, null, 'Please wait a minute before requesting another code.'); return;
+            }
+            ApplicantContactVerification::issue($applicantId, 'email', $pendingEmail, $pendingEmail);
+            Response::json(200, true, null, 'A new confirmation code has been sent to your new email address.');
+        } catch (Throwable $exception) {
+            error_log('Applicant email change resend: ' . $exception->getMessage());
+            Response::json(500, false, null, 'Unable to resend confirmation code.');
         }
     }
 

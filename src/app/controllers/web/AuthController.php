@@ -36,6 +36,23 @@ class AuthController {
         ]);
     }
 
+    public function showVerifyEmail(array $params): void {
+        View::render('auth/verify-email', [
+            'title'   => 'SAMS | Verify your email',
+            'styles'  => [
+                '/assets/css/base/variables.css',
+                '/assets/css/base/reset.css',
+                '/assets/css/utilities/layout.css',
+                '/assets/css/components/buttons.css',
+                '/assets/css/pages/login.css',
+            ],
+            'scripts' => [
+                '/assets/js/services/api.js',
+                '/assets/js/pages/verify-email.js',
+            ],
+        ]);
+    }
+
     public function showForgotPassword(array $params): void {
         View::render('auth/forgot-password', [
             'title'   => 'SAMS | Reset your password',

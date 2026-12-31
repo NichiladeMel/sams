@@ -4,6 +4,7 @@ return [
     ['GET', '/schools', 'HomeController', 'schools'],
     ['GET', '/login', 'AuthController', 'showLogin'],
     ['GET', '/register', 'AuthController', 'showRegister'],
+    ['GET', '/verify-email', 'AuthController', 'showVerifyEmail'],
     ['GET', '/forgot-password', 'AuthController', 'showForgotPassword'],
     ['GET', '/applicant/help', 'ApplicantController', 'help'],
     ['GET', '/applicant/settings', 'ApplicantController', 'settings'],

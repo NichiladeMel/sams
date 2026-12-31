@@ -5,9 +5,9 @@ CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
-    phone VARCHAR(10), 
+    phone VARCHAR(10),
     address VARCHAR(255), -- do we break this down as line 1 line 2
-    email VARCHAR(150),
+    email VARCHAR(150) NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     password_hash VARCHAR(255) NOT null,
     email_verified_at DATETIME NULL,
@@ -17,13 +17,15 @@ CREATE TABLE IF NOT EXISTS applicant (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
-    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL)))
+    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL))),
+    UNIQUE INDEX uk_applicant_active_email ((IF(is_deleted = 0, email, NULL)))
 );
 
 CREATE TABLE applicant_contact_verification (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     applicant_id INT NOT NULL,
     contact_type ENUM('email', 'phone') NOT NULL,
+    pending_value VARCHAR(150) NULL, -- set only when verifying a new value not yet written to applicant
     code_hash VARCHAR(255) NOT NULL,
     expires_at DATETIME NOT NULL,
     attempts INT UNSIGNED NOT NULL DEFAULT 0,
@@ -34,6 +36,33 @@ CREATE TABLE applicant_contact_verification (
     FOREIGN KEY (applicant_id) REFERENCES applicant(id),
     INDEX idx_contact_verification_lookup
         (applicant_id, contact_type, verified_at, expires_at)
+);
+
+-- Forgot-password OTPs. user_type+user_id is polymorphic (applicant or official_user),
+-- so no FK; the app resolves the row to use before issuing/checking a code.
+CREATE TABLE password_reset_request (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_type ENUM('applicant', 'official') NOT NULL,
+    user_id INT NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT UNSIGNED NOT NULL DEFAULT 0,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_password_reset_lookup (user_type, user_id, used_at, expires_at)
+);
+
+-- Generic request-rate tracking (one row per hit); bucket is caller-defined,
+-- e.g. 'register:ip:203.0.113.5'. See RateLimiter::tooMany().
+CREATE TABLE rate_limit_hit (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    bucket VARCHAR(150) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_rate_limit_bucket_time (bucket, created_at)
 );
 
 CREATE TABLE IF NOT EXISTS religion (
