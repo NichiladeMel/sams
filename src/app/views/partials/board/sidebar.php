@@ -7,10 +7,14 @@ $mainMenu = [
     ['label' => 'Session Manager', 'url' => '/board/sessions', 'icon' => 'sessions'],
 ];
 
+$sidebarUnreadCount = count(array_filter(
+    $headerAnnouncements ?? [],
+    static fn(array $item): bool => !empty($item['unread'])
+));
+
 $accountMenu = [
-    ['label' => 'Notifications', 'url' => '/board/notifications', 'icon' => 'notifications', 'badge' => 3],
+    ['label' => 'Notifications', 'url' => '/board/notifications', 'icon' => 'notifications', 'badge' => $sidebarUnreadCount],
     ['label' => 'Settings', 'url' => '/board/settings', 'icon' => 'settings'],
-    ['label' => 'Help Centre', 'url' => '/board/help', 'icon' => 'help'],
 ];
 ?>
 
@@ -63,7 +67,7 @@ $accountMenu = [
                         <?= renderBoardIcon($item['icon'], 'icon nav-icon') ?>
                         <span class="nav-link-label"><?= e($item['label']) ?></span>
 
-                        <?php if (isset($item['badge'])): ?>
+                        <?php if (!empty($item['badge'])): ?>
                             <span class="nav-badge"
                                   aria-label="<?= (int) $item['badge'] ?> unread">
                                 <?= (int) $item['badge'] ?>

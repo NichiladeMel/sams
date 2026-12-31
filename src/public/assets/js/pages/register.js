@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         return (
             password.length >= 8 &&
+            password.length <= 72 &&
             /[A-Za-z]/.test(password) &&
             /[0-9]/.test(password)
         );
@@ -228,16 +229,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
 
-            if (email !== '' && !isValidEmail(email)) {
+            if (email === '' || !isValidEmail(email)) {
                 showError('Enter a valid email address.');
-                return;
-            }
-
-            if (
-                normalizedPhone === null &&
-                email === ''
-            ) {
-                showError('Provide a phone number or an email address.');
                 return;
             }
 
@@ -250,7 +243,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             if (!isValidPassword(password)) {
 
-                showError('Password must be at least 8 characters and include a letter and a number.');
+                showError('Password must be 8-72 characters and include a letter and a number.');
 
                 return;
             }
@@ -299,7 +292,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     return;
                 }
 
-                window.location.href = '/login?registered=1';
+                sessionStorage.setItem('sams_pending_verification_nic', nic);
+                window.location.href = '/verify-email';
 
 
             } catch (networkError) {

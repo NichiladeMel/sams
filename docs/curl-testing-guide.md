@@ -2,7 +2,7 @@
 
 Per `backend_convensions.md` rule 7: every route must be proven correct with curl before any frontend gets wired to it. This is a guide to constructing those curl commands yourself, not a list of commands to copy-paste.
 
-The local backend runs via Docker at `http://localhost:8080` (see `sams_codegen-docker/compose.yaml` — `8080:80` maps to the container's Apache on port 80).
+The local backend runs via Docker at `http://localhost:8080` (see `docker/docker-compose.yaml` — `8080:80` maps to the container's Apache on port 80).
 
 ## Shell note
 
@@ -19,8 +19,8 @@ curl.exe [flags] <url>
 | `-X <METHOD>` | HTTP method — `GET`, `POST`, etc. (default is GET if omitted) |
 | `-H "Header: value"` | Add a request header, e.g. `Content-Type: application/json` |
 | `-d '<json>'` | Request body (also forces method to POST if `-X` isn't given) |
-| `-c cookies.txt` | Save cookies the server sets (use on `login`) |
-| `-b cookies.txt` | Send saved cookies back (use on anything auth-protected) |
+| `-c /tmp/jar.txt` | Save cookies the server sets (use on `login`) |
+| `-b /tmp/jar.txt` | Send saved cookies back (use on anything auth-protected) |
 | `-i` | Show response headers too (useful to see the status code) |
 | `-s` | Silent — hides the progress meter, keeps output clean |
 
@@ -31,13 +31,15 @@ The `auth_token` is set via `Set-Cookie` on login, so you need `-c` to save it:
 ```bash
 curl.exe -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"loginType":"official","email":"<institution_admin email>","password":"<their password>"}' \
-  -c cookies.txt -i
+  -d '{"loginType":"official","nic":"<official NIC>","password":"<their password>"}' \
+  -c /tmp/jar.txt -i
 ```
 
 In bash, single-quoted `-d '...'` is fully literal — no need to escape the JSON's inner `"` characters. Keep the whole command on one logical line (or use `\` continuations) so a stray newline doesn't corrupt the JSON body.
 
-Check `cookies.txt` afterward — it should contain a line with `auth_token`. `cookies.txt` holds a live session secret; it's gitignored (see repo root `.gitignore`) and should never be committed.
+Check `/tmp/jar.txt` afterward — it should contain a line with `auth_token`. A cookie jar holds a live session secret, so keep it in `/tmp` and never commit it (`cookies.txt` is also gitignored as a backstop).
+
+The login body needs `nic`, `password` and `loginType` (`official` or `applicant`). Without them you get a 400. Seed accounts are listed in the comment under the `official_user` insert in `database/seed.sql` (for example NIC `198533344556`, a board president).
 
 ## Step 2 — hit an auth-protected endpoint
 
@@ -45,15 +47,15 @@ Check `cookies.txt` afterward — it should contain a line with `auth_token`. `c
 curl.exe -X POST http://localhost:8080/api/mis-consumer/create \
   -H "Content-Type: application/json" \
   -d '{"webhook_url":"https://example.com/hook"}' \
-  -b cookies.txt -i
+  -b /tmp/jar.txt -i
 ```
 
-Swap `-b cookies.txt` in wherever the route needs a logged-in user. Drop it entirely to deliberately test the "not logged in → 401" case.
+Swap `-b /tmp/jar.txt` in wherever the route needs a logged-in user. Drop it entirely to deliberately test the "not logged in → 401" case.
 
 ## Step 3 — GET requests (no body needed)
 
 ```bash
-curl.exe http://localhost:8080/api/mis-consumer/list -b cookies.txt -i
+curl.exe http://localhost:8080/api/mis-consumer/list -b /tmp/jar.txt -i
 ```
 
 `GET` is curl's default, so `-X GET` is optional.
