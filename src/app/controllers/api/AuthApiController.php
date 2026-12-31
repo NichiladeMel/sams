@@ -266,8 +266,8 @@ class AuthApiController {
             Response::json(400, false, null, 'Current and new password are required.');
             return;
         }
-        if (strlen($newPassword) < 8 || !preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
-            Response::json(422, false, null, 'Password must be atleast 8 characters including both letters and numbers');
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 72 || !preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+            Response::json(422, false, null, 'Password must be 8-72 characters, including both letters and numbers');
             return;
         }
 
