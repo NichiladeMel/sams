@@ -636,3 +636,12 @@ CREATE TABLE IF NOT EXISTS announcement (
         )
     )
 );
+
+CREATE TABLE IF NOT EXISTS announcement_read (
+    announcement_id INT NOT NULL,
+    official_user_id INT NOT NULL,
+    read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (announcement_id, official_user_id),
+    FOREIGN KEY (announcement_id) REFERENCES announcement(announcement_id),
+    FOREIGN KEY (official_user_id) REFERENCES official_user(id)
+);
