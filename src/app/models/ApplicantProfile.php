@@ -27,13 +27,10 @@ final class ApplicantProfile
         if ($phone !== '' && !preg_match('/^07[0-9]{8}$/D', $phone)) {
             throw new InvalidArgumentException('Enter a valid 10-digit Sri Lankan mobile number.');
         }
-        if ($email !== '' && (strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+        if ($email === '' || strlen($email) > 150 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Enter a valid email address (up to 150 bytes).');
         }
-        if ($phone === '' && $email === '') {
-            throw new InvalidArgumentException('Provide at least one contact method.');
-        }
-        return [$name, $phone !== '' ? $phone : null, $email !== '' ? $email : null, $address];
+        return [$name, $phone !== '' ? $phone : null, $email, $address];
     }
 
     /** Update only editable columns; changing contact values resets their proof of verification. */

@@ -5,9 +5,9 @@ CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
-    phone VARCHAR(10), 
+    phone VARCHAR(10),
     address VARCHAR(255), -- do we break this down as line 1 line 2
-    email VARCHAR(150),
+    email VARCHAR(150) NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     password_hash VARCHAR(255) NOT null,
     email_verified_at DATETIME NULL,
@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS applicant (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
-    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL)))
+    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL))),
+    UNIQUE INDEX uk_applicant_active_email ((IF(is_deleted = 0, email, NULL)))
 );
 
 CREATE TABLE applicant_contact_verification (

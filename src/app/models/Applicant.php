@@ -7,7 +7,7 @@ class Applicant
     {
         $pdo = Database::connect();
         $stmt = $pdo->prepare(
-            'SELECT id, password_hash, is_active
+            'SELECT id, email, password_hash, is_active, verification_status
              FROM applicant
              WHERE nic = :nic AND is_deleted = FALSE'
         );
@@ -19,8 +19,16 @@ class Applicant
     public static function nicExists(string $nic): bool
     {
         $pdo = Database::connect();
-        $stmt = $pdo->prepare('SELECT id FROM applicant WHERE nic = :nic');
+        $stmt = $pdo->prepare('SELECT id FROM applicant WHERE nic = :nic AND is_deleted = FALSE');
         $stmt->execute(['nic' => $nic]);
+        return (bool) $stmt->fetch();
+    }
+
+    public static function emailExists(string $email): bool
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare('SELECT id FROM applicant WHERE email = :email AND is_deleted = FALSE');
+        $stmt->execute(['email' => $email]);
         return (bool) $stmt->fetch();
     }
 
@@ -29,7 +37,7 @@ class Applicant
         string $fullName,
         ?string $phone,
         string $address,
-        ?string $email,
+        string $email,
         string $passwordHash
     ): int {
         $pdo = Database::connect();
@@ -50,5 +58,16 @@ class Applicant
         ]);
         return (int) $pdo->lastInsertId();
     }
+
+    /** Marks the applicant's email as verified and flips the account to active/verified. */
+    public static function markEmailVerified(int $applicantId): void
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            "UPDATE applicant
+             SET email_verified_at = NOW(), verification_status = 'verified', updated_at = NOW()
+             WHERE id = :id AND is_deleted = FALSE"
+        );
+        $stmt->execute(['id' => $applicantId]);
+    }
 }
-?>

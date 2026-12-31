@@ -5,8 +5,10 @@ require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Jwt.php';
 require_once __DIR__ . '/../../core/Auth.php';
+require_once __DIR__ . '/../../core/Mailer.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/Applicant.php';
+require_once __DIR__ . '/../../models/ApplicantContactVerification.php';
 require_once __DIR__ . '/../../models/PlatformAdmin.php';
 require_once __DIR__ . '/../../models/InstitutionAdmin.php';
 require_once __DIR__ . '/../../models/BoardMember.php';
@@ -93,14 +95,13 @@ class AuthApiController {
         if ($address === '') {
             $errors['address'] = 'Address is required.';
         }
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($email === '') {
+            $errors['email'] = 'Email address is required.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
             $errors['email'] = 'Invalid email format.';
         }
-        if ($phone === '' && $email === '') {
-            $errors['contact'] = 'Provide a phone number or an email address.';
-        }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Password must be atleast 8 characters including both letters and numbers';
+        if (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+            $errors['password'] = 'Password must be between 8 and 72 characters, including both letters and numbers';
         }
 
         if (!empty($errors)) {
@@ -112,28 +113,131 @@ class AuthApiController {
             Response::json(409, false, null, 'An account with this NIC already exists.');
             return;
         }
+        if (Applicant::emailExists($email)) {
+            Response::json(409, false, null, 'An account with this email address already exists.');
+            return;
+        }
 
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 
         try {
-            Applicant::create(
+            $applicantId = Applicant::create(
                 $nic,
                 $fullName,
                 $phone !== '' ? $phone : null,
                 $address,
-                $email !== '' ? $email : null,
+                $email,
                 $passwordHash
             );
         } catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
-                Response::json(409, false, null, 'An account with this NIC already exists.');
+                Response::json(409, false, null, 'An account with this NIC or email already exists.');
                 return;
             }
             Response::json(500, false, null, 'Registration failed. Please try again.');
             return;
         }
 
-        Response::json(201, true, null, 'Account created successfully.');
+        $this->issueAndSendVerificationCode($applicantId, $email);
+
+        Response::json(201, true, ['nic' => $nic], 'Account created successfully. Check your email for a verification code.');
+    }
+
+    /** Sends a fresh 6-digit OTP for the applicant's email, invalidating any still-usable prior code. */
+    private function issueAndSendVerificationCode(int $applicantId, string $email): void {
+        ApplicantContactVerification::expireActive($applicantId, 'email');
+
+        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $codeHash = $this->hashVerificationCode($code);
+        $expiresAt = date('Y-m-d H:i:s', time() + 15 * 60);
+
+        ApplicantContactVerification::create($applicantId, 'email', $codeHash, $expiresAt);
+
+        Mailer::send(
+            $email,
+            'Your SAMS verification code',
+            "Your SAMS email verification code is: $code\n\nThis code expires in 15 minutes. If you did not request this, you can ignore this email."
+        );
+    }
+
+    private function hashVerificationCode(string $code): string {
+        $pepper = getenv('JWT_SECRET') ?: '';
+        return hash_hmac('sha256', $code, $pepper);
+    }
+
+    public function verifyEmail(array $params): void {
+        $body = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $nic  = trim((string) ($body['nic'] ?? ''));
+        $code = trim((string) ($body['code'] ?? ''));
+
+        if ($nic === '' || $code === '') {
+            Response::json(400, false, null, 'NIC and verification code are required.');
+            return;
+        }
+
+        $applicant = Applicant::findByNic($nic);
+        if (!$applicant) {
+            Response::json(404, false, null, 'Account not found.');
+            return;
+        }
+        if ($applicant['verification_status'] === 'verified') {
+            Response::json(200, true, null, 'This account is already verified.');
+            return;
+        }
+
+        $active = ApplicantContactVerification::findActive((int) $applicant['id'], 'email');
+        if (!$active) {
+            Response::json(410, false, null, 'This code has expired or is no longer valid. Request a new one.');
+            return;
+        }
+
+        if (!hash_equals($active['code_hash'], $this->hashVerificationCode($code))) {
+            ApplicantContactVerification::incrementAttempts((int) $active['id']);
+            Response::json(401, false, null, 'Incorrect verification code.');
+            return;
+        }
+
+        ApplicantContactVerification::markVerified((int) $active['id']);
+        Applicant::markEmailVerified((int) $applicant['id']);
+
+        Response::json(200, true, null, 'Email verified successfully. You can now log in.');
+    }
+
+    public function resendVerification(array $params): void {
+        $body = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $nic = trim((string) ($body['nic'] ?? ''));
+        if ($nic === '') {
+            Response::json(400, false, null, 'NIC is required.');
+            return;
+        }
+
+        $applicant = Applicant::findByNic($nic);
+        if (!$applicant) {
+            Response::json(404, false, null, 'Account not found.');
+            return;
+        }
+        if ($applicant['verification_status'] === 'verified') {
+            Response::json(200, true, null, 'This account is already verified.');
+            return;
+        }
+
+        $latest = ApplicantContactVerification::findLatest((int) $applicant['id'], 'email');
+        if ($latest && strtotime((string) $latest['created_at']) > time() - 60) {
+            Response::json(429, false, null, 'Please wait a minute before requesting another code.');
+            return;
+        }
+
+        $this->issueAndSendVerificationCode((int) $applicant['id'], $applicant['email']);
+
+        Response::json(200, true, null, 'A new verification code has been sent to your email.');
     }
     
     public function updateProfile(array $params): void {
@@ -215,6 +319,10 @@ class AuthApiController {
         }
         if (!$applicant['is_active']) {
             Response::json(403, false, null, 'This account has been deactivated.');
+            return;
+        }
+        if ($applicant['verification_status'] !== 'verified') {
+            Response::json(403, false, ['nic' => $nic, 'verification' => 'pending'], 'Please verify your email address before logging in.');
             return;
         }
 

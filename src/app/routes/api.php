@@ -26,6 +26,8 @@ return [
     ['POST', '/api/applicant/children-v2', 'ApplicantChildApiController', 'manageChild'],
     ['POST', '/api/auth/login', 'AuthApiController', 'login'],
     ['POST', '/api/auth/register', 'AuthApiController', 'register'],
+    ['POST', '/api/auth/verify-email', 'AuthApiController', 'verifyEmail'],
+    ['POST', '/api/auth/resend-verification', 'AuthApiController', 'resendVerification'],
     ['POST', '/api/auth/logout', 'AuthApiController', 'logout'],
     ['GET', '/api/auth/me', 'AuthApiController', 'me'],
     ['POST', '/api/auth/update-profile', 'AuthApiController', 'updateProfile'],
