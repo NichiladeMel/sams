@@ -54,6 +54,17 @@ CREATE TABLE password_reset_request (
     INDEX idx_password_reset_lookup (user_type, user_id, used_at, expires_at)
 );
 
+-- Generic request-rate tracking (one row per hit); bucket is caller-defined,
+-- e.g. 'register:ip:203.0.113.5'. See RateLimiter::tooMany().
+CREATE TABLE rate_limit_hit (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    bucket VARCHAR(150) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_rate_limit_bucket_time (bucket, created_at)
+);
+
 CREATE TABLE IF NOT EXISTS religion (
     code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O
     label  VARCHAR(20) NOT NULL

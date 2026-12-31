@@ -5,6 +5,8 @@ require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Jwt.php';
 require_once __DIR__ . '/../../core/Auth.php';
+require_once __DIR__ . '/../../core/Csrf.php';
+require_once __DIR__ . '/../../core/RateLimiter.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/Applicant.php';
 require_once __DIR__ . '/../../models/ApplicantContactVerification.php';
@@ -15,6 +17,8 @@ require_once __DIR__ . '/../../models/ReviewBoard.php';
 
 class AuthApiController {
     public function login(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -41,6 +45,8 @@ class AuthApiController {
     }
 
     public function logout(array $params): void {
+        Csrf::requireSameOrigin();
+
         setcookie('auth_token', '', [
             'expires'  => time() - 3600,
             'path'     => '/',
@@ -68,6 +74,10 @@ class AuthApiController {
     }
 
         public function register(array $params): void {
+        Csrf::requireSameOrigin();
+        // Registration rate limit: 5 attempts per 15 minutes per IP; change here if too tight/loose.
+        RateLimiter::enforce('register:ip:' . RateLimiter::clientIp(), 5, 15 * 60);
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -143,6 +153,8 @@ class AuthApiController {
     }
 
     public function verifyEmail(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -182,6 +194,8 @@ class AuthApiController {
     }
 
     public function resendVerification(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];

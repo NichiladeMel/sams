@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Database.php';
+require_once __DIR__ . '/../../core/Csrf.php';
+require_once __DIR__ . '/../../core/RateLimiter.php';
 require_once __DIR__ . '/../../models/Applicant.php';
 require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/PasswordResetRequest.php';
@@ -11,6 +13,10 @@ require_once __DIR__ . '/../../models/PasswordResetRequest.php';
 class PasswordResetApiController {
 
     public function forgotPassword(array $params): void {
+        Csrf::requireSameOrigin();
+        // Same budget as registration: 5 attempts per 15 minutes per IP; change here if needed.
+        RateLimiter::enforce('forgot-password:ip:' . RateLimiter::clientIp(), 5, 15 * 60);
+
         $email = $this->readEmail();
         if ($email === null) {
             Response::json(400, false, null, 'Email address is required.');
@@ -18,7 +24,8 @@ class PasswordResetApiController {
         }
 
         $account = $this->resolveAccount($email);
-        if ($account !== null && $account['isActive']) {
+        // Also gated by canResend so this entry point can't be used to bypass the resend cooldown.
+        if ($account !== null && $account['isActive'] && PasswordResetRequest::canResend($account['userType'], $account['userId'])) {
             PasswordResetRequest::issue($account['userType'], $account['userId'], $email);
         }
 
@@ -28,6 +35,8 @@ class PasswordResetApiController {
     }
 
     public function resendPasswordReset(array $params): void {
+        Csrf::requireSameOrigin();
+
         $email = $this->readEmail();
         if ($email === null) {
             Response::json(400, false, null, 'Email address is required.');
@@ -47,6 +56,8 @@ class PasswordResetApiController {
     }
 
     public function verifyResetCode(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -72,6 +83,8 @@ class PasswordResetApiController {
     }
 
     public function resetPassword(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
