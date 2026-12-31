@@ -32,6 +32,26 @@ class Applicant
         return (bool) $stmt->fetch();
     }
 
+    public static function findByEmail(string $email): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT id, email, is_active FROM applicant WHERE email = :email AND is_deleted = FALSE'
+        );
+        $stmt->execute(['email' => $email]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
+    public static function updatePasswordHash(int $applicantId, string $passwordHash): void
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'UPDATE applicant SET password_hash = :hash, updated_at = NOW() WHERE id = :id AND is_deleted = FALSE'
+        );
+        $stmt->execute(['hash' => $passwordHash, 'id' => $applicantId]);
+    }
+
     public static function create(
         string $nic,
         string $fullName,

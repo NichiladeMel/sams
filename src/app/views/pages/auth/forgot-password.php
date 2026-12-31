@@ -56,9 +56,11 @@
                     id="tabPhone"
                     data-method="phone"
                     aria-pressed="false"
+                    disabled
+                    title="Phone-based reset is not available yet."
                 >
                     <i class="fa-solid fa-mobile-screen" aria-hidden="true"></i>
-                    <span>Phone Number</span>
+                    <span>Phone Number (coming soon)</span>
                 </button>
             </div>
 

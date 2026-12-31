@@ -47,8 +47,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let currentMethod = 'email';
     let resendIntervalId = null;
+    let submittedEmail = '';
 
     const RESEND_SECONDS = 30;
+
+    // ---------------------------------------------------------------
+    // Backend calls
+    // ---------------------------------------------------------------
+    async function postJson(url, body) {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+        });
+
+        const data = await response.json();
+        return { ok: response.ok, status: response.status, data };
+    }
 
     // ---------------------------------------------------------------
     // Shared helpers
@@ -181,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
         )}${digits.slice(-2)}`;
     }
 
-    methodForm.addEventListener('submit', (event) => {
+    methodForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         clearError(methodErrorMessage);
 
@@ -196,20 +211,35 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        if (currentMethod === 'phone' && !isValidPhone(value)) {
+        if (currentMethod === 'phone') {
             showError(
                 methodErrorMessage,
-                'Please enter a valid phone number.'
+                'Phone-based reset is not available yet. Please use email.'
             );
-            contactInput.focus();
             return;
         }
 
-        // This only displays a masked contact in the current frontend.
+        const submitButton = methodForm.querySelector('.submit-btn');
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const { ok, data } = await postJson('/api/auth/forgot-password', { email: value });
+            if (!ok || !data.success) {
+                showError(methodErrorMessage, data.message || 'Something went wrong. Please try again.');
+                return;
+            }
+        } catch (networkError) {
+            console.error(networkError);
+            showError(methodErrorMessage, 'Could not reach the server. Check your connection and try again.');
+            return;
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+
+        submittedEmail = value;
+
         if (maskedContact) {
-            maskedContact.textContent = currentMethod === 'email'
-                ? maskEmail(value)
-                : maskPhone(value);
+            maskedContact.textContent = maskEmail(value);
         }
 
         resetOtpBoxes();
@@ -347,17 +377,29 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 1000);
     }
 
-    resendBtn?.addEventListener('click', () => {
+    resendBtn?.addEventListener('click', async () => {
         resetOtpBoxes();
         clearError(otpErrorMessage);
 
+        try {
+            const { ok, data } = await postJson('/api/auth/resend-password-reset', { email: submittedEmail });
+            if (!ok || !data.success) {
+                showError(otpErrorMessage, data.message || 'Could not resend the code. Please try again.');
+                return;
+            }
+        } catch (networkError) {
+            console.error(networkError);
+            showError(otpErrorMessage, 'Could not reach the server. Check your connection and try again.');
+            return;
+        }
+
         otpBoxes[0].focus();
         startResendTimer();
-
-        // A real resend request must be connected to the backend here.
     });
 
-    otpForm.addEventListener('submit', (event) => {
+    let confirmedCode = '';
+
+    otpForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         clearError(otpErrorMessage);
 
@@ -372,12 +414,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        /*
-         * DEMO ONLY:
-         * The entered code is not verified against a server here.
-         * Connect this point to your OTP verification API before
-         * allowing a real password reset.
-         */
+        const submitButton = otpForm.querySelector('.submit-btn');
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const { ok, data } = await postJson('/api/auth/verify-password-reset-code', {
+                email: submittedEmail,
+                code
+            });
+
+            if (!ok || !data.success) {
+                showError(otpErrorMessage, data.message || 'Incorrect or expired code.');
+                return;
+            }
+        } catch (networkError) {
+            console.error(networkError);
+            showError(otpErrorMessage, 'Could not reach the server. Check your connection and try again.');
+            return;
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+
+        confirmedCode = code;
         stopResendTimer();
 
         clearError(resetErrorMessage);
@@ -446,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
-    resetForm.addEventListener('submit', (event) => {
+    resetForm.addEventListener('submit', async (event) => {
         event.preventDefault();
         clearError(resetErrorMessage);
 
@@ -471,12 +529,29 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        /*
-         * DEMO ONLY:
-         * No password is saved or updated by this frontend code.
-         * Connect this point to your password-reset API. Only show
-         * the success step after the server confirms the reset.
-         */
+        const submitButton = resetForm.querySelector('.submit-btn');
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+            const { ok, data } = await postJson('/api/auth/reset-password', {
+                email: submittedEmail,
+                code: confirmedCode,
+                newPassword,
+                confirmPassword
+            });
+
+            if (!ok || !data.success) {
+                showError(resetErrorMessage, data.message || 'Could not reset your password. Please try again.');
+                return;
+            }
+        } catch (networkError) {
+            console.error(networkError);
+            showError(resetErrorMessage, 'Could not reach the server. Check your connection and try again.');
+            return;
+        } finally {
+            if (submitButton) submitButton.disabled = false;
+        }
+
         goToStep(4);
     });
 

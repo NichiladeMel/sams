@@ -38,6 +38,22 @@ CREATE TABLE applicant_contact_verification (
         (applicant_id, contact_type, verified_at, expires_at)
 );
 
+-- Forgot-password OTPs. user_type+user_id is polymorphic (applicant or official_user),
+-- so no FK; the app resolves the row to use before issuing/checking a code.
+CREATE TABLE password_reset_request (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_type ENUM('applicant', 'official') NOT NULL,
+    user_id INT NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT UNSIGNED NOT NULL DEFAULT 0,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_password_reset_lookup (user_type, user_id, used_at, expires_at)
+);
+
 CREATE TABLE IF NOT EXISTS religion (
     code   CHAR(1) PRIMARY KEY,   -- B, C, M, H, O
     label  VARCHAR(20) NOT NULL

@@ -18,6 +18,17 @@ class OfficialUser
         return $row ?: null;
     }
 
+    public static function findByEmail(string $email): ?array
+    {
+        $pdo = Database::connect();
+        $stmt = $pdo->prepare(
+            'SELECT id, email, is_active FROM official_user WHERE email = :email AND is_deleted = FALSE'
+        );
+        $stmt->execute(['email' => $email]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public static function findById(int $id): ?array
     {
         $pdo = Database::connect();
