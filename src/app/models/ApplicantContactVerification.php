@@ -12,7 +12,8 @@ require_once __DIR__ . '/../core/Mailer.php';
 class ApplicantContactVerification
 {
     private const MAX_ATTEMPTS = 5;
-    private const TTL_SECONDS = 15 * 60;
+    // OTP validity window: change this one value to adjust how long a code lasts.
+    private const TTL_SECONDS = 5 * 60;
     private const RESEND_COOLDOWN_SECONDS = 60;
 
     /**
@@ -28,14 +29,15 @@ class ApplicantContactVerification
         $expiresAt = date('Y-m-d H:i:s', time() + self::TTL_SECONDS);
         self::create($applicantId, $contactType, self::hashCode($code), $expiresAt, $pendingValue);
 
+        $validMinutes = (int) (self::TTL_SECONDS / 60);
         if ($pendingValue !== null) {
             $subject = 'Confirm your new SAMS email address';
             $body = "Your SAMS confirmation code to change your email to $pendingValue is: $code\n\n"
-                . "This code expires in 15 minutes. If you did not request this change, you can ignore this email.";
+                . "This code expires in $validMinutes minutes. If you did not request this change, you can ignore this email.";
         } else {
             $subject = 'Your SAMS verification code';
             $body = "Your SAMS email verification code is: $code\n\n"
-                . "This code expires in 15 minutes. If you did not request this, you can ignore this email.";
+                . "This code expires in $validMinutes minutes. If you did not request this, you can ignore this email.";
         }
 
         Mailer::send($sendTo, $subject, $body);

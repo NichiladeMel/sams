@@ -10,7 +10,8 @@ require_once __DIR__ . '/../core/Mailer.php';
 class PasswordResetRequest
 {
     private const MAX_ATTEMPTS = 5;
-    private const TTL_SECONDS = 15 * 60;
+    // OTP validity window: change this one value to adjust how long a code lasts.
+    private const TTL_SECONDS = 5 * 60;
     private const RESEND_COOLDOWN_SECONDS = 60;
 
     public static function issue(string $userType, int $userId, string $sendTo): void
@@ -21,10 +22,11 @@ class PasswordResetRequest
         $expiresAt = date('Y-m-d H:i:s', time() + self::TTL_SECONDS);
         self::create($userType, $userId, self::hashCode($code), $expiresAt);
 
+        $validMinutes = (int) (self::TTL_SECONDS / 60);
         Mailer::send(
             $sendTo,
             'Your SAMS password reset code',
-            "Your SAMS password reset code is: $code\n\nThis code expires in 15 minutes. If you did not request this, you can ignore this email."
+            "Your SAMS password reset code is: $code\n\nThis code expires in $validMinutes minutes. If you did not request this, you can ignore this email."
         );
     }
 
