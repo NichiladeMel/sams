@@ -16,6 +16,16 @@ require_once __DIR__ . '/../../models/BoardMember.php';
 require_once __DIR__ . '/../../models/ReviewBoard.php';
 
 class AuthApiController {
+    /*
+     * Session length, used for both the JWT's own expiry and the cookie carrying it.
+     * No refresh-token flow exists (deliberately skipped for MVP - see the note on
+     * logout() below for why that also means logout can't revoke a token early), so
+     * this single value IS the full session length, not a short-lived access token.
+     * 8 hours ~ one working session for board members reviewing applications; change
+     * this one constant to adjust it.
+     */
+    private const TOKEN_TTL_SECONDS = 8 * 60 * 60;
+
     public function login(array $params): void {
         Csrf::requireSameOrigin();
 
@@ -44,6 +54,12 @@ class AuthApiController {
         Response::json(400, false, null, 'loginType must be "applicant" or "official".');
     }
 
+    /*
+     * Logout is best-effort: it only clears this browser's cookie. The JWT itself has
+     * no server-side revocation list (deliberately skipped for MVP, same decision as not
+     * having refresh tokens - see TOKEN_TTL_SECONDS above), so a copy of the token taken
+     * before logout stays valid until it naturally expires, regardless of this call.
+     */
     public function logout(array $params): void {
         Csrf::requireSameOrigin();
 
@@ -384,10 +400,10 @@ class AuthApiController {
             return;
         }
 
-        $token = Jwt::encode($tokenPayload, $jwtSecret, 3600);
+        $token = Jwt::encode($tokenPayload, $jwtSecret, self::TOKEN_TTL_SECONDS);
 
         setcookie('auth_token', $token, [
-            'expires'  => time() + 3600,
+            'expires'  => time() + self::TOKEN_TTL_SECONDS,
             'path'     => '/',
             'httponly' => true,
             'secure'   => false,
