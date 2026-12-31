@@ -1,0 +1,30 @@
+/* New Application wizard: applicant layout uses the existing shell and controls. */
+.create-shell { max-width: 1020px; margin: 1rem auto 3rem; }
+.create-intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.create-intro h2 { margin: 0 0 .35rem; font-size: 1.28rem; }
+.create-intro p { margin: 0; color: #58677c; }
+.create-chip { display: inline-flex; padding: .35rem .8rem; border-radius: 999px; background: #e6f0ff; color: #174e8b; font-weight: 650; font-size: .85rem; }
+.create-progress { display: flex; gap: .35rem; flex-wrap: wrap; margin: 1.15rem 0; padding: 0; list-style: none; }
+.create-progress li { flex: 1 1 130px; border: 1px solid #d6e0ed; border-radius: .55rem; padding: .7rem .55rem; font-size: .82rem; color: #58677c; background: #fff; }
+.create-progress li.active { background: #eaf3ff; border-color: #2d67aa; color: #164b8e; font-weight: 700; }
+.create-progress li.complete { color: #186242; border-color: #83b9a1; }
+.create-panel { border: 1px solid #d9e2ed; background: #fff; border-radius: .85rem; padding: clamp(1rem, 3vw, 1.8rem); box-shadow: 0 3px 12px #1b31500a; }
+.create-panel h3 { margin: 0 0 .4rem; font-size: 1.12rem; }
+.create-panel > p { color: #59697b; }
+.create-options { display: grid; gap: .75rem; margin: 1.2rem 0; }
+.create-option { display: flex; gap: .75rem; align-items: flex-start; border: 1px solid #d9e2ed; border-radius: .65rem; padding: .85rem; cursor: pointer; }
+.create-option:has(input:checked) { border-color: #2467ae; background: #f3f8ff; }
+.create-option small { display: block; color: #68798e; margin-top: .2rem; }
+.create-field { display: grid; gap: .4rem; margin: .9rem 0; }
+.create-field label { font-weight: 600; }
+.create-field input, .create-field select, .create-field textarea { width: 100%; border: 1px solid #aebed2; border-radius: .5rem; padding: .7rem; background: #fff; color: #1d2d3f; }
+.create-field textarea { min-height: 95px; resize: vertical; }
+.create-note { margin: .85rem 0; border-left: 3px solid #3d76ba; padding: .7rem .85rem; background: #f2f7fe; color: #375673; border-radius: .2rem; }
+.create-controls { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.3rem; }
+.create-controls button { min-width: 110px; }
+.create-review { display: grid; gap: .75rem; }
+.create-review section { border: 1px solid #e3e9f1; border-radius: .5rem; padding: .8rem; }
+.create-review h4 { margin: 0 0 .45rem; }
+.create-review p { margin: .25rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.create-empty { color: #66788b; padding: 1rem 0; }
+@media (max-width: 560px) { .create-controls { flex-direction: column-reverse; } .create-controls button { width: 100%; } .create-progress li { flex-basis: 95px; } }

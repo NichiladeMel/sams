@@ -153,7 +153,7 @@ if ($resource === 'mis-consumer' && $action === 'delete') {
     require_once __DIR__ . '/lib/response.php';
     require_once __DIR__ . '/lib/jwt.php';
     require_once __DIR__ . '/middleware/authMiddleware.php';
-    require_once __DIR__ . '/models/OfficialUser.php';
+    require_once __DIR__ . '/../app/models/OfficialUser.php';
     require_once __DIR__ . '/models/MisConsumer.php';
     require_once __DIR__ . '/controllers/misConsumerController.php';
 

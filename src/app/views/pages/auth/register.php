@@ -226,8 +226,7 @@
                         </div>
 
                         <span class="form-helper">
-                            We send a verification code and status alerts here.
-                            Optional if you provide an email address.
+                            Optional. We'll use it for status alerts.
                         </span>
 
                     </div>
@@ -285,12 +284,13 @@
                                 class="form-input"
                                 placeholder="you@example.com"
                                 autocomplete="email"
+                                required
                             >
 
                         </div>
 
                         <span class="form-helper">
-                            Optional if you provide a phone number.
+                            We'll send a verification code here to activate your account.
                         </span>
 
                     </div>

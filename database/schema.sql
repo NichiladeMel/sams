@@ -3,11 +3,11 @@ USE sams;
 
 CREATE TABLE IF NOT EXISTS applicant (
 	id INT AUTO_INCREMENT PRIMARY KEY,
-    nic VARCHAR(15) unique not null,	-- strictly assumes that all applicants are sri lankan citizens
+    nic VARCHAR(15) not null,	-- strictly assumes that all applicants are sri lankan citizens
     full_name VARCHAR(150) NOT NULL, -- do we need to break this down?
-    phone VARCHAR(10), 
+    phone VARCHAR(10),
     address VARCHAR(255), -- do we break this down as line 1 line 2
-    email VARCHAR(150),
+    email VARCHAR(150) NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
     password_hash VARCHAR(255) NOT null,
     email_verified_at DATETIME NULL,
@@ -16,13 +16,16 @@ CREATE TABLE IF NOT EXISTS applicant (
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
-    deleted_at DATETIME
+    deleted_at DATETIME,
+    UNIQUE INDEX uk_applicant_active_nic ((IF(is_deleted = 0, nic, NULL))),
+    UNIQUE INDEX uk_applicant_active_email ((IF(is_deleted = 0, email, NULL)))
 );
 
 CREATE TABLE applicant_contact_verification (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     applicant_id INT NOT NULL,
     contact_type ENUM('email', 'phone') NOT NULL,
+    pending_value VARCHAR(150) NULL, -- set only when verifying a new value not yet written to applicant
     code_hash VARCHAR(255) NOT NULL,
     expires_at DATETIME NOT NULL,
     attempts INT UNSIGNED NOT NULL DEFAULT 0,
@@ -33,6 +36,33 @@ CREATE TABLE applicant_contact_verification (
     FOREIGN KEY (applicant_id) REFERENCES applicant(id),
     INDEX idx_contact_verification_lookup
         (applicant_id, contact_type, verified_at, expires_at)
+);
+
+-- Forgot-password OTPs. user_type+user_id is polymorphic (applicant or official_user),
+-- so no FK; the app resolves the row to use before issuing/checking a code.
+CREATE TABLE password_reset_request (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_type ENUM('applicant', 'official') NOT NULL,
+    user_id INT NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    attempts INT UNSIGNED NOT NULL DEFAULT 0,
+    used_at DATETIME NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_password_reset_lookup (user_type, user_id, used_at, expires_at)
+);
+
+-- Generic request-rate tracking (one row per hit); bucket is caller-defined,
+-- e.g. 'register:ip:203.0.113.5'. See RateLimiter::tooMany().
+CREATE TABLE rate_limit_hit (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    bucket VARCHAR(150) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    INDEX idx_rate_limit_bucket_time (bucket, created_at)
 );
 
 CREATE TABLE IF NOT EXISTS religion (
@@ -136,7 +166,7 @@ CREATE TABLE IF NOT EXISTS official_user (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nic VARCHAR(15) UNIQUE NOT NULL,
     name VARCHAR(100) NOT NULL,
-    email VARCHAR(150),
+    email VARCHAR(150) NOT NULL,
     phone VARCHAR(10),
     role_id INT NOT NULL,
     is_active BOOLEAN NOT NULL DEFAULT TRUE,
@@ -269,6 +299,7 @@ CREATE TABLE IF NOT EXISTS review_board_members (
 CREATE TABLE IF NOT EXISTS evaluation_level (
     evaluation_level_id INT AUTO_INCREMENT PRIMARY KEY,
     admission_round_id INT NOT NULL,
+    level_order INT NOT NULL,
     name VARCHAR(50),
     interview_allocation_mode CHAR(1), -- M-manual A-automated
     description TEXT,
@@ -276,21 +307,40 @@ CREATE TABLE IF NOT EXISTS evaluation_level (
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME,
+    UNIQUE KEY uq_evaluation_level_order (admission_round_id, level_order),
     FOREIGN KEY (admission_round_id) REFERENCES admission_round(admission_round_id)
 );
 
+-- Session lifecycle is derived from the timestamps, never stored as a status flag:
+--   scheduled = opened_at IS NULL
+--   live      = opened_at IS NOT NULL AND ended_at IS NULL
+--   completed = ended_at IS NOT NULL
+-- Ending a session is NOT sign-off. signed_off_at is set later by the president's bulk sign-off.
 CREATE TABLE IF NOT EXISTS session (
     session_id INT AUTO_INCREMENT PRIMARY KEY,
-    opened_at DATETIME,
+    title VARCHAR(100) NOT NULL,
+    scheduled_for DATETIME NOT NULL,
+    scheduled_by INT NOT NULL,
+    opened_at DATETIME NULL,      -- set when the president starts the session
+    ended_at DATETIME NULL,       -- set when the president ends the session
     signed_off_at DATETIME NULL,
-    opened_by INT NOT NULL,
+    opened_by INT NULL,
     signed_off_by INT NULL,
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    deleted_at DATETIME NULL,
+    deleted_by INT NULL,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (scheduled_by) REFERENCES board_member(id),
     FOREIGN KEY (opened_by) REFERENCES board_member(id),
     FOREIGN KEY (signed_off_by) REFERENCES board_member(id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
+
+    INDEX idx_session_board_deleted
+        (board_id, is_deleted)
 );
 
 CREATE TABLE IF NOT EXISTS session_writers (
@@ -304,26 +354,32 @@ CREATE TABLE IF NOT EXISTS session_writers (
 CREATE TABLE IF NOT EXISTS review_board_assignment (
     board_id INT NOT NULL,
     evaluation_level_id INT NOT NULL,
+    completed_by INT NULL,
+    completed_at DATETIME NULL,
     PRIMARY KEY (board_id, evaluation_level_id),
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id)
+    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
+    FOREIGN KEY (completed_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS application_board_allocation (
 	id INT auto_increment primary key,
     evaluation_level_id INT NOT NULL,
     application_id INT NOT NULL,
+    created_by INT NULL,
     board_id INT NOT NULL,
     allocated_at DATETIME,
     FOREIGN KEY (board_id, evaluation_level_id) 
     	REFERENCES review_board_assignment(board_id, evaluation_level_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (created_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS comments (
 	id INT AUTO_INCREMENT PRIMARY key,
     board_id INT NOT NULL,
     application_id INT NOT NULL,
+    created_by INT NULL,
     comment TEXT,
     visibility VARCHAR(7), -- visible / hidden
     is_deleted BOOLEAN not null default false,
@@ -331,7 +387,8 @@ CREATE TABLE IF NOT EXISTS comments (
     updated_at DATETIME,
     deleted_at DATETIME,
     FOREIGN KEY (board_id) REFERENCES review_board(board_id),
-    FOREIGN KEY (application_id) REFERENCES application(application_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (created_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS form (
@@ -365,6 +422,7 @@ CREATE TABLE IF NOT EXISTS field (
     field_type VARCHAR(20) NOT NULL,       -- 'data' or 'document'
     label VARCHAR(150) NOT NULL,
     description TEXT,
+    value_prompt VARCHAR(255) NULL,        -- shown to boards only; empty = ordinary field, text = boards see a value input with this prompt
     field_order INT,
     max_score DECIMAL(5,2),
     scoring_criteria TEXT,
@@ -443,25 +501,44 @@ CREATE TABLE IF NOT EXISTS document_response (
     FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
 );
 
-CREATE TABLE IF NOT EXISTS evaluate_field (
-    evaluation_level_id INT NOT NULL,
-    field_id INT NOT NULL,
-    type VARCHAR(30),
-    PRIMARY KEY (evaluation_level_id, field_id),
-    FOREIGN KEY (evaluation_level_id) REFERENCES evaluation_level(evaluation_level_id),
-    FOREIGN KEY (field_id) REFERENCES field(field_id)
+CREATE TABLE IF NOT EXISTS review_history (
+    history_id     INT AUTO_INCREMENT PRIMARY KEY,
+    session_id     INT NOT NULL,
+    application_id INT NOT NULL,
+    field_id       INT NULL,            -- NULL for application-wide actions
+    action         VARCHAR(20) NOT NULL,
+    reason         TEXT NULL,
+    entered_value  DECIMAL(8,2) NULL,   -- e.g. distance in km
+    actor_id       INT NOT NULL,
+    created_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+
+    FOREIGN KEY (session_id) REFERENCES session(session_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id),
+    FOREIGN KEY (actor_id) REFERENCES board_member(id),
+
+    CHECK (action IN ('flagged', 'flag_removed', 'dismissed',
+                      'value_entered', 'review_completed', 'comment_changed')),
+    CHECK ((field_id IS NULL) = (action IN ('review_completed', 'comment_changed'))),
+    CHECK (action NOT IN ('flagged', 'dismissed')
+           OR (reason IS NOT NULL AND TRIM(reason) <> '')),
+    CHECK (action <> 'value_entered'
+           OR (entered_value IS NOT NULL AND entered_value >= 0)),
+
+    INDEX idx_history_lookup (application_id, field_id, history_id)
 );
 
-CREATE TABLE IF NOT EXISTS session_verifies_field (
-    session_id INT NOT NULL,
-    application_id INT NOT NULL,
-    field_id INT NOT NULL,
-    verification VARCHAR(30),
-    note TEXT,
-    note_visibility VARCHAR(20),
-    PRIMARY KEY (session_id, application_id, field_id),
+CREATE TABLE IF NOT EXISTS session_application_signoff (
+    signoff_id      INT AUTO_INCREMENT PRIMARY KEY,
+    session_id      INT NOT NULL,
+    application_id  INT NOT NULL,
+    last_history_id INT NOT NULL,
+    signed_off_at   DATETIME NOT NULL,
+    signed_off_by   INT NOT NULL,
     FOREIGN KEY (session_id) REFERENCES session(session_id),
-    FOREIGN KEY (application_id, field_id) REFERENCES response(application_id, field_id)
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (last_history_id) REFERENCES review_history(history_id),
+    FOREIGN KEY (signed_off_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS institution_preference (
@@ -540,4 +617,60 @@ CREATE TABLE IF NOT EXISTS notification_log (
     message TEXT,
     FOREIGN KEY (institution_admission_round_id) REFERENCES institution_admission_round(institution_admission_round_id),
     FOREIGN KEY (application_id) REFERENCES application(application_id)
+);
+
+CREATE TABLE IF NOT EXISTS announcement (
+    announcement_id INT AUTO_INCREMENT PRIMARY KEY,
+    author_id INT NOT NULL,
+    institution_id INT NULL,
+    board_id INT NULL,
+    audience ENUM(
+        'institution_admins',
+        'board_presidents',
+        'board_members',
+        'board_presidents_and_members',
+        'applicants'
+    ) NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    body VARCHAR(600) NOT NULL,
+    is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+
+    FOREIGN KEY (author_id) REFERENCES official_user(id),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (board_id) REFERENCES review_board(board_id),
+
+    CONSTRAINT chk_announcement_scope CHECK (
+        (
+            institution_id IS NULL
+            AND board_id IS NULL
+            AND audience = 'institution_admins'
+        )
+        OR (
+            institution_id IS NOT NULL
+            AND board_id IS NULL
+            AND audience IN (
+                'board_presidents',
+                'board_members',
+                'board_presidents_and_members',
+                'applicants'
+            )
+        )
+        OR (
+            institution_id IS NULL
+            AND board_id IS NOT NULL
+            AND audience = 'board_members'
+        )
+    )
+);
+
+CREATE TABLE IF NOT EXISTS announcement_read (
+    announcement_id INT NOT NULL,
+    official_user_id INT NOT NULL,
+    read_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (announcement_id, official_user_id),
+    FOREIGN KEY (announcement_id) REFERENCES announcement(announcement_id),
+    FOREIGN KEY (official_user_id) REFERENCES official_user(id)
 );

@@ -5,6 +5,7 @@ $baseStyles = [
     '/assets/css/components/buttons.css',
     '/assets/css/utilities/layout.css',
     '/assets/css/board/dashboard.css',
+    '/assets/css/board/typography.css',
 ];
 
 $baseScripts = ['/assets/js/board/dashboard.js', '/assets/js/board/sign-out.js'];

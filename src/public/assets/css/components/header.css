@@ -1,0 +1,127 @@
+/*
+ * Standard top header module, generalized from the board/president
+ * frontend (src/public/assets/css/board/dashboard.css + partials/board/
+ * header.php), which is the reference style for all four frontends.
+ *
+ * Not linked by any layout yet. Wire this in by adding the classes below
+ * to your header partial, or by mapping your existing classes onto it.
+ */
+
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    height: 64px;
+    flex: 0 0 64px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--color-subtle-border, #e2e8f0);
+    background: #fff;
+}
+
+.app-header .header-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 12px;
+}
+
+.app-header .header-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    padding: 7px;
+    color: var(--color-muted, #64748b);
+    background: transparent;
+    cursor: pointer;
+}
+
+.app-header .header-icon-button:hover {
+    color: var(--color-brand-900, #0b2e5c);
+    background: #f8fafc;
+}
+
+.app-header .breadcrumb {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+    color: var(--color-muted, #64748b);
+    font-size: var(--text-base, 14px);
+}
+
+.app-header .breadcrumb > * {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.app-header .breadcrumb-current {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-brand-900, #0b2e5c);
+    font-weight: 500;
+}
+
+.app-header .breadcrumb-chevron {
+    width: 16px;
+    height: 16px;
+    color: #94a3b8;
+}
+
+.app-header .breadcrumb-link {
+    color: var(--color-muted, #64748b);
+}
+
+.app-header .breadcrumb-link:hover {
+    color: var(--color-brand-900, #0b2e5c);
+    text-decoration: underline;
+}
+
+.app-header .header-actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 24px;
+}
+
+.app-header .header-action-button {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    margin: 0;
+    border: 0;
+    border-radius: 8px;
+    color: #475569;
+    background: transparent;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.app-header .header-action-button:hover,
+.app-header .header-action-button[aria-expanded="true"] {
+    color: var(--color-brand-900, #0b2e5c);
+}
+
+.app-header .header-action-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ef4444;
+}
