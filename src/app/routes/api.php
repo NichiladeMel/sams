@@ -6,6 +6,8 @@ return [
     ['POST', '/api/applicant/password-v2', 'ApplicantProfileApiController', 'changePassword'],
     ['GET', '/api/applicant/profile-v2', 'ApplicantProfileApiController', 'show'],
     ['POST', '/api/applicant/profile-v2', 'ApplicantProfileApiController', 'save'],
+    ['POST', '/api/applicant/profile-v2/confirm-email', 'ApplicantProfileApiController', 'confirmEmailChange'],
+    ['POST', '/api/applicant/profile-v2/resend-email', 'ApplicantProfileApiController', 'resendEmailChange'],
     ['GET', '/api/applicant/notifications-v2', 'ApplicantNotificationApiController', 'index'],
     ['GET', '/api/applicant/dashboard-v2', 'ApplicantDashboardApiController', 'dashboard'],
     ['GET', '/api/applicant/appeals-v2', 'ApplicantAppealApiController', 'index'],

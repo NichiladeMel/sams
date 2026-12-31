@@ -25,6 +25,7 @@ CREATE TABLE applicant_contact_verification (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     applicant_id INT NOT NULL,
     contact_type ENUM('email', 'phone') NOT NULL,
+    pending_value VARCHAR(150) NULL, -- set only when verifying a new value not yet written to applicant
     code_hash VARCHAR(255) NOT NULL,
     expires_at DATETIME NOT NULL,
     attempts INT UNSIGNED NOT NULL DEFAULT 0,

@@ -14,6 +14,12 @@ services:
       DB_USER: sams
       DB_PASSWORD: sams
       JWT_SECRET: 7880c8240acce2dfe989ae12ed960509e86ec2461ac5e38e07c890c89fe35964
+      SMTP_HOST: sandbox.smtp.mailtrap.io
+      SMTP_PORT: 2525
+      SMTP_USER: ${MAILTRAP_SMTP_USER}
+      SMTP_PASS: ${MAILTRAP_SMTP_PASS}
+      SMTP_FROM: no-reply@sams.local
+      SMTP_SECURE: tls
 
   mysql:
     image: mysql:8.4
