@@ -251,5 +251,25 @@ The project is being moved from the old structure (`src/api/` and `src/frontend*
 | Board member pages: dashboard, My Boards, board detail, sessions, session workspace, notifications | Built and routed, but every page shows mock data (`app/mock/` and arrays inside `BoardController`). Real data replaces it one CRUD at a time |
 | Board member settings and help | Placeholders only |
 | Board member and board president backend (sessions, verification, sign-off) | Not started |
-| Applicant, institution admin, platform admin pages | Not moved into `app/` on this branch. `views/pages/platform-admin/` holds a dashboard view with no route yet. Check each owner's feature branch |
+| Institution admin pages | Moved into `app/` on this branch |
+| Applicant, platform admin pages | Not moved into `app/` on this branch. `views/pages/platform-admin/` holds a dashboard view with no route yet. Check each owner's feature branch |
 | Applicant, MIS consumer, webhook, enrollment, public API routes | Not moved (still served by `src/api/`) |
+| Distance visualizer (map-assisted displacement entry, `round_field_settings`) | Board writer and institution admin sides built. Not yet built: a platform-admin-configurable field type that asks the applicant to submit exact `house_lat`/`house_lng` directly while filling out the application, instead of relying on geocoding + a writer placing the pin. |
+
+Run these files in the `sams` MySQL database in this order:
+
+1. `database/schema.sql`
+2. `database/stage_pipeline_and_list_generation.sql`
+3. `database/interview_scheduling.sql`
+4. `database/seed.sql`
+
+---
+
+## Before Shipping
+
+Things that only work because this is local development, and must be replaced before this goes to production:
+
+| What | Where | Why it must change |
+|---|---|---|
+| Map geocoding uses the public OSM Nominatim instance | `src/public/assets/js/shared/distance-map.js` (the `geocode()` function, used by the institution-profile "pin school location" picker and the board-writer distance map) | Nominatim's public instance is rate-limited to ~1 request/second and its usage policy forbids production-scale traffic. It's only used as a starting guess for where to drop a pin — the person placing the pin always confirms/adjusts it by hand — but at real usage volume it will start failing requests. Swap for a paid geocoder (Google, Mapbox) or a self-hosted Nominatim instance before launch. |
+| Outgoing email goes through a Mailtrap sandbox | `docker/docker-compose.yaml` (`SMTP_HOST: sandbox.smtp.mailtrap.io`) and `docker/.env.example` (`MAILTRAP_SMTP_USER`/`MAILTRAP_SMTP_PASS`) | Mailtrap's sandbox captures mail for local testing instead of actually delivering it — applicants and officials never receive real emails. Point `SMTP_HOST`/credentials at a production mail provider before launch. |

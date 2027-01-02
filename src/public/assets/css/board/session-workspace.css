@@ -659,11 +659,19 @@ body.is-reviewer .board-main {
   opacity: 0.55;
 }
 
+.reviewer-value-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 8px 0 0;
+  padding-top: 8px;
+}
+
 .reviewer-distance-label {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  margin-left: auto;
   color: #243b63;
   font-size: 0.9rem;
   font-weight: 600;

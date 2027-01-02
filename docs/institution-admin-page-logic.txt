@@ -1,0 +1,179 @@
+INSTITUTION ADMIN PORTAL - PAGE DESIGN LOGIC
+==============================================
+
+This document records the intended behavior and logic behind each page of
+the institution-admin portal, as designed in the design-preview sandbox and
+then migrated into the real codebase (src/app/.../institution/*) with mock
+data. It exists so the reasoning behind each page's layout and interactions
+is not lost once the UI itself is familiar - each section below is the
+"why it works this way," not just "what it looks like."
+
+All five pages currently run on mock data in the real codebase. None of the
+existing backend code (API controllers, institution-admin.js's legacy
+handlers) was deleted during migration - it is simply not wired to the new
+views yet, and is expected to be reconciled with this new UI incrementally,
+page by page.
+
+
+1. DASHBOARD
+------------
+Purpose: give the institution admin one place to see where the current
+admission round stands, and drill into any evaluation round's board
+progress.
+
+Logic:
+- The dashboard itself is a hero pipeline/stepper, not a set of separate
+  cards. Each circle in the stepper represents one evaluation round (e.g.
+  1st Verification, 2nd Verification, Final), shown with a label and its
+  starting and ending dates underneath.
+- Each round's box shows the number of applications that existed at the
+  START of that round - not applications "remaining" as a live countdown.
+  The number refers to the total pool of applications that entered the
+  round. For example, the first verification round's number is the full
+  count of received applications; the final round's number matches the
+  exact number of students who end up admitted.
+- When a round's progress bar reaches completion, the entire box for that
+  round turns green (not just the internal progress marker) - this makes
+  "this round is done" readable at a glance without having to read numbers.
+- Each round's circle and name are clickable. Clicking one reveals the
+  progress of every board assigned to that specific round (how far each
+  board has gotten verifying/evaluating its share of applications).
+- There is an edit affordance next to the round tabs to edit round start/end
+  dates or add new evaluation rounds entirely. Editing a date that affects a
+  round that has already started requires an explicit confirmation (a native
+  confirm dialog) before saving, since it can affect applicants already
+  mid-round. Rounds that have already started are otherwise locked from
+  reordering.
+- The stage-pipeline page was deliberately removed as a separate page - its
+  job (defining/editing evaluation rounds and their order) is handled
+  directly on the dashboard, inside this same pipeline/stepper editor,
+  rather than as a separate destination in the sidebar.
+
+
+2. INSTITUTION PROFILE
+----------------------
+Purpose: a single reference/edit page for the institution's own identity,
+admissions facts, contact details, and outward-facing notices/lists -
+replacing a tabbed layout with simple stacked sections.
+
+Logic:
+- Cover section: institution name, address, and an active/inactive status
+  badge, with edit buttons that open a modal rather than inline editing.
+- Admissions and Contact information are shown as fact-grid cards (label +
+  value pairs) rather than a form that's always in edit mode - editing
+  happens through the same modal-on-demand pattern as the cover.
+- Notices and Published Lists are list-style entries (not tables) since they
+  are closer to a feed of standalone items than structured records - each
+  has its own add/edit/delete or visibility-toggle affordance.
+
+
+3. BOARD MANAGER (Board Member Management)
+-------------------------------------------
+Purpose: manage both the roster of people who serve as board members AND
+which boards/pipeline stages they are each assigned to, from one page -
+absorbing what used to be a separate "Board Member Onboarding" page, since
+onboarding a member and managing an existing one are really the same
+action (add someone to a board) just at different points in time.
+
+Logic:
+- Main section is a table of boards (not cards) - columns are board name,
+  number of members, and the board president's name. This was chosen over
+  cards specifically because it surfaces the two facts an admin scans for
+  first (how big is this board, who runs it) in one row instead of needing
+  to open each board to find them.
+- Clicking a board's name opens a side pane with that board's full detail:
+  the members allocated to it and the evaluation levels (pipeline stages)
+  it belongs to.
+- All board members (across every board) are also listed in a second,
+  separate side pane - this pane is fixed to the right side of the screen
+  the same way the main sidebar is fixed to the left: it begins exactly at
+  the bottom edge of the header and extends the full remaining height of
+  the viewport, with a solid background fill for that entire height
+  regardless of how short the actual member list is (the list does not
+  trail off into the page background partway down).
+- The member list inside that pane starts flush at the top of the pane
+  (not inset below empty space), has a search bar pinned at the top, and an
+  "Add Member" button that stays pinned/hovering at the bottom of the pane
+  (not part of the scrollable list).
+- Clicking a member in that list opens its own side pane with that member's
+  detail and edit actions. These per-item side panes do not use visible
+  borders on their edit buttons, and there is a deliberate visual gap
+  between a member's name/role icons and the board names listed below them
+  - so "what they are" (role) and "where they serve" (boards) read as two
+  distinct groups rather than one run-on line.
+- The header bar of the whole page is fixed (non-scrollable) - it does not
+  scroll away as the page content scrolls, matching the fixed sidebar.
+
+
+4. LIST GENERATION
+-------------------
+Purpose: produce and review the named lists (shortlist, waiting list,
+selected list, etc.) that come out of the admission process, plus let the
+admin see who qualified under each selection category.
+
+Logic:
+- The page has exactly two sections: "Generated Lists" and "List by
+  Category." These are deliberately different things:
+    * Generated Lists is the record of named lists that have actually been
+      produced (e.g. "Shortlist", "Waiting list"), each tied to the
+      evaluation round it was generated from.
+    * List by Category is the set of selection categories the school uses
+      (Proximity, Siblings, Past Pupils, various quota categories, etc.)
+      and is not itself a "generated" artifact - it's a live breakdown of
+      applicants by the category they qualify under.
+- Generated Lists table only needs three columns: list name, generated
+  date, and which evaluation round it came from - nothing else is needed at
+  a glance.
+- When a name is generated, the admin names it and the resulting list is
+  saved under that name. What information appears when someone later opens
+  that list - applicant scores, which category each applicant got in
+  under, or neither - is decided once, at the moment of generation, and is
+  set per-list (two lists can show different columns). This is why the
+  "Generate List" action includes checkboxes for "show score" / "show
+  category" rather than those being fixed page-wide settings.
+- Clicking a generated list's name opens a popup showing that list's
+  applicants, with only the columns that list was configured to show.
+- List by Category has no descriptive text under each category (that was
+  explicitly cut, since the category names are self-explanatory to the
+  admin). Clicking a category loads every applicant who applied to this
+  institution under that category, each shown with their score for that
+  category specifically (not an overall score - a given applicant's score
+  under "Proximity" is a different number than their score under
+  "Siblings" if they qualify under both). The applicants are ordered by
+  descending score.
+- Both popups (view-a-generated-list, view-a-category) are visually
+  scrollable "documents" - tall, page-like, scrollable containers - not
+  editable forms. They are read-only views of already-decided data, sized
+  and styled to read like a printed list rather than an interactive form.
+
+
+5. EXPORT DATA (formerly "MIS Integration")
+---------------------------------------------
+Purpose: let the institution connect its own school MIS (management
+information system) so enrolled-student data flows out of SAMS
+automatically, instead of a human exporting it by hand.
+
+Logic:
+- Page heading is literally "Export to School Database" - framing this
+  page around the outcome (get enrolled students into our own system) matters
+  more to the admin than the underlying mechanism name ("MIS Integration").
+- Three plain sections: API Keys (generate/delete), Webhook Configuration
+  (view current URL + status, edit or deactivate), and Delivery Log (a
+  record of each attempted delivery and whether it succeeded).
+- Because API keys and webhooks are concepts a non-technical institution
+  admin may not already know, their explanation lives in a dedicated right
+  side pane (the same fixed-pane mechanism used by the Board Manager's
+  member list) rather than as inline paragraph text mixed into the panels
+  themselves. That pane explains:
+    * API Key: lets the school's MIS system authenticate itself to SAMS so
+      it can pull enrolled-student data securely. It should be treated like
+      a password - anyone holding it can request the school's export data.
+    * Webhook URL: an address on the school's own server; whenever a new
+      student is enrolled, SAMS automatically sends their data there
+      instead of requiring a manual export.
+    * A short numbered "quick setup" sequence: generate a key, copy it into
+      the MIS system's configuration, point the webhook at an endpoint on
+      the MIS server that can receive student data, then enroll a test
+      student and confirm it shows up as a success in the delivery log.
+- The delete-key action requires a confirmation step (it is irreversible -
+  the key cannot be recovered, only a new one generated).

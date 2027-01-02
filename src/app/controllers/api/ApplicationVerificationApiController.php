@@ -110,10 +110,17 @@ class ApplicationVerificationApiController
         }
         [$boardId, $sessionId, $applicationId] = $ids;
 
-        if (array_key_exists('entered_value', $body)) {
-            $distance = is_numeric($body['entered_value']) ? (float) $body['entered_value'] : null;
-            $saved = $distance !== null && $distance >= 0
-                && ApplicationVerification::saveDistance($boardId, $sessionId, $applicationId, $fieldId, (int) $user['sub'], $distance);
+        $hasManualValue = array_key_exists('entered_value', $body) && is_numeric($body['entered_value']);
+        $hasMapPin = is_numeric($body['house_lat'] ?? null) && is_numeric($body['house_lng'] ?? null);
+
+        if ($hasManualValue || $hasMapPin) {
+            $distance = $hasManualValue ? (float) $body['entered_value'] : null;
+            $lat = $hasMapPin ? (float) $body['house_lat'] : null;
+            $lng = $hasMapPin ? (float) $body['house_lng'] : null;
+
+            $saved = ApplicationVerification::saveDistance(
+                $boardId, $sessionId, $applicationId, $fieldId, (int) $user['sub'], $distance, $lat, $lng
+            );
             Response::json(
                 $saved ? 200 : 403,
                 $saved,
