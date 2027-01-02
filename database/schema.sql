@@ -115,10 +115,19 @@ CREATE TABLE IF NOT EXISTS institution (
     armed_forces_seats INT,
     lat DECIMAL(10,7) DEFAULT NULL, -- school's own location, for the distance map
     lng DECIMAL(10,7) DEFAULT NULL,
+    gender_type VARCHAR(10) DEFAULT NULL,        -- 'boys' | 'girls' | 'mixed'
+    has_primary_section BOOLEAN NOT NULL DEFAULT TRUE,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
     deleted_at DATETIME
+);
+
+CREATE TABLE IF NOT EXISTS institution_medium (
+    institution_id INT NOT NULL,
+    medium CHAR(1) NOT NULL, -- 'S'-sinhala 'T'-tamil 'E'-english
+    PRIMARY KEY (institution_id, medium),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id)
 );
 
 CREATE TABLE IF NOT EXISTS mis_consumer (
@@ -412,7 +421,8 @@ CREATE TABLE IF NOT EXISTS category (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     description TEXT,
-    percentage DECIMAL(5,2),
+    percentage DECIMAL(5,2),   -- seat-quota weight for this category
+    max_total_score DECIMAL(6,2) NOT NULL DEFAULT 100,
     form_id INT NOT NULL,
     is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
     created_at DATETIME,
@@ -429,8 +439,9 @@ CREATE TABLE IF NOT EXISTS field (
     value_prompt VARCHAR(255) NULL,        -- shown to boards only; empty = ordinary field, text = boards see a value input with this prompt
     field_order INT,
     max_score DECIMAL(5,2),
-    scoring_criteria TEXT,
-    scoring_type VARCHAR(30),
+    scoring_criteria TEXT,     -- description shown to the platform admin
+    scoring_type VARCHAR(30),  -- 'fixed_on_verification' | 'bucketed' | 'lookup_table' | 'manual_entry' | 'proximity_deduction'
+    scoring_config JSON,       -- strategy parameters
     is_deleted BOOLEAN not null default false, -- cannot be deleted once the application template is published
     created_at DATETIME,
     updated_at DATETIME,
@@ -487,6 +498,22 @@ CREATE TABLE IF NOT EXISTS round_field_settings (
     FOREIGN KEY (institution_admission_round_id)
         REFERENCES institution_admission_round(institution_admission_round_id),
     FOREIGN KEY (field_id) REFERENCES field(field_id)
+);
+
+CREATE TABLE IF NOT EXISTS application_competing_school (
+    application_id INT NOT NULL,
+    field_id INT NOT NULL,
+    institution_id INT NOT NULL,
+    distance_km DECIMAL(6,2) NOT NULL,
+    is_excluded BOOLEAN NOT NULL DEFAULT FALSE,
+    excluded_reason VARCHAR(255) NULL,
+    excluded_by INT NULL,
+    updated_at DATETIME,
+    PRIMARY KEY (application_id, field_id, institution_id),
+    FOREIGN KEY (application_id) REFERENCES application(application_id),
+    FOREIGN KEY (field_id) REFERENCES field(field_id),
+    FOREIGN KEY (institution_id) REFERENCES institution(institution_id),
+    FOREIGN KEY (excluded_by) REFERENCES board_member(id)
 );
 
 CREATE TABLE IF NOT EXISTS application_category (		-- previously called 'selects'
