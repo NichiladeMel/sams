@@ -97,6 +97,8 @@ CREATE TABLE IF NOT EXISTS applicant_child (
     applicant_id INT NOT NULL,
     relationship CHAR(1), -- M-mother F-father G-guardian
     is_primary_guardian   BOOLEAN NOT NULL DEFAULT FALSE,
+    house_lat DECIMAL(10,7) DEFAULT NULL, -- confirmed via a map pin by a board writer
+    house_lng DECIMAL(10,7) DEFAULT NULL,
     PRIMARY KEY (child_id, applicant_id),
     FOREIGN KEY (child_id) REFERENCES child(id),
     FOREIGN KEY (applicant_id) REFERENCES applicant(id)
@@ -111,6 +113,8 @@ CREATE TABLE IF NOT EXISTS institution (
     applications_editable_period INT,
     total_seats INT,
     armed_forces_seats INT,
+    lat DECIMAL(10,7) DEFAULT NULL, -- school's own location, for the distance map
+    lng DECIMAL(10,7) DEFAULT NULL,
     is_deleted BOOLEAN not null default false,
     created_at DATETIME,
     updated_at DATETIME,
@@ -466,6 +470,25 @@ CREATE TABLE IF NOT EXISTS form_field (
     FOREIGN KEY (field_id) REFERENCES field(field_id)
 );
 
+-- Per-institution, per-round, per-field distance entry mode for the distance
+-- visualizer. Keyed to institution_admission_round (not admission_round or
+-- application_template) because this is each institution admin's own call,
+-- and a template can in principle be reused across rounds.
+--   'assist'        -- map is an optional aid; the writer still types the
+--                       final value in (or can ignore the map entirely).
+--   'authoritative' -- the value field is read-only; it can only be set by
+--                       confirming a pin on the map.
+CREATE TABLE IF NOT EXISTS round_field_settings (
+    institution_admission_round_id INT NOT NULL,
+    field_id INT NOT NULL,
+    distance_mode VARCHAR(20) NOT NULL DEFAULT 'assist',
+    updated_at DATETIME,
+    PRIMARY KEY (institution_admission_round_id, field_id),
+    FOREIGN KEY (institution_admission_round_id)
+        REFERENCES institution_admission_round(institution_admission_round_id),
+    FOREIGN KEY (field_id) REFERENCES field(field_id)
+);
+
 CREATE TABLE IF NOT EXISTS application_category (		-- previously called 'selects'
     application_id INT NOT NULL,
     category_id INT NOT NULL,
@@ -509,6 +532,7 @@ CREATE TABLE IF NOT EXISTS review_history (
     action         VARCHAR(20) NOT NULL,
     reason         TEXT NULL,
     entered_value  DECIMAL(8,2) NULL,   -- e.g. distance in km
+    source         VARCHAR(10) NULL,    -- how a value_entered row was produced: 'manual' or 'map'
     actor_id       INT NOT NULL,
     created_at     DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
 

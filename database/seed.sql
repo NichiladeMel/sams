@@ -33,10 +33,12 @@ INSERT INTO applicant_child (child_id, applicant_id, relationship, is_primary_gu
 (5, 5, 'F', TRUE);
 
 -- ---------- institution ----------
-INSERT INTO institution (institution_id, name, email, address, phone, applications_editable_period, total_seats, armed_forces_seats, is_deleted, created_at, updated_at, deleted_at) VALUES
-(1, 'Royal College',      'admissions@royal.edu.lk',   'Rajakeeya Mawatha, Colombo 07', '0112695411', 30, 200, 10, FALSE, '2025-07-01 08:00:00', '2025-07-01 08:00:00', NULL),
-(2, 'Visakha Vidyalaya',  'admissions@visakha.edu.lk', 'Vajira Road, Colombo 05',        '0112584562', 30, 180, 8,  FALSE, '2025-07-01 08:05:00', '2025-07-01 08:05:00', NULL),
-(3, 'Ananda College',     'admissions@ananda.edu.lk',  'Maradana Road, Colombo 10',      '2695786',   30, 220, 12, FALSE, '2025-07-01 08:10:00', '2025-07-01 08:10:00', NULL);
+-- lat/lng are approximate campus coordinates (for the distance visualizer's
+-- map), not surveyed -- good enough for local dev/testing.
+INSERT INTO institution (institution_id, name, email, address, phone, applications_editable_period, total_seats, armed_forces_seats, lat, lng, is_deleted, created_at, updated_at, deleted_at) VALUES
+(1, 'Royal College',      'admissions@royal.edu.lk',   'Rajakeeya Mawatha, Colombo 07', '0112695411', 30, 200, 10, 6.9101000, 79.8620000, FALSE, '2025-07-01 08:00:00', '2025-07-01 08:00:00', NULL),
+(2, 'Visakha Vidyalaya',  'admissions@visakha.edu.lk', 'Vajira Road, Colombo 05',        '0112584562', 30, 180, 8,  6.8863000, 79.8642000, FALSE, '2025-07-01 08:05:00', '2025-07-01 08:05:00', NULL),
+(3, 'Ananda College',     'admissions@ananda.edu.lk',  'Maradana Road, Colombo 10',      '2695786',   30, 220, 12, 6.9284000, 79.8655000, FALSE, '2025-07-01 08:10:00', '2025-07-01 08:10:00', NULL);
 
 -- ---------- mis_consumer ----------
 INSERT INTO mis_consumer (mis_id, institution_id, is_active, key_prefix, key_hash, is_deleted, created_at, updated_at, deleted_at) VALUES
