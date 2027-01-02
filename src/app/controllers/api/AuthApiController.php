@@ -5,16 +5,30 @@ require_once __DIR__ . '/../../core/Response.php';
 require_once __DIR__ . '/../../core/Database.php';
 require_once __DIR__ . '/../../core/Jwt.php';
 require_once __DIR__ . '/../../core/Auth.php';
-// TEMPORARY: OfficialUser is still shared with the legacy MIS routes
-require_once __DIR__ . '/../../../api/models/OfficialUser.php';
+require_once __DIR__ . '/../../core/Csrf.php';
+require_once __DIR__ . '/../../core/RateLimiter.php';
+require_once __DIR__ . '/../../models/OfficialUser.php';
 require_once __DIR__ . '/../../models/Applicant.php';
+require_once __DIR__ . '/../../models/ApplicantContactVerification.php';
 require_once __DIR__ . '/../../models/PlatformAdmin.php';
 require_once __DIR__ . '/../../models/InstitutionAdmin.php';
 require_once __DIR__ . '/../../models/BoardMember.php';
 require_once __DIR__ . '/../../models/ReviewBoard.php';
 
 class AuthApiController {
+    /*
+     * Session length, used for both the JWT's own expiry and the cookie carrying it.
+     * No refresh-token flow exists (deliberately skipped for MVP - see the note on
+     * logout() below for why that also means logout can't revoke a token early), so
+     * this single value IS the full session length, not a short-lived access token.
+     * 8 hours ~ one working session for board members reviewing applications; change
+     * this one constant to adjust it.
+     */
+    private const TOKEN_TTL_SECONDS = 8 * 60 * 60;
+
     public function login(array $params): void {
+        Csrf::requireSameOrigin();
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -40,7 +54,15 @@ class AuthApiController {
         Response::json(400, false, null, 'loginType must be "applicant" or "official".');
     }
 
+    /*
+     * Logout is best-effort: it only clears this browser's cookie. The JWT itself has
+     * no server-side revocation list (deliberately skipped for MVP, same decision as not
+     * having refresh tokens - see TOKEN_TTL_SECONDS above), so a copy of the token taken
+     * before logout stays valid until it naturally expires, regardless of this call.
+     */
     public function logout(array $params): void {
+        Csrf::requireSameOrigin();
+
         setcookie('auth_token', '', [
             'expires'  => time() - 3600,
             'path'     => '/',
@@ -69,6 +91,10 @@ class AuthApiController {
     }
 
         public function register(array $params): void {
+        Csrf::requireSameOrigin();
+        // Registration rate limit: 5 attempts per 15 minutes per IP; change here if too tight/loose.
+        RateLimiter::enforce('register:ip:' . RateLimiter::clientIp(), 5, 15 * 60);
+
         $body = json_decode(file_get_contents('php://input'), true);
         if (!is_array($body)) {
             $body = [];
@@ -95,14 +121,13 @@ class AuthApiController {
         if ($address === '') {
             $errors['address'] = 'Address is required.';
         }
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($email === '') {
+            $errors['email'] = 'Email address is required.';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
             $errors['email'] = 'Invalid email format.';
         }
-        if ($phone === '' && $email === '') {
-            $errors['contact'] = 'Provide a phone number or an email address.';
-        }
-        if (strlen($password) < 8 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
-            $errors['password'] = 'Password must be atleast 8 characters including both letters and numbers';
+        if (strlen($password) < 8 || strlen($password) > 72 || !preg_match('/[A-Za-z]/', $password) || !preg_match('/[0-9]/', $password)) {
+            $errors['password'] = 'Password must be between 8 and 72 characters, including both letters and numbers';
         }
 
         if (!empty($errors)) {
@@ -114,28 +139,109 @@ class AuthApiController {
             Response::json(409, false, null, 'An account with this NIC already exists.');
             return;
         }
+        if (Applicant::emailExists($email)) {
+            Response::json(409, false, null, 'An account with this email address already exists.');
+            return;
+        }
 
         $passwordHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);
 
         try {
-            Applicant::create(
+            $applicantId = Applicant::create(
                 $nic,
                 $fullName,
                 $phone !== '' ? $phone : null,
                 $address,
-                $email !== '' ? $email : null,
+                $email,
                 $passwordHash
             );
         } catch (\PDOException $e) {
             if ($e->getCode() === '23000') {
-                Response::json(409, false, null, 'An account with this NIC already exists.');
+                Response::json(409, false, null, 'An account with this NIC or email already exists.');
                 return;
             }
             Response::json(500, false, null, 'Registration failed. Please try again.');
             return;
         }
 
-        Response::json(201, true, null, 'Account created successfully.');
+        ApplicantContactVerification::issue($applicantId, 'email', $email);
+
+        Response::json(201, true, ['nic' => $nic], 'Account created successfully. Check your email for a verification code.');
+    }
+
+    public function verifyEmail(array $params): void {
+        Csrf::requireSameOrigin();
+
+        $body = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $nic  = trim((string) ($body['nic'] ?? ''));
+        $code = trim((string) ($body['code'] ?? ''));
+
+        if ($nic === '' || $code === '') {
+            Response::json(400, false, null, 'NIC and verification code are required.');
+            return;
+        }
+
+        $applicant = Applicant::findByNic($nic);
+        if (!$applicant) {
+            Response::json(404, false, null, 'Account not found.');
+            return;
+        }
+        if ($applicant['verification_status'] === 'verified') {
+            Response::json(200, true, null, 'This account is already verified.');
+            return;
+        }
+
+        $result = ApplicantContactVerification::attemptVerify((int) $applicant['id'], 'email', $code);
+        if (!$result['ok']) {
+            if ($result['reason'] === 'expired') {
+                Response::json(410, false, null, 'This code has expired or is no longer valid. Request a new one.');
+            } else {
+                Response::json(401, false, null, 'Incorrect verification code.');
+            }
+            return;
+        }
+
+        Applicant::markEmailVerified((int) $applicant['id']);
+
+        Response::json(200, true, null, 'Email verified successfully. You can now log in.');
+    }
+
+    public function resendVerification(array $params): void {
+        Csrf::requireSameOrigin();
+
+        $body = json_decode(file_get_contents('php://input'), true);
+        if (!is_array($body)) {
+            $body = [];
+        }
+
+        $nic = trim((string) ($body['nic'] ?? ''));
+        if ($nic === '') {
+            Response::json(400, false, null, 'NIC is required.');
+            return;
+        }
+
+        $applicant = Applicant::findByNic($nic);
+        if (!$applicant) {
+            Response::json(404, false, null, 'Account not found.');
+            return;
+        }
+        if ($applicant['verification_status'] === 'verified') {
+            Response::json(200, true, null, 'This account is already verified.');
+            return;
+        }
+
+        if (!ApplicantContactVerification::canResend((int) $applicant['id'], 'email')) {
+            Response::json(429, false, null, 'Please wait a minute before requesting another code.');
+            return;
+        }
+
+        ApplicantContactVerification::issue((int) $applicant['id'], 'email', $applicant['email']);
+
+        Response::json(200, true, null, 'A new verification code has been sent to your email.');
     }
     
     public function updateProfile(array $params): void {
@@ -191,8 +297,8 @@ class AuthApiController {
             Response::json(400, false, null, 'Current and new password are required.');
             return;
         }
-        if (strlen($newPassword) < 8 || !preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
-            Response::json(422, false, null, 'Password must be atleast 8 characters including both letters and numbers');
+        if (strlen($newPassword) < 8 || strlen($newPassword) > 72 || !preg_match('/[A-Za-z]/', $newPassword) || !preg_match('/[0-9]/', $newPassword)) {
+            Response::json(422, false, null, 'Password must be 8-72 characters, including both letters and numbers');
             return;
         }
 
@@ -217,6 +323,10 @@ class AuthApiController {
         }
         if (!$applicant['is_active']) {
             Response::json(403, false, null, 'This account has been deactivated.');
+            return;
+        }
+        if ($applicant['verification_status'] !== 'verified') {
+            Response::json(403, false, ['nic' => $nic, 'verification' => 'pending'], 'Please verify your email address before logging in.');
             return;
         }
 
@@ -291,10 +401,10 @@ class AuthApiController {
             return;
         }
 
-        $token = Jwt::encode($tokenPayload, $jwtSecret, 3600);
+        $token = Jwt::encode($tokenPayload, $jwtSecret, self::TOKEN_TTL_SECONDS);
 
         setcookie('auth_token', $token, [
-            'expires'  => time() + 3600,
+            'expires'  => time() + self::TOKEN_TTL_SECONDS,
             'path'     => '/',
             'httponly' => true,
             'secure'   => false,

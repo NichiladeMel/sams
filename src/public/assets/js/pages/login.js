@@ -43,6 +43,11 @@ document.addEventListener('DOMContentLoaded', function () {
         registeredBanner.style.display = 'block';
     }
 
+    if (params.get('verified') === '1' && registeredBanner) {
+        registeredBanner.textContent = 'Email verified, please sign in.';
+        registeredBanner.style.display = 'block';
+    }
+
     // -----------------------------------------------------
     // Parent / official account selection
     // -----------------------------------------------------
@@ -182,6 +187,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 );
 
                 if (!result.success) {
+                    var resultData = result.data || {};
+
+                    if (resultData.verification === 'pending') {
+                        sessionStorage.setItem(
+                            'sams_pending_verification_nic',
+                            resultData.nic || nic
+                        );
+                        window.location.href = '/verify-email';
+                        return;
+                    }
+
                     showError(
                         result.message || 'Login failed. Please try again.'
                     );
@@ -197,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (loginType === 'applicant') {
                     window.location.href =
-                        '/frontend/pages/applicant/Dashboard/dashboard.html';
+                        '/applicant/dashboard';
 
                     return;
                 }
@@ -212,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 switch (role) {
                     case 'platform_admin':
-                        window.location.href = '/frontend/pages/platform-admin/pa-dashboard.html';
+                        window.location.href = '/platform/dashboard';
                         return;
 
                     case 'institution_admin':

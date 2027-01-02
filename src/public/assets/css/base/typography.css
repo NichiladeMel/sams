@@ -1,0 +1,119 @@
+/*
+ * Standard typography scale, generalized from the board/president frontend
+ * (src/public/assets/css/board/typography.css), which is the reference
+ * style for all four frontends.
+ *
+ * This file is NOT linked by any layout yet. Each frontend owner wires it
+ * in (and adds/renames markup classes as needed) on their own schedule.
+ * Scope your page with .app-shell (or keep your own root class alongside
+ * it) so these rules apply only where you've opted in.
+ */
+
+.app-shell {
+    font-family: var(--font-family-standard, Inter, ui-sans-serif, system-ui,
+        -apple-system, "Segoe UI", sans-serif);
+    font-size: var(--text-base, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Page-level heading: text-2xl font-bold */
+.app-shell .page-heading h1 {
+    font-size: var(--text-3xl, 24px);
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: normal;
+}
+
+/* Section heading: text-lg font-semibold */
+.app-shell .section-heading h2 {
+    font-size: var(--text-xl, 18px);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Detail/dialog title: text-xl font-bold */
+.app-shell .detail-title {
+    font-size: var(--text-2xl, 20px);
+    font-weight: 700;
+    line-height: 1.375;
+}
+
+/* General body content: text-sm */
+.app-shell .detail-body,
+.app-shell .data-table {
+    font-size: var(--text-base, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* Table column headings: text-[12px] font-medium */
+.app-shell .data-table th {
+    font-size: var(--text-xs, 12px);
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* Table data */
+.app-shell .data-table td {
+    font-size: var(--text-base, 14px);
+    line-height: 1.5;
+}
+
+/* Important table values: font-medium */
+.app-shell .data-table .is-emphasis {
+    font-weight: 500;
+}
+
+/* Buttons: text-sm */
+.app-shell .btn {
+    font-size: var(--text-base, 14px);
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* List item title / message pairing (e.g. notification rows) */
+.app-shell .list-row-title {
+    font-size: var(--text-base, 14px);
+    font-weight: 600;
+}
+
+.app-shell .list-row-message {
+    font-size: var(--text-base, 14px);
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.app-shell .list-row-meta {
+    font-size: var(--text-xs, 12px);
+    font-weight: 400;
+}
+
+/* Tabs */
+.app-shell .tab {
+    font-size: var(--text-base, 14px);
+    font-weight: 400;
+}
+
+.app-shell .tab.is-active {
+    font-weight: 600;
+}
+
+/* Form labels and fields */
+.app-shell .form-field label {
+    font-size: var(--text-base, 14px);
+    font-weight: 500;
+}
+
+.app-shell .form-field input,
+.app-shell .form-field textarea,
+.app-shell .form-field select {
+    font-size: var(--text-base, 14px);
+    font-weight: 400;
+}
+
+/* Status labels */
+.app-shell .status-label {
+    font-size: var(--text-xs, 12px);
+    font-weight: 500;
+}

@@ -246,8 +246,8 @@ document.addEventListener('DOMContentLoaded', function () {
      * Fallback URLs are provided for safety.
      */
 
-    var loginUrl = '/frontend-new/auth/login.php';
-    var registerUrl = '/frontend-new/auth/register.php';
+    var loginUrl = '/login';
+    var registerUrl = '/register=';
 
 
     if (typeof window.SAMS_CONFIG !== 'undefined' && window.SAMS_CONFIG !== null) {

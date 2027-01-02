@@ -1,0 +1,96 @@
+/* SAMS Applicant — Help & Support, Milestone 10.
+ * !! Scoped to the Applicant shell. No Bootstrap/frameworks.
+ */
+.applicant-app .help-breadcrumb{display:flex;align-items:center;flex-wrap:wrap;gap:11px;color:#5b7395;font-size:12.7px;margin:0 0 17px}
+.applicant-app .help-breadcrumb a{color:#0759c3;font-weight:750}
+.applicant-app .help-breadcrumb a:hover{text-decoration:underline}
+.applicant-app .help-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:182px;background:linear-gradient(108deg,#063782 0%,#075ac0 55%,#2d9af3 100%);color:#fff;border-radius:16px;padding:29px 35px;margin-bottom:24px}
+.applicant-app .help-hero:before{content:"";position:absolute;z-index:-1;width:430px;height:430px;border:1px solid #ffffff35;border-radius:50%;right:-135px;top:-280px;box-shadow:0 0 0 50px #ffffff0a,0 0 0 105px #ffffff08}
+.applicant-app .help-hero-copy{position:relative;z-index:1;max-width:640px}
+.applicant-app .help-hero-eyebrow{font-size:11px;letter-spacing:.13em;font-weight:800;color:#d2eaff;margin-bottom:7px}
+.applicant-app .help-hero h1{font-size:clamp(25px,2.4vw,34px);font-weight:800;letter-spacing:-.7px;line-height:1.17}
+.applicant-app .help-hero-copy>p:not(.help-hero-eyebrow){font-size:14.5px;line-height:1.6;max-width:550px;margin-top:9px;color:#ebf5ff}
+.applicant-app .help-hero-link{display:inline-flex;align-items:center;gap:8px;margin-top:17px;font-size:13.5px;font-weight:760;color:#fff;padding-bottom:3px;border-bottom:1px solid #ffffff9f}
+.applicant-app .help-hero-link:hover{color:#e0f2ff}
+.applicant-app .help-hero-art{align-self:flex-end;width:min(27%,250px);height:160px;object-fit:contain;object-position:bottom right;margin-bottom:-28px;flex-shrink:0;filter:drop-shadow(0 7px 14px #032b617a)}
+.applicant-app .help-quick-section{margin-bottom:24px}
+.applicant-app .help-section-intro{display:flex;justify-content:space-between;align-items:end;margin-bottom:13px}
+.applicant-app .help-section-intro h2,.applicant-app .help-faq-heading h2{font-size:20px;font-weight:800;letter-spacing:-.4px;color:#112650}
+.applicant-app .help-section-intro p,.applicant-app .help-faq-heading p{font-size:13px;color:#627795;margin-top:4px}
+.applicant-app .help-quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}
+.applicant-app .help-quick-card{display:flex;align-items:center;gap:12px;min-width:0;background:#fff;border:1px solid #dce5f1;border-radius:13px;padding:18px 15px;box-shadow:0 3px 10px #233d6710;transition:border-color .15s,transform .15s,box-shadow .15s;color:#10244a}
+.applicant-app .help-quick-card:hover{transform:translateY(-2px);border-color:#8fbcee;box-shadow:0 9px 19px #1e53931b}
+.applicant-app .help-icon-wrap{width:45px;height:45px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.applicant-app .help-icon-wrap .icon{width:24px;height:24px}
+.applicant-app .help-icon-blue{background:#eaf2ff;color:#0565cb}
+.applicant-app .help-icon-sky{background:#e7f5fc;color:#087ba9}
+.applicant-app .help-icon-purple{background:#f2eeff;color:#7354cb}
+.applicant-app .help-icon-teal{background:#e5f7f0;color:#087b69}
+.applicant-app .help-quick-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.applicant-app .help-quick-copy strong{font-size:13.2px;line-height:1.3;font-weight:800}
+.applicant-app .help-quick-copy small{font-size:11.7px;line-height:1.45;color:#647893}
+.applicant-app .help-card-arrow{width:17px;height:17px;color:#7195bb;flex-shrink:0}
+.applicant-app .help-body-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,.85fr);align-items:start;gap:19px}
+.applicant-app .help-faq-card,.applicant-app .help-side-card{min-width:0;background:#fff;border:1px solid #dce5f1;border-radius:14px;box-shadow:0 3px 11px #1b376411}
+.applicant-app .help-faq-card{padding:23px 25px 14px;scroll-margin-top:90px}
+.applicant-app .help-faq-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:19px}
+.applicant-app .help-question-total{color:#075bc9;background:#eaf3ff;border-radius:999px;white-space:nowrap;padding:5px 10px;font-size:12px;font-weight:750}
+.applicant-app .help-search-label{display:block;color:#344d72;font-weight:750;font-size:12.7px;margin-bottom:7px}
+.applicant-app .help-search-field{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 13px;border:1px solid #ccd9ed;border-radius:10px;background:#fff;transition:border-color .15s,box-shadow .15s}
+.applicant-app .help-search-field:focus-within{border-color:#3989e7;box-shadow:0 0 0 3px #3989e71f}
+.applicant-app .help-search-field .icon{width:18px;height:18px;color:#6681a4}
+.applicant-app .help-search-field input{width:100%;min-width:0;background:transparent;border:0;box-shadow:none;outline:0;color:#10244b;font-size:13px}
+.applicant-app .help-search-field input::placeholder{color:#7f92ac}
+.applicant-app .help-clear{border:0;background:transparent;color:#055cbd;font-size:12px;font-weight:800;white-space:nowrap}
+.applicant-app .help-clear:hover{text-decoration:underline}
+.applicant-app .help-topic-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.applicant-app .help-topic-button{background:#f3f6fb;color:#425b7a;border:1px solid #e2e9f3;border-radius:999px;padding:7px 12px;min-height:33px;font-size:12px;font-weight:690;line-height:1.25;transition:background .15s,color .15s}
+.applicant-app .help-topic-button:hover{background:#e6f0ff;color:#0759bd}
+.applicant-app .help-topic-button.is-active{background:#075fc8;color:#fff;border-color:#075fc8}
+.applicant-app .help-result-count{color:#71839c;font-size:12px;min-height:19px;margin-top:10px}
+.applicant-app .help-question-list{margin-top:2px}
+.applicant-app .help-question{border-bottom:1px solid #e6ecf4;scroll-margin-top:90px}
+.applicant-app .help-question:last-child{border-bottom:0}
+.applicant-app .help-question[hidden]{display:none!important}
+.applicant-app .help-question summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:57px;padding:15px 2px;color:#173159;font-size:13.4px;font-weight:760;line-height:1.55}
+.applicant-app .help-question summary::-webkit-details-marker{display:none}
+.applicant-app .help-question summary:hover{color:#075ac2}
+.applicant-app .help-question summary .icon{width:17px;height:17px;stroke-width:2.2;color:#6884a6;transition:transform .15s;flex-shrink:0}
+.applicant-app .help-question[open] summary .icon{transform:rotate(180deg);color:#075fc8}
+.applicant-app .help-question[open] summary{color:#0757b9;padding-bottom:8px}
+.applicant-app .help-answer{padding:0 31px 18px 2px;color:#526b8b;font-size:13px;line-height:1.75}
+.applicant-app .help-answer p{margin:0}
+.applicant-app .help-answer a{display:inline-block;color:#075ac5;font-weight:770;margin-top:9px}
+.applicant-app .help-answer a:hover{text-decoration:underline}
+.applicant-app .help-no-results{text-align:center;padding:34px 12px 40px;border-top:1px solid #e4ebf5}
+.applicant-app .help-no-results strong{display:block;color:#18315a;font-size:15px}
+.applicant-app .help-no-results p{color:#667d9b;font-size:12.7px;margin:8px 0 18px}
+.applicant-app .help-side-column{display:flex;flex-direction:column;gap:17px;min-width:0}
+.applicant-app .help-side-card{padding:21px 21px}
+.applicant-app .help-card-title{display:flex;gap:11px;align-items:center;margin-bottom:11px}
+.applicant-app .help-side-icon{display:flex;align-items:center;justify-content:center;width:35px;height:35px;flex-shrink:0;background:#ebf3ff;color:#0762d0;border-radius:10px}
+.applicant-app .help-side-icon .icon{width:19px;height:19px}
+.applicant-app .help-card-title h2{color:#152d56;font-size:17px;font-weight:800;letter-spacing:-.25px}
+.applicant-app .help-side-intro,.applicant-app .help-side-card>p{color:#59718e;font-size:12.8px;line-height:1.7}
+.applicant-app .help-steps{list-style:none;display:grid;gap:0;margin:13px 0 18px;padding:0}
+.applicant-app .help-steps li{position:relative;display:flex;align-items:flex-start;gap:12px;padding-bottom:17px}
+.applicant-app .help-steps li:last-child{padding-bottom:0}
+.applicant-app .help-steps li:not(:last-child):before{content:"";position:absolute;width:1px;top:28px;bottom:0;left:13px;background:#dbe7f7}
+.applicant-app .help-step-no{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;flex-shrink:0;border-radius:50%;font-weight:800;font-size:12px;color:#075bc0;background:#e9f3ff;border:1px solid #cfe3ff}
+.applicant-app .help-steps li>div{display:flex;flex-direction:column;gap:4px;padding-top:2px}
+.applicant-app .help-steps strong{color:#203c63;font-size:12.6px;font-weight:750;line-height:1.35}
+.applicant-app .help-steps li>div span{color:#68809c;font-size:12px;line-height:1.55}
+.applicant-app .help-outline-button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:38px;background:#fff;color:#075cc7;border:1px solid #bed4f0;border-radius:9px;padding:9px 13px;font-size:12.7px;font-weight:800;text-align:center}
+.applicant-app .help-outline-button:hover{background:#eef6ff;border-color:#8cb9ec}
+.applicant-app .help-block-link{display:flex;width:100%;margin-top:16px}
+.applicant-app .help-contact-note{background:#f4f8fe;border:1px solid #e3eaf6;padding:14px 14px;margin-top:17px;border-radius:10px}
+.applicant-app .help-contact-note strong{display:block;color:#19365f;font-size:12.6px;margin-bottom:5px}
+.applicant-app .help-contact-note p{color:#607895;font-size:12.2px;line-height:1.65}
+.applicant-app .help-privacy-note{display:flex;align-items:flex-start;gap:12px;padding:17px;border-radius:12px;background:#e9f2ff;border:1px solid #d3e4fa;color:#18447d}
+.applicant-app .help-privacy-note>.icon{width:21px;height:21px;flex-shrink:0;color:#075dc8}
+.applicant-app .help-privacy-note h2{font-weight:790;font-size:13px;margin-bottom:4px}
+.applicant-app .help-privacy-note p{font-size:12px;line-height:1.65;color:#43658f}
+@media(max-width:1420px){.applicant-app .help-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1080px){.applicant-app .help-body-grid{grid-template-columns:minmax(0,1fr)}.applicant-app .help-side-column{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.applicant-app .help-privacy-note{grid-column:1/-1}}
+@media(max-width:700px){.applicant-app .help-breadcrumb{margin-bottom:13px}.applicant-app .help-hero{min-height:0;padding:25px 20px;margin-bottom:20px}.applicant-app .help-hero h1{font-size:26px}.applicant-app .help-hero-copy>p:not(.help-hero-eyebrow){font-size:13.1px}.applicant-app .help-hero-art{display:none}.applicant-app .help-quick-grid{grid-template-columns:1fr;gap:10px}.applicant-app .help-quick-card{padding:13px 14px}.applicant-app .help-body-grid{gap:15px}.applicant-app .help-side-column{display:flex}.applicant-app .help-faq-card{padding:20px 16px 10px}.applicant-app .help-faq-heading{align-items:flex-start}.applicant-app .help-faq-heading h2,.applicant-app .help-section-intro h2{font-size:18px}.applicant-app .help-question-total{font-size:11px}.applicant-app .help-side-card{padding:19px 17px}.applicant-app .help-topic-filters{gap:7px}.applicant-app .help-topic-button{font-size:11.5px;padding:6px 10px}.applicant-app .help-question summary{font-size:13px}.applicant-app .help-answer{padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.applicant-app .help-quick-card,.applicant-app .help-question summary .icon,.applicant-app .help-topic-button{transition:none}}

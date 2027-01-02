@@ -46,8 +46,18 @@ class InstitutionController
           ],    'institution');
     }
     public function dashboard(array $params): void
-{
+    {
         $user = Auth::requireRole('institution_admin');
+
+        /*
+         * Kept from the pre-redesign dashboard - still real and DB-wired, just not
+         * plugged into the new pipelineSteps/boardProgressByRound shape below yet.
+         * $applicationCount maps onto whichever pipeline step is "current"
+         * (startingApplicants), and $recentActivities has no home in the new
+         * design yet (there is no activity feed section). Wiring the new
+         * dashboard to the database later means reconciling these two shapes,
+         * not rebuilding this query logic from scratch.
+         */
         $applicationCount = null;
         $recentActivities = null;
 
@@ -62,7 +72,7 @@ class InstitutionController
                         $institutionId,
                         (int) $rounds[0]['admission_round_id']
                     );
-                        $recentActivities = InstitutionIntake::recentDashboardActivity(
+                    $recentActivities = InstitutionIntake::recentDashboardActivity(
                         $institutionId,
                         (int) $rounds[0]['admission_round_id'],
                         (int) $rounds[0]['institution_admission_round_id']
@@ -73,41 +83,68 @@ class InstitutionController
             error_log('Dashboard application count: ' . $exception->getMessage());
         }
 
-    $menuItems = [
-        ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
-        ['Institution Profile', '/institution/institution-profile', 'fa-building'],
-        ['Intake Config', '/institution/intake-config', 'fa-sliders'],
-        ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
-        ['Board Member Management', '/institution/board-member-management', 'fa-users'],
-        ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
-        ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
-        ['List Generation', '/institution/list-generation', 'fa-list'],
-        ['MIS Integration', '/institution/mis', 'fa-link'],
-    ];
+        /*
+         * Mock data only - not wired to the database yet. Shapes mirror what
+         * InstitutionIntake/a future round-tracking model would need to supply:
+         * pipelineSteps (admission-round stages with dates and a running
+         * applicant count) and boardProgressByRound (which boards are active,
+         * and how far along, keyed by stage label).
+         */
+        $userName = 'S. K. Wickramasinghe';
 
-    // Sample display data.
-    $pipelineSteps = [
-        ['Intake Config', 'done'],
-        ['Applications Open', 'done'],
-        ['Verification', 'current'],
-        ['Interviews', ''],
-        ['List Generation', ''],
-        ['Enrollment', ''],
-    ];
+        $pipelineSteps = [
+            ['label' => 'Intake Config', 'state' => 'done', 'startDate' => '1 Oct 2026', 'endDate' => '31 Oct 2026', 'startingApplicants' => 0],
+            ['label' => 'Applications Open', 'state' => 'done', 'startDate' => '1 Nov 2026', 'endDate' => '20 Nov 2026', 'startingApplicants' => 342],
+            ['label' => 'Verification', 'state' => 'current', 'startDate' => '21 Nov 2026', 'endDate' => '20 Dec 2026', 'startingApplicants' => 342],
+            ['label' => 'Interviews', 'state' => '', 'startDate' => '21 Dec 2026', 'endDate' => '10 Jan 2027', 'startingApplicants' => 310],
+            ['label' => 'List Generation', 'state' => '', 'startDate' => '11 Jan 2027', 'endDate' => '25 Jan 2027', 'startingApplicants' => 280],
+            ['label' => 'Enrollment', 'state' => '', 'startDate' => '26 Jan 2027', 'endDate' => '15 Feb 2027', 'startingApplicants' => 245],
+        ];
 
-   
+        $boardProgressByRound = [
+            'Intake Config' => [],
+            'Applications Open' => [],
+            'Verification' => [
+                ['name' => 'Verification Board', 'reviewed' => 24, 'total' => 24, 'completed' => true],
+            ],
+            'Interviews' => [
+                ['name' => 'Interview Board A', 'reviewed' => 9, 'total' => 20, 'completed' => false],
+                ['name' => 'Interview Board B', 'reviewed' => 16, 'total' => 16, 'completed' => false],
+            ],
+            'List Generation' => [
+                ['name' => 'Appeals Board', 'reviewed' => 5, 'total' => 5, 'completed' => true],
+            ],
+            'Enrollment' => [
+                ['name' => 'Appeals Board', 'reviewed' => 5, 'total' => 5, 'completed' => true],
+            ],
+        ];
 
-    View::render('institution/dashboard', [
-        'title' => 'Dashboard',
-        'pageTitle' => 'Dashboard',
-        'currentPath' => '/institution/dashboard',
-        'iaPage' => 'dashboard',
-        'applicationCount' => $applicationCount,
-        'menuItems' => $menuItems,
-        'pipelineSteps' => $pipelineSteps,
-        'recentActivities' => $recentActivities,
-    ], 'institution');
-}
+        $allBoards = ['Verification Board', 'Interview Board A', 'Interview Board B', 'Appeals Board'];
+
+        $currentStage = null;
+        foreach ($pipelineSteps as $stage) {
+            if ($stage['state'] === 'current') {
+                $currentStage = $stage;
+                break;
+            }
+        }
+        $selectedRound = $currentStage['label'] ?? $pipelineSteps[0]['label'];
+
+        View::render('institution/dashboard', [
+            'title' => 'Dashboard',
+            'pageTitle' => 'Dashboard',
+            'currentPath' => '/institution/dashboard',
+            'iaPage' => 'dashboard',
+            'menuItems' => self::MENU_ITEMS,
+            'userName' => $userName,
+            'pipelineSteps' => $pipelineSteps,
+            'boardProgressByRound' => $boardProgressByRound,
+            'allBoards' => $allBoards,
+            'selectedRound' => $selectedRound,
+            'styles' => ['/assets/css/institution/dashboard.css'],
+            'scripts' => ['/assets/js/institution/dashboard.js'],
+        ], 'institution');
+    }
 
         public function boardMemberManagement(array $params): void
         {
