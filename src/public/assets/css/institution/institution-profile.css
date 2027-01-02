@@ -1,0 +1,355 @@
+/*
+  Institution-admin institution-profile page: cover + Admissions/Contact cards +
+  Notices/Published Lists. Page-specific (loaded only on /institution/institution-profile
+  via the controller's `styles` array), same approach as dashboard.css.
+
+  Mirrors the public /schools profile page's layout (cover + card grid), with
+  edit affordances since this is the admin's own view of it. Uses the shared
+  --color-* tokens from base/variables.css, same as dashboard.css.
+*/
+
+/* ===== Cover ===== */
+
+.profile-cover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    min-height: 200px;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 28px;
+    border-radius: 16px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--color-brand-900), var(--color-brand-700));
+}
+
+.profile-cover-info h1 {
+    margin: 0;
+    color: #fff;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+}
+
+.profile-cover-info p {
+    margin: 4px 0 0;
+    color: var(--color-brand-100);
+    font-size: 15px;
+}
+
+.profile-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.profile-status {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--color-success-bg);
+    color: var(--color-success);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profile-status--closed {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.profile-status--opening_soon {
+    background: var(--color-banner-bg);
+    color: var(--color-banner-text);
+}
+
+.profile-edit-btn,
+.profile-status-edit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    cursor: pointer;
+}
+
+.profile-edit-btn {
+    width: 36px;
+    height: 36px;
+}
+
+.profile-status-edit-btn {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+}
+
+.profile-edit-btn:hover,
+.profile-status-edit-btn:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.profile-edit-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.profile-status-edit-btn svg {
+    width: 11px;
+    height: 11px;
+}
+
+/* ===== Card grid ===== */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+}
+
+.profile-card {
+    position: relative;
+}
+
+.profile-card-edit-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-subtle-border);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.profile-card-edit-btn:hover {
+    border-color: var(--color-brand-200);
+    background: var(--color-brand-50);
+    color: var(--color-brand-600);
+}
+
+.profile-card-edit-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.profile-wide {
+    grid-column: 1 / -1;
+}
+
+.profile-facts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+    overflow-wrap: anywhere;
+}
+
+.profile-facts-grid dt {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.profile-facts-grid dd {
+    margin: 2px 0 0;
+    font-size: 13px;
+}
+
+/* ===== Notices / Published Lists ===== */
+
+.profile-entry {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-subtle-border);
+}
+
+.profile-entry:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.profile-entry-body h3 {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-brand-900);
+}
+
+.profile-entry-body p {
+    margin: 4px 0 0;
+    color: var(--color-ink);
+    font-size: 13px;
+}
+
+.profile-entry-body time {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.profile-entry-actions {
+    display: flex;
+    flex: none;
+    gap: 6px;
+}
+
+.profile-icon-btn {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-subtle-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.profile-icon-btn:hover {
+    border-color: var(--color-brand-200);
+    background: var(--color-brand-50);
+    color: var(--color-brand-600);
+}
+
+.profile-icon-btn svg {
+    width: 13px;
+    height: 13px;
+}
+
+.profile-empty-note {
+    padding: 16px;
+    border: 1px dashed var(--color-subtle-border);
+    border-radius: 6px;
+    color: var(--color-muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+/* ===== Modal chrome (self-contained for this page, see dashboard.css for the same pattern) ===== */
+
+.profile-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.profile-modal-overlay.show {
+    display: flex;
+}
+
+.profile-modal {
+    display: flex;
+    width: 480px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 64px);
+    flex-direction: column;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.profile-modal-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--color-subtle-border);
+}
+
+.profile-modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+.profile-modal-close {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.profile-modal-close:hover {
+    background: var(--color-hairline);
+}
+
+.profile-modal-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.profile-modal-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+}
+
+.profile-modal-body .form-group {
+    margin-bottom: 14px;
+}
+
+.profile-modal-body .form-group input[type="number"],
+.profile-modal-body .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--color-subtle-border);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--color-ink);
+    background: #fff;
+}
+
+.profile-modal-foot {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--color-subtle-border);
+}
+
+.profile-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--color-ink);
+}
+
+@media (max-width: 720px) {
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-facts-grid {
+        grid-template-columns: 1fr;
+    }
+}

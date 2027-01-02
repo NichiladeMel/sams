@@ -25,25 +25,63 @@ class InstitutionController
     {
         Auth::requireRole('institution_admin');
 
-        $menuItems = [
-           ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
-           ['Institution Profile', '/institution/institution-profile', 'fa-building'],
-           ['Intake Config', '/institution/intake-config', 'fa-sliders'],
-           ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
-           ['Board Member Management', '/institution/board-member-management', 'fa-users'],
-           ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
-           ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
-           ['List Generation', '/institution/list-generation', 'fa-list'],
-           ['MIS Integration', '/institution/mis', 'fa-link'],
-                    ];
+        /*
+         * Mock data only - not wired to the database yet. The real profile data
+         * still loads separately client-side via institution-admin.js's
+         * iaInitInstitutionProfile()/iaLoadProfile(), which calls the already-working
+         * /api/institution/profile and /api/auth/me endpoints - left untouched here.
+         * That JS targets the old tabbed markup's element ids, so it now just loads
+         * data nobody renders; wiring the new cover/cards view to the database later
+         * means pointing those same endpoints at this page's new fields, not writing
+         * new ones from scratch.
+         */
+        $institution = [
+            'name' => 'Lakeview Primary School',
+            'address' => '42 Lake Road, Nugegoda',
+            'applicationStatus' => 'open',
+        ];
 
-         View::render('institution/institution-profile', [
-          'title' => 'Institution Profile',
-          'pageTitle' => 'Institution Profile',
-          'currentPath' => '/institution/institution-profile',
-          'iaPage' => 'institution-profile',
-          'menuItems' => $menuItems,
-          ],    'institution');
+        $admissions = [
+            'deadline' => '20 Nov 2026',
+            'round' => 'Grade 1 · 2027',
+            'opensOn' => '1 Nov 2026',
+            'totalSeats' => 120,
+            'armedForcesSeats' => 6,
+            'categories' => 'Proximity, siblings, past pupils',
+        ];
+
+        $contact = [
+            'address' => '42 Lake Road, Nugegoda',
+            'email' => 'admin@lakeview.edu.lk',
+            'phone' => '011 234 5678',
+        ];
+
+        $notices = [
+            ['title' => 'Application deadline extended', 'description' => 'Grade 1 applications now close on 20 November 2026.', 'date' => '6 Nov 2026'],
+            ['title' => 'Visiting the admissions office', 'description' => 'Families can visit on weekdays between 9:00 am and noon.', 'date' => '3 Nov 2026'],
+        ];
+
+        $publishedLists = [
+            ['title' => 'Shortlist', 'round' => 'Grade 1 · 2026 admission round', 'publishedDate' => '1 Dec 2025', 'visible' => true],
+            ['title' => 'Waiting list', 'round' => 'Grade 1 · 2026 admission round', 'publishedDate' => '15 Dec 2025', 'visible' => true],
+            ['title' => 'Selected list', 'round' => 'Grade 1 · 2026 admission round', 'publishedDate' => '15 Dec 2025', 'visible' => true],
+            ['title' => 'Appeals list', 'round' => 'Grade 1 · 2026 admission round', 'publishedDate' => '20 Dec 2025', 'visible' => false],
+        ];
+
+        View::render('institution/institution-profile', [
+            'title' => 'Institution Profile',
+            'pageTitle' => 'Institution Profile',
+            'currentPath' => '/institution/institution-profile',
+            'iaPage' => 'institution-profile',
+            'menuItems' => self::MENU_ITEMS,
+            'institution' => $institution,
+            'admissions' => $admissions,
+            'contact' => $contact,
+            'notices' => $notices,
+            'publishedLists' => $publishedLists,
+            'styles' => ['/assets/css/institution/institution-profile.css'],
+            'scripts' => ['/assets/js/institution/institution-profile.js'],
+        ], 'institution');
     }
     public function dashboard(array $params): void
     {
