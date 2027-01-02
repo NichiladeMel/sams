@@ -188,24 +188,84 @@ class InstitutionController
         {
             Auth::requireRole('institution_admin');
 
-            $menuItems = [
-                ['Dashboard', '/institution/dashboard', 'fa-table-cells-large'],
-                ['Institution Profile', '/institution/institution-profile', 'fa-building'],
-                ['Intake Config', '/institution/intake-config', 'fa-sliders'],
-                ['Board Member Onboarding', '/institution/board-member-onboarding', 'fa-user-plus'],
-                ['Board Member Management', '/institution/board-member-management', 'fa-users'],
-                ['Stage Pipeline', '/institution/stage-pipeline', 'fa-clock'],
-                ['Interview Scheduling', '/institution/interview-scheduling', 'fa-calendar-days'],
-                ['List Generation', '/institution/list-generation', 'fa-list'],
-                ['MIS Integration', '/institution/mis', 'fa-link'],
+            /*
+             * Mock data only - not wired to the database yet. The real table still
+             * loads separately client-side via institution-admin.js's
+             * iaInitBoardMemberManagement(), which calls the already-working
+             * /api/institution/board-members (index/store/update/destroy) endpoints -
+             * left untouched here. That JS targets the old paginated-table markup's
+             * element ids, none of which exist on this page anymore, so its own
+             * guard clause already makes it a no-op. Wiring the new roster/board
+             * view to the database later means pointing those same endpoints at
+             * this page's new fields and drawers, not writing new ones from scratch.
+             */
+            $allBoards = ['Verification Board', 'Interview Board A', 'Interview Board B', 'Appeals Board'];
+            $boardRoles = ['Member', 'President', 'Secretary'];
+
+            // Which admission-pipeline stage(s) each board evaluates applicants at (see dashboard()'s $pipelineSteps).
+            $boardStages = [
+                'Verification Board' => ['Verification'],
+                'Interview Board A' => ['Interviews'],
+                'Interview Board B' => ['Interviews'],
+                'Appeals Board' => ['List Generation', 'Enrollment'],
+            ];
+
+            $boardMembers = [
+                [
+                    'name' => 'Anjali Perera',
+                    'email' => 'anjali.perera@lakeview.edu.lk',
+                    'added' => '12 Aug 2026',
+                    'active' => '9 Nov 2026',
+                    'boards' => [
+                        ['name' => 'Verification Board', 'role' => 'President'],
+                        ['name' => 'Interview Board A', 'role' => 'Member'],
+                    ],
+                ],
+                [
+                    'name' => 'Fazil Rahman',
+                    'email' => 'fazil.rahman@lakeview.edu.lk',
+                    'added' => '15 Aug 2026',
+                    'active' => '8 Nov 2026',
+                    'boards' => [['name' => 'Interview Board A', 'role' => 'President']],
+                ],
+                [
+                    'name' => 'Maya Fernando',
+                    'email' => 'maya.fernando@lakeview.edu.lk',
+                    'added' => '19 Aug 2026',
+                    'active' => '8 Nov 2026',
+                    'boards' => [
+                        ['name' => 'Verification Board', 'role' => 'Secretary'],
+                        ['name' => 'Appeals Board', 'role' => 'Member'],
+                    ],
+                ],
+                [
+                    'name' => 'Kavitha Suresh',
+                    'email' => 'kavitha.suresh@lakeview.edu.lk',
+                    'added' => '3 Sep 2026',
+                    'active' => '4 Nov 2026',
+                    'boards' => [['name' => 'Interview Board B', 'role' => 'Member']],
+                ],
+                [
+                    'name' => 'Nimal Jayasinghe',
+                    'email' => 'nimal.jayasinghe@lakeview.edu.lk',
+                    'added' => '20 Oct 2026',
+                    'active' => 'Never active',
+                    'boards' => [],
+                ],
             ];
 
             View::render('institution/board-member-management', [
-                'title' => 'Board Member Management',
-                'pageTitle' => 'Board Member Management',
+                'title' => 'Board Manager',
+                'pageTitle' => 'Board Manager',
                 'currentPath' => '/institution/board-member-management',
                 'iaPage' => 'board-member-management',
-                'menuItems' => $menuItems,
+                'menuItems' => self::MENU_ITEMS,
+                'allBoards' => $allBoards,
+                'boardRoles' => $boardRoles,
+                'boardStages' => $boardStages,
+                'boardMembers' => $boardMembers,
+                'styles' => ['/assets/css/institution/board-member-management.css'],
+                'scripts' => ['/assets/js/institution/board-member-management.js'],
             ], 'institution');
         }
 
