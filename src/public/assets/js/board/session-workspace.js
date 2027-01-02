@@ -411,8 +411,12 @@
                 value.append(documentButton);
             }
 
+            let promptRow = null;
             if (field.value_prompt) {
                 const isAuthoritative = field.distance_mode === 'authoritative';
+
+                promptRow = document.createElement('div');
+                promptRow.className = 'reviewer-value-prompt';
 
                 const distanceLabel = document.createElement('label');
                 distanceLabel.className = 'reviewer-distance-label';
@@ -445,7 +449,7 @@
                     }
                 });
                 distanceLabel.append(distanceInput);
-                value.append(distanceLabel);
+                promptRow.append(distanceLabel);
 
                 if (allowWrite && window.SamsDistanceMap) {
                     const mapButton = document.createElement('button');
@@ -477,7 +481,7 @@
                             },
                         });
                     });
-                    value.append(mapButton);
+                    promptRow.append(mapButton);
                 }
             }
 
@@ -485,6 +489,9 @@
                 value.append(controls.flag);
             }
             row.append(label, value);
+            if (promptRow) {
+                row.append(promptRow);
+            }
 
             const fieldHistory = document.createElement('div');
             fieldHistory.className = 'reviewer-field-history';
