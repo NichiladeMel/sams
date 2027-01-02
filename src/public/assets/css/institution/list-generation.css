@@ -1,0 +1,188 @@
+/*
+  Institution-admin List Generation page: Generated Lists table + List by
+  Category, each opening a document-shaped, read-only popup. Page-specific
+  (loaded only on /institution/list-generation via the controller's `styles`
+  array). Uses the shared --color-* tokens from base/variables.css, same as
+  the other migrated pages.
+*/
+
+.list-page-head {
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.list-page-head h1 {
+    margin: 0;
+    color: var(--color-brand-900);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+}
+
+.list-page-head p {
+    margin: 4px 0 0;
+    max-width: 560px;
+    color: var(--color-muted);
+    font-size: 15px;
+}
+
+.list-clickable-row {
+    cursor: pointer;
+}
+
+.list-entry-link {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-brand-900);
+    font-size: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.list-category-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-subtle-border);
+}
+
+.list-category-entry:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+/* ===== Generate-list modal (a normal compact form dialog) ===== */
+
+.list-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.list-modal-overlay.show {
+    display: flex;
+}
+
+.list-modal {
+    display: flex;
+    width: 480px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 64px);
+    flex-direction: column;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.list-modal-head {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--color-subtle-border);
+}
+
+.list-modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+.list-modal-close {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.list-modal-close:hover {
+    background: var(--color-hairline);
+}
+
+.list-modal-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.list-modal-body {
+    padding: 22px 24px;
+    overflow-y: auto;
+}
+
+.list-modal-body .form-group {
+    margin-bottom: 14px;
+}
+
+.list-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--color-ink);
+}
+
+.list-modal-foot {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--color-subtle-border);
+}
+
+/*
+  Document-shaped variant: tall and scrollable like a page, for the read-only
+  "view list" / "view category" popups - distinct from the compact
+  .list-modal form dialog above.
+*/
+
+.list-modal-overlay .list-modal.doc-modal {
+    width: 640px;
+    max-width: calc(100vw - 48px);
+    height: 80vh;
+    max-height: 80vh;
+}
+
+.doc-modal .list-modal-body {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.btn-secondary {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--color-subtle-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--color-hairline);
+}
+
+.list-empty-note {
+    padding: 16px;
+    color: var(--color-muted);
+    font-size: 14px;
+    text-align: center;
+}

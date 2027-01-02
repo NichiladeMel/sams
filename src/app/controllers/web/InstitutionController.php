@@ -381,12 +381,102 @@ class InstitutionController
     {
         Auth::requireRole('institution_admin');
 
+        /*
+         * Mock data only - not wired to the database yet. The real page still
+         * loads separately client-side via institution-admin.js's
+         * iaLoadListDrafts()/iaInitCreateListDraft()/iaLoadListSeatCapacity(),
+         * which call the already-working /api/institution/list-generation
+         * (and preview/save-ranking/publish-ranking/etc.) endpoints - left
+         * untouched here. That JS targets the old page's element ids, none of
+         * which exist on this page anymore, so it either no-ops via its own
+         * guard clause or fails quietly in a background fetch nothing here
+         * depends on. Wiring the new Generated Lists/List by Category view to
+         * the database later means pointing those same endpoints at this
+         * page's new table/popups, not writing new ones from scratch.
+         */
+        $applicantPool = [
+            ['name' => 'W.M. Nirosha Kumari', 'score' => 98.5, 'category' => 'Proximity'],
+            ['name' => 'T.A. Sanjeewa', 'score' => 96.2, 'category' => 'Siblings'],
+            ['name' => 'K.G. Dilani Perera', 'score' => 94.8, 'category' => 'Proximity'],
+            ['name' => 'R.M. Chamara Silva', 'score' => 91.0, 'category' => 'Past Pupils'],
+            ['name' => 'H.A. Yasith Fonseka', 'score' => 88.4, 'category' => 'Proximity'],
+            ['name' => 'D.P. Nadeesha Rathnayake', 'score' => 76.1, 'category' => 'Buddhist Quota'],
+        ];
+
+        // showScore/showCategory are chosen by whoever generates each list - they control which columns its "view" popup shows.
+        $generatedLists = [
+            [
+                'name' => 'Shortlist',
+                'round' => 'Grade 1 · 2026 admission round',
+                'generatedDate' => '1 Dec 2025',
+                'showScore' => true,
+                'showCategory' => true,
+                'applicants' => array_slice($applicantPool, 0, 3),
+            ],
+            [
+                'name' => 'Waiting list',
+                'round' => 'Grade 1 · 2026 admission round',
+                'generatedDate' => '15 Dec 2025',
+                'showScore' => true,
+                'showCategory' => false,
+                'applicants' => array_slice($applicantPool, 3, 2),
+            ],
+            [
+                'name' => 'Selected list',
+                'round' => 'Grade 1 · 2026 admission round',
+                'generatedDate' => '15 Dec 2025',
+                'showScore' => false,
+                'showCategory' => false,
+                'applicants' => array_slice($applicantPool, 0, 3),
+            ],
+        ];
+
+        // Each applicant's score here is specific to that category (e.g. a proximity score, not an overall score).
+        $listCategories = [
+            ['name' => 'Proximity', 'applicants' => [
+                ['name' => 'K.G. Dilani Perera', 'score' => 94.8],
+                ['name' => 'W.M. Nirosha Kumari', 'score' => 91.2],
+                ['name' => 'H.A. Yasith Fonseka', 'score' => 88.4],
+                ['name' => 'S.P. Tharindu Madushan', 'score' => 85.0],
+            ]],
+            ['name' => 'Siblings', 'applicants' => [
+                ['name' => 'T.A. Sanjeewa', 'score' => 96.2],
+                ['name' => 'N.K. Ishara Senanayake', 'score' => 89.7],
+            ]],
+            ['name' => 'Past Pupils', 'applicants' => [
+                ['name' => 'R.M. Chamara Silva', 'score' => 91.0],
+                ['name' => 'A.D. Kaveesha Jayawardena', 'score' => 82.3],
+            ]],
+            ['name' => 'Armed Forces', 'applicants' => [
+                ['name' => 'P.L. Dinithi Abeysekara', 'score' => 87.6],
+            ]],
+            ['name' => 'Buddhist Quota', 'applicants' => [
+                ['name' => 'D.P. Nadeesha Rathnayake', 'score' => 76.1],
+                ['name' => 'M.S. Oshadi Gunasekara', 'score' => 72.4],
+            ]],
+            ['name' => 'Christian / Roman Catholic Quota', 'applicants' => [
+                ['name' => 'J.F. Melissa Fernando', 'score' => 80.5],
+            ]],
+            ['name' => 'Islam Quota', 'applicants' => [
+                ['name' => 'M.I.F. Ahamed', 'score' => 78.9],
+            ]],
+            ['name' => 'Hinduism Quota', 'applicants' => [
+                ['name' => 'S. Kavinya Sritharan', 'score' => 74.2],
+            ]],
+            ['name' => 'Others Quota', 'applicants' => []],
+        ];
+
         View::render('institution/list-generation', [
             'title' => 'List Generation',
             'pageTitle' => 'List Generation',
             'currentPath' => '/institution/list-generation',
             'iaPage' => 'list-generation',
             'menuItems' => self::MENU_ITEMS,
+            'generatedLists' => $generatedLists,
+            'listCategories' => $listCategories,
+            'listApplicantPool' => $applicantPool,
+            'styles' => ['/assets/css/institution/list-generation.css'],
+            'scripts' => ['/assets/js/institution/list-generation.js'],
         ], 'institution');
     }
 
