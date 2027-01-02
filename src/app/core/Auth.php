@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/Jwt.php';
 require_once __DIR__ . '/Response.php';
 require_once __DIR__ . '/Database.php';
-require_once __DIR__ . '/../../api/models/OfficialUser.php';
+require_once __DIR__ . '/../models/OfficialUser.php';
 
 class Auth {
         /** Returns the token payload, or null when authentication fails. */
