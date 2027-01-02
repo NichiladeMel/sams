@@ -398,22 +398,19 @@ class ApplicationVerification
 
         $hasPin = $lat !== null && $lng !== null;
         $mode = self::distanceModeFor($pdo, $boardId, $fieldId);
+        $source = $hasPin ? 'map' : 'manual';
 
-        if ($mode === 'authoritative') {
-            // The map is the only source of truth: a bare typed number is never accepted.
-            if (!$hasPin) return false;
+        // The map is the only source of truth in authoritative mode: a bare
+        // typed number is never accepted.
+        if ($mode === 'authoritative' && !$hasPin) return false;
+
+        if ($hasPin) {
             $institution = self::institutionLocation($pdo, $boardId);
-            if ($institution === null) return false;
-            $distance = self::haversineKm($institution['lat'], $institution['lng'], $lat, $lng);
-            $source = 'map';
-        } elseif ($hasPin) {
-            $institution = self::institutionLocation($pdo, $boardId);
-            $distance = $institution !== null
-                ? self::haversineKm($institution['lat'], $institution['lng'], $lat, $lng)
-                : $distance;
-            $source = 'map';
-        } else {
-            $source = 'manual';
+            if ($institution === null) {
+                if ($mode === 'authoritative') return false;
+            } else {
+                $distance = self::haversineKm($institution['lat'], $institution['lng'], $lat, $lng);
+            }
         }
 
         if ($distance === null || $distance < 0) return false;

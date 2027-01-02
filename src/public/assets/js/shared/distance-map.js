@@ -50,23 +50,34 @@
         return r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    /** Best-effort geocode via Nominatim. Returns null on any failure -- the
-     *  map always falls back to manual pin placement. */
-    async function geocode(addressText) {
-        if (!addressText) return null;
+    /** Looks up up to $limit matches for free-text $query via Nominatim.
+     *  Returns [] on any failure -- callers always still have manual pin
+     *  placement as a fallback. */
+    async function searchLocations(query, limit = 5) {
+        if (!query) return [];
         try {
-            const url = 'https://nominatim.openstreetmap.org/search?format=json&limit=1&q='
-                + encodeURIComponent(addressText);
+            const url = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=lk&limit=' + limit
+                + '&q=' + encodeURIComponent(query);
             const response = await fetch(url, {
                 headers: { Accept: 'application/json' },
             });
-            if (!response.ok) return null;
+            if (!response.ok) return [];
             const results = await response.json();
-            if (!Array.isArray(results) || results.length === 0) return null;
-            return { lat: Number(results[0].lat), lng: Number(results[0].lon) };
+            if (!Array.isArray(results)) return [];
+            return results.map(result => ({
+                lat: Number(result.lat),
+                lng: Number(result.lon),
+                label: result.display_name,
+            }));
         } catch {
-            return null;
+            return [];
         }
+    }
+
+    /** Best-effort single-match geocode, used to seed the initial pin. */
+    async function geocode(addressText) {
+        const [match] = await searchLocations(addressText, 1);
+        return match || null;
     }
 
     function buildOverlay(titleText) {
@@ -78,7 +89,25 @@
                     <h2></h2>
                     <button type="button" class="distance-map-close" aria-label="Close">&times;</button>
                 </div>
-                <div class="distance-map-canvas"></div>
+                <div class="distance-map-reference-address" hidden>
+                    <span class="distance-map-reference-label">Address provided</span>
+                    <span class="distance-map-reference-text"></span>
+                </div>
+                <div class="distance-map-body">
+                    <div class="distance-map-canvas"></div>
+                    <div class="distance-map-search">
+                        <div class="distance-map-search-box">
+                            <span class="distance-map-search-icon" aria-hidden="true">🔍</span>
+                            <input
+                                type="text"
+                                class="distance-map-search-input"
+                                placeholder="Search for a location"
+                            >
+                            <button type="button" class="distance-map-search-clear" aria-label="Clear search" hidden>&times;</button>
+                        </div>
+                        <ul class="distance-map-search-results"></ul>
+                    </div>
+                </div>
                 <div class="distance-map-footer">
                     <span class="distance-map-readout"></span>
                     <div class="distance-map-actions">
@@ -96,11 +125,83 @@
         overlay.remove();
     }
 
+    /** Shows the applicant/institution's provided address text above the
+     *  search box, for reference while placing the pin. */
+    function showReferenceAddress(overlay, addressText) {
+        if (!addressText) return;
+        const wrap = overlay.querySelector('.distance-map-reference-address');
+        overlay.querySelector('.distance-map-reference-text').textContent = addressText;
+        wrap.hidden = false;
+    }
+
+    /** Wires the sidepane's search box: looks up the typed text and lists
+     *  matches, calling onSelect(lat, lng) when one is picked. */
+    function wireSearch(overlay, onSelect) {
+        const input = overlay.querySelector('.distance-map-search-input');
+        const clearButton = overlay.querySelector('.distance-map-search-clear');
+        const results = overlay.querySelector('.distance-map-search-results');
+
+        function showMessage(text) {
+            results.replaceChildren();
+            const item = document.createElement('li');
+            item.className = 'distance-map-search-empty';
+            item.textContent = text;
+            results.appendChild(item);
+        }
+
+        function reset() {
+            input.value = '';
+            clearButton.hidden = true;
+            results.replaceChildren();
+        }
+
+        async function runSearch() {
+            const query = input.value.trim();
+            if (!query) {
+                results.replaceChildren();
+                return;
+            }
+
+            showMessage('Searching…');
+            const matches = await searchLocations(query);
+
+            if (matches.length === 0) {
+                showMessage('No matches found.');
+                return;
+            }
+
+            results.replaceChildren();
+            matches.forEach(match => {
+                const item = document.createElement('li');
+                item.className = 'distance-map-search-result';
+                item.textContent = match.label;
+                item.addEventListener('click', () => {
+                    input.value = match.label;
+                    results.replaceChildren();
+                    onSelect(match.lat, match.lng);
+                });
+                results.appendChild(item);
+            });
+        }
+
+        input.addEventListener('input', () => {
+            clearButton.hidden = input.value === '';
+        });
+        input.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                runSearch();
+            }
+        });
+        clearButton.addEventListener('click', reset);
+    }
+
     /** Single-pin picker: used by the institution admin to set the school's
      *  own fixed location once. */
     async function openPicker({ initialLat, initialLng, addressText, onConfirm }) {
         const overlay = buildOverlay('Pin school location');
         document.body.appendChild(overlay);
+        showReferenceAddress(overlay, addressText);
 
         const close = () => closeOverlay(overlay);
         overlay.querySelector('.distance-map-close').addEventListener('click', close);
@@ -125,13 +226,20 @@
         }
         if (!center) center = DEFAULT_CENTER;
 
-        const map = L.map(overlay.querySelector('.distance-map-canvas')).setView(center, center === DEFAULT_CENTER ? 7 : 16);
+        const map = L.map(overlay.querySelector('.distance-map-canvas'), { zoomControl: false })
+            .setView(center, center === DEFAULT_CENTER ? 7 : 16);
+        L.control.zoom({ position: 'topright' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
         }).addTo(map);
 
         const marker = L.marker(center, { draggable: true }).addTo(map);
         requestAnimationFrame(() => map.invalidateSize());
+
+        wireSearch(overlay, (lat, lng) => {
+            marker.setLatLng([lat, lng]);
+            map.setView([lat, lng], 16);
+        });
 
         overlay.querySelector('.distance-map-confirm').addEventListener('click', () => {
             const position = marker.getLatLng();
@@ -151,6 +259,7 @@
 
         const overlay = buildOverlay('Distance to school');
         document.body.appendChild(overlay);
+        showReferenceAddress(overlay, addressText);
 
         const close = () => closeOverlay(overlay);
         overlay.querySelector('.distance-map-close').addEventListener('click', close);
@@ -179,8 +288,9 @@
         if (!houseStart) houseStart = [schoolLat, schoolLng];
 
         const schoolPoint = [schoolLat, schoolLng];
-        const map = L.map(overlay.querySelector('.distance-map-canvas'))
+        const map = L.map(overlay.querySelector('.distance-map-canvas'), { zoomControl: false })
             .setView(schoolPoint, 14);
+        L.control.zoom({ position: 'topright' }).addTo(map);
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
         }).addTo(map);
@@ -203,10 +313,14 @@
             return km;
         }
 
-        houseMarker.on('drag', updateReadout);
-        houseMarker.on('dragend', updateReadout);
         let lastKm = updateReadout();
         houseMarker.on('drag dragend', () => { lastKm = updateReadout(); });
+
+        wireSearch(overlay, (lat, lng) => {
+            houseMarker.setLatLng([lat, lng]);
+            lastKm = updateReadout();
+            map.fitBounds(line.getBounds(), { padding: [40, 40] });
+        });
 
         overlay.querySelector('.distance-map-confirm').addEventListener('click', () => {
             const position = houseMarker.getLatLng();
