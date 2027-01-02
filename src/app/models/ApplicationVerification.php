@@ -61,6 +61,8 @@ class ApplicationVerification
             'SELECT a.application_id,
                     ac.applicant_id,
                     COALESCE(ap.full_name, CONCAT("Applicant #", ac.applicant_id)) AS applicant_name,
+                    ac.house_lat, ac.house_lng,
+                    inst.lat AS institution_lat, inst.lng AS institution_lng,
                     (SELECT MAX(h.history_id)
                      FROM review_history h
                      JOIN session hs ON hs.session_id = h.session_id
@@ -84,12 +86,18 @@ class ApplicationVerification
              FROM application a
              LEFT JOIN applicant_child ac
                ON ac.child_id = a.child_id AND ac.is_primary_guardian = TRUE
-             LEFT JOIN applicant ap 
+             LEFT JOIN applicant ap
                ON ap.id = ac.applicant_id
              JOIN application_board_allocation aba
                ON aba.application_id = a.application_id
              JOIN session s
                ON s.board_id = aba.board_id AND s.evaluation_level_id = aba.evaluation_level_id
+             LEFT JOIN review_board rb
+               ON rb.board_id = s.board_id
+             LEFT JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             LEFT JOIN institution inst
+               ON inst.institution_id = iar.institution_id
              WHERE a.application_id = :application_id
                AND s.session_id = :session_id
                AND aba.board_id = :board_id
@@ -104,6 +112,7 @@ class ApplicationVerification
             'SELECT r.field_id, f.label, f.field_type, f.value_prompt, dr.value, doc.file_path, doc.mime_type,
                     latest.action AS verification, latest.reason AS note,
                     latest.entered_value AS entered_value,
+                    COALESCE(rfs.distance_mode, "assist") AS distance_mode,
                     NULL AS note_visibility
              FROM response r
              JOIN field f
@@ -126,11 +135,17 @@ class ApplicationVerification
                    ORDER BY h.history_id DESC
                    LIMIT 1
                )
+             LEFT JOIN review_board rb2
+               ON rb2.board_id = :board_id_rfs
+             LEFT JOIN round_field_settings rfs
+               ON rfs.field_id = f.field_id
+              AND rfs.institution_admission_round_id = rb2.institution_admission_round_id
              WHERE r.application_id = :application_id
              ORDER BY f.field_order, r.field_id'
         );
         $fields->execute([
             'board_id' => $boardId,
+            'board_id_rfs' => $boardId,
             'session_id' => $sessionId,
             'application_id' => $applicationId,
         ]);
@@ -368,25 +383,113 @@ class ApplicationVerification
         return $saved;
     }
 
-    public static function saveDistance(int $boardId, int $sessionId, int $applicationId, int $fieldId, int $memberId, float $distance): bool
-    {
+    public static function saveDistance(
+        int $boardId,
+        int $sessionId,
+        int $applicationId,
+        int $fieldId,
+        int $memberId,
+        ?float $distance,
+        ?float $lat,
+        ?float $lng
+    ): bool {
         $pdo = Database::connect();
-        if ($distance < 0) return false;
         if (!self::canWrite($pdo, $boardId, $sessionId, $applicationId, $memberId)) return false;
+
+        $hasPin = $lat !== null && $lng !== null;
+        $mode = self::distanceModeFor($pdo, $boardId, $fieldId);
+
+        if ($mode === 'authoritative') {
+            // The map is the only source of truth: a bare typed number is never accepted.
+            if (!$hasPin) return false;
+            $institution = self::institutionLocation($pdo, $boardId);
+            if ($institution === null) return false;
+            $distance = self::haversineKm($institution['lat'], $institution['lng'], $lat, $lng);
+            $source = 'map';
+        } elseif ($hasPin) {
+            $institution = self::institutionLocation($pdo, $boardId);
+            $distance = $institution !== null
+                ? self::haversineKm($institution['lat'], $institution['lng'], $lat, $lng)
+                : $distance;
+            $source = 'map';
+        } else {
+            $source = 'manual';
+        }
+
+        if ($distance === null || $distance < 0) return false;
+
+        if ($hasPin) {
+            self::saveHousePin($pdo, $applicationId, $lat, $lng);
+        }
 
         $stmt = $pdo->prepare(
             'INSERT INTO review_history
-                (session_id, application_id, field_id, action, entered_value, actor_id)
+                (session_id, application_id, field_id, action, entered_value, source, actor_id)
              VALUES
-                (:session_id, :application_id, :field_id, "value_entered", :entered_value, :actor_id)'
+                (:session_id, :application_id, :field_id, "value_entered", :entered_value, :source, :actor_id)'
         );
         return $stmt->execute([
             'session_id' => $sessionId,
             'application_id' => $applicationId,
             'field_id' => $fieldId,
             'entered_value' => $distance,
+            'source' => $source,
             'actor_id' => $memberId,
         ]);
+    }
+
+    private static function distanceModeFor(PDO $pdo, int $boardId, int $fieldId): string
+    {
+        $stmt = $pdo->prepare(
+            'SELECT rfs.distance_mode
+             FROM review_board rb
+             LEFT JOIN round_field_settings rfs
+               ON rfs.institution_admission_round_id = rb.institution_admission_round_id
+              AND rfs.field_id = :field_id
+             WHERE rb.board_id = :board_id
+             LIMIT 1'
+        );
+        $stmt->execute(['board_id' => $boardId, 'field_id' => $fieldId]);
+        return (string) ($stmt->fetchColumn() ?: 'assist');
+    }
+
+    private static function institutionLocation(PDO $pdo, int $boardId): ?array
+    {
+        $stmt = $pdo->prepare(
+            'SELECT inst.lat, inst.lng
+             FROM review_board rb
+             JOIN institution_admission_round iar
+               ON iar.institution_admission_round_id = rb.institution_admission_round_id
+             JOIN institution inst
+               ON inst.institution_id = iar.institution_id
+             WHERE rb.board_id = :board_id
+             LIMIT 1'
+        );
+        $stmt->execute(['board_id' => $boardId]);
+        $row = $stmt->fetch();
+        if (!$row || $row['lat'] === null || $row['lng'] === null) return null;
+        return ['lat' => (float) $row['lat'], 'lng' => (float) $row['lng']];
+    }
+
+    private static function saveHousePin(PDO $pdo, int $applicationId, float $lat, float $lng): void
+    {
+        $stmt = $pdo->prepare(
+            'UPDATE applicant_child ac
+             JOIN application a ON a.child_id = ac.child_id
+             SET ac.house_lat = :lat, ac.house_lng = :lng
+             WHERE a.application_id = :application_id'
+        );
+        $stmt->execute(['lat' => $lat, 'lng' => $lng, 'application_id' => $applicationId]);
+    }
+
+    private static function haversineKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+        return $earthRadiusKm * 2 * atan2(sqrt($a), sqrt(1 - $a));
     }
 
     public static function remarks(int $boardId, int $sessionId, int $applicationId, int $memberId): array

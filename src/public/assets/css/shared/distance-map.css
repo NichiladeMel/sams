@@ -1,0 +1,68 @@
+.distance-map-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(0 0 0 / 65%);
+}
+
+.distance-map-card {
+  width: min(96vw, 1200px);
+  height: min(94vh, 880px);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.distance-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.distance-map-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #172554;
+}
+
+.distance-map-close {
+  border: none;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #475569;
+}
+
+.distance-map-canvas {
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 420px;
+}
+
+.distance-map-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.distance-map-readout {
+  font-weight: 600;
+  color: #243b63;
+}
+
+.distance-map-actions {
+  display: flex;
+  gap: 0.5rem;
+}

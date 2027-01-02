@@ -394,8 +394,12 @@ class BoardController {
                 '/assets/css/board/boards.css',
                 '/assets/css/board/review-lanes.css',
                 '/assets/css/board/session-workspace.css',
+                '/assets/css/shared/distance-map.css',
             ],
-            'scripts' => ['/assets/js/board/session-workspace.js'],
+            'scripts' => [
+                '/assets/js/shared/distance-map.js',
+                '/assets/js/board/session-workspace.js',
+            ],
         ]);
     }
 

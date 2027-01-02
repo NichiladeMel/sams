@@ -412,6 +412,8 @@
             }
 
             if (field.value_prompt) {
+                const isAuthoritative = field.distance_mode === 'authoritative';
+
                 const distanceLabel = document.createElement('label');
                 distanceLabel.className = 'reviewer-distance-label';
                 distanceLabel.textContent = field.value_prompt;
@@ -422,23 +424,61 @@
                 distanceInput.step = '0.01';
                 distanceInput.inputMode = 'decimal';
                 distanceInput.value = field.entered_value ?? '';
-                distanceInput.disabled = !allowWrite;
+                distanceInput.disabled = !allowWrite || isAuthoritative;
                 distanceInput.setAttribute('aria-label', field.value_prompt);
+
+                async function saveDistanceValue(body) {
+                    await api(`${queueUrl}/${field.application_id}/fields`, {
+                        method: 'PUT',
+                        body: JSON.stringify({field_id: Number(field.field_id), ...body})
+                    });
+                }
+
                 distanceInput.addEventListener('change', async () => {
-                    const value = distanceInput.value.trim();
-                    if (value === '') return;
+                    const rawValue = distanceInput.value.trim();
+                    if (rawValue === '') return;
                     try {
-                        await api(`${queueUrl}/${field.application_id}/fields`, {
-                            method: 'PUT',
-                            body: JSON.stringify({field_id: Number(field.field_id), entered_value: Number(value)})
-                        });
-                        field.entered_value = value;
+                        await saveDistanceValue({entered_value: Number(rawValue)});
+                        field.entered_value = rawValue;
                     } catch (error) {
                         showToast(`Cannot save "${field.label}": ${error.message}`, true);
                     }
                 });
                 distanceLabel.append(distanceInput);
                 value.append(distanceLabel);
+
+                if (allowWrite && window.SamsDistanceMap) {
+                    const mapButton = document.createElement('button');
+                    mapButton.type = 'button';
+                    mapButton.className = 'reviewer-document-button';
+                    mapButton.textContent = 'Use map';
+                    mapButton.addEventListener('click', () => {
+                        if (application.institution_lat == null || application.institution_lng == null) {
+                            showToast('This institution has not pinned its own location yet.', true);
+                            return;
+                        }
+                        window.SamsDistanceMap.openDistanceModal({
+                            schoolLat: Number(application.institution_lat),
+                            schoolLng: Number(application.institution_lng),
+                            houseLat: application.house_lat != null ? Number(application.house_lat) : null,
+                            houseLng: application.house_lng != null ? Number(application.house_lng) : null,
+                            addressText: field.value || '',
+                            onConfirm: async (lat, lng, km) => {
+                                try {
+                                    await saveDistanceValue({house_lat: lat, house_lng: lng});
+                                    field.entered_value = km.toFixed(2);
+                                    application.house_lat = lat;
+                                    application.house_lng = lng;
+                                    distanceInput.value = km.toFixed(2);
+                                    showToast(`"${field.label}" set from the map: ${km.toFixed(2)} km.`);
+                                } catch (error) {
+                                    showToast(`Cannot save "${field.label}": ${error.message}`, true);
+                                }
+                            },
+                        });
+                    });
+                    value.append(mapButton);
+                }
             }
 
             if (controls.flag) {
