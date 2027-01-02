@@ -368,12 +368,47 @@ class InstitutionController
     {
         Auth::requireRole('institution_admin');
 
+        /*
+         * Mock data only - not wired to the database yet. The real page still
+         * loads separately client-side via institution-admin.js's iaInitMis()
+         * (iaLoadApiKeys()/iaLoadWebhook()/iaGenerateApiKey()), which call the
+         * already-working /api/mis-consumer/* and /api/webhook-config/*
+         * endpoints - see src/api/controllers/misConsumerController.php and
+         * webhookConfigController.php, both untouched. That JS targets the old
+         * page's element ids, none of which exist on this page anymore, so its
+         * render helpers already no-op via their own guard clauses. Wiring the
+         * new Export to School Database view to the database later means
+         * pointing those same endpoints at this page's new table/forms, not
+         * writing new ones from scratch.
+         */
+        $apiKeys = [
+            ['name' => 'Primary MIS Key', 'masked' => 'sams_live_••••••7f2a', 'created' => '3 Oct 2026', 'lastUsed' => 'Yesterday'],
+            ['name' => 'Backup Sync Key', 'masked' => 'sams_live_••••••9c01', 'created' => '18 Nov 2026', 'lastUsed' => 'Never used'],
+        ];
+
+        $webhook = [
+            'configured' => true,
+            'url' => 'https://mis.lakeview.edu.lk/webhooks/sams',
+            'status' => 'Active',
+        ];
+
+        $deliveryLog = [
+            ['attempted' => '31 Dec 2026, 09:12', 'result' => 'Success', 'response' => '200 OK'],
+            ['attempted' => '30 Dec 2026, 09:10', 'result' => 'Success', 'response' => '200 OK'],
+            ['attempted' => '29 Dec 2026, 09:08', 'result' => 'Failed', 'response' => '503 Service Unavailable'],
+        ];
+
         View::render('institution/mis', [
-            'title' => 'MIS Integration',
-            'pageTitle' => 'MIS Integration',
+            'title' => 'Export to School Database',
+            'pageTitle' => 'Export to School Database',
             'currentPath' => '/institution/mis',
             'iaPage' => 'mis',
             'menuItems' => self::MENU_ITEMS,
+            'apiKeys' => $apiKeys,
+            'webhook' => $webhook,
+            'deliveryLog' => $deliveryLog,
+            'styles' => ['/assets/css/institution/export-data.css'],
+            'scripts' => ['/assets/js/institution/export-data.js'],
         ], 'institution');
     }
 

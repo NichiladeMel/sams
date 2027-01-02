@@ -1,0 +1,242 @@
+/*
+  Institution-admin Export Data page (formerly "MIS Integration"): API keys,
+  webhook config, delivery log, plus a fixed setup-guide pane on the right
+  (same mechanism as the Board Manager roster pane - anchored to the header's
+  bottom edge, solid fill regardless of content length). Page-specific
+  (loaded only on /institution/mis via the controller's `styles` array).
+  Uses the shared --color-* tokens from base/variables.css, same as the
+  other migrated pages.
+*/
+
+.export-page-head {
+    margin-bottom: 20px;
+}
+
+.export-page-head h1 {
+    margin: 0;
+    color: var(--color-brand-900);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.33;
+}
+
+.export-with-side-pane {
+    margin-right: 372px;
+}
+
+.export-with-side-pane .panel + .panel {
+    margin-top: 20px;
+}
+
+.export-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.export-stat-label {
+    display: block;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.export-stat-value {
+    margin: 4px 0 0;
+}
+
+.export-form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+/* ===== Fixed setup-guide pane (side) ===== */
+
+.export-info-pane {
+    box-sizing: border-box;
+    position: fixed;
+    z-index: 15;
+    top: 64px;
+    right: 0;
+    bottom: 0;
+    width: 340px;
+    overflow-y: auto;
+    padding: 20px;
+    background: #fff;
+    border-left: 1px solid var(--color-subtle-border);
+    box-shadow: -12px 0 32px rgba(23, 37, 84, 0.13);
+}
+
+.export-info-pane h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    color: var(--color-brand-900);
+}
+
+.export-info-pane-intro {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+
+.export-info-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-hairline);
+}
+
+.export-info-section:first-of-type {
+    margin-top: 16px;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.export-info-section h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--color-ink);
+}
+
+.export-info-section p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.export-info-steps {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: var(--color-muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* ===== Delete-key confirmation modal ===== */
+
+.export-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.export-modal-overlay.show {
+    display: flex;
+}
+
+.export-modal {
+    display: flex;
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    flex-direction: column;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.export-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--color-subtle-border);
+}
+
+.export-modal-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-ink);
+}
+
+.export-modal-close {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--color-muted);
+    cursor: pointer;
+}
+
+.export-modal-close:hover {
+    background: var(--color-hairline);
+}
+
+.export-modal-close svg {
+    width: 18px;
+    height: 18px;
+}
+
+.export-modal-body {
+    padding: 22px 24px;
+}
+
+.export-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--color-subtle-border);
+}
+
+.export-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.export-badge--success {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+}
+
+.export-badge--danger {
+    background: var(--color-danger-bg);
+    color: var(--color-danger);
+}
+
+.btn-secondary {
+    display: inline-block;
+    padding: 10px 20px;
+    border: 1px solid var(--color-subtle-border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--color-ink);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-secondary:hover {
+    background: var(--color-hairline);
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+@media (max-width: 960px) {
+    .export-with-side-pane {
+        margin-right: 0;
+    }
+
+    .export-info-pane {
+        position: static;
+        top: auto;
+        width: auto;
+        border-left: 0;
+        border-top: 1px solid var(--color-subtle-border);
+    }
+}
